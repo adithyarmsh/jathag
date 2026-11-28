@@ -67,7 +67,7 @@ export function RightNow({ ctx }: { ctx: ListContext }) {
 
         <div className="flex flex-col gap-3">
           <div className="card-outer p-4 lg:p-6">
-            <h3 className="type-label">{t.lists.rightNow.comingUp}</h3>
+            <h3 className="type-label sub-heading">{t.lists.rightNow.comingUp}</h3>
             {v.nothingNext ? (
               <p className="mt-3 text-[15px]">{v.nothingNext}</p>
             ) : (

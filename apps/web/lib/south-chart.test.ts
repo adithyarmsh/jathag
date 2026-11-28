@@ -1,5 +1,5 @@
 // The South Indian chart (step 0.5.2, spec §7.1, D-101): fixed sign boxes, house ordinals from the
-// chart's Lagna, labels that fit (the shrink rule), the centre (title, date and time, place; no Moon
+// chart's Lagna, labels that fit (the shrink rule), the centre (only "Rasi" / "Navamsa" since D-148; no Moon
 // lines, D-129), no degrees in the boxes (D-108). Replaces the 0.3.2.1 tests of the provisional chart.
 import { describe, expect, it } from "vitest";
 import en from "../messages/en.json";
@@ -7,8 +7,8 @@ import { TEXT_BOTTOM, TEXT_TOP, textWidthEm, MIN_FONT, type BodyCode, type BodyL
 import { chartOf } from "./chart-fixtures";
 import {
   CELL,
-  CENTRE_LINE_WIDTH,
-  centreLines,
+  CENTRE_NAME_FONT,
+  CENTRE_NAME_Y,
   CHART_SIZE,
   FONT_SIZES,
   HOUSE_FONT,
@@ -119,23 +119,11 @@ describe("the shrink rule (D-143 item 7)", () => {
   });
 });
 
-describe("the centre (spec §7.1, D-143 item 5)", () => {
-  it("title, date and time, place: nothing else (no Moon lines)", () => {
-    const lines = centreLines(t.drawing.titleD1, "14 Aug 1992 · 6:45 AM", "Chennai, Tamil Nadu, India");
-    expect(lines.map((l) => l.text)).toEqual(["Rasi chart (D-1)", "14 Aug 1992 · 6:45 AM", "Chennai, Tamil Nadu, India"]);
-    expect(lines.map((l) => l.y)).toEqual([184, 210, 228]); // as drawn
-    expect(lines.map((l) => l.kind)).toEqual(["title", "birth", "place"]);
-    expect(lines[0]!.size).toBe(16);
-    expect(centreLines(t.drawing.titleD9, "x", "y")[0]!.text).toBe("Navamsa (D-9)");
-  });
-
-  it("a long place uses two lines, shortened, inside the centre", () => {
-    for (const place of ["Near Kandivli, Mumbai Suburban, Maharashtra, India", "Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch, Wales, United Kingdom"]) {
-      const lines = centreLines(t.drawing.titleD9, "30 Sep 2000 · 12:59 AM", place);
-      expect(lines.length).toBeLessThanOrEqual(4);
-      for (const l of lines) expect(textWidthEm(l.text) * l.size, l.text).toBeLessThanOrEqual(CENTRE_LINE_WIDTH);
-      expect(lines[0]!.y - 16).toBeGreaterThanOrEqual(CELL + 8);
-      expect(lines.at(-1)!.y + 4).toBeLessThanOrEqual(3 * CELL - 8);
-    }
+describe("the centre (spec §7.1, amended by D-148 item 3)", () => {
+  it("only the chart's name, larger, on the middle of the chart", () => {
+    expect(CENTRE_NAME_FONT).toBeGreaterThan(16); // was 16 for "Rasi chart (D-1)"
+    expect(CENTRE_NAME_Y).toBeGreaterThan(CHART_SIZE / 2);
+    expect(CENTRE_NAME_Y - CENTRE_NAME_FONT).toBeGreaterThan(CELL); // inside the centre block
+    for (const name of [t.drawing.centreD1, t.drawing.centreD9]) expect(textWidthEm(name) * CENTRE_NAME_FONT).toBeLessThanOrEqual(2 * CELL - 16);
   });
 });

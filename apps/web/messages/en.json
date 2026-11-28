@@ -300,7 +300,10 @@
       "titleD9": "Navamsa (D-9)",
       "styleSouth": "South Indian",
       "styleNorth": "North Indian",
-      "dateTime": "{date} · {time}",
+      "dateTime": "{date}, {time}",
+      "caption": "{chart} · {dateTime} · {place}",
+      "centreD1": "Rasi",
+      "centreD9": "Navamsa",
       "near": "Near {place}",
       "aria": {
         "intro": "{style} {chart} for {dateTime}, {place}.",
@@ -423,7 +426,25 @@
     "crossingShort": {"enters": "enters {sign}", "moves-back": "moves back into {sign}", "enters-again": "enters {sign} again"},
     "planetSummary": "{count} sign changes",
     "planetSummaryOne": "1 sign change",
-    "planetSummaryNext": "{count} · next: {change} on {date}"
+    "planetSummaryNext": "{count} · next: {change} on {date}",
+    "choice": {
+      "label": "Planet",
+      "Sa": "Saturn",
+      "Ju": "Jupiter",
+      "nodes": "Rahu/Ketu"
+    },
+    "merged": {
+      "line": "{sign}: {events}",
+      "event": {
+        "enters": "enters {date}",
+        "moves-back": "moves back {date}",
+        "enters-again": "enters again {date}",
+        "enters-for-good": "enters for good {date}"
+      },
+      "joiner": " · ",
+      "nodes": "Rahu into {rahu}, Ketu into {ketu}: {date}",
+      "nodeOne": "{planet} into {sign}: {date}"
+    }
     },
     "sadeSati": {
       "title": "Sade Sati",

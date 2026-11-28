@@ -2,36 +2,31 @@
 // drawn as one SVG (400 × 400 units, scaled to its width) from lib/south-chart.ts. Colours come only
 // from the theme tokens (CSS classes in globals.css), so it follows light and dark. role="img" with a
 // full sentence; the planet table stays the text version (NFR-ACC-01). No click on planets yet (0.5.3).
+// The centre shows only "Rasi" or "Navamsa" (D-148 item 3); the chart name, date, time and place are the
+// caption ABOVE the drawing (birth-chart-section.tsx), the same for both styles.
 
 import { useId } from "react";
 import type { ChartResponse } from "@jathag/api";
 import type { ChartKind } from "@/lib/drawn-chart";
-import { CELL, CHART_SIZE, centreLines, HOUSE_FONT, HOUSE_POS, LAGNA_MARK, SIGN_FONT, SIGN_POS, southChartBoxes } from "@/lib/south-chart";
+import { CELL, CENTRE_NAME_FONT, CENTRE_NAME_Y, CHART_SIZE, HOUSE_FONT, HOUSE_POS, LAGNA_MARK, SIGN_FONT, SIGN_POS, southChartBoxes } from "@/lib/south-chart";
 import type { Messages } from "@/lib/i18n";
 
 export function SouthChart({
   chart,
   kind,
-  title,
-  dateTime,
-  place,
+  centre,
   label,
   t,
 }: {
   chart: ChartResponse["chart"];
   kind: ChartKind;
-  /** "Rasi chart (D-1)" / "Navamsa (D-9)" */
-  title: string;
-  /** "14 Aug 1992 · 6:45 AM" */
-  dateTime: string;
-  /** The place label, or "Near …" for typed coordinates (D-144) */
-  place: string;
-  /** The screen-reader sentence */
+  /** "Rasi" / "Navamsa" */
+  centre: string;
+  /** The screen-reader sentence (with the date, time and place) */
   label: string;
   t: Messages["chart"];
 }) {
   const boxes = southChartBoxes(chart, t, kind);
-  const centre = centreLines(title, dateTime, place);
   const clip = `chart-clip-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
     <svg viewBox={`0 0 ${CHART_SIZE} ${CHART_SIZE}`} role="img" aria-label={label} className="drawn-chart block h-auto w-full font-sans" data-style="south" data-kind={kind}>
@@ -75,19 +70,9 @@ export function SouthChart({
       />
       </g>
       <rect x={0.5} y={0.5} width={CHART_SIZE - 1} height={CHART_SIZE - 1} rx={10} className="chart-frame" />
-      {centre.map((l, i) => (
-        <text
-          key={i}
-          x={CHART_SIZE / 2}
-          y={l.y}
-          textAnchor="middle"
-          fontSize={l.size}
-          className={l.kind === "title" ? "chart-title fill-ink font-display" : "fill-muted"}
-          data-centre={l.kind}
-        >
-          {l.text}
-        </text>
-      ))}
+      <text x={CHART_SIZE / 2} y={CENTRE_NAME_Y} textAnchor="middle" fontSize={CENTRE_NAME_FONT} className="chart-title fill-ink font-display" data-centre="name">
+        {centre}
+      </text>
     </svg>
   );
 }

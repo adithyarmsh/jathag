@@ -33,7 +33,7 @@ import type { ClockId } from "@/lib/clock-rule";
 import { birthDate, daysInMonth, isUsableDate, usableYear } from "@/lib/birth-date";
 import type { RepeatedTime } from "@/lib/chart-request";
 import { chartHref, SAMPLE_HREF } from "@/lib/chart-page";
-import { birthFromForm, EMPTY_FORM, requestFromForm, typedCoordinates, type FormValues } from "@/lib/form-values";
+import { birthFromForm, EMPTY_FORM, requestFromForm, toggleAdvanced, typedCoordinates, type FormValues } from "@/lib/form-values";
 import type { ChartStyle } from "@/lib/chart-style";
 import { formatUtcOffset } from "@/lib/chart-format";
 import { dmsToDecimal, switchFormat, type CoordFormat, type DmsParts, type DmsValues } from "@/lib/coordinates";
@@ -204,8 +204,9 @@ export function BirthFormCard({
   /** The user's own pick; null = the remembered one (South the first time). */
   const [styleChoice, setStyleChoice] = useState<ChartStyle | null>(null);
   const chartStyle = styleChoice ?? storedStyle;
-  // Advanced settings
-  const [advancedOpen, setAdvancedOpen] = useState(false);
+  // Advanced settings: open from the start when the details were typed as coordinates (editing such a
+  // chart, D-148 item 1), so coordinate entry is visible where it is switched on.
+  const [advancedOpen, setAdvancedOpen] = useState(init.manualOn);
   const [manualOn, setManualOn] = useState(init.manualOn);
   const [coordFormat, setCoordFormat] = useState<CoordFormat>(init.coordFormat);
   const [dms, setDms] = useState<DmsValues>(init.dms);
@@ -347,6 +348,17 @@ export function BirthFormCard({
     setDms(next.dms);
     setCoordFormat(to);
     changed("form");
+  }
+
+  /**
+   * The "Advanced settings" link. Closing the panel also switches coordinate entry off (D-148 item 1):
+   * the place search is usable again at once and the chart uses the searched place. The typed boxes keep
+   * their values (only the checkbox changes), so ticking "Enter coordinates yourself" again brings them back.
+   */
+  function pressAdvanced() {
+    const next = toggleAdvanced({ open: advancedOpen, manualOn });
+    if (next.manualOn !== manualOn) setManual(next.manualOn);
+    setAdvancedOpen(next.open);
   }
 
   /** State D's link (and the checkbox): typed coordinates instead of the place search. */
@@ -695,7 +707,7 @@ export function BirthFormCard({
               type="button"
               aria-expanded={advancedOpen}
               aria-controls={advIds.panel}
-              onClick={() => setAdvancedOpen((o) => !o)}
+              onClick={pressAdvanced}
               className="advanced-toggle"
             >
               {a.toggle}

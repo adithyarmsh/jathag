@@ -8,22 +8,23 @@
 //
 // - Desktop (≥ 1024 px): a floating card, like the "i" pop-up (D-139): it opens when the mouse rests on
 //   the button and on click / Enter / Space; Esc, a click or focus outside, or the button again closes
-//   it (a hover-opened card also closes when the mouse has left for a moment). Opened on purpose, focus
+//   it (a hover-opened card also closes 100 ms after the mouse is off the button and the card, D-148). Opened on purpose, focus
 //   moves into the card and Esc gives it back to the button. It floats (position: fixed) under the
 //   button, or above it when there is no room below, never under the fixed header and details bar.
 // - Phones and tablets: a tap opens the index as a bottom panel (the contents panel's sheet, spec §3.11):
 //   role="dialog", focus trapped inside, Esc, a tap on the scrim or the close button closes it, focus
 //   back to the button.
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import type { Messages } from "@/lib/i18n";
 import { TABLE_BODIES } from "@/lib/chart-format";
-import { floatingPosition, HOVER_CLOSE_DELAY, INDEX_CARD_MAX_WIDTH, nextPopupState, type PopupEvent } from "@/lib/info-popup";
+import { floatingPosition, hoverCloser, INDEX_CARD_MAX_WIDTH, nextPopupState, type PopupEvent } from "@/lib/info-popup";
 import { trapFocusIndex } from "@/lib/shell";
 import { CloseIcon } from "@/components/icons";
 
 /** Where the desktop card takes over from the phone panel (as the contents panel, spec §1.5). */
 export const WIDE_QUERY = "(min-width: 64rem)";
+const wide = () => typeof window !== "undefined" && window.matchMedia(WIDE_QUERY).matches;
 const FOCUSABLE = "button:not([disabled]), a[href]";
 
 /** closed · desktop card opened by the mouse ("hover") or on purpose ("click") · phone bottom panel ("sheet") */
@@ -60,11 +61,11 @@ export function IndexContent({ t, titleId, title, action }: { t: Messages["chart
         {action}
       </div>
       <div className="chart-index-part">
-        <p className="chart-index-heading">{t.index.signs}</p>
+        <p className="chart-index-heading sub-heading">{t.index.signs}</p>
         {list(signs)}
       </div>
       <div className="chart-index-part chart-index-planets">
-        <p className="chart-index-heading">{t.index.planets}</p>
+        <p className="chart-index-heading sub-heading">{t.index.planets}</p>
         {list(planets)}
       </div>
     </>
@@ -87,7 +88,6 @@ export function ChartIndex({ t, initialMode = "closed" }: { t: Messages["chart"]
   const buttonRef = useRef<HTMLButtonElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
-  const leaveTimer = useRef<number | undefined>(undefined);
   const id = useId();
   const cardOpen = mode === "hover" || mode === "click";
 
@@ -95,6 +95,18 @@ export function ChartIndex({ t, initialMode = "closed" }: { t: Messages["chart"]
   const sendCard = useCallback((e: PopupEvent) => {
     setMode((m) => (m === "sheet" ? m : nextPopupState(m, e)));
   }, []);
+
+  // Hover is tracked on the button and the card themselves, not the full-width row around them, so the
+  // card closes 100 ms after the mouse is off both (D-148 item 4).
+  const [hover] = useState(() => hoverCloser(() => sendCard("pointer-leave-timeout")));
+  const onPointerEnter = (e: ReactPointerEvent) => {
+    if (e.pointerType !== "mouse" || !wide()) return;
+    hover.enter();
+    sendCard("pointer-enter");
+  };
+  const onPointerLeave = (e: ReactPointerEvent) => {
+    if (e.pointerType === "mouse") hover.leave();
+  };
 
   const close = useCallback((focusBack: boolean) => {
     setMode("closed");
@@ -192,31 +204,18 @@ export function ChartIndex({ t, initialMode = "closed" }: { t: Messages["chart"]
     };
   }, [mode, close]);
 
-  useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
-
-  const wide = () => typeof window !== "undefined" && window.matchMedia(WIDE_QUERY).matches;
+  useEffect(() => () => hover.cancel(), [hover]);
 
   return (
-    <div
-      ref={wrapRef}
-      className="index-wrap"
-      onPointerEnter={(e) => {
-        if (e.pointerType !== "mouse" || !wide()) return;
-        window.clearTimeout(leaveTimer.current);
-        sendCard("pointer-enter");
-      }}
-      onPointerLeave={(e) => {
-        if (e.pointerType !== "mouse") return;
-        window.clearTimeout(leaveTimer.current);
-        leaveTimer.current = window.setTimeout(() => sendCard("pointer-leave-timeout"), HOVER_CLOSE_DELAY);
-      }}
-    >
+    <div ref={wrapRef} className="index-wrap">
       <button
         ref={buttonRef}
         type="button"
         aria-expanded={mode !== "closed"}
         aria-controls={mode === "sheet" ? `${id}-sheet` : `${id}-card`}
         aria-haspopup="dialog"
+        onPointerEnter={onPointerEnter}
+        onPointerLeave={onPointerLeave}
         className="index-button"
         onClick={() => {
           if (wide()) sendCard("trigger");
@@ -234,6 +233,8 @@ export function ChartIndex({ t, initialMode = "closed" }: { t: Messages["chart"]
         tabIndex={-1}
         hidden={!cardOpen}
         style={cardOpen && place ? place : undefined}
+        onPointerEnter={onPointerEnter}
+        onPointerLeave={onPointerLeave}
         className="index-card"
       >
         <IndexContent t={t} titleId={`${id}-card-title`} />

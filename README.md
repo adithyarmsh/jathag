@@ -37,4 +37,8 @@ pnpm build
 
 ## Credits
 
-_To be added (Swiss Ephemeris, GeoNames, fonts and other open-source projects)._
+- Planet positions: Swiss Ephemeris by Astrodienst AG, used under the AGPL.
+- Place names: GeoNames (geonames.org), CC BY 4.0.
+- Time-zone boundaries © OpenStreetMap contributors (ODbL), via timezone-boundary-builder.
+
+_Fonts and the other open-source projects are still to be added (the site's Sources & credits page comes in step 0.9.5)._

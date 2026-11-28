@@ -20,14 +20,14 @@ const res = calculateChartResponse(
   { date: "1992-08-14", time: "06:45", place: { geonameId: 1264527, lat: 13.08784, lng: 80.27847, timeZone: "Asia/Kolkata", countryCode: "IN", admin1Code: "25", admin2Code: "603" } },
   { asOf: "2026-11-28T12:00:00Z" },
 );
-const BIRTH = { dateTime: "14 Aug 1992 · 6:45 AM", place: "Chennai, Tamil Nadu, India" };
+const BIRTH = { dateTime: "14 Aug 1992, 6:45 AM", place: "Chennai, Tamil Nadu, India" };
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
 const svgTexts = (html: string) => [...html.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]!);
 const render = (kind: "d1" | "d9", style: "south" | "north") => {
   const label = chartAriaLabel(res.chart, kind, style, BIRTH, en.chart);
-  const title = kind === "d1" ? en.chart.drawing.titleD1 : en.chart.drawing.titleD9;
+  const centre = kind === "d1" ? en.chart.drawing.centreD1 : en.chart.drawing.centreD9;
   return style === "south"
-    ? renderToStaticMarkup(createElement(SouthChart, { chart: res.chart, kind, title, dateTime: BIRTH.dateTime, place: BIRTH.place, label, t: en.chart }))
+    ? renderToStaticMarkup(createElement(SouthChart, { chart: res.chart, kind, centre, label, t: en.chart }))
     : renderToStaticMarkup(createElement(NorthChart, { chart: res.chart, kind, label, t: en.chart }));
 };
 
@@ -52,9 +52,15 @@ describe("the drawn charts (R01)", () => {
     expect(html).not.toMatch(/<a |onclick|tabindex/i);
   });
 
-  it("South centre: title, date and time, place", () => {
-    expect(svgTexts(render("d1", "south")).slice(-3)).toEqual(["Rasi chart (D-1)", "14 Aug 1992 · 6:45 AM", "Chennai, Tamil Nadu, India"]);
-    expect(svgTexts(render("d9", "south")).slice(-3)[0]).toBe("Navamsa (D-9)");
+  it("South centre: only the chart's name, in larger Fraunces (D-148 item 3; date, time and place are in the caption)", () => {
+    for (const [kind, name] of [["d1", "Rasi"], ["d9", "Navamsa"]] as const) {
+      const html = render(kind, "south");
+      expect(svgTexts(html).at(-1)).toBe(name);
+      expect([...html.matchAll(/data-centre="([^"]+)"/g)].map((m) => m[1])).toEqual(["name"]);
+      expect(html).toMatch(new RegExp(`font-size="30" class="chart-title fill-ink font-display" data-centre="name">${name}</text>`));
+      expect(text(html)).not.toContain("1992");
+      expect(text(html)).not.toContain("Chennai");
+    }
   });
 
   it("R01 D1 (as the SouthChart board): La Ju Ve in Leo, Su Me in Cancer, Sa (R) in Capricorn; D9 Lagna in Gemini (as JHora)", () => {
@@ -152,7 +158,7 @@ describe("the index (spec §7.3, D-130, D-143 item 8)", () => {
     expect(open).toMatch(/aria-expanded="true" aria-controls="[^"]+-card"/);
     expect(open).toMatch(/<div id="[^"]+-card" role="dialog" aria-labelledby="([^"]+-card-title)" tabindex="-1" class="index-card"><div class="index-title-row"><p id="\1" class="index-eyebrow">Index<\/p><\/div>/);
     expect(text(open)).toContain("Index Index Signs Ari Aries");
-    expect(open).toMatch(/<div class="chart-index-part chart-index-planets"><p class="chart-index-heading">Planets<\/p>/);
+    expect(open).toMatch(/<div class="chart-index-part chart-index-planets"><p class="chart-index-heading sub-heading">Planets<\/p>/);
     const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
     expect(css).toMatch(/\.chart-index-planets \{\n  margin-top: 20px;/);
     expect(css).toMatch(/\.index-card \{\n  position: fixed;\n  z-index: 25;/); // under the details bar (30) and header (40)

@@ -1496,8 +1496,21 @@ body {
   font-size: 14px;
   line-height: 20px;
 }
-.north-caption {
+/* The caption above the chart, both styles (D-148 item 3): the D1 and D9 texts share one grid cell, the
+   one not shown is invisible, so the caption is as tall as the taller one and nothing below moves. */
+.chart-caption {
+  display: grid;
   margin-bottom: 10px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.chart-caption > p {
+  grid-area: 1 / 1;
+  font-variant-numeric: lining-nums;
+}
+.chart-caption > .chart-caption-spare {
+  visibility: hidden;
 }
 @media (width >= 64rem) {
   .birth-chart {
@@ -1823,6 +1836,18 @@ body {
   color: var(--muted);
 }
 /* D-140 item 4: one line naming the third level under the Antardashas' label */
+/* Small sub-headings inside cards and panels (D-148 item 2): a short accent-gold line under the text, a
+   little space below it; decoration only (not a link look: no text underline, nothing to click). One
+   shared style for both themes. Never on section eyebrows or field labels (tested in sub-heading.test.ts). */
+.sub-heading::after {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 2px;
+  margin-top: 5px;
+  border-radius: 1px;
+  background: var(--accent);
+}
 .sub-list-label + .sub-list-note {
   margin: -2px 0 8px;
   font-size: 13px;
@@ -1831,6 +1856,10 @@ body {
 }
 .airy-list {
   line-height: 1.6;
+}
+/* "All sign changes": one line per sign (D-148 item 5); a long line wraps under itself */
+.sign-lines > li + li {
+  margin-top: 6px;
 }
 .airy-list > li + li {
   margin-top: 6px;

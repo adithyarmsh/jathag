@@ -54,6 +54,15 @@ export function typedCoordinates(v: Pick<FormValues, "coordFormat" | "dms" | "la
   return { lat: parseCoordinate(v.lat, "lat"), lng: parseCoordinate(v.lng, "lng") };
 }
 
+/**
+ * The "Advanced settings" link pressed (D-148 item 1): it opens or closes the panel, and closing it also
+ * switches coordinate entry off, so the place search is usable again and the chart uses the searched
+ * place. Only the checkbox changes: the typed boxes keep their values for when it is ticked again.
+ */
+export function toggleAdvanced(s: { open: boolean; manualOn: boolean }): { open: boolean; manualOn: boolean } {
+  return s.open ? { open: false, manualOn: false } : { open: true, manualOn: s.manualOn };
+}
+
 /** The usable date "YYYY-MM-DD", or null. */
 export function formDate(v: FormValues): string | null {
   const d = birthDate(v.day, v.month, v.year);

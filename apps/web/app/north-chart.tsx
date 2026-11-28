@@ -1,8 +1,8 @@
 // The North Indian chart (step 0.5.2, design spec §7.2, D-130, D-143), Rasi (D1) or Navamsa (D9),
 // drawn as one SVG (400 × 400 units, scaled to its width) from lib/north-chart.ts: the houses are fixed
 // (1st = the top diamond, soft gold, counting counter-clockwise), each shows its sign's short name and
-// the planets. The North chart has no free middle, so the title, date, time and place are a caption
-// ABOVE the drawing (north-chart caption in birth-chart-section.tsx). Theme colours only; role="img"
+// the planets. The title, date, time and place are the caption ABOVE the drawing, the same for both
+// styles (birth-chart-section.tsx, D-148 item 3). Theme colours only; role="img"
 // with a full sentence; no click on planets yet (0.5.3).
 
 import { useId } from "react";

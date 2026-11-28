@@ -167,14 +167,14 @@ describe("drawn charts, the index and the DMS boxes stay within a 360 px screen 
     { date: "1992-08-14", time: "06:45", manual: { lat: 13.0878, lng: 80.2785, utcOffsetSeconds: 19800 } },
     { asOf: "2026-11-28T12:00:00Z" },
   );
-  const birth = { dateTime: "14 Aug 1992 · 6:45 AM", place: "Near Chennai, Tamil Nadu, India" };
+  const birth = { dateTime: "14 Aug 1992, 6:45 AM", place: "Near Chennai, Tamil Nadu, India" };
   const noop = () => {};
   const IDS = { panel: "a", manual: "b", lat: "c", lng: "d", offset: "e", latError: "f", lngError: "g", clockLegend: "h", clockPrefix: "i", seconds: "j" };
   const screens: [string, string][] = [
     ["birth chart section (South D1, controls, index)", renderToStaticMarkup(createElement(BirthChartSection, { result: res, birth, heading: "Your chart", place: "Chennai", t: en }))],
     ...(["d1", "d9"] as const).flatMap((kind): [string, string][] => [
       [`North ${kind}`, renderToStaticMarkup(createElement(NorthChart, { chart: res.chart, kind, label: "x", t: en.chart }))],
-      [`South ${kind}`, renderToStaticMarkup(createElement(SouthChart, { chart: res.chart, kind, title: "t", dateTime: birth.dateTime, place: birth.place, label: "x", t: en.chart }))],
+      [`South ${kind}`, renderToStaticMarkup(createElement(SouthChart, { chart: res.chart, kind, centre: "t", label: "x", t: en.chart }))],
     ]),
     [
       "Advanced settings with DMS boxes and an error",
@@ -218,5 +218,31 @@ describe("the switches and the open index stay within a 360 / 390 px screen (0.5
     expect(css).toMatch(/\.index-card \{[^}]*max-height: calc\(100vh - 24px\);/);
     // The card's width: at most 400 px and never wider than the screen minus 12 px each side.
     expect(readFileSync(join(WEB, "app/chart-index.tsx"), "utf8")).toContain("Math.min(INDEX_CARD_MAX_WIDTH, vw - 24)");
+  });
+});
+
+// Step 0.5.2.2 (D-148 items 3 and 5): the caption above the chart and the open "All sign changes" list
+// with its Saturn · Jupiter · Rahu/Ketu switch. Measured in the browser at 360 and 390 px too (PR report).
+describe("the sign-change opener (open) and the chart caption stay within a 360 / 390 px screen (0.5.2.2)", () => {
+  const PHONE_CONTENT = 360 - 2 * 16;
+  const css = readFileSync(join(import.meta.dirname, "../app/globals.css"), "utf8");
+  const res = calculateChartResponse(
+    { date: "1992-08-14", time: "06:45", manual: { lat: 13.0878, lng: 80.2785, utcOffsetSeconds: 19800 } },
+    { asOf: "2026-11-24T12:00:00Z" },
+  );
+  const ctx = listContext(res, en);
+  const screens: [string, string][] = (["Sa", "Ju", "nodes"] as const).map((c) => [
+    `All sign changes open on ${c}`,
+    renderToStaticMarkup(createElement(TransitList, { ctx, initialAllOpen: true, initialChoice: c })),
+  ]);
+  it.each(screens)("%s: no fixed or minimum width wider than a phone; no new scroll box", (_name, html) => {
+    const widths = [...html.matchAll(/(?<![\w-])(?:min-)?w-\[(\d+(?:\.\d+)?)(px|rem)\]/g)].map((m) => Number(m[1]) * (m[2] === "rem" ? 16 : 1));
+    for (const w of widths) expect(w).toBeLessThanOrEqual(PHONE_CONTENT);
+    expect(html.match(/overflow-x-auto/g)).toHaveLength(1); // only today's table
+  });
+  it("the switch takes the card's width (never more); long lines and the caption wrap", () => {
+    expect(screens[0]![1]).toContain('class="toggle chart-switch mt-3"');
+    expect(css).toMatch(/\.chart-switch \{\n  width: 100%;\n\}/);
+    expect(css).not.toMatch(/\.(sign-lines|chart-caption)[^{]*\{[^}]*(white-space: nowrap|min-width)/);
   });
 });

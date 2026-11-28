@@ -7,6 +7,11 @@
 // button (D-146 items 1–2, on phones and desktop); then the "what this is" notice for the chart shown and
 // the three fact tiles (always the D1 birth facts, D-143 item 6).
 // Desktop: the drawing with its switches on the left (440 px), the rest in the right column.
+// Same space for every chart (D-148 item 3): one caption line ABOVE the drawing in both styles and both
+// chart types ("Rasi chart (D-1) · 14 Aug 1992, 6:45 AM · Chennai, …"); both captions (D1 and D9) sit in
+// the same grid cell with the other one invisible, so the caption takes the height of the taller one and
+// switching never moves the switches, the Index button or anything below. Both drawings are 400 × 400
+// squares at the full width of the column.
 // - The page always opens on D1; the D1 / D9 choice is not remembered (D-143 item 2).
 // - South / North is the ONE remembered style ("chartStyle"), the same as the form's Chart style
 //   cards (components/chart-style-store.ts, D-143 item 1).
@@ -14,7 +19,7 @@
 import { useState } from "react";
 import type { ChartResponse } from "@jathag/api";
 import { fill } from "@/lib/chart-format";
-import { chartAriaLabel, chartTitle, type ChartKind } from "@/lib/drawn-chart";
+import { chartAriaLabel, chartCaption, chartCentreName, type ChartKind, type ChartStyleName } from "@/lib/drawn-chart";
 import type { Messages } from "@/lib/i18n";
 import { richText } from "@/lib/i18n";
 import { moonFacts } from "@/lib/south-chart";
@@ -28,10 +33,48 @@ import { NorthChart } from "./north-chart";
 import { SouthChart } from "./south-chart";
 
 export interface ChartBirth {
-  /** "14 Aug 1992 · 6:45 AM" */
+  /** "14 Aug 1992, 6:45 AM" */
   dateTime: string;
   /** The place label, or "Near …" for typed coordinates (D-144) */
   place: string;
+}
+
+/**
+ * The caption and the drawing for one style and chart type. Every combination has the same boxes: the
+ * caption grid (both captions, one invisible) and a 400 × 400 square at the full column width, so the
+ * block is the same height in all four (tested in chart-controls.test.ts).
+ */
+export function ChartDrawing({
+  chart,
+  kind,
+  style,
+  birth,
+  t,
+}: {
+  chart: ChartResponse["chart"];
+  kind: ChartKind;
+  style: ChartStyleName;
+  birth: ChartBirth;
+  t: Messages;
+}) {
+  const label = chartAriaLabel(chart, kind, style, birth, t.chart);
+  return (
+    <>
+      {/* The caption (the drawing's aria-label says the same, so it is hidden from screen readers). */}
+      <div className="chart-caption" aria-hidden="true">
+        {(["d1", "d9"] as const).map((k) => (
+          <p key={k} className={k === kind ? undefined : "chart-caption-spare"}>
+            {chartCaption(k, birth, t.chart)}
+          </p>
+        ))}
+      </div>
+      {style === "north" ? (
+        <NorthChart chart={chart} kind={kind} label={label} t={t.chart} />
+      ) : (
+        <SouthChart chart={chart} kind={kind} centre={chartCentreName(kind, t.chart)} label={label} t={t.chart} />
+      )}
+    </>
+  );
 }
 
 export function BirthChartSection({
@@ -42,7 +85,7 @@ export function BirthChartSection({
   t,
 }: {
   result: ChartResponse;
-  /** For the centre (South) or the caption (North): date, time and the place shown. */
+  /** For the caption above the chart (and its screen-reader sentence): date, time and the place shown. */
   birth: ChartBirth;
   heading: string;
   /** "Chennai" for the one-liner */
@@ -60,26 +103,11 @@ export function BirthChartSection({
     { key: "moon", label: c.facts.moon, value: moon.sign, info: c.info.moon, align: "start" as const },
     { key: "star", label: c.facts.star, value: moon.nakshatra, pada: moon.pada, info: c.info.star, align: "end" as const },
   ];
-  const title = chartTitle(kind, t.chart);
-  const label = chartAriaLabel(chart, kind, style, birth, t.chart);
 
   return (
     <ChartSection id="chart" level={1} eyebrow={c.eyebrow} heading={heading} intro={fill(c.oneLiner, { place })} className="birth-chart">
       <div className="birth-chart-drawing">
-        {style === "north" ? (
-          <>
-            {/* No free middle in the North chart: its title, date, time and place go above it. */}
-            <div className="north-caption" aria-hidden="true">
-              <p className="chart-title font-display text-[17px] leading-6 text-ink">{title}</p>
-              <p className="text-[13px] leading-5 text-muted">
-                {birth.dateTime} · {birth.place}
-              </p>
-            </div>
-            <NorthChart chart={chart} kind={kind} label={label} t={t.chart} />
-          </>
-        ) : (
-          <SouthChart chart={chart} kind={kind} title={title} dateTime={birth.dateTime} place={birth.place} label={label} t={t.chart} />
-        )}
+        <ChartDrawing chart={chart} kind={kind} style={style} birth={birth} t={t} />
         <div className="birth-chart-controls">
           <Toggle
             label={c.types.label}

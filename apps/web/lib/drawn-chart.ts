@@ -242,6 +242,20 @@ export function chartTitle(kind: ChartKind, t: Messages["chart"]): string {
   return kind === "d1" ? t.drawing.titleD1 : t.drawing.titleD9;
 }
 
+/** The South chart's centre (D-148 item 3): only "Rasi" or "Navamsa". */
+export function chartCentreName(kind: ChartKind, t: Messages["chart"]): string {
+  return kind === "d1" ? t.drawing.centreD1 : t.drawing.centreD9;
+}
+
+/**
+ * The one caption line above the chart, the same in both styles (D-148 item 3):
+ * "Rasi chart (D-1) · 14 Aug 1992, 6:45 AM · Chennai, Tamil Nadu, India" (the place, "Near …" or the
+ * coordinates, as shown elsewhere).
+ */
+export function chartCaption(kind: ChartKind, birth: { dateTime: string; place: string }, t: Messages["chart"]): string {
+  return fill(t.drawing.caption, { chart: chartTitle(kind, t), dateTime: birth.dateTime, place: birth.place });
+}
+
 /**
  * The screen-reader sentence (role="img", spec §7.1): which chart, the birth, the Lagna's sign, then
  * every occupied sign with its house and bodies, e.g. "… Lagna in Leo, the 1st house, with Jupiter and
@@ -274,38 +288,4 @@ export function chartAriaLabel(
   }
   parts.push(d.aria.outro);
   return parts.join(" ");
-}
-
-/**
- * The place for the centre, on at most two lines that fit `maxWidth` at `fontSize`. Long labels are
- * shortened by leaving out middle parts (keeping the town and the country), e.g.
- * "Kandivli, Mumbai Suburban, Maharashtra, India" → "Kandivli, Maharashtra, India"; a single part that
- * is still too long is cut with "…".
- */
-export function placeLines(label: string, fontSize: number, maxWidth: number): string[] {
-  const fits = (s: string) => textWidthEm(s) * fontSize <= maxWidth;
-  const parts = label.split(",").map((p) => p.trim()).filter(Boolean);
-  const cut = (s: string) => {
-    let out = s;
-    while (out.length > 1 && !fits(`${out}…`)) out = out.slice(0, -1).trimEnd();
-    return fits(s) ? s : `${out}…`;
-  };
-  while (parts.length > 0) {
-    const lines = toLines(parts, fits);
-    if (lines.length <= 2) return lines.map(cut);
-    if (parts.length <= 2) return [cut(parts[0]!), cut(parts.slice(1).join(", "))];
-    parts.splice(1, 1); // drop the part after the town (usually the district), keep the country
-  }
-  return [];
-}
-
-function toLines(parts: string[], fits: (s: string) => boolean): string[] {
-  const lines: string[] = [];
-  for (let i = 0; i < parts.length; i++) {
-    const last = lines.length - 1;
-    const piece = parts[i]! + (i < parts.length - 1 ? "," : "");
-    if (last >= 0 && fits(`${lines[last]} ${piece}`)) lines[last] = `${lines[last]} ${piece}`;
-    else lines.push(piece);
-  }
-  return lines;
 }
