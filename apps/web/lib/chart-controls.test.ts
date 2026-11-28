@@ -12,6 +12,7 @@ import { ChartIndex, indexEntries } from "../app/chart-index";
 import { NorthChart } from "../app/north-chart";
 import { SouthChart } from "../app/south-chart";
 import { chartAriaLabel } from "./drawn-chart";
+import { floatingPosition, INDEX_CARD_MAX_WIDTH } from "./info-popup";
 import { parseProfiles, PROFILES_KEY, serializeProfiles, type Profile } from "./profiles";
 
 const WEB = join(import.meta.dirname, "..");
@@ -74,18 +75,28 @@ describe("the drawn charts (R01)", () => {
 describe("the birth chart section: controls under the chart, notice, tiles, index", () => {
   const html = renderToStaticMarkup(createElement(BirthChartSection, { result: res, birth: BIRTH, heading: "Meera's chart", place: "Chennai", t: en }));
 
-  it("opens on Rasi (D1), South style: chips are aria-pressed buttons, the toggle a radiogroup", () => {
-    expect(html).toMatch(/role="group" aria-label="Chart type"/);
-    expect(html).toMatch(/<button type="button" aria-pressed="true" class="chip">Rasi \(D1\)<\/button>/);
-    expect(html).toMatch(/<button type="button" aria-pressed="false" class="chip">Navamsa \(D9\)<\/button>/);
-    expect(html).toMatch(/role="radiogroup" aria-label="Chart style"/);
+  it("opens on Rasi (D1), South style: two identical joined switches (radiogroups), stacked under the chart (D-146 item 1)", () => {
+    const groups = [...html.matchAll(/<div role="radiogroup" aria-label="([^"]+)" class="([^"]+)">/g)].map((m) => [m[1], m[2]]);
+    expect(groups).toEqual([
+      ["Chart type", "toggle chart-switch"],
+      ["Chart style", "toggle chart-switch"],
+    ]);
+    expect(html).toMatch(/role="radio" aria-checked="true" tabindex="0" class="toggle-option">Rasi \(D1\)</);
+    expect(html).toMatch(/role="radio" aria-checked="false" tabindex="-1" class="toggle-option">Navamsa \(D9\)</);
     expect(html).toMatch(/role="radio" aria-checked="true" tabindex="0" class="toggle-option">South</);
     expect(html).toMatch(/role="radio" aria-checked="false" tabindex="-1" class="toggle-option">North</);
+    expect(html).not.toContain('class="chip"'); // the 0.5.2 chips are gone
     expect(html).toContain('data-style="south" data-kind="d1"');
-    // In order: drawing, controls, then the notice, tiles and index
+    // In order: drawing, then (inside the drawing column, directly under the chart) the D1 | D9 switch,
+    // the South | North switch and the Index button; then the notice and tiles.
     const at = (s: string) => html.indexOf(s);
-    expect(at("birth-chart-drawing")).toBeLessThan(at("birth-chart-controls"));
-    expect(at("birth-chart-controls")).toBeLessThan(at("birth-chart-facts"));
+    expect(at("birth-chart-drawing")).toBeLessThan(at("<svg"));
+    expect(at("<svg")).toBeLessThan(at("birth-chart-controls"));
+    expect(at('aria-label="Chart type"')).toBeLessThan(at('aria-label="Chart style"'));
+    expect(at('aria-label="Chart style"')).toBeLessThan(at("index-button"));
+    expect(at("index-button")).toBeLessThan(at("birth-chart-facts"));
+    const drawing = html.slice(at("birth-chart-drawing"), at("birth-chart-facts"));
+    expect(drawing).toContain("birth-chart-controls");
     expect(text(html)).toContain("Rasi, the main chart. Where each planet stood at birth.");
     expect(text(html)).not.toContain("North Indian drawing arrives"); // the old note is gone
   });
@@ -124,16 +135,36 @@ describe("the index (spec §7.3, D-130, D-143 item 8)", () => {
     expect(code.match(/<ChartIndex /g)).toHaveLength(1);
   });
 
-  it("phones: an opener (closed); desktop: always open (the opener hidden by CSS)", () => {
-    expect(html).toMatch(/<button type="button" class="chart-index-opener opener-button" aria-expanded="false" aria-controls="[^"]+-body">/);
-    expect(text(html)).toContain("What the letters mean");
+  it("closed by default behind a small \"Index\" button (D-146 item 2): no opener row, no always-open index", () => {
+    expect(html).toMatch(/^<div class="index-wrap"><button type="button" aria-expanded="false" aria-controls="[^"]+-card" aria-haspopup="dialog" class="index-button"><svg aria-hidden="true"[^>]*>.*<\/svg>Index<\/button>/);
+    expect(html).toMatch(/<div id="[^"]+-card" role="dialog" aria-labelledby="[^"]+-card-title" tabindex="-1" hidden="" class="index-card">/);
+    expect(html).not.toContain("What the letters mean");
+    expect(html).not.toContain("contents-scrim"); // no phone panel until tapped
     const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
-    expect(css).toMatch(/\.chart-index-body \{\n  display: none;/);
-    expect(css).toMatch(/\.chart-index\[data-open\] \.chart-index-body \{\n  display: block;/);
-    const desktop = css.slice(css.indexOf(".chart-index > .chart-index-opener { display: none; }") - 40);
-    expect(desktop).toMatch(/^[\s\S]*@media \(width >= 64rem\) \{\n  \.chart-index > \.chart-index-opener \{ display: none; \}[^\n]*\n  \.chart-index-body,\n  \.chart-index\[data-open\] \.chart-index-body \{\n    display: block;/);
+    expect(css).not.toMatch(/chart-index-opener|chart-index-body/);
+    expect(css).toMatch(/\.index-card\[hidden\] \{\n  display: none;/);
+    expect(css).toMatch(/\.index-button \{[^}]*min-height: 44px;/);
     expect(css).toMatch(/\.chart-index-grid \{[^}]*repeat\(3, minmax\(0, 1fr\)\)/);
-    expect(css).toMatch(/\.chart-index-grid \{ grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); \}/);
+  });
+
+  it("desktop card (opened): a floating dialog with the index, Signs then Planets with clear space between", () => {
+    const open = renderToStaticMarkup(createElement(ChartIndex, { t: en.chart, initialMode: "click" }));
+    expect(open).toMatch(/aria-expanded="true" aria-controls="[^"]+-card"/);
+    expect(open).toMatch(/<div id="[^"]+-card" role="dialog" aria-labelledby="([^"]+-card-title)" tabindex="-1" class="index-card"><div class="index-title-row"><p id="\1" class="index-eyebrow">Index<\/p><\/div>/);
+    expect(text(open)).toContain("Index Index Signs Ari Aries");
+    expect(open).toMatch(/<div class="chart-index-part chart-index-planets"><p class="chart-index-heading">Planets<\/p>/);
+    const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
+    expect(css).toMatch(/\.chart-index-planets \{\n  margin-top: 20px;/);
+    expect(css).toMatch(/\.index-card \{\n  position: fixed;\n  z-index: 25;/); // under the details bar (30) and header (40)
+  });
+
+  it("phone panel (opened): a modal bottom panel with a heading and a close button, the same content", () => {
+    const sheet = renderToStaticMarkup(createElement(ChartIndex, { t: en.chart, initialMode: "sheet" }));
+    expect(sheet).toMatch(/aria-expanded="true" aria-controls="[^"]+-sheet"/);
+    expect(sheet).toMatch(/<div class="contents-scrim"><div id="[^"]+-sheet" role="dialog" aria-modal="true" aria-labelledby="([^"]+-sheet-title)" class="contents-sheet index-sheet"><div class="index-title-row"><h2 id="\1" class="index-eyebrow">Index<\/h2><button type="button" aria-label="Close the index" class="icon-button">/);
+    const panel = sheet.slice(sheet.indexOf("contents-scrim"));
+    expect(text(panel)).toContain("Signs Ari Aries");
+    expect(text(panel)).toContain("Planets La Lagna, rising sign");
   });
 
   it("reduced motion: chips and the toggle's sliding fill stop moving", () => {
@@ -252,5 +283,23 @@ describe('"Near <place>" in the browser (D-144)', () => {
     const page = readFileSync(join(WEB, "app/chart-page.tsx"), "utf8");
     expect(page.match(/shownPlace\(/g)).toHaveLength(1); // the chart centre / caption
     expect(readFileSync(join(WEB, "lib/chart-page.ts"), "utf8")).toMatch(/place: shownPlace\(birth, t\) \}\);\n\}/); // the details line
+  });
+});
+
+describe("where the index card floats (lib/info-popup.ts floatingPosition)", () => {
+  const VIEW = { width: 1280, height: 800 };
+  const button = (top: number) => ({ top, bottom: top + 44, left: 400, right: 480 });
+  it("under the button, its right edge at the button's right, 400 px wide", () => {
+    expect(floatingPosition(button(300), VIEW, 260, { maxWidth: INDEX_CARD_MAX_WIDTH, align: "end", minTop: 180 })).toEqual({ top: 350, left: 80, width: 400 });
+  });
+  it("above the button when it would run off the bottom and there is more room above", () => {
+    expect(floatingPosition(button(600), VIEW, 260, { maxWidth: INDEX_CARD_MAX_WIDTH, align: "end", minTop: 180 })).toEqual({ top: 334, left: 80, width: 400 });
+  });
+  it("never under the fixed header and details bar (minTop)", () => {
+    expect(floatingPosition(button(560), VIEW, 400, { maxWidth: INDEX_CARD_MAX_WIDTH, align: "end", minTop: 200 }).top).toBe(200);
+  });
+  it("inside the screen on a narrow window", () => {
+    const p = floatingPosition({ top: 300, bottom: 344, left: 200, right: 280 }, { width: 360, height: 700 }, 300, { maxWidth: INDEX_CARD_MAX_WIDTH, align: "end" });
+    expect(p).toEqual({ top: 350, left: 12, width: 336 });
   });
 });

@@ -179,7 +179,6 @@ export function BirthFormCard({
     manual: `${id}-manual`,
     lat: `${id}-lat`,
     lng: `${id}-lng`,
-    offset: `${id}-offset`,
     latError: `${id}-lat-error`,
     lngError: `${id}-lng-error`,
     clockLegend: `${id}-clock`,
@@ -212,7 +211,6 @@ export function BirthFormCard({
   const [dms, setDms] = useState<DmsValues>(init.dms);
   const [lat, setLat] = useState(init.lat);
   const [lng, setLng] = useState(init.lng);
-  const [utcOffset, setUtcOffset] = useState(init.utcOffset);
   /** The "Which clock?" pick; null = the default. Reset when the date or the place changes. */
   const [clockChoice, setClockChoice] = useState<ClockId | null>(init.clockChoice);
   const [secondsOn, setSecondsOn] = useState(init.secondsOn);
@@ -374,7 +372,7 @@ export function BirthFormCard({
     setUnreachable(false);
     setSubmitting(true);
     lastRepeated.current = repeatedTime;
-    const values: FormValues = { name, day, month, year, hour, minute, second, period, secondsOn, place, manualOn, coordFormat, dms, lat, lng, utcOffset, clockChoice };
+    const values: FormValues = { name, day, month, year, hour, minute, second, period, secondsOn, place, manualOn, coordFormat, dms, lat, lng, clockChoice };
     const body = requestFromForm(values, clockView, repeatedTime)!;
     // Typed coordinates: the nearest place is looked up alongside (D-144), never waited for here.
     const coords = manualOn && latValue !== null && lngValue !== null ? { lat: latValue, lng: lngValue } : null;
@@ -712,17 +710,12 @@ export function BirthFormCard({
               onManual={setManual}
               lat={lat}
               lng={lng}
-              offset={utcOffset}
               onLat={(v) => {
                 setLat(v);
                 changed("form");
               }}
               onLng={(v) => {
                 setLng(v);
-                changed("form");
-              }}
-              onOffset={(v) => {
-                setUtcOffset(v);
                 changed("form");
               }}
               latError={latMessage}

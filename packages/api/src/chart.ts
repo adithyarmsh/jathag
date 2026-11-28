@@ -29,8 +29,9 @@ import {
   type Transits,
   type VimshottariTimeline,
 } from '@jathag/engine';
-import { CLOCK_IDS, ClockChoiceError, resolveClock, type ClockId, type ClockQuestion, clockQuestion } from './clock.ts';
+import { CLOCK_IDS, ClockChoiceError, resolveClock, type ClockId, type ClockPlace, type ClockQuestion, clockQuestion } from './clock.ts';
 import { ApiError, type ApiErrorCode } from './errors.ts';
+import { timeZoneAt } from './time-zone.ts';
 
 /** Bumped when the request or response shape changes in a way the form must know about. */
 export const API_VERSION = 1;
@@ -51,12 +52,19 @@ export interface PlaceInput {
   admin2Code: string;
 }
 
-/** Manual entry (FR-IN-07). */
+/**
+ * Manual entry (FR-IN-07). Since step 0.5.2.1 (D-146 item 3) the form sends only lat / lng and the server
+ * works out the time zone from them; an explicit utcOffsetSeconds is still accepted (saved profiles from
+ * before 0.5.2.1 keep sending theirs until they are edited) and then wins.
+ */
 export interface ManualInput {
   lat: number;
   lng: number;
-  utcOffsetSeconds: number;
+  utcOffsetSeconds?: number;
 }
+
+/** The time zone the coordinates of a birth in India fall in (the "Which clock?" rule's country, D-082). */
+export const INDIA_TIME_ZONE = 'Asia/Kolkata';
 
 export interface ChartRequest {
   /** "YYYY-MM-DD" (local date at the birth place). */
@@ -76,13 +84,20 @@ export interface ChartResponse {
   apiVersion: number;
   engineVersion: string;
   settings: Settings;
-  /** The place used: a searched place's fields, or the manual coordinates and offset. */
+  /**
+   * The place used: a searched place's fields, or the manual coordinates with the offset that was sent,
+   * or (no offset sent, step 0.5.2.1) the IANA time zone worked out from the coordinates.
+   */
   place:
     | ({ kind: 'search' } & PlaceInput)
-    | ({ kind: 'manual' } & ManualInput);
+    | ({ kind: 'manual'; timeZone?: string } & ManualInput);
   /** The clock used to turn the local time into UTC. */
   clock: {
-    /** timeZone = the place's IANA zone; clockRule = "Which clock?" option; manual = typed offset. */
+    /**
+     * timeZone = the place's IANA zone (a searched place's, or the one found for typed coordinates);
+     * clockRule = "Which clock?" option (for typed coordinates in India: always the default);
+     * manual = typed offset.
+     */
     source: 'timeZone' | 'clockRule' | 'manual';
     /** The clock option used (clockRule only). */
     id: ClockId | null;
@@ -195,6 +210,8 @@ export function checkPlace(v: unknown): PlaceInput {
 export function checkManual(v: unknown): ManualInput {
   if (!isObject(v)) return fail('INVALID_PLACE');
   const { lat, lng } = checkLatLng(v, 'INVALID_PLACE');
+  // No offset (step 0.5.2.1): the server works it out from the coordinates.
+  if (v.utcOffsetSeconds === undefined || v.utcOffsetSeconds === null) return { lat, lng };
   const off = num(v.utcOffsetSeconds, 'INVALID_UTC_OFFSET');
   if (!Number.isInteger(off) || Math.abs(off) > 18 * 3600) fail('INVALID_UTC_OFFSET');
   return { lat, lng, utcOffsetSeconds: off };
@@ -315,6 +332,32 @@ export interface PlaceClock {
   question: ClockQuestion;
 }
 
+/** The "Which clock?" rule for a place in a time zone: its default or chosen clock, else the zone itself. */
+function clockForZone(rulePlace: ClockPlace, timeZone: string, date: string, choice: ClockId | undefined): Pick<PlaceClock, 'zone' | 'clock' | 'question'> {
+  let resolved;
+  try {
+    resolved = resolveClock(rulePlace, date, choice);
+  } catch (e) {
+    if (e instanceof ClockChoiceError) throw new ApiError('INVALID_CLOCK_CHOICE');
+    throw e;
+  }
+  if (resolved.source === 'clockRule') {
+    return {
+      zone: { utcOffsetSeconds: resolved.utcOffsetSeconds },
+      clock: {
+        source: 'clockRule', id: resolved.id, chosen: resolved.chosen,
+        utcOffsetSeconds: resolved.utcOffsetSeconds, timeZone: null, tzdataVersion: null,
+      },
+      question: resolved.question,
+    };
+  }
+  return {
+    zone: { iana: timeZone },
+    clock: { source: 'timeZone', id: null, chosen: false, utcOffsetSeconds: 0, timeZone, tzdataVersion: null },
+    question: resolved.question,
+  };
+}
+
 /** Applies the "Which clock?" rule (D-082/D-086/D-090) for a place (or manual entry) on a local date. */
 export function resolvePlaceClock(req: Pick<ChartRequest, 'date' | 'place' | 'manual' | 'clock'>): PlaceClock {
   let zone: BirthZone;
@@ -324,31 +367,27 @@ export function resolvePlaceClock(req: Pick<ChartRequest, 'date' | 'place' | 'ma
 
   if (req.place) {
     place = { kind: 'search', ...req.place };
-    let resolved;
-    try {
-      resolved = resolveClock(req.place, req.date, req.clock);
-    } catch (e) {
-      if (e instanceof ClockChoiceError) throw new ApiError('INVALID_CLOCK_CHOICE');
-      throw e;
-    }
-    question = resolved.question;
-    if (resolved.source === 'clockRule') {
-      zone = { utcOffsetSeconds: resolved.utcOffsetSeconds };
-      clock = {
-        source: 'clockRule', id: resolved.id, chosen: resolved.chosen,
-        utcOffsetSeconds: resolved.utcOffsetSeconds, timeZone: null, tzdataVersion: null,
-      };
-    } else {
-      zone = { iana: req.place.timeZone };
-      clock = { source: 'timeZone', id: null, chosen: false, utcOffsetSeconds: 0, timeZone: req.place.timeZone, tzdataVersion: null };
-    }
+    ({ zone, clock, question } = clockForZone(req.place, req.place.timeZone, req.date, req.clock));
   } else {
     const manual = req.manual!;
     if (req.clock !== undefined) throw new ApiError('INVALID_CLOCK_CHOICE');
-    place = { kind: 'manual', ...manual };
+    // Typed coordinates never get the "Which clock?" question (no place to ask about, D-146 item 3).
     question = clockQuestion(null, req.date);
-    zone = { utcOffsetSeconds: manual.utcOffsetSeconds };
-    clock = { source: 'manual', id: null, chosen: false, utcOffsetSeconds: manual.utcOffsetSeconds, timeZone: null, tzdataVersion: null };
+    if (manual.utcOffsetSeconds !== undefined) {
+      place = { kind: 'manual', ...manual };
+      zone = { utcOffsetSeconds: manual.utcOffsetSeconds };
+      clock = { source: 'manual', id: null, chosen: false, utcOffsetSeconds: manual.utcOffsetSeconds, timeZone: null, tzdataVersion: null };
+    } else {
+      // Step 0.5.2.1: the zone from the coordinates, then the same path as a searched place. In India the
+      // "Which clock?" rule gives its default (IST before 1906, War Time 1942-09-01 – 1945-10-14), so a
+      // typed-coordinates chart and a searched-place chart of the same birth agree (D-082/D-086). The
+      // Mumbai and West Bengal windows need a district, which typed coordinates do not have; their
+      // default is IST, which is also what the time zone gives there outside the all-India windows.
+      const timeZone = timeZoneAt(manual.lat, manual.lng);
+      place = { kind: 'manual', lat: manual.lat, lng: manual.lng, timeZone };
+      const ruleBirth: ClockPlace = { geonameId: 0, countryCode: timeZone === INDIA_TIME_ZONE ? 'IN' : '', admin1Code: '', admin2Code: '', lng: manual.lng };
+      ({ zone, clock } = clockForZone(ruleBirth, timeZone, req.date, undefined));
+    }
   }
   return { place, zone, clock, question };
 }

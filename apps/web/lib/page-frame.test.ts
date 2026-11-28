@@ -84,8 +84,8 @@ describe("background stars in the desktop gap (D-140 item 2b)", () => {
     expect(rules(".gap-stars").join(" ")).toMatch(/display: none/);
     expect(css).toMatch(/@media \(width >= 64rem\) \{\n  \.gap-stars \{ display: block; \}/);
     const desktop = rules(".gap-stars").find((b) => b.includes("overflow"))!;
-    expect(desktop).toMatch(/position: absolute;[^]*height: 24px;[^]*overflow: hidden;[^]*pointer-events: none;/);
-    expect(rules(".details-sticky").join(" ")).toMatch(/padding-top: 24px;[^]*background-color: var\(--bg\);/);
+    expect(desktop).toMatch(/position: absolute;[^]*height: 25px;[^]*overflow: hidden;[^]*pointer-events: none;/);
+    expect(rules(".details-sticky").join(" ")).toMatch(/padding-top: 25px;[^]*background-color: var\(--bg\);/);
     expect(source("app/chart-page.tsx")).toMatch(/className="details-sticky">\s*<GapStars \/>/);
   });
 

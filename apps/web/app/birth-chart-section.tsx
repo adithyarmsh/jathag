@@ -1,11 +1,12 @@
 "use client";
 
 // "Birth chart", the first section of the chart page (step 0.5.1, design spec §6.3; drawn charts 0.5.2,
-// §7, D-143): eyebrow "BIRTH CHART", the h1, the one-liner, the drawn chart (South or North Indian, Rasi
-// D1 or Navamsa D9), directly under it the chart-type chips (Rasi (D1) · Navamsa (D9), aria-pressed)
-// and the South / North toggle, the "what this is" notice for the chart shown, the three fact tiles
-// (always the D1 birth facts, D-143 item 6) and the index (open on desktop, an opener on phones).
-// Desktop: the drawing on the left (440 px), everything else in the right column (as drawn).
+// §7, D-143; polish 0.5.2.1, D-146): eyebrow "BIRTH CHART", the h1, the one-liner, the drawn chart (South
+// or North Indian, Rasi D1 or Navamsa D9), directly under it two identical joined switches, each the full
+// width of the chart and stacked (Rasi (D1) | Navamsa (D9), then South | North), and the small "Index"
+// button (D-146 items 1–2, on phones and desktop); then the "what this is" notice for the chart shown and
+// the three fact tiles (always the D1 birth facts, D-143 item 6).
+// Desktop: the drawing with its switches on the left (440 px), the rest in the right column.
 // - The page always opens on D1; the D1 / D9 choice is not remembered (D-143 item 2).
 // - South / North is the ONE remembered style ("chartStyle"), the same as the form's Chart style
 //   cards (components/chart-style-store.ts, D-143 item 1).
@@ -18,7 +19,6 @@ import type { Messages } from "@/lib/i18n";
 import { richText } from "@/lib/i18n";
 import { moonFacts } from "@/lib/south-chart";
 import { setChartStyle, useChartStyle } from "@/components/chart-style-store";
-import { Chip } from "@/components/chip";
 import { InfoPopup } from "@/components/info-popup";
 import { Notice } from "@/components/notice";
 import { Toggle } from "@/components/toggle";
@@ -80,25 +80,29 @@ export function BirthChartSection({
         ) : (
           <SouthChart chart={chart} kind={kind} title={title} dateTime={birth.dateTime} place={birth.place} label={label} t={t.chart} />
         )}
-      </div>
-      <div className="birth-chart-controls">
-        <div role="group" aria-label={c.types.label} className="flex flex-wrap gap-2">
-          {(["d1", "d9"] as const).map((k) => (
-            <Chip key={k} selected={kind === k} onClick={() => setKind(k)}>
-              {c.types[k]}
-            </Chip>
-          ))}
+        <div className="birth-chart-controls">
+          <Toggle
+            label={c.types.label}
+            options={[
+              { value: "d1", label: c.types.d1 },
+              { value: "d9", label: c.types.d9 },
+            ]}
+            value={kind}
+            onChange={setKind}
+            className="chart-switch"
+          />
+          <Toggle
+            label={c.style.label}
+            options={[
+              { value: "south", label: c.style.south },
+              { value: "north", label: c.style.north },
+            ]}
+            value={style}
+            onChange={setChartStyle}
+            className="chart-switch"
+          />
+          <ChartIndex t={t.chart} />
         </div>
-        <Toggle
-          label={c.style.label}
-          options={[
-            { value: "south", label: c.style.south },
-            { value: "north", label: c.style.north },
-          ]}
-          value={style}
-          onChange={setChartStyle}
-          className="w-[9.5rem] shrink-0"
-        />
       </div>
       <div className="birth-chart-facts">
         <Notice className="text-[14px] leading-[22px]">
@@ -124,7 +128,6 @@ export function BirthChartSection({
             </li>
           ))}
         </ul>
-        <ChartIndex t={t.chart} />
       </div>
     </ChartSection>
   );

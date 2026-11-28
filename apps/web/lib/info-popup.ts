@@ -54,3 +54,30 @@ export function nextPopupState(state: PopupState, event: PopupEvent): PopupState
       return "closed";
   }
 }
+
+/** The index card's widest size (step 0.5.2.1: three columns of "Ari Aries"-style pairs). */
+export const INDEX_CARD_MAX_WIDTH = 400;
+
+/**
+ * Where the index card floats (step 0.5.2.1, D-146 item 2): under its button like the "i" panel, its
+ * right edge at the button's right ("end"); but above the button when it would run off the bottom of
+ * the screen and there is more room above. `minTop` keeps it clear of what is fixed at the top (header,
+ * details bar). `height` is the card's measured height at that width.
+ */
+export function floatingPosition(
+  trigger: Rect,
+  viewport: { width: number; height: number },
+  height: number,
+  { maxWidth = POPUP_MAX_WIDTH, align = "start", minTop = 0 }: { maxWidth?: number; align?: "start" | "end"; minTop?: number } = {},
+): { top: number; left: number; width: number } {
+  const width = Math.min(maxWidth, viewport.width - 2 * POPUP_EDGE);
+  const wanted = align === "end" ? trigger.right - width : trigger.left;
+  const left = Math.min(Math.max(wanted, POPUP_EDGE), viewport.width - POPUP_EDGE - width);
+  const below = trigger.bottom + POPUP_GAP;
+  const above = trigger.top - POPUP_GAP - height;
+  const fitsBelow = below + height <= viewport.height - POPUP_EDGE;
+  const roomAbove = trigger.top - POPUP_GAP - Math.max(minTop, POPUP_EDGE);
+  const roomBelow = viewport.height - POPUP_EDGE - below;
+  const top = !fitsBelow && roomAbove > roomBelow ? Math.max(above, Math.max(minTop, POPUP_EDGE)) : below;
+  return { top: Math.round(top), left: Math.round(left), width };
+}

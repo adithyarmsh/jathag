@@ -2,8 +2,9 @@
 // bytes can be tested:
 // - a searched place sends the seven place fields, in the same order as before 0.4.6, and nothing
 //   else (not the label, not the matched old name);
-// - "Enter coordinates yourself" sends `manual` { lat, lng, utcOffsetSeconds } instead of `place`
-//   (then no clock choice: the typed offset is the clock);
+// - "Enter coordinates yourself" sends `manual` { lat, lng } instead of `place` (no clock choice; the
+//   server works out the time zone from the coordinates, step 0.5.2.1, D-146 item 3). Only a saved
+//   profile from before 0.5.2.1 adds its stored utcOffsetSeconds (until it is edited);
 // - `clock` only when the user chose a clock that is not the default (lib/clock-choice.ts);
 // - the time is "HH:MM", or "HH:MM:SS" with "Add seconds to the time";
 // - the name is NOT an input here: it never leaves the browser (D-134 item 2).
@@ -26,7 +27,8 @@ export interface RequestPlace {
 export interface ManualPlace {
   lat: number;
   lng: number;
-  utcOffsetSeconds: number;
+  /** Only for a profile saved before 0.5.2.1 that has not been edited since. */
+  utcOffsetSeconds?: number;
 }
 
 export interface ChartRequestInput {
@@ -63,7 +65,7 @@ export function buildChartRequest(input: ChartRequestInput): ChartRequestBody {
     if (input.clock) body.clock = input.clock;
   } else {
     const m = input.where.manual;
-    body.manual = { lat: m.lat, lng: m.lng, utcOffsetSeconds: m.utcOffsetSeconds };
+    body.manual = m.utcOffsetSeconds === undefined ? { lat: m.lat, lng: m.lng } : { lat: m.lat, lng: m.lng, utcOffsetSeconds: m.utcOffsetSeconds };
   }
   if (input.repeatedTime) body.repeatedTime = input.repeatedTime;
   return body;

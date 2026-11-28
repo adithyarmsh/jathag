@@ -11,7 +11,6 @@ import { CHART_STYLE_KEY, readChartStyle, saveChartStyle } from "./chart-style";
 import { formatCoordinateShort, parseCoordinate } from "./coordinates";
 import { checkDate, checkTime, firstProblem } from "./form-checks";
 import { alsoKnownAsLine } from "./place-suggestion";
-import { DEFAULT_UTC_OFFSET, UTC_OFFSETS, utcOffsetLabel } from "./utc-offsets";
 
 describe("typed coordinates", () => {
   it.each([
@@ -43,23 +42,6 @@ describe("typed coordinates", () => {
     expect(formatCoordinateShort(80.27847, "lng")).toBe("80° 17′ E");
     expect(formatCoordinateShort(-33.8688, "lat")).toBe("33° 52′ S");
     expect(formatCoordinateShort(-74.00597, "lng")).toBe("74° 00′ W");
-  });
-});
-
-describe("UTC offsets in the Time zone dropdown", () => {
-  it("the real steps from UTC−12:00 to UTC+14:00, default UTC+5:30", () => {
-    expect(UTC_OFFSETS.map(utcOffsetLabel)).toEqual([
-      "UTC−12:00", "UTC−11:00", "UTC−10:00", "UTC−9:30", "UTC−9:00", "UTC−8:00", "UTC−7:00", "UTC−6:00", "UTC−5:00",
-      "UTC−4:00", "UTC−3:30", "UTC−3:00", "UTC−2:00", "UTC−1:00", "UTC±0:00", "UTC+1:00", "UTC+2:00", "UTC+3:00",
-      "UTC+3:30", "UTC+4:00", "UTC+4:30", "UTC+5:00", "UTC+5:30", "UTC+5:45", "UTC+6:00", "UTC+6:30", "UTC+7:00",
-      "UTC+8:00", "UTC+8:45", "UTC+9:00", "UTC+9:30", "UTC+10:00", "UTC+10:30", "UTC+11:00", "UTC+12:00", "UTC+12:45",
-      "UTC+13:00", "UTC+14:00",
-    ]);
-    expect(UTC_OFFSETS).toContain(DEFAULT_UTC_OFFSET);
-    expect(utcOffsetLabel(DEFAULT_UTC_OFFSET)).toBe("UTC+5:30");
-    expect(UTC_OFFSETS[3]).toBe(-(9 * 3600 + 30 * 60));
-    // All within what the chart API accepts (±18 h, whole seconds)
-    for (const o of UTC_OFFSETS) expect(Math.abs(o)).toBeLessThanOrEqual(18 * 3600);
   });
 });
 

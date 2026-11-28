@@ -12,6 +12,7 @@
     "@jathag/api": "workspace:*",
     "@jathag/engine": "workspace:*",
     "@jathag/places": "workspace:*",
+    "geo-tz": "8.1.11",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",

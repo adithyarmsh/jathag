@@ -82,7 +82,7 @@ describe("the face of the form", () => {
 });
 
 const IDS: AdvancedIds = {
-  panel: "adv", manual: "man", lat: "lat", lng: "lng", offset: "off", latError: "late", lngError: "lnge",
+  panel: "adv", manual: "man", lat: "lat", lng: "lng", latError: "late", lngError: "lnge",
   clockLegend: "clk", clockPrefix: "clk-opt", seconds: "sec",
 };
 const MUMBAI: ClockPlace = { geonameId: 1275339, countryCode: "IN", admin1Code: "16", admin2Code: "", lng: 72.88261 };
@@ -91,7 +91,7 @@ const advanced = (over: Partial<Parameters<typeof AdvancedSettings>[0]> = {}) =>
   renderToStaticMarkup(
     createElement(AdvancedSettings, {
       t: en.form.advanced, comingSoon: en.hero.comingSoon, ids: IDS, open: true, manualOn: false, onManual: noop,
-      lat: "", lng: "", offset: 19800, onLat: noop, onLng: noop, onOffset: noop, onCoordLeave: noop,
+      lat: "", lng: "", onLat: noop, onLng: noop, onCoordLeave: noop,
       clock: null, clockChoice: null, onClock: noop, secondsOn: false, onSeconds: noop, ...over,
     }),
   );
@@ -129,13 +129,13 @@ describe("Advanced settings", () => {
     expect(text(html)).toContain(en.form.advanced.certainty.roughText);
   });
 
-  it("coordinates ticked: latitude, longitude and the UTC-offset dropdown (UTC+5:30 selected); no clock section", () => {
+  it("coordinates ticked: latitude and longitude only, no time zone (the server works it out, 0.5.2.1); no clock section", () => {
     const clock = clockChoiceView(MUMBAI, "1940-06-01", en.form.advanced.clock, en.clockNote);
     const html = advanced({ manualOn: true, coordFormat: "dd", clock, latError: en.missing.latitude }); // DD (0.5.2: DMS is the default)
     expect(html).toContain('id="lat"');
     expect(html).toContain('id="lng"');
-    expect(html).toMatch(/<option value="19800" selected="">UTC\+5:30<\/option>/);
-    expect([...html.matchAll(/<option /g)]).toHaveLength(38);
+    expect(html).not.toContain("<select");
+    expect(html).not.toMatch(/UTC|Time zone/);
     expect(text(html)).not.toContain("Which clock");
     // An error on the latitude: aria-invalid + aria-describedby to the message
     const lat = html.match(/<input id="lat"[^>]*>/)![0];

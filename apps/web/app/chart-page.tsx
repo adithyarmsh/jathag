@@ -36,6 +36,7 @@ import {
   requestFromBirth,
   shortPlace,
   shownPlace,
+  typedOffsetLine,
   typedCoords,
   type ChartSource,
 } from "@/lib/chart-page";
@@ -241,6 +242,7 @@ export function ChartPage({ t }: { t: Messages }) {
               <p className="mt-1 text-[14px] leading-[22px] text-muted break-words">
                 {detailsLine(shown.birth, t)}
                 {ready && <span className="hidden lg:inline"> · {coordinatesLine(ready, p)}</span>}
+                {ready && typedOffsetLine(ready) && <span> · {typedOffsetLine(ready)}</span>}
               </p>
               {shown.source.kind === "sample" && <p className="mt-1 text-[13px] leading-5 text-muted">{p.details.sampleNote}</p>}
             </div>

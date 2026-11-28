@@ -2,7 +2,8 @@
 // (a small text link above "See my chart") lives in birth-form.tsx; this is the panel, in this order:
 //   1. Enter coordinates yourself (FR-IN-07): a DMS | DD toggle (step 0.5.2, D-143 items 10–11; DMS
 //      by default), then latitude and longitude as degrees / minutes / seconds boxes + N/S, E/W
-//      dropdowns (N and E pre-selected) or as decimal boxes; the UTC offset dropdown
+//      dropdowns (N and E pre-selected) or as decimal boxes; no time zone: the server works it out
+//      from the coordinates (step 0.5.2.1, D-146 item 3)
 //   2. Which clock was the time written on? (only when the birth is in a window; FR-IN-09)
 //   3. How sure are you of the birth time? (two choices shown but switched off until 0.8.1, D-132)
 //   4. Add seconds to the time
@@ -12,7 +13,6 @@ import type { ClockId } from "@/lib/clock-rule";
 import type { CoordFormat, DmsPart, DmsParts, DmsValues, Hemisphere } from "@/lib/coordinates";
 import { EMPTY_DMS } from "@/lib/coordinates";
 import type { ClockChoiceView } from "@/lib/clock-choice";
-import { UTC_OFFSETS, utcOffsetLabel } from "@/lib/utc-offsets";
 import type { Messages } from "@/lib/i18n";
 import { Tag } from "@/components/tag";
 import { Toggle } from "@/components/toggle";
@@ -28,7 +28,6 @@ export interface AdvancedIds {
   manual: string;
   lat: string;
   lng: string;
-  offset: string;
   latError: string;
   lngError: string;
   clockLegend: string;
@@ -49,10 +48,8 @@ export function AdvancedSettings({
   onManual,
   lat,
   lng,
-  offset,
   onLat,
   onLng,
-  onOffset,
   latError,
   lngError,
   onCoordLeave,
@@ -76,10 +73,8 @@ export function AdvancedSettings({
   onManual: (on: boolean) => void;
   lat: string;
   lng: string;
-  offset: number;
   onLat: (v: string) => void;
   onLng: (v: string) => void;
-  onOffset: (v: number) => void;
   latError?: string;
   lngError?: string;
   onCoordLeave: (axis: "lat" | "lng") => void;
@@ -242,29 +237,6 @@ export function AdvancedSettings({
                     </div>
                   </>
                 )}
-                <div>
-                  <label htmlFor={ids.offset} className="field-label">
-                    {t.manual.timeZone}
-                  </label>
-                  <span className="select-wrap mt-1">
-                    <select
-                      id={ids.offset}
-                      value={String(offset)}
-                      aria-describedby={`${ids.offset}-hint`}
-                      onChange={(e) => onOffset(Number(e.target.value))}
-                      className="form-input form-select"
-                    >
-                      {UTC_OFFSETS.map((o) => (
-                        <option key={o} value={String(o)}>
-                          {utcOffsetLabel(o)}
-                        </option>
-                      ))}
-                    </select>
-                  </span>
-                  <p id={`${ids.offset}-hint`} className="field-hint mt-1">
-                    {t.manual.timeZoneHint}
-                  </p>
-                </div>
               </div>
             )}
           </div>

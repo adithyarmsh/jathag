@@ -377,13 +377,13 @@ body {
    transform. Links inside running text never grow (the line would jump); they change their underline
    instead (.footer-link, .clock-note-link). Tested in lib/hover-grow.test.ts. */
 .btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle { --grow: 1.02; }
-.chip, .toggle-option, .icon-button, .info-button, .contents-dashes, .contents-fab { --grow: 1.03; }
+.chip, .toggle-option, .icon-button, .info-button, .contents-dashes, .contents-fab, .index-button { --grow: 1.03; }
 .contents-item, .option-card, .radio-card, .check-row, .opener-button, .sub-row-opener, .jump-row, .menu-row { --grow: 1.01; }
-:where(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .chip, .toggle-option, .icon-button, .info-button, .contents-dashes, .contents-fab, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .sub-row-opener, .jump-row, .menu-row) {
+:where(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .chip, .toggle-option, .icon-button, .info-button, .contents-dashes, .contents-fab, .index-button, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .sub-row-opener, .jump-row, .menu-row) {
   transition: scale 150ms var(--ease);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .chip, .toggle-option, .icon-button, .info-button, .contents-dashes, .contents-fab, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .sub-row-opener, .jump-row, .menu-row):hover:not(:disabled, [aria-disabled="true"], [aria-checked="true"], .radio-card-off) {
+  :is(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .chip, .toggle-option, .icon-button, .info-button, .contents-dashes, .contents-fab, .index-button, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .sub-row-opener, .jump-row, .menu-row):hover:not(:disabled, [aria-disabled="true"], [aria-checked="true"], .radio-card-off) {
     scale: var(--grow);
   }
 }
@@ -1115,13 +1115,19 @@ body {
    content scrolls under the gap and the bar and disappears there. With the page's 8 px top padding the
    bar starts 32 px under the Beta band, as before. Phones and tablets: it scrolls away. The bar's
    height is measured into --details-h (app/chart-page.tsx), so the contents column sits below it and
-   every jump to a section (scroll-padding-top) lands below it too. */
+   every jump to a section (scroll-padding-top) lands below it too.
+   Step 0.5.2.1 (D-146 item 4): the bar is stuck 1 px higher (68 px) and its gap is 1 px taller, so it
+   tucks under the header's bottom line. At browser zooms like 110 %, 125 % or 150 % the browser draws
+   that 1 px line thinner than 1 CSS px (one screen pixel), so the header ended 0.1–0.5 px above a bar
+   stuck at 69 px and the tops of letters scrolling past showed through the sliver. The header (z 40)
+   covers the overlap. margin-top: -1px keeps everything in the same place when the page is not scrolled. */
 @media (width >= 64rem) {
   .details-sticky {
     position: sticky;
-    top: 69px;
+    top: 68px;
     z-index: 30;
-    padding-top: 24px;
+    margin-top: -1px;
+    padding-top: 25px;
     background-color: var(--bg);
   }
   html:has(.details-sticky) {
@@ -1134,7 +1140,7 @@ body {
     top: 0;
     left: 0;
     right: 0;
-    height: 24px;
+    height: 25px;
     overflow: hidden;
     pointer-events: none;
   }
@@ -1473,16 +1479,22 @@ body {
 .birth-chart-facts {
   margin-top: 20px;
 }
-/* Directly under the chart (spec §6.3): chips left, the South / North toggle right; on a narrow phone
-   they may wrap to two rows. Desktop: in the right column next to the chart (as drawn). */
+/* Directly under the chart, on phones and desktop (D-146 item 1): two identical joined switches, each the
+   full width of the chart (each option half of it), stacked with a small gap: Rasi (D1) | Navamsa (D9),
+   then South | North; then the small "Index" button at the right (D-146 item 2). Options 44 px high. */
 .birth-chart-controls {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  gap: 8px;
   margin-top: 16px;
-  max-width: 520px;
+}
+.chart-switch {
+  width: 100%;
+}
+.chart-switch .toggle-option {
+  min-height: 44px;
+  font-size: 14px;
+  line-height: 20px;
 }
 .north-caption {
   margin-bottom: 10px;
@@ -1500,34 +1512,82 @@ body {
     grid-row: 1 / 6;
     margin-top: 0;
   }
-  .birth-chart-controls {
-    margin-top: 20px;
-    max-width: none;
-  }
 }
 
-/* The index under every chart (spec §7.3, D-143 item 8): 12/18 px, abbreviation 600 ink, name muted,
-   3 columns on phones, 4 on desktop, top hairline. Phones/tablets: behind an opener; desktop: open. */
-.chart-index {
-  margin-top: 16px;
+/* The index (spec §7.3, D-130) behind the small "Index" button (D-146 item 2): a floating card on desktop
+   (fixed, placed by app/chart-index.tsx like the "i" panel, under the header and details bar), a bottom
+   panel on phones and tablets (the contents panel's sheet). 12/18 px, abbreviation 600 ink, name muted,
+   3 columns; clear space between the Signs part and the Planets part. */
+.index-wrap {
+  display: flex;
+  justify-content: flex-end;
 }
-.chart-index-opener {
+.index-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.index-button[aria-expanded="true"] {
+  border-color: var(--accent);
+}
+@media (hover: hover) {
+  .index-button:hover {
+    border-color: var(--accent);
+  }
+}
+.index-card {
+  position: fixed;
+  z-index: 25; /* under the fixed details bar (30) and the header (40), as the "i" panel */
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  padding: 14px 16px 16px;
+  background-color: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background-color: var(--card);
-  min-height: 48px;
+  box-shadow: var(--shadow-pop);
 }
-.chart-index-body {
+.index-card[hidden] {
   display: none;
-  margin-top: 12px;
-  padding-top: 12px;
+}
+.index-card:focus {
+  outline: none;
+}
+.index-sheet {
+  padding: 8px 16px calc(20px + env(safe-area-inset-bottom));
+}
+.index-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.index-eyebrow {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.chart-index-part {
+  margin-top: 8px;
+}
+.chart-index-planets {
+  margin-top: 20px;
+  padding-top: 14px;
   border-top: 1px solid var(--line);
 }
-.chart-index[data-open] .chart-index-body {
-  display: block;
-}
 .chart-index-heading {
-  margin-top: 6px;
   font-size: 12px;
   line-height: 18px;
   font-weight: 600;
@@ -1536,20 +1596,10 @@ body {
 .chart-index-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2px 10px;
-  margin-top: 2px;
+  gap: 4px 10px;
+  margin-top: 4px;
   font-size: 12px;
   line-height: 18px;
-}
-@media (width >= 64rem) {
-  .chart-index > .chart-index-opener { display: none; } /* beats .opener-button's display: flex */
-  .chart-index-body,
-  .chart-index[data-open] .chart-index-body {
-    display: block;
-    margin-top: 0;
-  }
-  .chart-index { margin-top: 20px; }
-  .chart-index-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .fact-tiles {
   display: grid;

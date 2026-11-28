@@ -14,7 +14,6 @@ import type { ClockId } from "./clock-rule";
 import { decimalText, dmsToDecimal, EMPTY_DMS, parseCoordinate, type CoordFormat, type DmsValues } from "./coordinates";
 import type { BirthInputs } from "./profiles";
 import { to24h, withSeconds, type Period } from "./time-12h";
-import { DEFAULT_UTC_OFFSET } from "./utc-offsets";
 
 export interface FormValues {
   name: string;
@@ -34,13 +33,12 @@ export interface FormValues {
   /** The DD boxes. */
   lat: string;
   lng: string;
-  utcOffset: number;
   clockChoice: ClockId | null;
 }
 
 export const EMPTY_FORM: FormValues = {
   name: "", day: "", month: "", year: "", hour: "", minute: "", second: "0", period: null, secondsOn: false,
-  place: null, manualOn: false, coordFormat: "dms", dms: EMPTY_DMS, lat: "", lng: "", utcOffset: DEFAULT_UTC_OFFSET, clockChoice: null,
+  place: null, manualOn: false, coordFormat: "dms", dms: EMPTY_DMS, lat: "", lng: "", clockChoice: null,
 };
 
 /**
@@ -74,7 +72,7 @@ export function requestFromForm(v: FormValues, clockView: ClockChoiceView | null
   if (v.manualOn) {
     const { lat, lng } = typedCoordinates(v);
     if (lat === null || lng === null) return null;
-    return buildChartRequest({ date, time: fullTime, where: { kind: "manual", manual: { lat, lng, utcOffsetSeconds: v.utcOffset } }, repeatedTime });
+    return buildChartRequest({ date, time: fullTime, where: { kind: "manual", manual: { lat, lng } }, repeatedTime });
   }
   if (!v.place) return null;
   return buildChartRequest({ date, time: fullTime, where: { kind: "place", place: v.place }, clock: clockToSend(clockView, v.clockChoice), repeatedTime });
@@ -95,10 +93,10 @@ export function birthFromForm(v: FormValues, clockView: ClockChoiceView | null, 
       birth = {
         date,
         time,
-        where: { kind: "manual", manual: { lat: decimalText(lat), lng: decimalText(lng), utcOffsetSeconds: v.utcOffset, format: "dms", dms: v.dms } },
+        where: { kind: "manual", manual: { lat: decimalText(lat), lng: decimalText(lng), format: "dms", dms: v.dms } },
       };
     } else {
-      birth = { date, time, where: { kind: "manual", manual: { lat: v.lat.trim(), lng: v.lng.trim(), utcOffsetSeconds: v.utcOffset } } };
+      birth = { date, time, where: { kind: "manual", manual: { lat: v.lat.trim(), lng: v.lng.trim() } } };
     }
   } else if (v.place) {
     const p = v.place;
@@ -138,8 +136,11 @@ export function formFromBirth(birth: BirthInputs, name: string): { values: FormV
   if (birth.where.kind === "manual") {
     const mm = birth.where.manual;
     // Typed in DMS (step 0.5.2) → the same boxes again; else (and every profile saved before) DD.
+    // A stored UTC offset (profiles saved before 0.5.2.1) is NOT taken into the form: the form has no
+    // time zone any more, so editing a profile drops it (D-146 item 3; opening it unedited keeps it,
+    // lib/chart-page.ts requestFromBirth).
     Object.assign(values, {
-      manualOn: true, lat: mm.lat, lng: mm.lng, utcOffset: mm.utcOffsetSeconds,
+      manualOn: true, lat: mm.lat, lng: mm.lng,
       coordFormat: mm.format === "dms" && mm.dms ? "dms" : "dd",
       dms: mm.format === "dms" && mm.dms ? mm.dms : EMPTY_DMS,
     });
