@@ -97,6 +97,95 @@ export function signChangeGroups(ctx: ListContext): SignChangeGroup[] {
   });
 }
 
+/** The switch inside "All sign changes, next 10 years" (D-148 item 5): Saturn · Jupiter · Rahu/Ketu. */
+export type SignChangeChoice = "Sa" | "Ju" | "nodes";
+export const SIGN_CHANGE_CHOICES: readonly SignChangeChoice[] = ["Sa", "Ju", "nodes"];
+
+/** How one crossing reads inside a merged line; "enters-for-good" = the last "enters again" of a sign. */
+export type SignEventKind = Crossing["kind"] | "enters-for-good";
+
+export interface SignLine {
+  key: string;
+  /** "Aries: enters 3 Jun 2027 · moves back 20 Oct 2027 · enters for good 23 Feb 2028" (each date's
+   * spaces are non-breaking, so a wrapped line never splits a date) */
+  text: string;
+  /** Every crossing the line stands for (planet + date), in time order: nothing lost, nothing added. */
+  events: { planet: SignChangePlanet; utc: string; date: string; kind: SignEventKind }[];
+}
+
+/**
+ * The open "All sign changes" list for one choice, one line per sign (D-148 item 5). The same crossings
+ * and dates as before (D-098/D-099), only grouped:
+ * - Saturn, Jupiter: a sign's back-and-forth crossings merge into the line of that sign, in date order:
+ *   it "enters" the sign, "moves back" (into the sign before), "enters again"; the last "enters again"
+ *   reads "enters for good" once a later crossing (into the next sign) shows it did not move back again.
+ * - Rahu/Ketu (always "enters", mean node): one line per change with both nodes, e.g. "Rahu into
+ *   Capricorn, Ketu into Cancer: 5 Dec 2026" (each node on its own line if the two ever differ in date).
+ */
+export function signChangeLines(ctx: ListContext, choice: SignChangeChoice): SignLine[] {
+  const m = ctx.t.lists.transits.merged;
+  const sc = ctx.result.transits.signChanges;
+  if (choice === "nodes") {
+    const ke = [...sc.Ke];
+    const lines: (SignLine & { at: number })[] = [];
+    for (const r of sc.Ra) {
+      const date = ctx.date(r.utc);
+      const i = ke.findIndex((k) => ctx.date(k.utc) === date);
+      if (i >= 0) {
+        const k = ke.splice(i, 1)[0]!;
+        lines.push({
+          key: `nodes-${r.utc}`,
+          at: Date.parse(r.utc),
+          text: fill(m.nodes, { rahu: signName(r.toSign, ctx.t), ketu: signName(k.toSign, ctx.t), date: keep(date) }),
+          events: [
+            { planet: "Ra", utc: r.utc, date, kind: r.kind },
+            { planet: "Ke", utc: k.utc, date, kind: k.kind },
+          ],
+        });
+      } else lines.push(nodeLine(r, ctx));
+    }
+    for (const k of ke) lines.push(nodeLine(k, ctx));
+    return lines.sort((a, b) => a.at - b.at).map((l) => ({ key: l.key, text: l.text, events: l.events }));
+  }
+
+  const list = sc[choice];
+  const groups: { sign: number; events: SignLine["events"] }[] = [];
+  for (const c of list) {
+    const cur = groups[groups.length - 1];
+    const event = { planet: c.planet, utc: c.utc, date: ctx.date(c.utc), kind: c.kind as SignEventKind };
+    if (c.kind === "moves-back" && cur && cur.sign === c.fromSign) cur.events.push(event);
+    else if (c.kind === "enters-again" && cur && cur.sign === c.toSign) cur.events.push(event);
+    // A new sign; a list that starts with a move back is headed by the sign it moved back out of.
+    else groups.push({ sign: c.kind === "moves-back" ? c.fromSign : c.toSign, events: [event] });
+  }
+  const lastUtc = list.at(-1)?.utc;
+  return groups.map((g) => {
+    const last = g.events.at(-1)!;
+    if (last.kind === "enters-again" && last.utc !== lastUtc) last.kind = "enters-for-good";
+    return {
+      key: `${choice}-${g.events[0]!.utc}`,
+      text: fill(m.line, {
+        sign: signName(g.sign, ctx.t),
+        events: g.events.map((e) => fill(m.event[e.kind], { date: keep(e.date) })).join(m.joiner),
+      }),
+      events: g.events,
+    };
+  });
+}
+
+/** A date that never breaks across two lines ("5 Dec 2026" kept together in a wrapped line). */
+const keep = (date: string) => date.replace(/ /g, "\u00a0");
+
+function nodeLine(c: Crossing, ctx: ListContext): SignLine & { at: number } {
+  const date = ctx.date(c.utc);
+  return {
+    key: `nodes-${c.planet}-${c.utc}`,
+    at: Date.parse(c.utc),
+    text: fill(ctx.t.lists.transits.merged.nodeOne, { planet: grahaName(c.planet, ctx.t), sign: signName(c.toSign, ctx.t), date: keep(date) }),
+    events: [{ planet: c.planet, utc: c.utc, date, kind: c.kind }],
+  };
+}
+
 /**
  * One-line summary for the closed sign-changes opener (0.3.7.1, D-115 item 6): the next crossing after
  * the calculation moment across the four planets, e.g. "Next: Rahu enters Capricorn and Ketu enters

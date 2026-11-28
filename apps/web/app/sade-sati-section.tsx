@@ -113,7 +113,7 @@ export function SadeSatiSection({ ctx }: { ctx: ListContext }) {
                         <li key={ph.phase}>{ph.text}</li>
                       ))}
                     </ul>
-                    <h4 id={`${subId}-dips`} className="sub-list-label mt-4">
+                    <h4 id={`${subId}-dips`} className="sub-list-label sub-heading mt-4">
                       {t.sadeSati.crossingsHeading}
                     </h4>
                     <ol aria-labelledby={`${subId}-dips`} className="airy-list text-[15px]">

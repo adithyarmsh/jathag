@@ -180,3 +180,70 @@ describe("home layout (spec §5.1)", () => {
     expect(html).toContain("Know your chart, <em");
   });
 });
+
+// Step 0.5.2.2 (D-148 item 1): closing Advanced settings switches coordinate entry off.
+describe("closing Advanced settings switches coordinate entry off (D-148 item 1)", async () => {
+  const { BirthFormCard } = await import("../app/birth-form");
+  const { SAMPLE_BIRTH } = await import("./chart-page");
+  const { EMPTY_FORM, formFromBirth, requestFromForm, toggleAdvanced } = await import("./form-values");
+  const { firstProblem } = await import("./form-checks");
+  const chennai = formFromBirth(SAMPLE_BIRTH, "Meera").values;
+  // Chennai searched AND coordinates typed (Sydney, DMS boxes and DD boxes).
+  const typed = {
+    ...chennai,
+    coordFormat: "dms" as const,
+    dms: { lat: { d: "33", m: "52", s: "8", h: "S" as const }, lng: { d: "151", m: "12", s: "33", h: "E" as const } },
+    lat: "-33.8688",
+    lng: "151.2093",
+  };
+
+  it("the link: closing turns coordinate entry off; opening again leaves it off until ticked", () => {
+    expect(toggleAdvanced({ open: true, manualOn: true })).toEqual({ open: false, manualOn: false });
+    expect(toggleAdvanced({ open: false, manualOn: false })).toEqual({ open: true, manualOn: false });
+    expect(toggleAdvanced({ open: true, manualOn: false })).toEqual({ open: false, manualOn: false });
+    expect(toggleAdvanced({ open: false, manualOn: true })).toEqual({ open: true, manualOn: true }); // editing a coordinate chart, then the link
+  });
+
+  it("closed: the request uses the searched place; ticked again: the same typed coordinates come back", () => {
+    const off = requestFromForm({ ...typed, manualOn: false }, null, null)!;
+    expect(off).toEqual(requestFromForm({ ...chennai, manualOn: false }, null, null));
+    expect(JSON.stringify(off)).toContain('"geonameId":1264527');
+    expect(JSON.stringify(off)).not.toContain("manual");
+    // Only the checkbox changes, so the boxes are as typed when it is ticked again.
+    expect(requestFromForm({ ...typed, manualOn: true }, null, null)).toEqual({ date: "1992-08-14", time: "06:45", manual: { lat: -33.868889, lng: 151.209167 } });
+    expect(requestFromForm({ ...typed, coordFormat: "dd", manualOn: true }, null, null)).toEqual({ date: "1992-08-14", time: "06:45", manual: { lat: -33.8688, lng: 151.2093 } });
+  });
+
+  it("no errors from hidden coordinate boxes while coordinate entry is off", () => {
+    // Broken boxes, a chosen place, coordinate entry off: nothing to fix.
+    expect(firstProblem(null, null, { manual: false, placeChosen: true })).toBeNull();
+    const broken = { ...chennai, manualOn: false, dms: { lat: { d: "99", m: "", s: "", h: "N" as const }, lng: { d: "", m: "", s: "", h: "E" as const } }, lat: "x", lng: "" };
+    expect(requestFromForm(broken, null, null)).not.toBeNull();
+    // The form only reads the boxes behind manualOn (each coordinate message is gated on it).
+    const src = readFileSync(join(import.meta.dirname, "../app/birth-form.tsx"), "utf8");
+    expect(src).toContain("const latMessage = manualOn && ");
+    expect(src).toContain("const lngMessage = manualOn && ");
+    expect(src).toContain('if (!manualOn || coordFormat !== "dms" || !shown[axis]) return undefined;');
+  });
+
+  it("the form: the Advanced settings link goes through that rule; the place search is enabled once it is off", () => {
+    const src = readFileSync(join(import.meta.dirname, "../app/birth-form.tsx"), "utf8");
+    expect(src).toContain("onClick={pressAdvanced}");
+    expect(src).toContain("const next = toggleAdvanced({ open: advancedOpen, manualOn });");
+    expect(src).toContain("disabled={manualOn}");
+    const home = renderToStaticMarkup(createElement(BirthFormCard, { t: en, start: { values: chennai, repeatedTime: null }, editing: null, onDone: () => {} }));
+    expect(home).toMatch(/class="advanced-panel">/); // closed
+    const placeBox = inputs(home, 'value="Chennai, Tamil Nadu, India"');
+    expect(placeBox).toHaveLength(1);
+    expect(placeBox[0]).not.toMatch(/\sdisabled=""/);
+  });
+
+  it("editing a chart made from coordinates opens with Advanced settings open and coordinate entry on", () => {
+    const start = formFromBirth({ ...SAMPLE_BIRTH, where: { kind: "manual", manual: { lat: "-33.8688", lng: "151.2093" } } }, "Meera");
+    const html = renderToStaticMarkup(createElement(BirthFormCard, { t: en, start, editing: { id: "p-1", name: "Meera" }, onDone: () => {}, onCancel: () => {} }));
+    expect(html).toMatch(/class="advanced-panel" data-open="true"/);
+    expect(inputs(html, 'id="', '-manual"', 'type="checkbox"', 'checked=""')).toHaveLength(1);
+    expect(html).toMatch(/<input[^>]*value="-33.8688"/);
+    expect(EMPTY_FORM.manualOn).toBe(false);
+  });
+});

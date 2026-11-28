@@ -7,7 +7,8 @@
 //   2. Which clock was the time written on? (only when the birth is in a window; FR-IN-09)
 //   3. How sure are you of the birth time? (two choices shown but switched off until 0.8.1, D-132)
 //   4. Add seconds to the time
-// All state lives in the form, so closing the panel keeps every choice. Presentational only.
+// All state lives in the form, so closing the panel keeps every choice, except that closing it switches
+// coordinate entry off (the typed boxes keep their values for next time, D-148 item 1). Presentational only.
 
 import type { ClockId } from "@/lib/clock-rule";
 import type { CoordFormat, DmsPart, DmsParts, DmsValues, Hemisphere } from "@/lib/coordinates";

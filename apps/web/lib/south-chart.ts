@@ -5,7 +5,7 @@
 // No degrees in the boxes (D-108) and no Moon lines in the centre (D-129 item 5).
 
 import type { ChartResponse } from "@jathag/api";
-import { chartSigns, fitLabels, houseFromLagna, placeLines, type BodyLabel, type ChartKind, type LabelArea, type LabelLayout } from "./drawn-chart";
+import { chartSigns, fitLabels, houseFromLagna, type BodyLabel, type ChartKind, type LabelArea, type LabelLayout } from "./drawn-chart";
 import type { Messages } from "./i18n";
 
 export { houseFromLagna };
@@ -105,37 +105,9 @@ export function moonFacts(chart: ChartResponse["chart"], t: Messages["chart"]) {
   return { sign: t.signs[mo.sign - 1]!, nakshatra: t.nakshatras[mo.nakshatra - 1]!, pada: String(mo.pada) };
 }
 
-// ---- The centre (spec §7.1) ------------------------------------------------------------------------
+// ---- The centre (spec §7.1, amended by D-148 item 3) -----------------------------------------------
 
-export const CENTRE_TITLE_FONT = 16;
-export const CENTRE_TEXT_FONT = 11;
-/** Widest centre line: the 200-unit centre minus 8 on each side. */
-export const CENTRE_LINE_WIDTH = 2 * CELL - 16;
-
-export interface CentreLine {
-  text: string;
-  size: number;
-  /** Baseline, absolute. */
-  y: number;
-  kind: "title" | "birth" | "place";
-}
-
-/**
- * The centre, top to bottom: "Rasi chart (D-1)" / "Navamsa (D-9)", "14 Aug 1992 · 6:45 AM", then the
- * place (or "Near …" for typed coordinates, D-144) on one or two lines. Spaced as drawn (title, +26,
- * +18, +16) and centred on the middle of the chart.
- */
-export function centreLines(title: string, dateTime: string, place: string): CentreLine[] {
-  const places = placeLines(place, CENTRE_TEXT_FONT, CENTRE_LINE_WIDTH);
-  const items: { text: string; size: number; step: number; kind: CentreLine["kind"] }[] = [
-    { text: title, size: CENTRE_TITLE_FONT, step: 0, kind: "title" },
-    { text: dateTime, size: CENTRE_TEXT_FONT, step: 26, kind: "birth" },
-    ...places.map((text, i) => ({ text, size: CENTRE_TEXT_FONT, step: i === 0 ? 18 : 16, kind: "place" as const })),
-  ];
-  // With one place line the baselines are 184 / 210 / 228 (as drawn); a second line moves all up by 8.
-  let y = 184 - (places.length - 1) * 8;
-  return items.map((l, i) => {
-    if (i > 0) y += l.step;
-    return { text: l.text, size: l.size, y, kind: l.kind };
-  });
-}
+/** "Rasi" / "Navamsa" in the centre, in Fraunces; the date, time and place are in the caption above. */
+export const CENTRE_NAME_FONT = 30;
+/** Baseline that puts the name's middle on the chart's middle (cap height ≈ 0.7 em). */
+export const CENTRE_NAME_Y = CHART_SIZE / 2 + Math.round(CENTRE_NAME_FONT * 0.35);

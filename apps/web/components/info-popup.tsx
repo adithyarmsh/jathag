@@ -11,12 +11,12 @@
 // scroll box can clip it. It stays in the DOM right after its button, so keyboard order is unchanged.
 //
 // Opening: hovering the "i" with a mouse, or click / tap / Enter / Space. Closing: Esc, a click, tap or
-// focus outside, the trigger again (when opened on purpose), or the mouse leaving the "i" and the panel
-// for a moment (only when the mouse opened it). Opened on purpose, focus moves into the panel, and Esc
+// focus outside, the trigger again (when opened on purpose), or the mouse being off both the "i" and the
+// panel for 100 ms, just enough to cross the gap between them (only when the mouse opened it, D-148 item 4). Opened on purpose, focus moves into the panel, and Esc
 // gives it back to the "i". Not the old-clock "i" next to the date (that one stays).
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { HOVER_CLOSE_DELAY, nextPopupState, popupPosition, type PopupEvent, type PopupState } from "@/lib/info-popup";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { hoverCloser, nextPopupState, popupPosition, type PopupEvent, type PopupState } from "@/lib/info-popup";
 
 export function InfoPopup({
   label,
@@ -38,11 +38,20 @@ export function InfoPopup({
   const wrapRef = useRef<HTMLSpanElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const leaveTimer = useRef<number | undefined>(undefined);
   const id = useId();
   const open = state !== "closed";
 
   const send = useCallback((e: PopupEvent) => setState((s) => nextPopupState(s, e)), []);
+  // Hover is tracked on the "i" and the panel themselves (lib/info-popup.ts).
+  const [hover] = useState(() => hoverCloser(() => send("pointer-leave-timeout")));
+  const onPointerEnter = (e: ReactPointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    hover.enter();
+    send("pointer-enter");
+  };
+  const onPointerLeave = (e: ReactPointerEvent) => {
+    if (e.pointerType === "mouse") hover.leave();
+  };
 
   // Place the panel under its "i" before it is painted, and keep it there while the page scrolls.
   useLayoutEffect(() => {
@@ -87,23 +96,10 @@ export function InfoPopup({
     };
   }, [open, state, send]);
 
-  useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
+  useEffect(() => () => hover.cancel(), [hover]);
 
   return (
-    <span
-      ref={wrapRef}
-      className="info-wrap"
-      onPointerEnter={(e) => {
-        if (e.pointerType !== "mouse") return;
-        window.clearTimeout(leaveTimer.current);
-        send("pointer-enter");
-      }}
-      onPointerLeave={(e) => {
-        if (e.pointerType !== "mouse") return;
-        window.clearTimeout(leaveTimer.current);
-        leaveTimer.current = window.setTimeout(() => send("pointer-leave-timeout"), HOVER_CLOSE_DELAY);
-      }}
-    >
+    <span ref={wrapRef} className="info-wrap">
       <button
         ref={buttonRef}
         type="button"
@@ -111,6 +107,8 @@ export function InfoPopup({
         aria-expanded={open}
         aria-controls={`${id}-panel`}
         onClick={() => send("trigger")}
+        onPointerEnter={onPointerEnter}
+        onPointerLeave={onPointerLeave}
         className="info-button"
       >
         <svg aria-hidden="true" focusable="false" viewBox="0 0 20 20" className="info-icon">
@@ -127,6 +125,8 @@ export function InfoPopup({
         tabIndex={-1}
         hidden={!open}
         style={open && place ? place : undefined}
+        onPointerEnter={onPointerEnter}
+        onPointerLeave={onPointerLeave}
         className="info-panel"
       >
         <p id={`${id}-title`} className="info-panel-title">

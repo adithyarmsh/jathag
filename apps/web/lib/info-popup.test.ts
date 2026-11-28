@@ -34,8 +34,9 @@ describe("opening and closing", () => {
     expect(run(["pointer-enter"])).toBe("hover");
     expect(run(["pointer-enter", "pointer-leave-timeout"])).toBe("closed");
     expect(run(["pointer-enter", "trigger", "pointer-leave-timeout"])).toBe("click");
-    expect(HOVER_CLOSE_DELAY).toBeGreaterThanOrEqual(150);
-    expect(HOVER_CLOSE_DELAY).toBeLessThanOrEqual(400);
+    // D-148 item 4: about 0.1 s, just enough to cross the gap between the "i" and the panel (was 220 ms).
+    expect(HOVER_CLOSE_DELAY).toBeGreaterThanOrEqual(80);
+    expect(HOVER_CLOSE_DELAY).toBeLessThanOrEqual(150);
   });
   it("click, tap or Enter opens; the trigger again closes; Esc and outside always close", () => {
     expect(run(["trigger"])).toBe("click");
@@ -45,5 +46,79 @@ describe("opening and closing", () => {
       expect(run(["escape"], from)).toBe("closed");
       expect(run(["outside"], from)).toBe("closed");
     }
+  });
+});
+
+// Step 0.5.2.2 (D-148 item 4): hover-opened pop-ups close promptly.
+describe("hover closes promptly: 100 ms after the mouse is off the trigger and the panel", async () => {
+  const { hoverCloser } = await import("./info-popup");
+  /** A hand-driven clock: `tick(ms)` runs what is due. */
+  function clock() {
+    let now = 0;
+    let jobs: { at: number; fn: () => void; id: number }[] = [];
+    let next = 1;
+    return {
+      timers: {
+        set: (fn: () => void, ms: number) => {
+          jobs.push({ at: now + ms, fn, id: next });
+          return next++;
+        },
+        clear: (h: unknown) => {
+          jobs = jobs.filter((j) => j.id !== h);
+        },
+      },
+      tick(ms: number) {
+        now += ms;
+        const due = jobs.filter((j) => j.at <= now);
+        jobs = jobs.filter((j) => j.at > now);
+        for (const j of due) j.fn();
+      },
+    };
+  }
+
+  it("leaving both: closed after 100 ms, not before", () => {
+    const c = clock();
+    let closed = 0;
+    const h = hoverCloser(() => closed++, HOVER_CLOSE_DELAY, c.timers);
+    h.enter();
+    h.leave();
+    c.tick(99);
+    expect(closed).toBe(0);
+    c.tick(1);
+    expect(closed).toBe(1);
+    c.tick(1000);
+    expect(closed).toBe(1); // once
+  });
+
+  it("crossing the gap from the trigger into the panel (well under 100 ms) keeps it open", () => {
+    const c = clock();
+    let closed = 0;
+    const h = hoverCloser(() => closed++, HOVER_CLOSE_DELAY, c.timers);
+    h.enter(); // on the "i"
+    h.leave(); // off the "i", into the 6 px gap
+    c.tick(40);
+    h.enter(); // onto the panel
+    c.tick(500);
+    expect(closed).toBe(0);
+    h.leave(); // off the panel, away
+    c.tick(100);
+    expect(closed).toBe(1);
+  });
+
+  it("the components track hover on the trigger and the panel themselves, not a wider wrapper", () => {
+    for (const f of ["../components/info-popup.tsx", "../app/chart-index.tsx"]) {
+      const src = readFileSync(join(import.meta.dirname, f), "utf8");
+      expect(src.match(/onPointerEnter=\{onPointerEnter\}/g)).toHaveLength(2); // the trigger and the panel
+      expect(src.match(/onPointerLeave=\{onPointerLeave\}/g)).toHaveLength(2);
+      expect(src).not.toMatch(/className="(info|index)-wrap"\s+onPointer/);
+      expect(src).toContain("hoverCloser(");
+    }
+  });
+
+  it("click / tap / keyboard behaviour is unchanged: a clicked pop-up ignores the hover timer", () => {
+    const run = (events: PopupEvent[], from: PopupState = "closed") => events.reduce(nextPopupState, from);
+    expect(run(["trigger", "pointer-leave-timeout"])).toBe("click");
+    expect(run(["pointer-enter", "trigger", "pointer-leave-timeout"])).toBe("click");
+    expect(run(["trigger", "escape"])).toBe("closed");
   });
 });

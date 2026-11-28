@@ -135,7 +135,7 @@ export function DashaList({ ctx, initiallyOpen = [] }: { ctx: ListContext; /** R
               </button>
               {isOpen && (
                 <div id={subId} className="opener-body">
-                  <p id={`${subId}-label`} className="sub-list-label">
+                  <p id={`${subId}-label`} className="sub-list-label sub-heading">
                     {subLabel("antardasha", r, ctx)}
                   </p>
                   <p className="sub-list-note">{d.antarNote}</p>

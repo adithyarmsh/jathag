@@ -4,20 +4,35 @@
 // "Where the planets are today". Today's table (Planet · Sign · From Moon · From Lagna, with ordinals;
 // "(R)" after a retrograde planet's sign, never on Rahu or Ketu) beside (desktop) or above (phones) the
 // "Next sign changes" card: the next three days with a sign change, then "All sign changes, next 10 years"
-// as an opener with every change of Saturn, Jupiter, Rahu and Ketu in enters / moves back / enters again
-// wording (D-099), drawn only when opened. Sade Sati has its own section (sade-sati-section.tsx).
+// as an opener, drawn only when opened: a joined switch Saturn · Jupiter · Rahu/Ketu (Saturn first, not
+// remembered) and one line per sign for the chosen planet, its back-and-forth crossings merged into
+// that line (D-148 item 5; enters / moves back / enters again wording and dates as D-099). Sade Sati has its own section (sade-sati-section.tsx).
 
 import { useState } from "react";
 import { fill } from "@/lib/chart-format";
 import { houseOrdinal, nextSignChanges } from "@/lib/chart-sections";
 import type { ListContext } from "@/lib/list-context";
-import { positionRows, signChangeGroups } from "@/lib/transit-view";
+import { positionRows, SIGN_CHANGE_CHOICES, signChangeLines, type SignChangeChoice } from "@/lib/transit-view";
+import { Toggle } from "@/components/toggle";
 import { ChartSection, Chevron, Sep } from "./list-bits";
 
-export function TransitList({ ctx }: { ctx: ListContext }) {
+export function TransitList({
+  ctx,
+  initialAllOpen = false,
+  initialChoice = "Sa",
+}: {
+  ctx: ListContext;
+  /** For tests: render with "All sign changes" open on one choice. */
+  initialAllOpen?: boolean;
+  initialChoice?: SignChangeChoice;
+}) {
   const tr = ctx.t.chartPage.transits;
   const c = ctx.t.lists.transits.columns;
-  const [allOpen, setAllOpen] = useState(false);
+  const sc = ctx.t.lists.transits;
+  const [allOpen, setAllOpen] = useState(initialAllOpen);
+  /** Saturn first each time the page opens; not remembered (D-148 item 5). */
+  const [choice, setChoice] = useState<SignChangeChoice>(initialChoice);
+  const lines = allOpen ? signChangeLines(ctx, choice) : [];
   const caption = fill(ctx.t.lists.transits.positionsCaption, { date: ctx.date(ctx.result.transits.asOf) });
   const next = nextSignChanges(ctx);
 
@@ -65,7 +80,7 @@ export function TransitList({ ctx }: { ctx: ListContext }) {
         </div>
 
         <div className="card-outer p-4 lg:p-6">
-          <h3 className="type-label">{tr.nextTitle}</h3>
+          <h3 className="type-label sub-heading">{tr.nextTitle}</h3>
           {next.length === 0 ? (
             <p className="mt-3 text-[15px]">{ctx.t.lists.transits.signChangesSummary}</p>
           ) : (
@@ -86,27 +101,23 @@ export function TransitList({ ctx }: { ctx: ListContext }) {
             </button>
             {allOpen && (
               <div id="all-sign-changes" className="opener-body">
-                <p className="text-[13px] leading-5 text-muted">{ctx.t.lists.transits.signChangesIntro}</p>
-                {signChangeGroups(ctx).map((g) => (
-                  <div key={g.planet} className="mt-4">
-                    <h4 id={`sign-changes-${g.planet}`} className="sub-list-label">
-                      {g.name}
-                    </h4>
-                    {g.rows.length === 0 ? (
-                      <p className="text-[14px] text-muted">{ctx.t.lists.transits.noSignChanges}</p>
-                    ) : (
-                      <ol aria-labelledby={`sign-changes-${g.planet}`} className="airy-list text-[14px]">
-                        {g.rows.map((r) => (
-                          <li key={r.key} className="dated-row">
-                            <span className="dated-row-date">{r.date}</span>
-                            <Sep />
-                            <span>{r.text}</span>
-                          </li>
-                        ))}
-                      </ol>
-                    )}
-                  </div>
-                ))}
+                <p className="text-[13px] leading-5 text-muted">{sc.signChangesIntro}</p>
+                <Toggle
+                  label={sc.choice.label}
+                  options={SIGN_CHANGE_CHOICES.map((value) => ({ value, label: sc.choice[value] }))}
+                  value={choice}
+                  onChange={setChoice}
+                  className="chart-switch mt-3"
+                />
+                {lines.length === 0 ? (
+                  <p className="mt-3 text-[14px] text-muted">{sc.noSignChanges}</p>
+                ) : (
+                  <ol aria-label={sc.choice[choice]} className="airy-list sign-lines mt-3 text-[14px]">
+                    {lines.map((l) => (
+                      <li key={l.key}>{l.text}</li>
+                    ))}
+                  </ol>
+                )}
               </div>
             )}
           </div>
