@@ -14,7 +14,8 @@
   },
   "dependencies": {
     "@jathag/engine": "workspace:*",
-    "@jathag/places": "workspace:*"
+    "@jathag/places": "workspace:*",
+    "geo-tz": "8.1.11"
   },
   "devDependencies": {
     "@types/node": "24.19.2",

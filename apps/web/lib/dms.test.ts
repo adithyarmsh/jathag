@@ -99,14 +99,14 @@ describe("switching DMS ↔ DD converts what is typed and never loses anything",
   });
 });
 
-const BASE: FormValues = { ...EMPTY_FORM, day: "14", month: "8", year: "1992", hour: "6", minute: "45", period: "am", manualOn: true, utcOffset: 19800 };
+const BASE: FormValues = { ...EMPTY_FORM, day: "14", month: "8", year: "1992", hour: "6", minute: "45", period: "am", manualOn: true };
 
 describe("both formats send the same decimal coordinates", () => {
   it("DMS 28°37′00″ N 77°13′00″ E sends exactly what DD 28.616667, 77.216667 sends", () => {
     const viaDms = requestFromForm({ ...BASE, coordFormat: "dms", dms: { lat: P("28", "37", "00", "N"), lng: P("77", "13", "", "E") } }, null, null);
     const viaDd = requestFromForm({ ...BASE, coordFormat: "dd", lat: "28.616667", lng: "77.216667" }, null, null);
     expect(JSON.stringify(viaDms)).toBe(JSON.stringify(viaDd));
-    expect(JSON.stringify(viaDms)).toBe('{"date":"1992-08-14","time":"06:45","manual":{"lat":28.616667,"lng":77.216667,"utcOffsetSeconds":19800}}');
+    expect(JSON.stringify(viaDms)).toBe('{"date":"1992-08-14","time":"06:45","manual":{"lat":28.616667,"lng":77.216667}}');
   });
 
   it("DMS is the default for typed coordinates; N and E pre-selected", () => {
@@ -148,7 +148,7 @@ describe("profiles keep the format (version 1, nothing dropped)", () => {
     const birth = birthFromForm(v, null, null)!;
     expect(birth.where).toEqual({
       kind: "manual",
-      manual: { lat: "13.087778", lng: "80.278333", utcOffsetSeconds: 19800, format: "dms", dms: v.dms },
+      manual: { lat: "13.087778", lng: "80.278333", format: "dms", dms: v.dms },
     });
     const stored = serializeProfiles([{ id: "b", name: "x", createdAt: "t", lastUsedAt: "t", birth }]);
     expect(JSON.parse(stored).version).toBe(1);
@@ -158,7 +158,7 @@ describe("profiles keep the format (version 1, nothing dropped)", () => {
     expect(values.dms).toEqual(v.dms);
     expect(JSON.stringify(requestFromBirth(back.birth, en))).toBe(JSON.stringify(requestFromForm(v, null, null)));
     // An older copy of the code (0.5.1) would read only lat / lng: the same request, in DD.
-    const asOld = { ...back.birth, where: { kind: "manual" as const, manual: { lat: "13.087778", lng: "80.278333", utcOffsetSeconds: 19800 } } };
+    const asOld = { ...back.birth, where: { kind: "manual" as const, manual: { lat: "13.087778", lng: "80.278333" } } };
     expect(JSON.stringify(requestFromBirth(asOld, en))).toBe(JSON.stringify(requestFromForm(v, null, null)));
   });
 
@@ -228,13 +228,13 @@ describe("the nearest place in profiles and on the page (D-144)", () => {
 });
 
 describe("Advanced settings: the DMS boxes (spec §3.3, §3.4)", () => {
-  const IDS = { panel: "adv", manual: "man", lat: "lat", lng: "lng", offset: "off", latError: "late", lngError: "lnge", clockLegend: "clk", clockPrefix: "clk-opt", seconds: "sec" };
+  const IDS = { panel: "adv", manual: "man", lat: "lat", lng: "lng", latError: "late", lngError: "lnge", clockLegend: "clk", clockPrefix: "clk-opt", seconds: "sec" };
   const noop = () => {};
   const render = (over: Partial<Parameters<typeof AdvancedSettings>[0]> = {}) =>
     renderToStaticMarkup(
       createElement(AdvancedSettings, {
         t: en.form.advanced, comingSoon: en.hero.comingSoon, ids: IDS, open: true, manualOn: true, onManual: noop,
-        lat: "", lng: "", offset: 19800, onLat: noop, onLng: noop, onOffset: noop, onCoordLeave: noop,
+        lat: "", lng: "", onLat: noop, onLng: noop, onCoordLeave: noop,
         clock: null, clockChoice: null, onClock: noop, secondsOn: false, onSeconds: noop, ...over,
       }),
     );

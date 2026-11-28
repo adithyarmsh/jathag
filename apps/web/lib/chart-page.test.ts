@@ -36,7 +36,7 @@ import {
 import { mahaRowViews } from "./chart-sections";
 import { clockChoiceView } from "./clock-choice";
 import { activeIndex, readingLine, SECTIONS, sectionFromHash } from "./contents";
-import { formDate, formFromBirth, requestFromForm } from "./form-values";
+import { birthFromForm, formDate, formFromBirth, requestFromForm } from "./form-values";
 import { listContext } from "./list-context";
 import type { BirthInputs, Profile } from "./profiles";
 
@@ -65,7 +65,7 @@ describe("the request /chart sends", () => {
       clock: "bombay",
       repeatedTime: "later",
     };
-    const MANUAL: BirthInputs = { date: "2001-02-03", time: { hour: "12", minute: "0", period: "am", second: null }, where: { kind: "manual", manual: { lat: "-33.8688", lng: "151.2093", utcOffsetSeconds: 36000 } } };
+    const MANUAL: BirthInputs = { date: "2001-02-03", time: { hour: "12", minute: "0", period: "am", second: null }, where: { kind: "manual", manual: { lat: "-33.8688", lng: "151.2093" } } };
     for (const birth of [MUMBAI_1940, MANUAL]) {
       const { values, repeatedTime } = formFromBirth(birth, "Meera");
       const view = values.manualOn ? null : clockChoiceView(values.place, formDate(values), en.form.advanced.clock, en.clockNote);
@@ -74,6 +74,17 @@ describe("the request /chart sends", () => {
       expect(() => parseChartRequest(JSON.parse(fromForm))).not.toThrow();
     }
     expect(JSON.stringify(requestFromBirth(MUMBAI_1940, en))).toContain('"clock":"bombay"');
+  });
+
+  it("a profile saved before 0.5.2.1 keeps sending its typed offset, byte for byte, until it is edited (D-146 item 3)", () => {
+    const OLD: BirthInputs = { date: "2001-02-03", time: { hour: "12", minute: "0", period: "am", second: null }, where: { kind: "manual", manual: { lat: "-33.8688", lng: "151.2093", utcOffsetSeconds: 36000 } } };
+    expect(JSON.stringify(requestFromBirth(OLD, en))).toBe('{"date":"2001-02-03","time":"00:00","manual":{"lat":-33.8688,"lng":151.2093,"utcOffsetSeconds":36000}}');
+    // Edit: the form has no time zone, so what it sends and saves has none.
+    const { values, repeatedTime } = formFromBirth(OLD, "Meera");
+    expect(JSON.stringify(requestFromForm(values, null, repeatedTime))).toBe('{"date":"2001-02-03","time":"00:00","manual":{"lat":-33.8688,"lng":151.2093}}');
+    const saved = birthFromForm(values, null, repeatedTime)!;
+    expect(saved.where).toEqual({ kind: "manual", manual: { lat: "-33.8688", lng: "151.2093" } });
+    expect(JSON.stringify(requestFromBirth(saved, en))).toBe('{"date":"2001-02-03","time":"00:00","manual":{"lat":-33.8688,"lng":151.2093}}');
   });
 
   it("never carries the name", () => {
@@ -430,13 +441,27 @@ describe("the details bar stays fixed under the header on desktop only (D-139 it
   const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
   const desktop = css.split("@media (width >= 64rem) {").slice(1).map((b) => b.slice(0, b.indexOf("\n}\n")));
 
-  it("sticky at 69 px (the header) with a background-filled gap, only from 1024 px", () => {
+  it("sticky 1 px under the header's top edge (68 px), with a background-filled gap, only from 1024 px", () => {
     expect(css).not.toMatch(/\n\.details-sticky \{/); // no rule outside a media query: phones and tablets scroll it away
     const rule = desktop.map((b) => /\.details-sticky \{([^}]*)\}/.exec(b)?.[1]).find(Boolean)!;
     expect(rule).toContain("position: sticky;");
-    expect(rule).toContain("top: 69px;");
     expect(rule).toContain("background-color: var(--bg);");
     expect(rule).toMatch(/padding-top: \d+px;/);
+  });
+
+  it("no sliver under the header at any zoom (D-146 item 4): the bar tucks 1 px under the header's line, nothing moves", () => {
+    const rule = desktop.map((b) => /\.details-sticky \{([^}]*)\}/.exec(b)?.[1]).find(Boolean)!;
+    const px = (prop: string) => Number(new RegExp(`${prop}: (-?\\d+)px;`).exec(rule)![1]);
+    // The header is 68 px + a 1 px bottom line; browsers draw that line thinner than 1 CSS px at zooms such
+    // as 110 %, 125 % and 150 % (measured: 0.1–0.5 px short). Stuck at 68 px the bar starts above the line.
+    expect(px("top")).toBe(68);
+    expect(px("top")).toBeLessThan(68 + 1);
+    // The content still starts where it did (69 + 24 = 93 px when stuck; same place when not scrolled).
+    expect(px("top") + px("padding-top")).toBe(69 + 24);
+    expect(px("margin-top") + px("padding-top")).toBe(24);
+    // The header paints over the overlap.
+    expect(readFileSync(join(WEB, "components/site-header.tsx"), "utf8")).toMatch(/className="site-header sticky top-0 z-40 border-b border-line"/);
+    expect(rule).toContain("z-index: 30;");
   });
 
   it("jumps land below it and the contents column sits below it (its measured height)", () => {

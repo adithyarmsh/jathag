@@ -118,9 +118,7 @@
         "seconds": "Seconds",
         "latitudeHemisphere": "North or South",
         "longitudeHemisphere": "East or West",
-        "hemispheres": { "N": "N", "S": "S", "E": "E", "W": "W" },
-        "timeZone": "Time zone",
-        "timeZoneHint": "The UTC offset of the clock the birth time was written on."
+        "hemispheres": { "N": "N", "S": "S", "E": "E", "W": "W" }
       },
       "clock": {
         "legend": "Which clock was the time written on?",
@@ -319,7 +317,8 @@
       "eyebrow": "Index",
       "signs": "Signs",
       "planets": "Planets",
-      "opener": "What the letters mean",
+      "button": "Index",
+      "close": "Close the index",
       "lagna": "Lagna, rising sign",
       "retrograde": "retrograde"
     },

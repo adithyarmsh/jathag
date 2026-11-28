@@ -137,7 +137,7 @@ describe('chart: errors are codes only and never echo the request', () => {
     ['latitude as text', { ...BASE, place: { ...CHENNAI, lat: '13.08' } }, 'INVALID_PLACE'],
     ['manual offset not whole seconds', { date: '1992-08-14', time: '06:45', manual: { lat: 13, lng: 80, utcOffsetSeconds: 19800.5 } }, 'INVALID_UTC_OFFSET'],
     ['manual offset over 18 h', { date: '1992-08-14', time: '06:45', manual: { lat: 13, lng: 80, utcOffsetSeconds: 18 * 3600 + 1 } }, 'INVALID_UTC_OFFSET'],
-    ['manual offset missing', { date: '1992-08-14', time: '06:45', manual: { lat: 13, lng: 80 } }, 'INVALID_UTC_OFFSET'],
+    ['manual offset not a number', { date: '1992-08-14', time: '06:45', manual: { lat: 13, lng: 80, utcOffsetSeconds: '19800' } }, 'INVALID_UTC_OFFSET'],
     ['unknown clock id', { ...BASE, clock: 'madras' }, 'INVALID_CLOCK_CHOICE'],
     ['clock when no question applies', { ...BASE, clock: 'ist' }, 'INVALID_CLOCK_CHOICE'],
     ['clock not offered for this birth', { date: '1938-05-10', time: '09:15', place: CHENNAI, clock: 'bombay' }, 'INVALID_CLOCK_CHOICE'],

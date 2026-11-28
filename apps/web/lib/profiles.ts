@@ -39,11 +39,16 @@ export interface SavedPlace {
   admin2Code: string;
 }
 
-/** Typed coordinates, as typed (so the form shows them back exactly), and the chosen UTC offset. */
+/** Typed coordinates, as typed (so the form shows them back exactly). */
 export interface SavedManual {
   lat: string;
   lng: string;
-  utcOffsetSeconds: number;
+  /**
+   * The UTC offset chosen in the form's old time-zone dropdown: only in profiles saved before 0.5.2.1,
+   * sent unchanged until the profile is edited. Absent = the server works the time zone out from the
+   * coordinates (every profile saved from 0.5.2.1 on, D-146 item 3).
+   */
+  utcOffsetSeconds?: number;
   /** "dms" when typed in DMS (step 0.5.2); absent = typed in DD. */
   format?: "dms";
   /** The DMS boxes as typed (only with format "dms"). */
@@ -118,8 +123,9 @@ function cleanProfile(v: unknown): Profile | null {
     where = { kind: "place", place };
   } else if (isObj(w) && w.kind === "manual" && isObj(w.manual)) {
     const m = w.manual;
-    if (!isStr(m.lat) || !isStr(m.lng) || !isNum(m.utcOffsetSeconds)) return null;
-    const manual: SavedManual = { lat: m.lat, lng: m.lng, utcOffsetSeconds: m.utcOffsetSeconds };
+    if (!isStr(m.lat) || !isStr(m.lng) || (m.utcOffsetSeconds !== undefined && !isNum(m.utcOffsetSeconds))) return null;
+    const manual: SavedManual = { lat: m.lat, lng: m.lng };
+    if (isNum(m.utcOffsetSeconds)) manual.utcOffsetSeconds = m.utcOffsetSeconds;
     const dms = m.format === "dms" ? cleanDms(m.dms) : null;
     if (dms) Object.assign(manual, { format: "dms", dms });
     if (isStr(m.near) || m.near === null) manual.near = m.near;
@@ -187,7 +193,7 @@ function time24(t: BirthInputs["time"]): string {
 
 /**
  * True when two births are the same (D-136 item 1): same date, same time including seconds, the same
- * searched place (by GeoNames id) or the same typed coordinates and offset, the same clock choice and
+ * searched place (by GeoNames id) or the same typed coordinates and stored offset (or none), the same clock choice and
  * the same repeated-time answer. Names and the place label do not count.
  */
 export function sameBirth(a: BirthInputs, b: BirthInputs): boolean {
@@ -195,7 +201,7 @@ export function sameBirth(a: BirthInputs, b: BirthInputs): boolean {
   if ((a.clock ?? null) !== (b.clock ?? null) || (a.repeatedTime ?? null) !== (b.repeatedTime ?? null)) return false;
   if (a.where.kind === "place" && b.where.kind === "place") return a.where.place.geonameId === b.where.place.geonameId;
   if (a.where.kind === "manual" && b.where.kind === "manual") {
-    return sameCoordinates(a.where.manual, b.where.manual) && a.where.manual.utcOffsetSeconds === b.where.manual.utcOffsetSeconds;
+    return sameCoordinates(a.where.manual, b.where.manual) && (a.where.manual.utcOffsetSeconds ?? null) === (b.where.manual.utcOffsetSeconds ?? null);
   }
   return false;
 }

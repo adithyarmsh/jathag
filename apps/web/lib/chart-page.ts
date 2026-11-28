@@ -6,7 +6,7 @@
 // /profiles); the page takes it out of the address again.
 
 import type { ChartResponse } from "@jathag/api";
-import { fill } from "./chart-format";
+import { fill, formatUtcOffset } from "./chart-format";
 import type { ChartRequestBody } from "./chart-request";
 import { clockChoiceView } from "./clock-choice";
 import { formatCoordinateShort, parseCoordinate } from "./coordinates";
@@ -100,7 +100,13 @@ export function pickBirth(
 export function requestFromBirth(birth: BirthInputs, t: Pick<Messages, "form" | "clockNote">): ChartRequestBody | null {
   const { values, repeatedTime } = formFromBirth(birth, "");
   const view = values.manualOn ? null : clockChoiceView(values.place, formDate(values), t.form.advanced.clock, t.clockNote);
-  return requestFromForm(values, view, repeatedTime);
+  const body = requestFromForm(values, view, repeatedTime);
+  // A profile saved before 0.5.2.1 keeps sending its typed UTC offset, so its chart does not change,
+  // until it is edited (the form drops it; D-146 item 3). Same bytes as before 0.5.2.1.
+  if (body?.manual && birth.where.kind === "manual" && birth.where.manual.utcOffsetSeconds !== undefined) {
+    body.manual = { ...body.manual, utcOffsetSeconds: birth.where.manual.utcOffsetSeconds };
+  }
+  return body;
 }
 
 /** "HH:MM" / "HH:MM:SS" on the 24-hour clock, as sent. */
@@ -187,6 +193,14 @@ export function coordinatesLine(result: ChartResponse, t: Messages["chartPage"])
     lat: formatCoordinateShort(result.place.lat, "lat"),
     lng: formatCoordinateShort(result.place.lng, "lng"),
   });
+}
+
+/**
+ * "UTC+5:30" for typed coordinates: the offset the chart used, worked out by the server from the
+ * coordinates (D-146 item 3; or a saved profile's old typed offset). Null for a searched place.
+ */
+export function typedOffsetLine(result: ChartResponse): string | null {
+  return result.place.kind === "manual" ? formatUtcOffset(result.clock.utcOffsetSeconds) : null;
 }
 
 /** The first word of the place label ("Chennai"), for the chart's one-liner. */

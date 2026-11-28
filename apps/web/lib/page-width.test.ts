@@ -28,6 +28,7 @@ import { clockChoiceView } from "./clock-choice";
 import Home from "../app/page";
 import { AdvancedSettings } from "../app/advanced-settings";
 import { BirthChartSection } from "../app/birth-chart-section";
+import { ChartIndex } from "../app/chart-index";
 import { NorthChart } from "../app/north-chart";
 import { SouthChart } from "../app/south-chart";
 import en from "../messages/en.json";
@@ -134,7 +135,7 @@ describe("new pages and the open phone menu stay within a 360 / 390 px screen (0
 // a result calculated (0.4.6 PR report).
 describe("home page and the full form stay within a 360 px screen (0.4.6)", () => {
   const PHONE_CONTENT = 360 - 2 * 16;
-  const IDS = { panel: "a", manual: "b", lat: "c", lng: "d", offset: "e", latError: "f", lngError: "g", clockLegend: "h", clockPrefix: "i", seconds: "j" };
+  const IDS = { panel: "a", manual: "b", lat: "c", lng: "d", latError: "f", lngError: "g", clockLegend: "h", clockPrefix: "i", seconds: "j" };
   const MUMBAI = { geonameId: 1275339, countryCode: "IN", admin1Code: "16", admin2Code: "", lng: 72.88261 };
   const clock = clockChoiceView(MUMBAI, "1943-03-01", en.form.advanced.clock, en.clockNote);
   const noop = () => {};
@@ -142,7 +143,7 @@ describe("home page and the full form stay within a 360 px screen (0.4.6)", () =
     renderToStaticMarkup(
       createElement(AdvancedSettings, {
         t: en.form.advanced, comingSoon: en.hero.comingSoon, ids: IDS, open: true, manualOn, onManual: noop, lat: "", lng: "",
-        offset: 19800, onLat: noop, onLng: noop, onOffset: noop, onCoordLeave: noop, clock, clockChoice: null, onClock: noop,
+        onLat: noop, onLng: noop, onCoordLeave: noop, clock, clockChoice: null, onClock: noop,
         secondsOn: true, onSeconds: noop,
       }),
     );
@@ -180,7 +181,7 @@ describe("drawn charts, the index and the DMS boxes stay within a 360 px screen 
       renderToStaticMarkup(
         createElement(AdvancedSettings, {
           t: en.form.advanced, comingSoon: en.hero.comingSoon, ids: IDS, open: true, manualOn: true, onManual: noop, lat: "", lng: "",
-          offset: 19800, onLat: noop, onLng: noop, onOffset: noop, onCoordLeave: noop, clock: null, clockChoice: null, onClock: noop,
+          onLat: noop, onLng: noop, onCoordLeave: noop, clock: null, clockChoice: null, onClock: noop,
           secondsOn: false, onSeconds: noop, latDmsError: { message: en.missing.dmsDegreesLat, part: "d" },
         }),
       ),
@@ -193,5 +194,29 @@ describe("drawn charts, the index and the DMS boxes stay within a 360 px screen 
   });
   it("the drawings scale to the width they get (no fixed width)", () => {
     for (const [, html] of screens.slice(1, 5)) expect(html).toMatch(/^<svg viewBox="0 0 400 400"[^>]*class="drawn-chart block h-auto w-full/);
+  });
+});
+
+// Step 0.5.2.1 (D-146): the two full-width switches and the Index button under the chart, and the index
+// open as the phone bottom panel or the desktop card. Measured in the browser at 360 and 390 px too.
+describe("the switches and the open index stay within a 360 / 390 px screen (0.5.2.1)", () => {
+  const WEB = join(import.meta.dirname, "..");
+  const PHONE_CONTENT = 360 - 2 * 16;
+  const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
+  const screens: [string, string][] = [
+    ["index as the phone bottom panel", renderToStaticMarkup(createElement(ChartIndex, { t: en.chart, initialMode: "sheet" }))],
+    ["index as the desktop card", renderToStaticMarkup(createElement(ChartIndex, { t: en.chart, initialMode: "click" }))],
+  ];
+  it.each(screens)("%s: no fixed or minimum width wider than a phone", (_name, html) => {
+    const widths = [...html.matchAll(/(?<![\w-])(?:min-)?w-\[(\d+(?:\.\d+)?)(px|rem)\]/g)].map((m) => Number(m[1]) * (m[2] === "rem" ? 16 : 1));
+    for (const w of widths) expect(w).toBeLessThanOrEqual(PHONE_CONTENT);
+  });
+  it("the switches take the chart's width, never more; the panel spans the screen edges; the card is capped to the screen", () => {
+    expect(css).toMatch(/\.chart-switch \{\n  width: 100%;\n\}/);
+    expect(css).toMatch(/\.contents-scrim \{\n  position: fixed;\n  inset: 0;/);
+    expect(css).toMatch(/\.contents-sheet \{\n  width: 100%;/);
+    expect(css).toMatch(/\.index-card \{[^}]*max-height: calc\(100vh - 24px\);/);
+    // The card's width: at most 400 px and never wider than the screen minus 12 px each side.
+    expect(readFileSync(join(WEB, "app/chart-index.tsx"), "utf8")).toContain("Math.min(INDEX_CARD_MAX_WIDTH, vw - 24)");
   });
 });
