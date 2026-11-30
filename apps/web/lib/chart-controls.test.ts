@@ -1,4 +1,5 @@
-// The chart page's drawn chart, its controls and its index (step 0.5.2, spec §6.3, §7, D-143), plus the
+// The chart page's drawn chart, its controls and its index (step 0.5.2, spec §6.3, §7, D-143; the centred
+// column, the guide row and the index inside the guide card since 0.5.5, D-158, D-161, D-162), plus the
 // browser side of "Near <place>" (D-144) and the one remembered chart style (D-143 item 1).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -8,11 +9,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { calculateChartResponse } from "@jathag/api";
 import en from "../messages/en.json";
 import { BirthChartSection } from "../app/birth-chart-section";
-import { ChartIndex, indexEntries } from "../app/chart-index";
+import { IndexContent, indexEntries } from "../app/chart-index";
+import { GuideBody } from "../app/guide-card";
 import { NorthChart } from "../app/north-chart";
 import { SouthChart } from "../app/south-chart";
 import { chartAriaLabel } from "./drawn-chart";
-import { floatingPosition, INDEX_CARD_MAX_WIDTH } from "./info-popup";
+import { floatingPosition } from "./info-popup";
 import { parseProfiles, PROFILES_KEY, serializeProfiles, type Profile } from "./profiles";
 
 const WEB = join(import.meta.dirname, "..");
@@ -78,7 +80,7 @@ describe("the drawn charts (R01)", () => {
   });
 });
 
-describe("the birth chart section: controls under the chart, notice, tiles, index", () => {
+describe("the birth chart section: one centred column (spec §6.3, D-158, D-161, D-162)", () => {
   const html = renderToStaticMarkup(createElement(BirthChartSection, { result: res, birth: BIRTH, heading: "Meera's chart", place: "Chennai", t: en }));
 
   it("opens on Rasi (D1), South style: two identical joined switches (radiogroups), stacked under the chart (D-146 item 1)", () => {
@@ -93,21 +95,59 @@ describe("the birth chart section: controls under the chart, notice, tiles, inde
     expect(html).toMatch(/role="radio" aria-checked="false" tabindex="-1" class="toggle-option">North</);
     expect(html).not.toContain('class="chip"'); // the 0.5.2 chips are gone
     expect(html).toContain('data-style="south" data-kind="d1"');
-    // In order: drawing, then (inside the drawing column, directly under the chart) the D1 | D9 switch,
-    // the South | North switch and the Index button; then the notice and tiles.
+    // In order (spec §6.3 items 1–8): heading and one-liner, caption, chart, hint, the D1 | D9 switch,
+    // the South | North switch, the guide row, the notice, the tiles.
     const at = (s: string) => html.indexOf(s);
-    expect(at("birth-chart-drawing")).toBeLessThan(at("<svg"));
-    expect(at("<svg")).toBeLessThan(at("birth-chart-controls"));
-    expect(at('aria-label="Chart type"')).toBeLessThan(at('aria-label="Chart style"'));
-    expect(at('aria-label="Chart style"')).toBeLessThan(at("index-button"));
-    expect(at("index-button")).toBeLessThan(at("birth-chart-facts"));
-    const drawing = html.slice(at("birth-chart-drawing"), at("birth-chart-facts"));
-    expect(drawing).toContain("birth-chart-controls");
+    const order = [
+      'class="type-label">Birth chart',
+      "section-intro",
+      'class="chart-caption"',
+      "<svg",
+      'class="chart-hint"',
+      'aria-label="Chart type"',
+      'aria-label="Chart style"',
+      'class="chart-guide-row"',
+      "birth-chart-notice",
+      'class="fact-tiles"',
+    ];
+    for (const s of order) expect(at(s), s).toBeGreaterThan(-1);
+    for (let i = 1; i < order.length; i++) expect(at(order[i - 1]!), `${order[i - 1]} before ${order[i]}`).toBeLessThan(at(order[i]!));
+    // one column: no side column, no planet list, no Index button
+    expect(html).not.toMatch(/birth-chart-facts|planet-list|index-button|index-card/);
     expect(text(html)).toContain("Rasi, the main chart. Where each planet stood at birth.");
     expect(text(html)).not.toContain("North Indian drawing arrives"); // the old note is gone
   });
 
-  it("the three fact tiles are the D1 birth facts", () => {
+  it("the guide row: \"How to read your chart ›\" (the Advanced settings link style) and a Compare charts that is not clickable (D-160)", () => {
+    const row = /<div class="chart-guide-row">([\s\S]*?)<\/p><\/div>/.exec(html)![1]!;
+    expect(row).toMatch(/^<button type="button" class="advanced-toggle guide-link" aria-haspopup="dialog">How to read your chart<svg aria-hidden="true"[^>]*>/);
+    expect(row).toMatch(/<p class="compare-soon"><span>Compare charts<\/span><span class="[^"]*">Coming soon<\/span>$/);
+    const compare = row.slice(row.indexOf("compare-soon"));
+    expect(compare).not.toMatch(/<button|<a |tabindex|role=/); // not focusable or clickable
+    const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
+    expect(css).not.toMatch(/\.compare-soon[^{]*:hover/);
+    expect(css).not.toMatch(/[,(]\s*\.compare-soon\b/); // not in the hover-grow lists
+    expect(/\n\.advanced-toggle \{([^}]*)\}/.exec(css)![1]).toContain("min-height: 44px;");
+    expect(/\n\.chart-guide-row \{([^}]*)\}/.exec(css)![1]).toContain("flex-wrap: wrap;");
+  });
+
+  it("the column: as wide as the chart, centred; 440 px from 1024 px, at most 520 px below (D-161, D-162 a)", () => {
+    const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
+    expect(css).toMatch(/\n\.birth-chart \{\n  max-width: 520px;\n  margin-inline: auto;\n\}\n@media \(width >= 64rem\) \{\n  \.birth-chart \{\n    max-width: 440px;\n  \}\n\}/);
+    // the drawing, switches, guide row, notice and tiles fill the column; no other width is set on them
+    for (const c of ["birth-chart-drawing", "birth-chart-controls", "chart-guide-row", "fact-tiles"]) {
+      const rules = [...css.matchAll(new RegExp(`\\.${c} \\{([^}]*)\\}`, "g"))].map((m) => m[1]).join("");
+      expect(rules, c).not.toMatch(/(max-)?width: \d/);
+    }
+    // the 0.5.3 side column is gone
+    expect(css).not.toMatch(/grid-template-columns: minmax\(0, 440px\) minmax\(0, 1fr\)/);
+  });
+
+  it("the three fact tiles are the D1 birth facts, three across from 640 px, the \"i\" in the corner", () => {
+    const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
+    expect(css).toMatch(/@media \(width >= 40rem\) \{\n  \.fact-tiles \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}\n\}/);
+    expect(css).not.toMatch(/\.fact-tiles \{ grid-template-columns: minmax\(0, 1fr\); \}\n\}/); // no stacking at 1024–1199 px any more
+    expect(html.match(/<div class="fact-tile-info">/g)).toHaveLength(3);
     const v = text(html);
     expect(v).toContain("Lagna (rising sign) Leo");
     expect(v).toContain("Moon sign Aquarius");
@@ -122,8 +162,8 @@ describe("the birth chart section: controls under the chart, notice, tiles, inde
   });
 });
 
-describe("the index (spec §7.3, D-130, D-143 item 8)", () => {
-  const html = renderToStaticMarkup(createElement(ChartIndex, { t: en.chart }));
+describe("the index, inside the guide card (spec §7.3, D-130, D-143 item 8, D-158)", () => {
+  const html = renderToStaticMarkup(createElement(IndexContent, { t: en.chart, titleId: "ix", title: "h2" }));
 
   it("signs Ari Aries … Pis Pisces, planets La … Ke and (R), from en.json", () => {
     const { signs, planets } = indexEntries(en.chart);
@@ -136,41 +176,28 @@ describe("the index (spec §7.3, D-130, D-143 item 8)", () => {
     expect(text(html)).toContain("Index Signs Ari Aries Tau Taurus");
   });
 
-  it("one component for every chart: the section always renders the same index", () => {
-    const code = readFileSync(join(WEB, "app/birth-chart-section.tsx"), "utf8");
-    expect(code.match(/<ChartIndex /g)).toHaveLength(1);
-  });
-
-  it("closed by default behind a small \"Index\" button (D-146 item 2): no opener row, no always-open index", () => {
-    expect(html).toMatch(/^<div class="index-wrap"><button type="button" aria-expanded="false" aria-controls="[^"]+-card" aria-haspopup="dialog" class="index-button"><svg aria-hidden="true"[^>]*>.*<\/svg>Index<\/button>/);
-    expect(html).toMatch(/<div id="[^"]+-card" role="dialog" aria-labelledby="[^"]+-card-title" tabindex="-1" hidden="" class="index-card">/);
-    expect(html).not.toContain("What the letters mean");
-    expect(html).not.toContain("contents-scrim"); // no phone panel until tapped
-    const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
-    expect(css).not.toMatch(/chart-index-opener|chart-index-body/);
-    expect(css).toMatch(/\.index-card\[hidden\] \{\n  display: none;/);
-    expect(css).toMatch(/\.index-button \{[^}]*min-height: 44px;/);
-    expect(css).toMatch(/\.chart-index-grid \{[^}]*repeat\(3, minmax\(0, 1fr\)\)/);
-  });
-
-  it("desktop card (opened): a floating dialog with the index, Signs then Planets with clear space between", () => {
-    const open = renderToStaticMarkup(createElement(ChartIndex, { t: en.chart, initialMode: "click" }));
-    expect(open).toMatch(/aria-expanded="true" aria-controls="[^"]+-card"/);
-    expect(open).toMatch(/<div id="[^"]+-card" role="dialog" aria-labelledby="([^"]+-card-title)" tabindex="-1" class="index-card"><div class="index-title-row"><p id="\1" class="index-eyebrow">Index<\/p><\/div>/);
-    expect(text(open)).toContain("Index Index Signs Ari Aries");
-    expect(open).toMatch(/<div class="chart-index-part chart-index-planets"><p class="chart-index-heading sub-heading">Planets<\/p>/);
+  it("the eyebrow, then Signs and Planets with clear space between; 3 columns on phones, 4 on desktop", () => {
+    expect(html).toMatch(/^<h2 id="ix" class="index-eyebrow">Index<\/h2>/);
+    expect(html).toMatch(/<div class="chart-index-part chart-index-planets"><p class="chart-index-heading sub-heading">Planets<\/p>/);
     const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
     expect(css).toMatch(/\.chart-index-planets \{\n  margin-top: 20px;/);
-    expect(css).toMatch(/\.index-card \{\n  position: fixed;\n  z-index: 25;/); // under the details bar (30) and header (40)
+    expect(css).toMatch(/\.chart-index-grid \{[^}]*repeat\(3, minmax\(0, 1fr\)\)/);
+    expect(css).toMatch(/@media \(width >= 64rem\) \{\n  \.chart-index-grid \{\n    grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
   });
 
-  it("phone panel (opened): a modal bottom panel with a heading and a close button, the same content", () => {
-    const sheet = renderToStaticMarkup(createElement(ChartIndex, { t: en.chart, initialMode: "sheet" }));
-    expect(sheet).toMatch(/aria-expanded="true" aria-controls="[^"]+-sheet"/);
-    expect(sheet).toMatch(/<div class="contents-scrim"><div id="[^"]+-sheet" role="dialog" aria-modal="true" aria-labelledby="([^"]+-sheet-title)" class="contents-sheet index-sheet"><div class="index-title-row"><h2 id="\1" class="index-eyebrow">Index<\/h2><button type="button" aria-label="Close the index" class="icon-button">/);
-    const panel = sheet.slice(sheet.indexOf("contents-scrim"));
-    expect(text(panel)).toContain("Signs Ari Aries");
-    expect(text(panel)).toContain("Planets La Lagna, rising sign");
+  it("the guide card shows it after the five sections (one index component for every chart)", () => {
+    const guide = renderToStaticMarkup(createElement(GuideBody, { t: en, titleId: "g" }));
+    expect(guide).toMatch(/<section class="guide-index" aria-labelledby="g-index"><h2 id="g-index" class="index-eyebrow">Index<\/h2>/);
+    const code = readFileSync(join(WEB, "app/guide-card.tsx"), "utf8");
+    expect(code.match(/<IndexContent /g)).toHaveLength(1);
+  });
+
+  it("the small \"Index\" button, its floating card and phone panel are gone (D-158)", () => {
+    const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
+    expect(css).not.toMatch(/\.index-(button|card|sheet|wrap|title-row)\b|chart-index-opener|chart-index-body/);
+    expect(en.chart.index).not.toHaveProperty("button");
+    expect(en.chart.index).not.toHaveProperty("close");
+    expect(readFileSync(join(WEB, "app/chart-index.tsx"), "utf8")).not.toMatch(/export function ChartIndex|useState/);
   });
 
   it("reduced motion: chips and the toggle's sliding fill stop moving", () => {
@@ -292,7 +319,8 @@ describe('"Near <place>" in the browser (D-144)', () => {
   });
 });
 
-describe("where the index card floats (lib/info-popup.ts floatingPosition)", () => {
+describe("where a floating panel goes (lib/info-popup.ts floatingPosition)", () => {
+  const INDEX_CARD_MAX_WIDTH = 400;
   const VIEW = { width: 1280, height: 800 };
   const button = (top: number) => ({ top, bottom: top + 44, left: 400, right: 480 });
   it("under the button, its right edge at the button's right, 400 px wide", () => {

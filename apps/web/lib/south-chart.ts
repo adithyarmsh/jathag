@@ -15,7 +15,7 @@ export const CELL = CHART_SIZE / 4;
 
 /** Text sizes in SVG units (spec §7.1, D-143 item 7). */
 export const PLANET_FONT = 17;
-export const SIGN_FONT = 10;
+export const SIGN_FONT = 11;
 export const HOUSE_FONT = 10;
 /** Sign name bottom-left, house ordinal top-right (inside a box). */
 export const SIGN_POS = { x: 8, y: 92 } as const;

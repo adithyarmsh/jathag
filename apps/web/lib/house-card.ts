@@ -13,12 +13,12 @@
 //   planets in it, and the Navamsa note.
 
 import type { ChartResponse } from "@jathag/api";
-import { fill, tableRows } from "./chart-format";
+import { degreeInSign, fill, tableRows } from "./chart-format";
 import { periodYears } from "./chart-sections";
 import { chartSigns, houseFromLagna, signIn, signOfHouse, type BodyCode, type ChartKind } from "./drawn-chart";
 import type { Messages } from "./i18n";
 import { GRAHA_ORDER, grahaName, LIFE_AREA_ORDER, signName, type DashaLevel, type GrahaCode, type LifeAreaId, type ListContext } from "./list-context";
-import { lookedAtBy } from "./planet-page";
+import { lookedAtBy, planetOpener, type OpenerView } from "./planet-opener";
 
 type Chart = ChartResponse["chart"];
 
@@ -163,8 +163,10 @@ export interface CardPlanet {
   nature: string | null;
   /** D1 only: "In Capricorn · Shravana, pada 2 · Own sign (R)". */
   facts: string | null;
-  /** "Open the Saturn's page" */
-  link: string;
+  /** D1 only, when combust: "Combust: close to the Sun" (after the facts line). */
+  combust: string | null;
+  /** D1 only: "More about <Planet>" (step 0.5.5, D-158); D9 cards are facts only. */
+  opener: OpenerView | null;
 }
 
 export interface HouseCardView {
@@ -182,8 +184,12 @@ export interface HouseCardView {
   signName: string;
   signLine: string;
   lord: GrahaCode;
-  /** "Its lord Saturn sits in your 6th house (Capricorn)" */
+  /** "Its lord Saturn sits in your 6th house (Capricorn)" / "Its lord Sun sits right here, in your 1st house." */
   lordText: string;
+  /** D1 only, when the lord sits elsewhere: the house the lord link switches the card to (0.5.5). */
+  lordHouse: number | null;
+  /** 1st house of the D1 only: "Your Lagna: 8°31′ Leo · Magha, pada 3." */
+  lagnaLine: string | null;
   planets: CardPlanet[];
   /** D1 only. */
   looking: { lines: string[]; none: string | null } | null;
@@ -202,7 +208,8 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
   const sign = houseSign(chart, kind, house);
   const lord = lordOfSign(chart, sign);
   const lordHouse = houseOfBody(chart, kind, lord);
-  const lordText = fill(kind === "d1" ? c.sign.lord : c.sign.lordNavamsa, {
+  const lordHere = kind === "d1" && lordHouse === house;
+  const lordText = fill(lordHere ? c.sign.lordHere : kind === "d1" ? c.sign.lord : c.sign.lordNavamsa, {
     planet: grahaName(lord, t),
     house: ordinal(lordHouse, t),
     sign: signName(houseSign(chart, kind, lordHouse), t),
@@ -210,14 +217,20 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
   const occupants = houseOccupants(chart, kind, house);
   const rows = tableRows(chart, t.chart);
   const planets: CardPlanet[] = occupants.map((g) => {
-    const link = fill(c.planets.link, { planet: grahaName(g, t) });
-    if (kind === "d9") return { code: g, name: grahaName(g, t), nature: null, facts: null, link };
+    if (kind === "d9") return { code: g, name: grahaName(g, t), nature: null, facts: null, combust: null, opener: null };
     const row = rows.find((r) => r.code === g)!;
     const b = chart.bodies[g];
     let facts = fill(c.planets.facts, { sign: row.sign, nakshatra: row.nakshatra, pada: row.pada });
     if (!isNode(g) && b.dignity !== null) facts += fill(c.planets.dignity, { dignity: row.dignity });
     if (!isNode(g) && b.retrograde === true) facts += c.planets.retrograde;
-    return { code: g, name: grahaName(g, t), nature: t.planetPage.natures[g], facts, link };
+    return {
+      code: g,
+      name: grahaName(g, t),
+      nature: c.natures[g],
+      facts,
+      combust: b.combust === true ? c.planets.combust : null,
+      opener: planetOpener(g, ctx),
+    };
   });
 
   const base = {
@@ -229,6 +242,8 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
     signLine: c.signLines[sign - 1]!,
     lord,
     lordText,
+    lordHouse: kind === "d1" && !lordHere ? lordHouse : null,
+    lagnaLine: null as string | null,
     planets,
   };
   if (kind === "d9") {
@@ -258,7 +273,8 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
     ...base,
     eyebrow: c.eyebrow,
     title: fill(c.title, { house: ordinal(house, t), sign: signName(sign, t) }),
-    meaning: t.planetPage.houseMeanings[house - 1]!,
+    lagnaLine: house === 1 ? lagnaLine(chart, t) : null,
+    meaning: c.meanings[house - 1]!,
     description: c.descriptions[house - 1]!,
     looking: { lines, none: lines.length ? null : c.looking.none },
     lifeAreas: houseLifeAreas(ctx.result.lifeAreas, house).map((area) => ({
@@ -270,6 +286,18 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
     comingSoon: fill(occupants.length ? c.meaning.planets : c.meaning.sign, { house: ordinal(house, t) }),
     navamsaNote: null,
   };
+}
+
+/** "Your Lagna: 8°31′ Leo · Magha, pada 3." (degrees cut off as in the planet table, D-093). */
+export function lagnaLine(chart: Chart, t: Messages): string {
+  const la = chart.bodies.La;
+  const d = degreeInSign(la.lon, la.sign);
+  return fill(t.houseCard.sign.lagna, {
+    degree: `${d.deg}°${d.min}′`,
+    sign: signName(la.sign, t),
+    nakshatra: t.chart.nakshatras[la.nakshatra - 1]!,
+    pada: la.pada,
+  });
 }
 
 /** The chart's bodies a box shows, for the box buttons' names (D1 or D9; Lagna included as drawn). */

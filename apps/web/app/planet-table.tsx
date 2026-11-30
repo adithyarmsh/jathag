@@ -2,10 +2,11 @@
 // the 9 grahas with sign, degree in sign to the second, nakshatra and pada, house and dignity; Retrograde
 // and Combust as columns on desktop, as "(R)" / "combust" after the name on phones (the table scrolls
 // sideways inside a `relative` box, D-119). Under it the settings, place and clock used (FR-SET-03,
-// FR-IN-06). Every value comes from the chart API. With `planetHref` (the chart page, step 0.5.3, spec §6.9)
-// every name, the Lagna's too, links to its planet page: a link look that suits the table, no growing.
+// FR-IN-06). Every value comes from the chart API. With `onPlanet` (the chart page, step 0.5.5, spec §6.9,
+// D-158) every name, the Lagna's too, is a button that opens the D1 house card of the house it sits in,
+// with that planet's "More about" opener open (the Lagna: the 1st house); a link look that suits the
+// table, no growing.
 
-import Link from "next/link";
 import type { ChartResponse } from "@jathag/api";
 import { clockUsed, fill, formatCoordinate, settingsLine, tableRows } from "@/lib/chart-format";
 import type { BodyCode } from "@/lib/drawn-chart";
@@ -29,12 +30,13 @@ export function PlanetTable({
   result,
   t,
   labelledBy,
-  planetHref,
+  onPlanet,
 }: {
   result: ChartResponse;
   t: Messages;
   labelledBy: string;
-  planetHref?: (code: BodyCode) => string;
+  /** The chart page: a name was pressed (the button, for the card to grow from and focus to return to). */
+  onPlanet?: (code: BodyCode, button: HTMLButtonElement) => void;
 }) {
   const c = t.chart;
   const rows = tableRows(result.chart, c);
@@ -65,10 +67,10 @@ export function PlanetTable({
             {rows.map((r) => (
               <tr key={r.code}>
                 <th scope="row">
-                  {planetHref ? (
-                    <Link href={planetHref(r.code)} className="table-planet-link">
+                  {onPlanet ? (
+                    <button type="button" className="table-planet-link" data-planet={r.code} aria-haspopup="dialog" onClick={(e) => onPlanet(r.code, e.currentTarget)}>
                       {r.name}
-                    </Link>
+                    </button>
                   ) : (
                     r.name
                   )}

@@ -4,6 +4,9 @@
 // it is simple); "When this house is active" follows D-155 (R01 7th: next Saturn Mahadasha from
 // 11 Oct 2027), with hand-made cases; the sign lines' lords agree with chart.houses; the approved words are
 // in en.json exactly; the card's motion maths; the frosted surface's text contrast in both themes.
+// Step 0.5.5 (D-158): the planet-page links are gone; the lord link switches the card ("sits right here"
+// when the lord is in the house); the 1st house's Lagna line; D9 cards have no openers. The openers'
+// facts themselves are tested in planet-opener.test.ts.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createElement } from "react";
@@ -20,7 +23,7 @@ import { dateOnBirthClock } from "./date-format";
 import { chartSigns, signIn } from "./drawn-chart";
 import { activeLords, houseActive, houseCardView, houseLifeAreas, houseOptions, lordOfSign } from "./house-card";
 import { GRAHA_ORDER, LIFE_AREA_ORDER, listContext, type GrahaCode } from "./list-context";
-import { planetHref, type BodyCode } from "./planet-page";
+import type { BodyCode } from "./drawn-chart";
 
 type Birth = { id: string; date: string; time: string; utc_offset: number; lat: number; lng: number };
 const births: Birth[] = JSON.parse(readFileSync(join(import.meta.dirname, "../../../tests/reference/births.json"), "utf8")).births;
@@ -70,9 +73,16 @@ describe("all 29 reference births, all 12 houses, D1 and D9 (test 1)", () => {
         const lh = houseOfSign(signOf(lord));
         expect(v.lordText).toBe(
           kind === "d1"
-            ? `Its lord ${name(lord)} sits in your ${ord(lh)} house (${sign(signOf(lord))})`
+            ? lh === house
+              ? `Its lord ${name(lord)} sits right here, in your ${ord(house)} house.`
+              : `Its lord ${name(lord)} sits in your ${ord(lh)} house (${sign(signOf(lord))})`
             : `Its lord ${name(lord)} sits in your Navamsa ${ord(lh)} house (${sign(signOf(lord))})`,
         );
+        // the lord link (D1 only, when the lord sits elsewhere) switches the card to the lord's house
+        expect(v.lordHouse).toBe(kind === "d1" && lh !== house ? lh : null);
+        if (kind === "d1") expect(lh).toBe(chart.bodies[lord].house);
+        // the Lagna line: the 1st house of the D1 only
+        expect(v.lagnaLine !== null).toBe(kind === "d1" && house === 1);
         // the planets in it: the grahas in that sign, Su … Ke (the Lagna is not a planet)
         const occupants = GRAHA_ORDER.filter((g) => signOf(g) === s);
         expect(v.planets.map((p) => p.code)).toEqual(occupants);
@@ -87,7 +97,7 @@ describe("all 29 reference births, all 12 houses, D1 and D9 (test 1)", () => {
           expect(v.active).toBeNull();
           expect(v.meaning).toBeNull();
           expect(v.navamsaNote).toBe(en.houseCard.navamsaNote);
-          for (const p of v.planets) expect([p.nature, p.facts]).toEqual([null, null]);
+          for (const p of v.planets) expect([p.nature, p.facts, p.combust, p.opener]).toEqual([null, null, null, null]);
           continue;
         }
         // looking at this house: every graha (never Rahu / Ketu) whose drishti from its own sign lands here
@@ -105,12 +115,16 @@ describe("all 29 reference births, all 12 houses, D1 and D9 (test 1)", () => {
         expect(houseLifeAreas(res.lifeAreas, house)).toEqual(areas);
         expect(v.lifeAreas!.map((a) => a.name)).toEqual(areas.map((a) => en.lists.lifeAreas.names[a]));
         expect(v.lifeAreas!.filter((a) => a.note).map((a) => a.area)).toEqual(areas.filter((a) => a === "health"));
-        expect(v.meaning).toBe(en.planetPage.houseMeanings[house - 1]);
+        expect(v.meaning).toBe(en.houseCard.meanings[house - 1]);
         expect(v.description).toBe(en.houseCard.descriptions[house - 1]);
         // the planets' facts line: the planet table's words; no dignity or (R) for Rahu / Ketu
         for (const p of v.planets) {
           const bd = chart.bodies[p.code];
-          expect(p.nature).toBe(en.planetPage.natures[p.code]);
+          expect(p.nature).toBe(en.houseCard.natures[p.code]);
+          // combust follows the facts line (never the Sun, Rahu, Ketu); every planet has its opener
+          expect(p.combust).toBe(bd.combust === true ? "Combust: close to the Sun" : null);
+          expect(p.opener?.code).toBe(p.code);
+          expect(p.opener?.label).toBe(`More about ${name(p.code)}`);
           expect(p.facts).toMatch(new RegExp(`^In ${sign(s)} · ${en.chart.nakshatras[bd.nakshatra - 1]}, pada ${bd.pada}`));
           if (p.code === "Ra" || p.code === "Ke") expect(p.facts).not.toMatch(/ · [A-Z][a-z]+( sign)?$|\(R\)/);
           expect(p.facts!.endsWith(" (R)")).toBe(p.code !== "Ra" && p.code !== "Ke" && bd.retrograde === true);
@@ -257,15 +271,14 @@ describe("sign lines and the approved words (test 6)", () => {
 });
 
 describe("the card's content (R01 7th house, D1, and a D9 card)", () => {
-  const href = (code: BodyCode) => planetHref(code, { kind: "sample" });
   const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
 
-  it("D1 in the approved order, with the planet links", () => {
-    const html = renderToStaticMarkup(createElement(HouseCardBody, { view: houseCardView("d1", 7, r01ctx), t: en, titleId: "h", planetHref: href }));
+  it("D1 in the approved order, with the lord link and the openers (no planet-page links)", () => {
+    const html = renderToStaticMarkup(createElement(HouseCardBody, { view: houseCardView("d1", 7, r01ctx), t: en, titleId: "h", onLord: () => {} }));
     const words = text(html);
     const order = [
       "7th house · Aquarius",
-      en.planetPage.houseMeanings[6]!,
+      en.houseCard.meanings[6]!,
       en.houseCard.descriptions[6]!,
       "The sign here",
       "Aquarius",
@@ -273,8 +286,8 @@ describe("the card's content (R01 7th house, D1, and a D9 card)", () => {
       "Its lord Saturn sits in your 6th house (Capricorn) →",
       "Planets in this house",
       "Moon",
-      en.planetPage.natures.Mo,
-      "Open the Moon's page →",
+      en.houseCard.natures.Mo,
+      "More about Moon",
       "Looking at this house",
       "Every planet looks at",
       "Life areas",
@@ -297,24 +310,29 @@ describe("the card's content (R01 7th house, D1, and a D9 card)", () => {
       at = i;
     }
     expect(html).toContain('<h1 id="h" class="type-h1 house-card-title">7th house · Aquarius</h1>');
-    expect(html).toContain('href="/planet/saturn?sample"');
-    expect(html).toContain('href="/planet/moon?sample"');
+    expect(html).not.toMatch(/\/planet\/|<a /);
+    // the lord link is a button (it switches the card in place); the opener is closed by default
+    expect(html).toContain('<button type="button" class="house-card-link text-left">Its lord Saturn sits in your 6th house (Capricorn) <span aria-hidden="true">→</span></button>');
+    expect(html).toMatch(/<button type="button" class="opener-button planet-opener-button" aria-expanded="false" aria-controls="h-Mo"><span class="planet-opener-label sub-heading">More about Moon<\/span>/);
+    expect(html).not.toContain('id="h-Mo"');
     expect(html).toMatch(/class="tier tier-1 house-card-tier"/);
   });
 
   it("D9: facts only (no meaning lines, aspects, life areas or timing) and the Navamsa note", () => {
-    const html = renderToStaticMarkup(createElement(HouseCardBody, { view: houseCardView("d9", 1, r01ctx), t: en, titleId: "h", planetHref: href }));
+    const html = renderToStaticMarkup(createElement(HouseCardBody, { view: houseCardView("d9", 1, r01ctx), t: en, titleId: "h", onLord: () => {} }));
     const words = text(html);
     expect(words).toContain("Navamsa 1st house · Gemini");
     expect(words).toContain("Mars"); // R01's D9 Lagna sign holds Mars (D-152)
     expect(words).toContain(en.houseCard.navamsaNote);
-    for (const no of ["Looking at this house", "Life areas", "When this house is active", "What this means for you", en.planetPage.natures.Ma]) expect(words).not.toContain(no);
+    for (const no of ["Looking at this house", "Life areas", "When this house is active", "What this means for you", "More about", en.houseCard.natures.Ma]) expect(words).not.toContain(no);
+    // planet names and the lord are plain text (no links, no lord button, no openers)
+    expect(html).not.toMatch(/<a |<button/);
   });
 
   it("an empty house says so; a house nobody looks at says so", () => {
     for (let h = 1; h <= 12; h++) {
       const v = houseCardView("d1", h, r01ctx);
-      const words = text(renderToStaticMarkup(createElement(HouseCardBody, { view: v, t: en, titleId: "h", planetHref: href })));
+      const words = text(renderToStaticMarkup(createElement(HouseCardBody, { view: v, t: en, titleId: "h" })));
       expect(words.includes("No planets here.")).toBe(v.planets.length === 0);
       expect(words.includes("No planet looks at this house.")).toBe(v.looking!.lines.length === 0);
     }
@@ -338,7 +356,8 @@ describe("motion 6: the card grows from the box (test 5)", () => {
   });
 
   it("transform and opacity only; reduced motion fades; the lift is off with reduced motion", () => {
-    const src = readFileSync(join(import.meta.dirname, "../app/house-card.tsx"), "utf8");
+    // one frame for the house card and the guide card (app/card-frame.tsx)
+    const src = readFileSync(join(import.meta.dirname, "../app/card-frame.tsx"), "utf8");
     expect(src).toContain('window.matchMedia("(prefers-reduced-motion: reduce)")');
     for (const m of src.matchAll(/style\.transition = `([^`]*)`/g)) expect(m[1]!.replace(/\$\{[^}]*\}/g, "")).toMatch(/^(transform|opacity)[^,]*(, (transform|opacity)[^,]*)?$/);
   });
@@ -380,3 +399,54 @@ describe("the frosted surface (spec §7.4): ~90% card colour + blur, solid witho
     expect(result.accentText).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+describe("step 0.5.5: the lord link, \"sits right here\" and the 1st house's Lagna line (test 4)", () => {
+  const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
+
+  it("R01 7th house (Aquarius): the lord link goes to the 6th house, Saturn's", () => {
+    const v = houseCardView("d1", 7, r01ctx);
+    expect(v.lordText).toBe("Its lord Saturn sits in your 6th house (Capricorn)");
+    expect([v.lordHouse, v.lord]).toEqual([6, "Sa"]);
+  });
+
+  it("R01 6th house (Capricorn): Saturn sits right here, no link", () => {
+    const v = houseCardView("d1", 6, r01ctx);
+    expect(v.lordText).toBe("Its lord Saturn sits right here, in your 6th house.");
+    expect(v.lordHouse).toBeNull();
+    const html = renderToStaticMarkup(createElement(HouseCardBody, { view: v, t: en, titleId: "h", onLord: () => {} }));
+    expect(html).toContain('<p class="mt-3 text-[15px] leading-6" data-lord="Sa">Its lord Saturn sits right here, in your 6th house.</p>');
+  });
+
+  it("R01 1st house: \"Your Lagna: 8°31′ Leo · Magha, pada 3.\" (degrees cut off as in the planet table)", () => {
+    const v = houseCardView("d1", 1, r01ctx);
+    expect(v.lagnaLine).toBe("Your Lagna: 8°31′ Leo · Magha, pada 3.");
+    expect(text(renderToStaticMarkup(createElement(HouseCardBody, { view: v, t: en, titleId: "h" })))).toContain("Your Lagna: 8°31′ Leo · Magha, pada 3.");
+    // the planet table says the same, to the second
+    const row = /^(\d+)° (\d+)′/.exec(tableDegree())!;
+    expect(`${Number(row[1])}°${Number(row[2])}′`).toBe("8°31′");
+  });
+
+  it("opened for one planet (the planet table, the lord link): that planet's opener is open", () => {
+    const html = renderToStaticMarkup(createElement(HouseCardBody, { view: houseCardView("d1", 1, r01ctx), t: en, titleId: "h", initialOpen: "Ve" }));
+    expect(html).toMatch(/aria-expanded="false" aria-controls="h-Ju"/);
+    expect(html).toMatch(/aria-expanded="true" aria-controls="h-Ve"/);
+    expect(html).toContain('<dl id="h-Ve" class="opener-body planet-opener-body">');
+    expect(text(html)).toContain("More about Venus Navamsa");
+  });
+
+  it("the card host switches the house in place: the same entry, a new key for the openers", () => {
+    const host = readFileSync(join(import.meta.dirname, "../app/card-host.tsx"), "utf8");
+    expect(host).toContain("onLord={(house, planet) => switchHouse(house, planet)}");
+    expect(host).toMatch(/const switchHouse = useCallback\(\(house: number, planet: GrahaCode \| null\) => \{\n    setOpened\(\(o\) => \(o\?\.what === "house" \? \{ \.\.\.o, house, planet, nonce: o\.nonce \+ 1 \} : o\)\);/);
+    // one pushState per opening, none on a switch
+    expect(host.match(/pushState/g)).toHaveLength(1);
+    const card = readFileSync(join(import.meta.dirname, "../app/house-card.tsx"), "utf8");
+    expect(card).toContain("key={`${view.kind}-${view.house}-${nonce}`}");
+  });
+});
+
+function tableDegree(): string {
+  const la = r01.chart.bodies.La;
+  const total = Math.floor(la.lon * 3600 + 1e-7) - (la.sign - 1) * 30 * 3600;
+  return `${Math.floor(total / 3600)}° ${String(Math.floor((total % 3600) / 60)).padStart(2, "0")}′`;
+}

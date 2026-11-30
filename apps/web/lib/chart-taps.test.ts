@@ -1,9 +1,9 @@
-// The drawn chart's boxes and the planet list beside it (steps 0.5.3 and 0.5.4, D-151 item 1, D-154,
-// FR-CH-04): in all four chart combinations every box is one target for its house (a point inside it finds
+// The drawn chart's boxes (step 0.5.4, D-154, FR-CH-04) and the planet table's names (step 0.5.5, D-158,
+// spec §6.9): in all four chart combinations every box is one target for its house (a point inside it finds
 // that house; it holds that house's bodies); the drawing stays one image, followed by twelve house buttons
-// in house order; the 0.5.3 letter links and box pop-up are gone; the hint under the chart; the planet list
-// is desktop-only, ten rows, D1 facts, correct links; the planet table's names link too; each planet page
-// renders its sections. Clicks, taps and the card itself were checked in the browser (PR report).
+// in house order; the 0.5.3 letter links and box pop-up are gone; the hint directly under the chart; the
+// planet list beside the chart and the planet pages are gone (D-158); the planet table's names are buttons
+// that open the house card. Clicks, taps and the cards themselves were checked in the browser (PR report).
 import { vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {}, replace: () => {}, back: () => {} }), usePathname: () => "/" }));
@@ -15,7 +15,6 @@ import { describe, expect, it } from "vitest";
 import { calculateChartResponse } from "@jathag/api";
 import en from "../messages/en.json";
 import { BirthChartSection, ChartDrawing } from "../app/birth-chart-section";
-import { PlanetBody } from "../app/planet-page";
 import { PlanetTable } from "../app/planet-table";
 import { TABLE_BODIES } from "./chart-format";
 import { chartDateTime, SAMPLE_BIRTH, shownPlace } from "./chart-page";
@@ -24,9 +23,7 @@ import { boxBodiesText } from "./house-card";
 import { NorthChart } from "../app/north-chart";
 import { SouthChart } from "../app/south-chart";
 import { chartSigns, type ChartKind, type ChartStyleName } from "./drawn-chart";
-import { listContext } from "./list-context";
 import { NORTH_HOUSES } from "./north-chart";
-import { planetHref, planetListRows, type BodyCode } from "./planet-page";
 
 const WEB = join(import.meta.dirname, "..");
 const res = calculateChartResponse(
@@ -34,7 +31,6 @@ const res = calculateChartResponse(
   { asOf: "2026-11-30T12:00:00Z" },
 );
 const BIRTH = { dateTime: chartDateTime(SAMPLE_BIRTH, en), place: shownPlace(SAMPLE_BIRTH, en) };
-const href = (code: BodyCode) => planetHref(code, { kind: "sample" });
 const COMBOS = [
   ["south", "d1"],
   ["south", "d9"],
@@ -72,7 +68,7 @@ describe("every box is one target that opens its house (D-154 item 2, spec §7.4
   });
 
   it.each(COMBOS)("%s %s: one image for screen readers, then twelve house buttons, Lagna's house first", (style, kind) => {
-    const html = renderToStaticMarkup(createElement(ChartDrawing, { chart: res.chart, kind, style, birth: BIRTH, t: en, result: res, planetHref: href }));
+    const html = renderToStaticMarkup(createElement(ChartDrawing, { chart: res.chart, kind, style, birth: BIRTH, t: en, boxes: true }));
     expect(html).toMatch(/<svg [^>]*role="img" aria-label="[^"]{40,}"/);
     // no links inside the drawing any more (the 0.5.3 letter links are gone)
     const svg = /<svg[\s\S]*<\/svg>/.exec(html)![0];
@@ -87,7 +83,7 @@ describe("every box is one target that opens its house (D-154 item 2, spec §7.4
       expect(buttons[6]![2]).toBe("7th house, Aquarius: Moon");
       expect(buttons[2]![2]).toBe("3rd house, Libra: no planets");
     }
-    // without the chart response (anywhere but the chart page) the drawing has no buttons
+    // anywhere but the chart page the drawing has no buttons
     const plain = renderToStaticMarkup(createElement(ChartDrawing, { chart: res.chart, kind, style, birth: BIRTH, t: en }));
     expect(plain).not.toContain("chart-box-key");
   });
@@ -118,14 +114,15 @@ describe("every box is one target that opens its house (D-154 item 2, spec §7.4
   });
 });
 
-describe("the hint under the chart (spec §7.4)", () => {
-  it("both lines in the page, CSS shows Tap on touch screens and Click with a mouse; only on the chart page", () => {
-    const html = renderToStaticMarkup(createElement(BirthChartSection, { result: res, birth: BIRTH, heading: "Sample chart", place: "Chennai", t: en, planetHref: href }));
+describe("the hint directly under the chart (spec §6.3 item 4, D-161 item 2)", () => {
+  it("both lines in the page, CSS shows Tap on touch screens and Click with a mouse; centred", () => {
+    const html = renderToStaticMarkup(createElement(BirthChartSection, { result: res, birth: BIRTH, heading: "Sample chart", place: "Chennai", t: en }));
     expect(html).toContain('<p class="chart-hint"><span class="chart-hint-tap">Tap any box to open that house.</span><span class="chart-hint-click">Click any box to open that house.</span></p>');
+    // right after the drawing (its house buttons), before the switches
+    expect(html).toMatch(/<\/button><\/div><\/div><p class="chart-hint">[\s\S]*?<\/p><div class="birth-chart-controls">/);
     const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
     expect(css).toMatch(/@media \(hover: hover\) and \(pointer: fine\) \{\n  \.chart-hint-tap \{\n    display: none;/);
-    const plain = renderToStaticMarkup(createElement(BirthChartSection, { result: res, birth: BIRTH, heading: "Sample chart", place: "Chennai", t: en }));
-    expect(plain).not.toContain("chart-hint");
+    expect(/\n\.chart-hint \{([^}]*)\}/.exec(css)![1]).toContain("text-align: center;");
   });
 });
 
@@ -135,73 +132,37 @@ function northCentre(house: number): [number, number] {
   return [poly.reduce((a, p) => a + p[0], 0) / poly.length, poly.reduce((a, p) => a + p[1], 0) / poly.length];
 }
 
-describe("the planet list beside the chart (D-151 item 1)", () => {
-  const html = renderToStaticMarkup(createElement(BirthChartSection, { result: res, birth: BIRTH, heading: "Sample chart", place: "Chennai", t: en, planetHref: href }));
-  const list = /<div class="planet-list hidden lg:block">([\s\S]*?)<\/ul><\/div>/.exec(html);
-
-  it("desktop only (hidden below 1024 px), under a gold-underlined sub-heading", () => {
-    expect(list).not.toBeNull();
-    expect(list![1]).toContain('class="planet-list-heading sub-heading">Planets</h2>');
-  });
-
-  it("ten rows, Lagna first, D1 facts, each a link to its page; full sign names first", () => {
-    const rows = [...list![1]!.matchAll(/<a class="planet-row" href="([^"]+)"><span class="planet-row-text">([^<]+)<\/span><span class="planet-row-measure" aria-hidden="true">([^<]+)<\/span>/g)].map((m) => [m[1], m[2], m[3]]);
-    expect(rows).toEqual(planetListRows(res.chart, en).map((r) => [href(r.code), r.text, r.text]));
-    expect(rows[0]![1]).toBe("Lagna · Leo · 1st");
-    expect(rows.find((r) => r[0]!.includes("saturn"))![1]).toBe("Saturn · Capricorn · 6th (R)");
-    expect(rows.find((r) => r[0]!.includes("rahu"))![1]).not.toContain("(R)");
-    expect(planetListRows(res.chart, en).find((r) => r.code === "Sa")!.short).toBe("Saturn · Cap · 6th (R)");
-  });
-
-  it("two columns of five: Lagna … Mercury, then Jupiter … Ketu (the list fills columns first)", () => {
-    expect(list![0]).toContain('class="planet-list-grid mt-3"');
+describe("the planet list beside the chart and the planet pages are gone (D-158)", () => {
+  it("no planet list, no planet page code, no planet-page words", () => {
+    const html = renderToStaticMarkup(createElement(BirthChartSection, { result: res, birth: BIRTH, heading: "Sample chart", place: "Chennai", t: en }));
+    expect(html).not.toMatch(/planet-list|planet-row|\/planet\//);
+    for (const f of ["app/planet-page.tsx", "lib/planet-page.ts", "app/planet/[slug]/page.tsx"]) expect(existsSync(join(WEB, f)), f).toBe(false);
     const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
-    const grid = /\n\.planet-list-grid \{([^}]*)\}/.exec(css)![1]!;
-    expect(grid).toContain("grid-template-columns: repeat(2, minmax(0, 1fr));");
-    expect(grid).toContain("grid-template-rows: repeat(5, auto);");
-    expect(grid).toContain("grid-auto-flow: column;");
-    // one line per row: no wrapping; the measuring copy is clipped inside its row (D-119)
-    expect(/\n\.planet-row-text \{([^}]*)\}/.exec(css)![1]).toContain("white-space: nowrap;");
-    expect(css).toMatch(/\n\.planet-row \{\n  position: relative;\n  overflow: hidden;/);
-  });
-
-  it("built from the D1 chart, never the chart type shown", () => {
-    const src = readFileSync(join(WEB, "app/birth-chart-section.tsx"), "utf8");
-    expect(src).toContain("planetListRows(chart, t)");
-    expect(planetListRows.length).toBe(2);
-  });
-
-  it("no list without planet links (anywhere but the chart page)", () => {
-    const plain = renderToStaticMarkup(createElement(BirthChartSection, { result: res, birth: BIRTH, heading: "Sample chart", place: "Chennai", t: en }));
-    expect(plain).not.toContain("planet-list");
+    expect(css).not.toMatch(/\.planet-(list|row|select|facts|area|timing|other-name)\b|\.back-link|\.inline-link/);
+    expect(en).not.toHaveProperty("planetPage");
+    expect(en.chartPage).not.toHaveProperty("planetList");
   });
 });
 
-describe("the planet table's names link to their pages (spec §6.9)", () => {
-  it("all ten, the Lagna included", () => {
-    const html = renderToStaticMarkup(createElement(PlanetTable, { result: res, t: en, labelledBy: "planets-title", planetHref: href }));
-    const links = [...html.matchAll(/<th scope="row"><a class="table-planet-link" href="([^"]+)">([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
-    expect(links).toEqual(TABLE_BODIES.map((c) => [href(c), en.chart.bodies[c]]));
+describe("the planet table's names open the house card (spec §6.9, D-158)", () => {
+  it("all ten, the Lagna included, are buttons (no links)", () => {
+    const html = renderToStaticMarkup(createElement(PlanetTable, { result: res, t: en, labelledBy: "planets-title", onPlanet: () => {} }));
+    const names = [...html.matchAll(/<th scope="row"><button type="button" class="table-planet-link" data-planet="(\w+)" aria-haspopup="dialog">([^<]+)<\/button>/g)].map((m) => [m[1], m[2]]);
+    expect(names).toEqual(TABLE_BODIES.map((c) => [c, en.chart.bodies[c]]));
+    expect(html).not.toContain("<a ");
   });
-});
 
-describe("each planet page renders its sections", () => {
-  const ctx = listContext(res, en);
-  it.each(TABLE_BODIES.map((c) => [c] as const))("%s", (code) => {
-    const html = renderToStaticMarkup(createElement(PlanetBody, { code, ctx, owner: { kind: "sample" }, link: { kind: "sample" }, t: en }));
-    expect(html).toContain(`>${en.chart.bodies[code]} <span class="planet-other-name">${en.planetPage.otherNames[code]}</span></h1>`);
-    expect(html).toContain(en.planetPage.natures[code].replace(/'/g, "&#x27;"));
-    expect(html).toContain("What this placement means");
-    expect(html).toContain("Coming soon");
-    const isLagna = code === "La";
-    expect(html.includes("is linked to</h2>")).toBe(!isLagna);
-    expect(html.includes("and your timing</h2>")).toBe(!isLagna);
-    expect(html.includes('href="/chart?sample#sade-sati"')).toBe(code === "Sa");
-    expect(html.includes('href="/chart?sample#transits"')).toBe(["Ju", "Sa", "Ra", "Ke"].includes(code));
-    // "i" pop-ups on at most four tiles
-    expect((html.match(/class="info-button"/g) ?? []).length).toBeLessThanOrEqual(4);
-    // no reading words: "retrograde" never for Rahu/Ketu
-    if (code === "Ra" || code === "Ke") expect(html).not.toMatch(/was <strong[^>]*>retrograde/);
-    if (isLagna) expect(html).toContain('<a class="inline-link" href="/planet/sun?sample">Sun, in the 12th house (Cancer)</a>');
+  it("without onPlanet (anywhere but the chart page) the names are plain text", () => {
+    const html = renderToStaticMarkup(createElement(PlanetTable, { result: res, t: en, labelledBy: "planets-title" }));
+    expect(html).not.toContain("table-planet-link");
+  });
+
+  it("the chart page opens the D1 house the planet sits in, with its opener (the Lagna: the 1st house)", () => {
+    const src = readFileSync(join(WEB, "app/chart-page.tsx"), "utf8");
+    expect(src).toContain('kind: "d1",');
+    expect(src).toContain("house: result.chart.bodies[code].house,");
+    expect(src).toContain('planet: code === "La" ? null : code,');
+    expect(src).toContain("focusBack: () => button,");
+    expect(res.chart.bodies.La.house).toBe(1);
   });
 });

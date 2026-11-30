@@ -1,7 +1,8 @@
 // South and North, Rasi and Navamsa take exactly the same space (step 0.5.2.2, D-148 item 3): one
 // caption line above the chart in both styles, the South centre only "Rasi (D1)" / "Navamsa (D9)" (D-154 item 7), and a chart
-// block whose height never changes when the style or the chart type is switched, so the switches, the
-// Index button and everything below stay where they are.
+// block whose height never changes when the style or the chart type is switched, so the hint, the
+// switches and everything below stay where they are (since 0.5.5 the hint sits directly under the chart
+// and the Index button is gone, D-158, D-161).
 //
 // There is no browser in these tests (adding one would be a new dependency), so the height is checked
 // through what decides it: the four combinations render the same boxes (the caption grid holding BOTH
