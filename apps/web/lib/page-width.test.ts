@@ -28,7 +28,9 @@ import { clockChoiceView } from "./clock-choice";
 import Home from "../app/page";
 import { AdvancedSettings } from "../app/advanced-settings";
 import { BirthChartSection } from "../app/birth-chart-section";
-import { ChartIndex } from "../app/chart-index";
+import { GuideBody } from "../app/guide-card";
+import { HouseCardBody } from "../app/house-card";
+import { houseCardView } from "./house-card";
 import { NorthChart } from "../app/north-chart";
 import { SouthChart } from "../app/south-chart";
 import en from "../messages/en.json";
@@ -197,27 +199,38 @@ describe("drawn charts, the index and the DMS boxes stay within a 360 px screen 
   });
 });
 
-// Step 0.5.2.1 (D-146): the two full-width switches and the Index button under the chart, and the index
-// open as the phone bottom panel or the desktop card. Measured in the browser at 360 and 390 px too.
-describe("the switches and the open index stay within a 360 / 390 px screen (0.5.2.1)", () => {
+// Step 0.5.5 (D-158, D-120): the house card with every "More about" opener open and the guide card (with
+// the index) on a 360 / 390 px phone. Measured in the browser at 360 and 390 px too (PR report: the page
+// and the cards' scrolling parts never wider than the screen).
+describe("the house card (openers open) and the guide card stay within a 360 / 390 px screen (0.5.5)", () => {
   const WEB = join(import.meta.dirname, "..");
   const PHONE_CONTENT = 360 - 2 * 16;
   const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
+  const res = calculateChartResponse(
+    { date: "1992-08-14", time: "06:45", manual: { lat: 13.0878, lng: 80.2785, utcOffsetSeconds: 19800 } },
+    { asOf: "2026-11-24T12:00:00Z" },
+  );
+  const ctx = listContext(res, en);
   const screens: [string, string][] = [
-    ["index as the phone bottom panel", renderToStaticMarkup(createElement(ChartIndex, { t: en.chart, initialMode: "sheet" }))],
-    ["index as the desktop card", renderToStaticMarkup(createElement(ChartIndex, { t: en.chart, initialMode: "click" }))],
+    ["guide card", renderToStaticMarkup(createElement(GuideBody, { t: en, titleId: "g" }))],
+    ...Array.from({ length: 12 }, (_, i) => {
+      const view = houseCardView("d1", i + 1, ctx);
+      // every planet's opener open: render it once per planet with that one open
+      return view.planets.map((p) => [`house ${i + 1}, ${p.code} open`, renderToStaticMarkup(createElement(HouseCardBody, { view, t: en, titleId: "h", initialOpen: p.code }))] as [string, string]);
+    }).flat(),
   ];
-  it.each(screens)("%s: no fixed or minimum width wider than a phone", (_name, html) => {
+  it.each(screens)("%s: no fixed or minimum width wider than a phone; no scroll box", (_name, html) => {
     const widths = [...html.matchAll(/(?<![\w-])(?:min-)?w-\[(\d+(?:\.\d+)?)(px|rem)\]/g)].map((m) => Number(m[1]) * (m[2] === "rem" ? 16 : 1));
     for (const w of widths) expect(w).toBeLessThanOrEqual(PHONE_CONTENT);
+    expect(html).not.toMatch(SCROLL);
   });
-  it("the switches take the chart's width, never more; the panel spans the screen edges; the card is capped to the screen", () => {
-    expect(css).toMatch(/\.chart-switch \{\n  width: 100%;\n\}/);
-    expect(css).toMatch(/\.contents-scrim \{\n  position: fixed;\n  inset: 0;/);
-    expect(css).toMatch(/\.contents-sheet \{\n  width: 100%;/);
-    expect(css).toMatch(/\.index-card \{[^}]*max-height: calc\(100vh - 24px\);/);
-    // The card's width: at most 400 px and never wider than the screen minus 12 px each side.
-    expect(readFileSync(join(WEB, "app/chart-index.tsx"), "utf8")).toContain("Math.min(INDEX_CARD_MAX_WIDTH, vw - 24)");
+  it("the cards span the screen minus 8 px each side on phones and scroll inside; the guide card is capped at 640 px on desktop", () => {
+    expect(/\n\.house-card \{([^}]*)\}/.exec(css)![1]).toMatch(/left: 8px;\n  right: 8px;/);
+    expect(/\n\.house-card-scroll \{([^}]*)\}/.exec(css)![1]).toContain("overflow-y: auto;");
+    expect(css).toMatch(/@media \(min-width: 1024px\) \{\n  \.guide-card \{\n    left: max\(24px, calc\(\(100% - 640px\) \/ 2\)\);\n    right: max\(24px, calc\(\(100% - 640px\) \/ 2\)\);/);
+    // long words in the titles wrap rather than widen the card
+    expect(/\n\.guide-card-title \{([^}]*)\}/.exec(css)![1]).toContain("overflow-wrap: anywhere;");
+    expect(/\n\.chart-switch \{([^}]*)\}/.exec(css)![1]).toContain("width: 100%;");
   });
 });
 

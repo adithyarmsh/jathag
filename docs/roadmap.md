@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.32 · 2026-11-30 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 2.34 · 2026-11-30 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -50,7 +50,7 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started. Every step table be
 | **v0.2 First real chart** | On the live site: enter real birth details, see planet positions that match JHora | ✅ |
 | **v0.3 Timing engine** | Dashas (3 levels), transits, Sade Sati, approximate-time results (as plain lists on the live site) | ✅ |
 | **v0.4 Design system + app shell** | Approved design system and screen mockups; real header/footer/theme; full B2 home form; saved profiles | ✅ (0.4.1–0.4.7 done; 0.4.7 D-137) |
-| **v0.5 Chart screens** | Overview, beautiful D1/D9 charts (South + North), planets table and planet pages | 🔄 (0.5.1 D-141; 0.5.2 D-145, JHora D-152; 0.5.2.1 D-147; 0.5.2.2 D-149; 0.5.3 D-153; next 0.5.4 house cards, D-154) |
+| **v0.5 Chart screens** | Overview, beautiful D1/D9 charts (South + North), planets table and planet pages | 🔄 (0.5.1 D-141; 0.5.2 D-145, JHora D-152; 0.5.2.1 D-147; 0.5.2.2 D-149; 0.5.3 D-153; 0.5.4 D-156, live D-157; next 0.5.5, D-158) |
 | **v0.6 Timing screens** | Timeline with "you are here", transits, Sade Sati card | ⏳ |
 | **v0.7 Interpretations** | ~600 approved readings, "i" pop-ups, Sources screen, life-area pages | ⏳ |
 | **v0.8 Approx. time, settings, downloads** | Certain/uncertain markers, settings, PNG/PDF downloads, report-an-issue | ⏳ |
@@ -144,13 +144,14 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.5.2.1 | CODE | Chart polish and automatic time zone (D-146): Rasi / Navamsa and South / North as two equal full-width switches under the chart; index behind a small "Index" button; time-zone dropdown removed from typed coordinates (the server works it out from the coordinates; offset shown on the chart page); fix for text showing in the gap under the header on desktop | Live; founder checks | ✅ (#32, D-147) |
 | 0.5.2.2 | CODE | Chart page and form polish (D-148): closing Advanced settings switches coordinate entry off; small sub-headings underlined in gold; South and North the same size with one caption line above (nothing jumps when switching); hover pop-ups close promptly; "All sign changes" one planet at a time, one line per sign | Live; founder checks | ✅ (#33, D-149) |
 | 0.5.3 | CODE | Planets table + planet detail pages (numbers; readings "Coming soon" until v0.7): ten pages incl. the Lagna, tapping planets in the chart, planet names in the table as links, and a planet list beside the chart on desktop that fills the empty space (D-151) | Merged | ✅ (#34, D-153) |
-| 0.5.4 | PROJECT → CODE | House cards (D-154): tapping a box of the chart opens a frosted card over the page, growing from that box, with the house, its sign and lord, planets in it and looking at it, life areas and when it is active; Navamsa boxes too (facts only); planet-page chips become a dropdown; "Rasi (D1)" / "Navamsa (D9)" in the South centre; contents labels; hover feedback on every clickable thing. Words and design approved in the Project first | Live; founder checks | ⏳ |
+| 0.5.4 | PROJECT → CODE | House cards (D-154): tapping a box of the chart opens a frosted card over the page, growing from that box, with the house, its sign and lord, planets in it and looking at it, life areas and when it is active; Navamsa boxes too (facts only); planet-page chips become a dropdown; "Rasi (D1)" / "Navamsa (D9)" in the South centre; contents labels; hover feedback on every clickable thing. Words and design approved in the Project first | Live; founder checks | ✅ (#35, D-156; live D-157) |
+| 0.5.5 | PROJECT → CODE | Planets inside house cards and a centred chart section (D-158): planet list and planet pages removed; "More about <planet>" openers in the house card; planet-table names open that planet's house card; one centred column (chart, switches, "How to read your chart" guide card with the merged index, "Compare charts" Coming soon, gold note, three tiles). Design approved in the Project first | Live; founder checks | ⏳ |
 
 ## v0.6 — Timing screens
 
 | Step | Who | What | Done when | Status |
 |---|---|---|---|---|
-| 0.6.1 | CODE | Dasha timeline (3 levels, you-are-here, coming up, short/medium/long labels) | Matches JHora for today | ⏳ |
+| 0.6.1 | PROJECT → CODE | Dasha timeline inside the chart page's Dasha periods section (D-159): no separate page, no whole-life strip, no comparison bars; full-width Mahadasha rows with dates, ages and status (finished ones dulled, current gold with progress); frosted period cards (areas of life touched, Antardasha cards with Pratyantardashas); design approved first | Matches JHora for today | ⏳ |
 | 0.6.2 | CODE | Transits screen + Sade Sati card + transit layer on the timeline | Merged | ⏳ |
 
 ## v0.7 — Interpretations (Track C; writing can start after v0.2)
@@ -205,7 +206,7 @@ Marketing of the English web app may start any time after 1.0.5 (D-084). SEO/AEO
 | 1.1.2 | CODE | Beta feedback fixes | Merged | ⏳ |
 | 1.1.3 | CODE | All 16 divisional charts (D1–D60) using JHora's default methods | Every reference test matches | ⏳ |
 | 1.1.4 | PROJECT | 16 "what this chart is for" notes | You approve | ⏳ |
-| 1.1.5 | CODE | Divisional chart selector beside the main chart, both styles | Merged | ⏳ |
+| 1.1.5 | CODE | Divisional chart selector beside the main chart, both styles; **"Compare charts"** frosted card (2–3 charts side by side, chosen from dropdowns; links between them such as vargottama), D-160 | Merged | ⏳ |
 | 1.1.6 | PROJECT | Accounts plan (O-008): sign-in options (email, Google, Apple, phone number, maybe Facebook), costs, privacy and DPDP rules, what is stored | You decide | ⏳ |
 | 1.1.7 | CODE | Accounts: sign-in, profiles and charts saved and synced; moving browser-saved profiles into an account | Merged; tested on phone + desktop | ⏳ |
 | 1.1.8 | PROJECT | Plan scope for Learn (v1.4–v1.6) and Indian languages (v1.7–v1.9). **Reminder (O-011):** the founder wants Learn behind sign-in; discuss the middle path first (Learn free to read so search engines and AI answers can find it, sign-in adds the user's own chart to it) | You approve | ⏳ |

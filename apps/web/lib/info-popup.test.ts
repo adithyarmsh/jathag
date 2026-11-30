@@ -106,7 +106,8 @@ describe("hover closes promptly: 100 ms after the mouse is off the trigger and t
   });
 
   it("the components track hover on the trigger and the panel themselves, not a wider wrapper", () => {
-    for (const f of ["../components/info-popup.tsx", "../app/chart-index.tsx"]) {
+    // (the 0.5.2.1 index card that also did this is gone since 0.5.5, D-158; the index is in the guide card)
+    for (const f of ["../components/info-popup.tsx"]) {
       const src = readFileSync(join(import.meta.dirname, f), "utf8");
       expect(src.match(/onPointerEnter=\{onPointerEnter\}/g)).toHaveLength(2); // the trigger and the panel
       expect(src.match(/onPointerLeave=\{onPointerLeave\}/g)).toHaveLength(2);

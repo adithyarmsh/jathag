@@ -1,29 +1,26 @@
 "use client";
 
-// The house card (step 0.5.4, design spec §7.4, D-154, D-155, FR-CH-09): a frosted dialog over the chart
-// page that explains one house. It grows out of the tapped box (motion 6: a transform from the box's
-// rectangle to the card's, about 300 ms, ease-out; the content fades in as it grows) and shrinks back
-// into it on close; with reduced motion it fades in and out in 150 ms. Opening, closing and the history
-// entry are app/chart-boxes.tsx's; this file draws the card and runs its two animations.
-// - role="dialog", aria-modal, labelled by its h1; focus moves into it, Tab stays inside, Esc closes.
+// The house card (step 0.5.4, design spec §7.4, D-154, D-155, FR-CH-09; planets inside from 0.5.5, D-158):
+// a frosted dialog over the chart page that explains one house. Its frame, growth from the tapped box (or
+// the planet table's name) and closing are app/card-frame.tsx's; opening, the history entry and switching
+// houses are app/card-host.tsx's. This file draws the card's content.
 // - Top row: the eyebrow ("HOUSE" / "NAVAMSA HOUSE") as the label of a native house dropdown (spec §3.4;
 //   switching changes the content in place, no new animation) and the 44 px ✕.
-// - The content scrolls inside the card; the page behind does not scroll (chart-boxes.tsx).
-// All words come from en.json (houseCard, planetPage); the content is lib/house-card.ts's view.
+// - Every planet of a D1 card has a "More about <Planet>" opener (spec §3.9, closed by default) with its
+//   own facts (lib/planet-opener.ts). The lord link in "The sign here" switches the card in place to the
+//   lord's house with the lord's opener open and scrolled into view. D9 cards are facts only.
+// All words come from en.json (houseCard); the content is lib/house-card.ts's view.
 
-import Link from "next/link";
-import { useEffect, useId, useLayoutEffect, useRef, type MouseEvent as ReactMouseEvent } from "react";
-import { FADE_MS, GROW_MS, growTransform, type Rect } from "@/lib/card-motion";
-import type { BodyCode } from "@/lib/drawn-chart";
+import { useId, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import type { Rect } from "@/lib/card-motion";
 import type { HouseCardView } from "@/lib/house-card";
 import type { Messages } from "@/lib/i18n";
-import { trapFocusIndex } from "@/lib/shell";
+import type { GrahaCode } from "@/lib/list-context";
+import type { OpenerView } from "@/lib/planet-opener";
 import { CloseIcon } from "@/components/icons";
 import { Tag } from "@/components/tag";
-
-const FOCUSABLE = 'a[href], button:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+import { CardFrame, scrollIntoCard } from "./card-frame";
+import { Chevron } from "./list-bits";
 
 export function HouseCard({
   view,
@@ -31,11 +28,13 @@ export function HouseCard({
   top,
   closing,
   source,
-  planetHref,
+  focusPlanet,
+  nonce,
   onSelect,
+  onLord,
+  onSadeSati,
   onRequestClose,
   onClosed,
-  onPlanetLink,
 }: {
   view: HouseCardView;
   t: Messages;
@@ -43,136 +42,55 @@ export function HouseCard({
   top: number;
   /** True once a close was asked for: the card shrinks back, then calls onClosed. */
   closing: boolean;
-  /** The tapped box on the screen right now (the card grows from it and shrinks back into it). */
+  /** Where it was opened from, on the screen right now (it grows from it and shrinks back into it). */
   source: () => Rect | null;
-  planetHref: (code: BodyCode) => string;
+  /** The planet whose opener is open when this content appears. */
+  focusPlanet: GrahaCode | null;
+  /** A new number = new content (dropdown or lord link): the openers start again. */
+  nonce: number;
   onSelect: (house: number) => void;
+  onLord: (house: number, planet: GrahaCode) => void;
+  onSadeSati: () => void;
   onRequestClose: () => void;
   onClosed: () => void;
-  onPlanetLink: (e: ReactMouseEvent<HTMLAnchorElement>, href: string) => void;
 }) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const innerRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const selectId = useId();
   const c = t.houseCard;
-
-  // Opening: laid out at its open size, then moved onto the box and animated back to no transform.
-  useLayoutEffect(() => {
-    const card = cardRef.current;
-    const inner = innerRef.current;
-    if (!card || !inner) return;
-    const from = source();
-    if (reducedMotion() || !from) {
-      card.style.opacity = "0";
-      void card.offsetWidth;
-      card.style.transition = `opacity ${FADE_MS}ms var(--ease)`;
-      card.style.opacity = "1";
-    } else {
-      const r = card.getBoundingClientRect();
-      card.style.transformOrigin = "0 0";
-      card.style.transform = growTransform(from, { left: r.left, top: r.top, width: r.width, height: r.height });
-      inner.style.opacity = "0";
-      void card.offsetWidth;
-      card.style.transition = `transform ${GROW_MS}ms var(--ease)`;
-      card.style.transform = "none";
-      inner.style.transition = `opacity ${Math.round(GROW_MS * 0.6)}ms var(--ease) ${Math.round(GROW_MS * 0.3)}ms`;
-      inner.style.opacity = "1";
-    }
-    card.focus({ preventScroll: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the card first appears
-  }, []);
-
-  // Closing: back into the box (or a fade), then the card is removed.
-  useEffect(() => {
-    if (!closing) return;
-    const card = cardRef.current;
-    const inner = innerRef.current;
-    if (!card || !inner) return onClosed();
-    const from = source();
-    let ms: number;
-    if (reducedMotion() || !from) {
-      ms = FADE_MS;
-      card.style.transition = `opacity ${FADE_MS}ms var(--ease)`;
-      card.style.opacity = "0";
-    } else {
-      ms = GROW_MS;
-      card.style.transition = "none";
-      card.style.transform = "none";
-      const r = card.getBoundingClientRect();
-      void card.offsetWidth;
-      card.style.transformOrigin = "0 0";
-      card.style.transition = `transform ${GROW_MS}ms var(--ease), opacity ${GROW_MS}ms var(--ease)`;
-      card.style.transform = growTransform(from, { left: r.left, top: r.top, width: r.width, height: r.height });
-      inner.style.transition = `opacity ${Math.round(GROW_MS * 0.4)}ms var(--ease)`;
-      inner.style.opacity = "0";
-    }
-    const timer = window.setTimeout(onClosed, ms + 20);
-    return () => window.clearTimeout(timer);
-  }, [closing, onClosed, source]);
-
-  // Esc closes; Tab stays inside the card.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onRequestClose();
-        return;
-      }
-      const card = cardRef.current;
-      if (e.key !== "Tab" || !card) return;
-      const items = [...card.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.getClientRects().length > 0);
-      const at = items.indexOf(document.activeElement as HTMLElement);
-      const to = at < 0 ? (e.shiftKey ? items.length - 1 : 0) : trapFocusIndex(at, items.length, e.shiftKey);
-      if (to !== null) {
-        e.preventDefault();
-        items[to]?.focus();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onRequestClose]);
-
   return (
-    <>
-      <div className="house-card-backdrop" aria-hidden="true" onPointerDown={(e) => (e.preventDefault(), onRequestClose())} />
-      <div
-        ref={cardRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        tabIndex={-1}
-        className="house-card"
-        style={{ top }}
-        data-kind={view.kind}
-        data-house={view.house}
-      >
-        <div ref={innerRef} className="house-card-inner">
-          <div className="house-card-top">
-            <div className="min-w-0 flex-1">
-              <label htmlFor={selectId} className="house-card-eyebrow type-label">
-                {view.eyebrow}
-              </label>
-              <span className="select-wrap mt-1 max-w-[260px]">
-                <select id={selectId} value={view.house} onChange={(e) => onSelect(Number(e.target.value))} className="form-input form-select house-select">
-                  {view.options.map((o) => (
-                    <option key={o.house} value={o.house}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-              </span>
-            </div>
-            <button type="button" className="icon-button house-card-close" aria-label={c.close} onClick={onRequestClose}>
-              <CloseIcon />
-            </button>
-          </div>
-          <div className="house-card-scroll relative">
-            <HouseCardBody view={view} t={t} titleId={titleId} planetHref={planetHref} onPlanetLink={onPlanetLink} />
-          </div>
+    <CardFrame
+      className="house-card"
+      labelledBy={titleId}
+      top={top}
+      closing={closing}
+      source={source}
+      onRequestClose={onRequestClose}
+      onClosed={onClosed}
+      data={{ "data-kind": view.kind, "data-house": view.house }}
+    >
+      <div className="house-card-top">
+        <div className="min-w-0 flex-1">
+          <label htmlFor={selectId} className="house-card-eyebrow type-label">
+            {view.eyebrow}
+          </label>
+          <span className="select-wrap mt-1 max-w-[260px]">
+            <select id={selectId} value={view.house} onChange={(e) => onSelect(Number(e.target.value))} className="form-input form-select house-select">
+              {view.options.map((o) => (
+                <option key={o.house} value={o.house}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </span>
         </div>
+        <button type="button" className="icon-button house-card-close" aria-label={c.close} onClick={onRequestClose}>
+          <CloseIcon />
+        </button>
       </div>
-    </>
+      <div className="house-card-scroll relative">
+        <HouseCardBody key={`${view.kind}-${view.house}-${nonce}`} view={view} t={t} titleId={titleId} initialOpen={focusPlanet} onLord={onLord} onSadeSati={onSadeSati} />
+      </div>
+    </CardFrame>
   );
 }
 
@@ -181,24 +99,38 @@ export function HouseCardBody({
   view,
   t,
   titleId,
-  planetHref,
-  onPlanetLink,
+  initialOpen = null,
+  onLord,
+  onSadeSati,
 }: {
   view: HouseCardView;
   t: Messages;
   titleId: string;
-  planetHref: (code: BodyCode) => string;
-  onPlanetLink?: (e: ReactMouseEvent<HTMLAnchorElement>, href: string) => void;
+  /** The planet whose opener is open (and scrolled into view) when this content appears. */
+  initialOpen?: GrahaCode | null;
+  onLord?: (house: number, planet: GrahaCode) => void;
+  onSadeSati?: () => void;
 }) {
   const c = t.houseCard;
-  const link = (code: BodyCode, text: string, className = "house-card-link") => {
-    const href = planetHref(code);
-    return (
-      <Link href={href} className={className} onClick={onPlanetLink ? (e) => onPlanetLink(e, href) : undefined}>
-        {text} <span aria-hidden="true">→</span>
-      </Link>
-    );
-  };
+  const [open, setOpen] = useState<ReadonlySet<GrahaCode>>(() => new Set(initialOpen ? [initialOpen] : []));
+  const listRef = useRef<HTMLUListElement>(null);
+
+  // Opened for one planet (the planet table, the lord link): its row is scrolled into view in the card.
+  useLayoutEffect(() => {
+    if (!initialOpen) return;
+    const li = listRef.current?.querySelector<HTMLElement>(`[data-planet="${initialOpen}"]`);
+    if (li) scrollIntoCard(li);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when this content appears
+  }, []);
+
+  const toggle = (code: GrahaCode) =>
+    setOpen((s) => {
+      const next = new Set(s);
+      if (next.has(code)) next.delete(code);
+      else next.add(code);
+      return next;
+    });
+
   return (
     <>
       <h1 id={titleId} className="type-h1 house-card-title">
@@ -214,7 +146,20 @@ export function HouseCardBody({
           </h2>
           <p className="mt-3 font-display text-[22px] leading-7">{view.signName}</p>
           <p className="mt-1 text-[15px] leading-6 text-muted">{view.signLine}</p>
-          <p className="mt-3 text-[15px] leading-6">{link(view.lord, view.lordText)}</p>
+          <p className="mt-3 text-[15px] leading-6" data-lord={view.lord}>
+            {view.lordHouse !== null && onLord ? (
+              <button type="button" className="house-card-link text-left" onClick={() => onLord(view.lordHouse!, view.lord)}>
+                {view.lordText} <span aria-hidden="true">→</span>
+              </button>
+            ) : (
+              view.lordText
+            )}
+          </p>
+          {view.lagnaLine && (
+            <p className="mt-2 text-[15px] leading-6" data-lagna="">
+              {view.lagnaLine}
+            </p>
+          )}
         </section>
 
         <section className="card-inner house-card-box" aria-labelledby={`${titleId}-planets`}>
@@ -222,13 +167,16 @@ export function HouseCardBody({
             {c.planets.heading}
           </h2>
           {view.planets.length ? (
-            <ul className="house-card-planets mt-3">
+            <ul ref={listRef} className="house-card-planets mt-3">
               {view.planets.map((p) => (
                 <li key={p.code} data-planet={p.code}>
                   <p className="font-display text-[20px] leading-7">{p.name}</p>
                   {p.nature && <p className="text-[14px] leading-[22px] text-muted">{p.nature}</p>}
                   {p.facts && <p className="mt-0.5 text-[14px] leading-[22px]">{p.facts}</p>}
-                  <p className="mt-1 text-[14px] leading-[22px]">{link(p.code, p.link)}</p>
+                  {p.combust && <p className="text-[14px] leading-[22px] text-muted">{p.combust}</p>}
+                  {p.opener && (
+                    <PlanetOpener opener={p.opener} t={t} id={`${titleId}-${p.code}`} open={open.has(p.code)} onToggle={() => toggle(p.code)} onSadeSati={onSadeSati} />
+                  )}
                 </li>
               ))}
             </ul>
@@ -315,5 +263,72 @@ export function HouseCardBody({
 
       {view.navamsaNote && <p className="house-card-soon mt-4 text-[15px] leading-6">{view.navamsaNote}</p>}
     </>
+  );
+}
+
+/**
+ * "More about <Planet>" (spec §3.9, §7.4): a full-width row button (aria-expanded, closed by default) and,
+ * when open, the planet's facts, each a small uppercase label over one line, indented with a 2 px guide.
+ */
+export function PlanetOpener({
+  opener,
+  t,
+  id,
+  open,
+  onToggle,
+  onSadeSati,
+}: {
+  opener: OpenerView;
+  t: Messages;
+  id: string;
+  open: boolean;
+  onToggle: () => void;
+  onSadeSati?: () => void;
+}) {
+  const l = t.houseCard.opener.labels;
+  const fact = (key: string, label: string, value: ReactNode) => (
+    <div key={key} data-fact={key}>
+      <dt className="opener-fact-label">{label}</dt>
+      <dd className="opener-fact-value">{value}</dd>
+    </div>
+  );
+  const sadeSati = (e: ReactMouseEvent<HTMLAnchorElement>) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !onSadeSati) return;
+    e.preventDefault();
+    onSadeSati();
+  };
+  return (
+    <div className="opener planet-opener mt-3">
+      <button type="button" className="opener-button planet-opener-button" aria-expanded={open} aria-controls={id} onClick={onToggle}>
+        <span className="planet-opener-label sub-heading">{opener.label}</span>
+        <Chevron open={open} />
+      </button>
+      {open && (
+        <dl id={id} className="opener-body planet-opener-body">
+          {fact("navamsa", l.navamsa, opener.navamsa)}
+          {opener.rules && fact("rules", l.rules, opener.rules)}
+          {opener.looksAt && fact("looks-at", l.looksAt, opener.looksAt)}
+          {fact("looked-at-by", l.lookedAtBy, opener.lookedAtBy)}
+          {fact(
+            "periods",
+            l.periods,
+            opener.periods.map((line) => (
+              <span key={line} className="block">
+                {line}
+              </span>
+            )),
+          )}
+          {fact("sky", l.sky, opener.sky)}
+          {opener.sadeSati &&
+            fact(
+              "sade-sati",
+              l.sadeSati,
+              <a href="#sade-sati" className="house-card-link" onClick={sadeSati}>
+                {opener.sadeSati} <span aria-hidden="true">→</span>
+              </a>,
+            )}
+        </dl>
+      )}
+    </div>
   );
 }

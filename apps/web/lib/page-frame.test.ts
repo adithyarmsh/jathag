@@ -57,7 +57,7 @@ describe("one right edge (D-140 item 1)", () => {
   });
 
   it("nothing between the container and the blocks adds a horizontal margin or padding", () => {
-    for (const sel of [".details-sticky", ".chart-layout", ".chart-section", ".birth-chart-facts", ".fact-tiles", ".details-bar"]) {
+    for (const sel of [".details-sticky", ".chart-layout", ".chart-section", ".fact-tiles", ".details-bar"]) {
       expect(rules(sel).length, sel).toBeGreaterThan(0);
       for (const body of rules(sel)) {
         const sides = body.match(/(?:^|[\s;])((?:margin|padding)[\w-]*):/g)?.map((d) => d.replace(/[\s;:]/g, "")) ?? [];
@@ -67,6 +67,11 @@ describe("one right edge (D-140 item 1)", () => {
         }
       }
     }
+  });
+
+  it("the Birth chart section is the one centred column (step 0.5.5, D-158): centred by margin-inline: auto only", () => {
+    const sides = rules(".birth-chart").flatMap((body) => body.match(/(?:^|[\s;])((?:margin|padding)[\w-]*):[^;]*/g)?.map((d) => d.trim()) ?? []);
+    expect(sides).toEqual(["margin-inline: auto"]);
   });
 });
 

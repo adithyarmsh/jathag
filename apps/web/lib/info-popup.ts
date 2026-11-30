@@ -96,13 +96,11 @@ export function nextPopupState(state: PopupState, event: PopupEvent): PopupState
   }
 }
 
-/** The index card's widest size (step 0.5.2.1: three columns of "Ari Aries"-style pairs). */
-export const INDEX_CARD_MAX_WIDTH = 400;
-
 /**
- * Where the index card floats (step 0.5.2.1, D-146 item 2): under its button like the "i" panel, its
- * right edge at the button's right ("end"); but above the button when it would run off the bottom of
- * the screen and there is more room above. `minTop` keeps it clear of what is fixed at the top (header,
+ * Where a floating panel goes (the "i" panel; first written for the 0.5.2.1 index card, D-146 item 2,
+ * which 0.5.5 replaced by the guide card): under its trigger, its left edge at the trigger's left ("start")
+ * or its right edge at the trigger's right ("end"); but above the trigger when it would run off the bottom
+ * of the screen and there is more room above. `minTop` keeps it clear of what is fixed at the top (header,
  * details bar). `height` is the card's measured height at that width.
  */
 export function floatingPosition(

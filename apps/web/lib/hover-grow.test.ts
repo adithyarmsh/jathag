@@ -35,12 +35,13 @@ function list(fn: ":where" | ":is"): string[] {
 
 describe("hover grow: one shared rule (D-140 item 3)", () => {
   it("buttons ×1.02; chips, toggle options, icon buttons, the i, contents dashes and button ×1.03; big rows and cards ×1.01", () => {
-    for (const c of ["btn", "profile-btn", "nav-link", "sample-link", "advanced-toggle", "brand-link", "planet-row"]) expect(BUTTONS).toContain(c);
+    for (const c of ["btn", "profile-btn", "nav-link", "sample-link", "advanced-toggle", "brand-link"]) expect(BUTTONS).toContain(c);
     for (const c of ["chip", "toggle-option", "icon-button", "info-button", "clock-note-button", "contents-dashes", "contents-fab"]) expect(SMALL).toContain(c);
     for (const c of ["contents-item", "option-card", "radio-card", "check-row", "opener-button", "sub-row-opener", "jump-row", "menu-row"]) expect(BIG).toContain(c);
-    // step 0.5.4: the planet list rows beside the chart grow ×1.02 (were ×1.01), the 0.5.3 tap rows are gone
-    expect(BIG).not.toContain("planet-row");
-    expect(ALL).not.toContain("tap-row");
+    // step 0.5.5: the planet list rows and the Index button are gone with their components (D-158); the
+    // guide link is an "advanced-toggle" (×1.02); "Compare charts" (Coming soon) is not clickable and never grows
+    for (const gone of ["planet-row", "tap-row", "index-button", "compare-soon"]) expect(ALL).not.toContain(gone);
+    expect(source("app/birth-chart-section.tsx")).toContain('className="advanced-toggle guide-link"');
     expect(new Set(ALL).size).toBe(ALL.length); // each kind in one tier only
   });
 
@@ -68,7 +69,7 @@ describe("hover grow: one shared rule (D-140 item 3)", () => {
   });
 
   it("links inside running text never grow: they change their underline on hover", () => {
-    for (const c of ["footer-link", "clock-note-link", "table-planet-link", "back-link", "inline-link"]) {
+    for (const c of ["footer-link", "clock-note-link", "table-planet-link", "house-card-link"]) {
       expect(ALL).not.toContain(c);
       expect(css).toMatch(new RegExp(`\\.${c}:hover \\{[^}]*text-decoration-(color|thickness)`));
     }

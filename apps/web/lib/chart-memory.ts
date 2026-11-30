@@ -1,9 +1,7 @@
 // The last chart result of this tab, kept only in the page's memory (a module variable: nothing is stored,
-// nothing is sent), so moving between /chart and the planet pages never asks the calculator again
-// (step 0.5.3, D-151 item 2). A refresh or a new tab empties it; the page then calculates from the saved
-// profile exactly as before. Also remembers that a planet page was opened FROM the chart page of the same
-// birth in this tab, so its back link can step back in the history (and the chart page comes back at
-// the place it was left).
+// nothing is sent), so showing /chart again in this tab (e.g. back from "Your charts") never asks the
+// calculator again (step 0.5.3, D-151 item 2; kept in 0.5.5 for /chart alone, the planet pages are gone).
+// A refresh or a new tab empties it; the page then calculates from the saved profile exactly as before.
 //
 // A kept result is used for at most KEEP_MS (the "Right now" date and the transits are as of the moment
 // of calculation), and only for exactly the same birth inputs.
@@ -26,7 +24,6 @@ interface Kept {
 }
 
 let kept: Kept | null = null;
-let leftChart: string | null = null;
 
 export function keepChart(key: string, birth: BirthInputs, result: ChartResponse, now = Date.now()) {
   kept = { key, birth: JSON.stringify(birth), result, at: now };
@@ -39,18 +36,7 @@ export function recallChart(key: string, birth: BirthInputs, now = Date.now()): 
   return kept.result;
 }
 
-/** The chart page of `key` opened a planet page (a link click in this tab). */
-export function noteLeftChart(key: string) {
-  leftChart = key;
-}
-
-/** True when this tab came to the planet pages from the chart page of the same birth. */
-export function cameFromChart(key: string): boolean {
-  return leftChart === key;
-}
-
 /** Tests only. */
 export function forgetChart() {
   kept = null;
-  leftChart = null;
 }

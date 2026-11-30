@@ -17,13 +17,6 @@ const PLACES: [file: string, element: RegExp][] = [
   ["app/chart-index.tsx", /<p className="chart-index-heading sub-heading">\{t\.index\.planets\}<\/p>/], // index "Planets"
   ["app/right-now.tsx", /<h3 className="type-label sub-heading">\{t\.lists\.rightNow\.comingUp\}<\/h3>/], // "Coming up" card
   ["app/transit-list.tsx", /<h3 className="type-label sub-heading">\{tr\.nextTitle\}<\/h3>/], // "Next sign changes" card
-  // Step 0.5.3 (D-151): the planet list beside the chart and the planet page's timing block
-  ["app/birth-chart-section.tsx", /<h2 id="planet-list-title" className="planet-list-heading sub-heading">\s*\{t\.chartPage\.planetList\.heading\}/], // "Planets"
-  ["app/planet-page.tsx", /<h3 className="tier-label sub-heading">\s*\{fill\(t\.lists\.tierLabel, \{ term: t\.lists\.termsTitle\.mahadasha/], // "Long-term · Mahadasha"
-  ["app/planet-page.tsx", /<h3 className="tier-label sub-heading">\s*\{fill\(t\.lists\.tierLabel, \{ term: t\.lists\.termsTitle\.antardasha/], // "Medium-term · Antardasha"
-  ["app/planet-page.tsx", /<h3 className="type-label sub-heading">\{p\.timing\.skyHeading\}<\/h3>/], // "Today in the sky"
-  ["app/planet-page.tsx", /<h3 className="type-label sub-heading">\{p\.timing\.sadeSatiHeading\}<\/h3>/], // "Sade Sati" (Saturn)
-  ["app/planet-page.tsx", /<h3 className="type-label sub-heading">\{p\.timing\.changeHeading\}<\/h3>/], // "Next sign change"
   // Step 0.5.4 (spec §7.4): the house card's four inner cards and its Now / Next labels
   ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.sign\.heading\}/], // "The sign here"
   ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.planets\.heading\}/], // "Planets in this house"
@@ -31,6 +24,10 @@ const PLACES: [file: string, element: RegExp][] = [
   ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.lifeAreas\.heading\}/], // "Life areas"
   ["app/house-card.tsx", /<h3 className="sub-heading house-card-sub">\{c\.active\.now\}<\/h3>/], // "Now"
   ["app/house-card.tsx", /<h3 className="sub-heading house-card-sub">\{c\.active\.next\}<\/h3>/], // "Next"
+  // Step 0.5.5 (D-158, spec §7.3, §7.4): the guide card's five section headings (one element, mapped) and
+  // the "More about <Planet>" opener label. The 0.5.3 planet list and planet pages are gone.
+  ["app/guide-card.tsx", /<h2 id=\{`\$\{titleId\}-\$\{p\.key\}`\} className="sub-heading guide-sub">\s*\{p\.heading\}/], // "The boxes" … "The switches"
+  ["app/house-card.tsx", /<span className="planet-opener-label sub-heading">\{opener\.label\}<\/span>/], // "More about Saturn"
 ];
 
 describe("the gold underline on small sub-headings (D-148 item 2)", () => {
@@ -62,6 +59,7 @@ describe("the gold underline on small sub-headings (D-148 item 2)", () => {
       expect(read(f), f).not.toContain("sub-heading");
     }
     expect(read("app/chart-index.tsx")).toMatch(/className="index-eyebrow">/); // "INDEX" stays an eyebrow
+    expect(read("app/guide-card.tsx")).toMatch(/<p className="house-card-eyebrow type-label">\{t\.guide\.eyebrow\}<\/p>/); // "GUIDE" too
   });
 });
 
