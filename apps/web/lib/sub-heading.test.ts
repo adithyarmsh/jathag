@@ -17,6 +17,13 @@ const PLACES: [file: string, element: RegExp][] = [
   ["app/chart-index.tsx", /<p className="chart-index-heading sub-heading">\{t\.index\.planets\}<\/p>/], // index "Planets"
   ["app/right-now.tsx", /<h3 className="type-label sub-heading">\{t\.lists\.rightNow\.comingUp\}<\/h3>/], // "Coming up" card
   ["app/transit-list.tsx", /<h3 className="type-label sub-heading">\{tr\.nextTitle\}<\/h3>/], // "Next sign changes" card
+  // Step 0.5.3 (D-151): the planet list beside the chart and the planet page's timing block
+  ["app/birth-chart-section.tsx", /<h2 id="planet-list-title" className="planet-list-heading sub-heading">\s*\{t\.chartPage\.planetList\.heading\}/], // "Planets"
+  ["app/planet-page.tsx", /<h3 className="tier-label sub-heading">\s*\{fill\(t\.lists\.tierLabel, \{ term: t\.lists\.termsTitle\.mahadasha/], // "Long-term · Mahadasha"
+  ["app/planet-page.tsx", /<h3 className="tier-label sub-heading">\s*\{fill\(t\.lists\.tierLabel, \{ term: t\.lists\.termsTitle\.antardasha/], // "Medium-term · Antardasha"
+  ["app/planet-page.tsx", /<h3 className="type-label sub-heading">\{p\.timing\.skyHeading\}<\/h3>/], // "Today in the sky"
+  ["app/planet-page.tsx", /<h3 className="type-label sub-heading">\{p\.timing\.sadeSatiHeading\}<\/h3>/], // "Sade Sati" (Saturn)
+  ["app/planet-page.tsx", /<h3 className="type-label sub-heading">\{p\.timing\.changeHeading\}<\/h3>/], // "Next sign change"
 ];
 
 describe("the gold underline on small sub-headings (D-148 item 2)", () => {

@@ -37,7 +37,7 @@ describe("hover grow: one shared rule (D-140 item 3)", () => {
   it("buttons ×1.02; chips, toggle options, icon buttons, the i, contents dashes and button ×1.03; big rows and cards ×1.01", () => {
     for (const c of ["btn", "profile-btn", "nav-link", "sample-link", "advanced-toggle"]) expect(BUTTONS).toContain(c);
     for (const c of ["chip", "toggle-option", "icon-button", "info-button", "contents-dashes", "contents-fab"]) expect(SMALL).toContain(c);
-    for (const c of ["contents-item", "option-card", "radio-card", "check-row", "opener-button", "sub-row-opener", "jump-row", "menu-row"]) expect(BIG).toContain(c);
+    for (const c of ["contents-item", "option-card", "radio-card", "check-row", "opener-button", "sub-row-opener", "jump-row", "menu-row", "planet-row", "tap-row"]) expect(BIG).toContain(c);
     expect(new Set(ALL).size).toBe(ALL.length); // each kind in one tier only
   });
 
@@ -65,7 +65,7 @@ describe("hover grow: one shared rule (D-140 item 3)", () => {
   });
 
   it("links inside running text never grow: they change their underline on hover", () => {
-    for (const c of ["footer-link", "clock-note-link"]) {
+    for (const c of ["footer-link", "clock-note-link", "table-planet-link", "back-link", "inline-link"]) {
       expect(ALL).not.toContain(c);
       expect(css).toMatch(new RegExp(`\\.${c}:hover \\{[^}]*text-decoration-(color|thickness)`));
     }

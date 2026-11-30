@@ -1,6 +1,6 @@
 # JATHAG – DESIGN SPEC (Web v1)
 
-Version 1.3 · 2026-11-27 · Roadmap step 0.4.4 (design handoff). Companion to `docs/requirements.md` (v1.14), `docs/decisions-log.md` (D-125 to D-141) and `docs/roadmap.md`.
+Version 1.4 · 2026-11-29 · Roadmap step 0.4.4 (design handoff), kept up to date after each step (v1.4: D-143 to D-149, steps 0.5.2 to 0.5.2.2). Companion to `docs/requirements.md` (v1.15), `docs/decisions-log.md` (D-125 to D-150) and `docs/roadmap.md`.
 
 **Read this before any step that changes what users see** (0.4.5 onward). It turns the approved Design System "Still Water" (D-126 to D-128) and the approved 0.4.3 mockups (D-129 to D-131) into build rules.
 
@@ -143,12 +143,12 @@ Build these once in `apps/web/components/` (plain React + Tailwind; no new UI li
 
 ### 3.2 Chip
 - Pill, min height 40–44, padding 0 14–16, 13 px. Unselected: transparent, 1 px `field-border`, `muted` text. Selected: `accent` fill, `on-accent` text, 600 (Railway pattern, D-125).
-- Uses: chart-type row under the chart ("Rasi (D1)", "Navamsa (D9)"; later the 16 divisional charts, v1.1); phone section nav; planet switcher on the planet page; other-life-area row; part-of-day shortcuts.
-- Chart-type and section chips are `aria-pressed` buttons or links with `aria-current`.
+- Uses: the divisional-chart selector (v1.1, FR-CH-05; Rasi / Navamsa is a Toggle since D-146, §3.3); planet switcher on the planet page; other-life-area row; part-of-day shortcuts.
+- Chips are `aria-pressed` buttons or links with `aria-current`.
 
 ### 3.3 Toggle (segmented)
 - A pill container with 1 px `field-border` and 3 px padding; options 38 px high; selected option filled `accent` with `on-accent` text; the fill slides (motion 3). `role="radiogroup"` + `role="radio"`.
-- Uses: South / North (chart page, settings, downloads), AM / PM (form; **neither pre-selected**, D-094), Light / Dark / Match device.
+- Uses: **Rasi (D1) | Navamsa (D9)** and **South | North** directly under the drawn chart (two identical switches, each spanning the full chart width so each option is half of it, 44 px high, stacked: chart type on top, style below; on all screens, D-146); South / North in settings and downloads; **Saturn · Jupiter · Rahu/Ketu** in "All sign changes" (D-148); **DMS | DD** for typed coordinates (D-143); AM / PM (form; **neither pre-selected**, D-094); Light / Dark / Match device. Arrow keys move between options.
 
 ### 3.4 Field
 - Label above (13 px, 500, `muted`), control 44 px high, 1 px `field-border`, radius 8, `card` fill, 15 px text; hint below (13 px `muted`).
@@ -170,7 +170,7 @@ Build these once in `apps/web/components/` (plain React + Tailwind; no new UI li
 ### 3.8 InfoPopup ("i")
 - Trigger: a 44 × 44 button containing a 20 px circled "i" (outlined `accent-text`; filled `accent` with `on-accent` letter while open). `aria-label` names the question ("What is the Lagna?", "Why is this area active?"), `aria-expanded`.
 - Panel: max 320–360 px, `card`, 1 px `line`, radius 12, `shadow-pop`. Header band `accent-soft` with the title in Fraunces 20/28; body 15/24; optional second line 14/22 `muted`; optional link (13 px 600 `accent-text`).
-- Opens on click and tap (phones have no hover), closes with Esc, a tap outside, or the trigger. Focus moves into the panel and back to the trigger on close. On phones it opens below its trigger at full content width; on desktop it opens under its "i".
+- Opens on hover and on click (pointer devices) and on tap (phones), and **floats above the page** (overlay, no layout shift; D-139). Closes with Esc, a click or tap outside, or the trigger; **a hover-opened panel closes about 0.1 s after the pointer has left both the trigger and the panel** (the grace only lets the pointer cross the gap between them; D-148, built as about 108 ms, D-149). Focus moves into a click-opened panel and back to the trigger on close. On phones it opens below its trigger at full content width; on desktop under its "i", above it when there is no room below. The Index card (§7.3) behaves the same way.
 - Two kinds (InfoPopup board): **a term** ("Lagna, the rising sign" + plain explanation + "More in the FAQ") and **why something is shown** (a short list of the chart facts behind it + the one rule sentence). The "why" kind is required for every interpretation and every highlight (FR-UI-05, FR-TIME-07).
 - The old-clock "i" of 0.2.13 (black/ivory) **stays** next to the date (D-134); it is not this component. Its note links to the "Which clock?" choice inside Advanced settings (§5.2).
 
@@ -188,6 +188,10 @@ Build these once in `apps/web/components/` (plain React + Tailwind; no new UI li
 - **Notice:** `accent-soft` panel, radius 12, 14/22 text (privacy notices, the wellness disclaimer with a 1 px `accent` border and an "i" icon).
 - **Sheet / dialog** (Downloads): phone = bottom sheet (radius 20 20 0 0) over a 45 % ink scrim; desktop = centred dialog 520 px. Focus is trapped while open; Esc closes; `role="dialog"` with a labelled title.
 - **Table:** header 12 px 600 `muted`, rows 14 px with 1 px `line` separators, padding 9–12 × 12–16; wide tables scroll sideways inside a `relative` box (D-119/D-120).
+
+### 3.12 Sub-heading (D-148)
+- A small heading that names a group **inside** a card or panel gets a short underline in `accent`, about 2 px, with a little space below the text; decoration only, never a link look; one shared style, both themes. Built on (D-149): "Saturn's sign changes in this period" (Sade Sati periods), the Antardasha label inside an open Mahadasha, the index's "Signs" and "Planets", "Coming up", "Next sign changes". New screens use it for the same kind of label.
+- **Not** on section eyebrows ("BIRTH CHART", "RIGHT NOW" …), the "INDEX" eyebrow, or form labels.
 
 ---
 
@@ -212,9 +216,9 @@ The card has no visible heading (a hidden heading names the form for screen read
 2. **Date of birth:** Day select (only days that exist, D-094) · Month select (full names on phones, short on desktop) · Year typed (4 digits). Live validation (e.g. "February 1993 has 28 days."). **Old-clock "i"** (D-092, D-134): for births in a historical-clock window (FR-IN-09) a small circled "i" next to the date label, `ink` colour (black in light, ivory in dark), opens the situation-specific note; the note ends with the link "Change it in Advanced settings", which opens Advanced settings and moves focus to the clock choice.
 3. **Time of birth:** Hour select (1–12) · Minute select (00–59) · AM | PM toggle (neither pre-selected). Hint "As written on the birth record. 12 AM = midnight · 12 PM = noon." No "Not sure of the exact time?" link (D-134).
 4. **Place of birth:** under the label the hint "Type your town or city, e.g. Hyderabad."; the type-ahead search (FR-IN-04; D-091 item 4: a muted second line "also known as Bombay" when an old name matched); under the box the hint "To narrow it down, add the state or country after a comma: Hyderabad, Telangana." After choosing: "13° 05′ N · 80° 17′ E · Asia/Kolkata (UTC+5:30)" in 13 px `muted`, the offset valid on the birth date.
-5. **Chart style:** two option cards, **South Indian** and **North Indian**, with small chart icons (South: 4 × 4 grid with an empty centre; North: square with diagonals and a diamond). Selected card: 2 px `accent` border on `accent-soft`. First chart: South pre-selected; then the last choice (FR-IN-10). Until 0.5.2 the result draws South Indian, with one muted line when North was chosen.
+5. **Chart style:** two option cards, **South Indian** and **North Indian**, with small chart icons (South: 4 × 4 grid with an empty centre; North: square with diagonals and a diamond). Selected card: 2 px `accent` border on `accent-soft`. First chart: South pre-selected; then the last choice (FR-IN-10). The South | North switch on the chart page changes the same remembered choice (`chartStyle`, D-143), so the two always agree.
 - **"Advanced settings"**: a small text link (13–14 px, 600, `accent-text`, with a chevron, `aria-expanded`) directly above "See my chart". It opens **inside the form card** (the card grows, motion 4, §3.9); section headings inside use the field-label size (16/24 600). In this order (D-134):
-  1. **Enter coordinates yourself** (checkbox; FR-IN-07): Latitude and Longitude (decimal degrees, negative = South / West) and a **UTC offset dropdown** (UTC−12:00 … UTC+14:00 in the real 15/30/45-minute steps). While on, the place search is disabled and no clock choice applies.
+  1. **Enter coordinates yourself** (checkbox; FR-IN-07): a small **DMS | DD** toggle (§3.3), **DMS by default** (D-142, D-143). **DMS:** typed number boxes with the number keypad on phones, like the date and time fields: degrees (0–90 latitude, 0–180 longitude), minutes (0–59), seconds (0–59), plus N / S and E / W dropdowns **pre-selected N and E**; an empty minutes or seconds box counts as 00 (not labelled optional); an empty degrees box is an error. **DD:** decimal boxes (negative = South / West). Switching the format converts what is typed (a value that cannot be converted stays as typed in its own format); both send the same 6-decimal coordinates; a saved profile remembers its format, so Edit reopens it the same way. **No time-zone field** (D-146): the chart server works out the IANA zone from the coordinates (geo-tz, offline, D-147) and applies the same clock rule as a searched place (India: IST before 1906, War Time 1942-09-01 – 1945-10-14); profiles saved with a typed offset before 0.5.2.1 keep it until edited. Nothing is shown in the form about the place found (no "Near …" here, D-144). While coordinate entry is on, the place search is disabled and no clock choice applies. **Closing Advanced settings turns coordinate entry off** (D-148): the place search is usable again at once; the typed coordinates are kept, not used, and come back when the box is ticked again; no errors from hidden boxes. Editing a chart made from coordinates opens with Advanced settings open, in coordinate mode.
   2. **Which clock was the time written on?** (FR-IN-09, FormStates A panel moved here): only when the birth is in a window; one situation-specific sentence and two or three radio cards (label + UTC offset + difference from IST); default per D-082/D-086/D-090. When it does not apply, this section is not shown.
   3. **How sure are you of the birth time?** radio cards: **I know the exact time** (selected) · **I know roughly when** (From / To fields, "Or pick a part of the day:" chips Morning / Afternoon / Evening / Night, D-050/D-129, and the line "We'll show what stays the same across these two hours and what could differ. A narrow range gives a clearer chart.") · **I don't know the time**. **Until 0.8.1 the two approximate choices are shown but switched off, each with a "Coming soon" tag** (D-132).
   4. **Add seconds to the time** (checkbox): adds a Seconds select (00–59) beside the minutes.
@@ -226,19 +230,19 @@ The card has no visible heading (a hidden heading names the form for screen read
 Its own page (`/chart`, opened by "See my chart"), per D-129, top to bottom:
 
 ### 6.1 Birth details bar
-- Phone: a card with the name (Fraunces 22), "14 Aug 1992 · 6:45 AM · Chennai, Tamil Nadu, India", and two quiet buttons: **Edit details** · **Download**. Desktop: a full-width `card` band under the header: name + details + coordinates on the left; **Edit details · Download chart · Download report** on the right. Editing recalculates (0.5.1); downloads work from 0.8.4 (before that the buttons are hidden, not dead). **Built in 0.5.1 (D-138/D-139):** "Edit details" opens the same birth form in place under the bar ("Update chart" updates the same profile); on desktop the bar is **fixed** under the header with a 24 px gap filled with `bg` (stars show there, content hides under it), and the bar, contents column and every block below share one right edge on a whole-pixel page frame (D-140); on phones it scrolls away. The sample chart (`/chart?sample`, made-up R01) shows "Sample chart", a one-line note and "Make your own chart" instead of Edit.
+- Phone: a card with the name (Fraunces 22), "14 Aug 1992 · 6:45 AM · Chennai, Tamil Nadu, India", and two quiet buttons: **Edit details** · **Download**. Desktop: a full-width `card` band under the header: name + details + coordinates on the left; **Edit details · Download chart · Download report** on the right. Editing recalculates (0.5.1); downloads work from 0.8.4 (before that the buttons are hidden, not dead). **Built in 0.5.1 (D-138/D-139):** "Edit details" opens the same birth form in place under the bar ("Update chart" updates the same profile); on desktop the bar is **fixed** under the header with a 24 px gap filled with `bg` (stars show there, content hides under it), and the bar, contents column and every block below share one right edge on a whole-pixel page frame (D-140); on phones it scrolls away. **Typed coordinates (D-144, D-146):** the details line names the place as "Near <place>" (nearest place in Jathag's own index within 50 km, no distance shown; looked up once and saved with the profile) or shows the coordinates when there is none, followed by the offset used ("· UTC+5:30"). The sample chart (`/chart?sample`, made-up R01) shows "Sample chart", a one-line note and "Make your own chart" instead of Edit.
 
 ### 6.2 Contents panel
 Dash column (desktop) / round icon button (phones), §3.10 (D-138/D-139).
 
 ### 6.3 Birth chart section
 - Eyebrow "BIRTH CHART", h1 "<Name>'s chart" (or "Your chart" for "My chart"), one-liner "A map of the sky at the moment of birth, seen from <place>. Each box is a sign; the numbers count houses from the Lagna."
-- **The drawn chart** (§7), max 440–520 px wide (full width on phones).
-- **Directly below the chart:** the chart-type chip row (**Rasi (D1)** · **Navamsa (D9)**; only charts that exist, D-125) and the **South / North** toggle (remembered, FR-CH-06). Desktop: chips left, toggle right, in the right-hand column next to the chart.
+- **Caption line above the chart** (D-148), in both styles and both chart types: "<chart name> · <date>, <time> · <place>", e.g. "Rasi chart (D-1) · 14 Aug 1992, 6:45 AM · Chennai, Tamil Nadu, India" / "Navamsa (D-9) · …"; the place is the searched place, "Near …" (D-144) or the coordinates. It may wrap to two lines on narrow phones; the same height is reserved in every combination.
+- **The drawn chart** (§7), max 440–520 px wide (full width on phones). The page always opens on Rasi (D1); the D1 / D9 choice is not remembered (D-143).
+- **Directly below the chart, on all screens (D-146):** two identical joined switches (§3.3), each the full chart width: **Rasi (D1) | Navamsa (D9)** on top, **South | North** below (remembered and shared with the form, FR-CH-06); then a small **Index** button (§7.3). **South and North, D1 and D9 take exactly the same space** (block heights measured equal: 558 / 588 / 650 px at 360 / 390 / 1280 px wide, D-149), so switching never moves the switches or anything below them.
 - A one-line "what this is" for the selected chart in an `accent-soft` notice: "**Rasi, the main chart.** Where each planet stood at birth. Most readings start here." / for D9: "**Navamsa.** Each sign split into nine parts. Read alongside the main chart, often for relationships and how strong each planet is." (final wording in the content steps, D-125 item 3g).
-- **Three fact tiles:** Lagna (rising sign) · Moon sign · Birth star (with pada on desktop), each with an "i" (§3.8). (FR-OV-03 as amended in v1.13.)
-- **The chart index** (§7.3) under the tiles.
-- Desktop: chart left (440 px), heading, one-liner, chips/toggle, notice, tiles and index in the right column.
+- **Three fact tiles:** Lagna (rising sign) · Moon sign · Birth star (with pada on desktop), each with an "i" (§3.8); always the D1 birth facts, whichever chart is shown (D-143). (FR-OV-03 as amended in v1.13.)
+- Desktop: eyebrow, h1 and one-liner across the top; below them the chart column on the left (caption, chart, the two switches, the Index button) and the notice and fact tiles in the right column. **Open (D-148 item 6):** the right column is shorter than the chart column, which leaves empty space beside the chart; the founder decides the fix (main chat 11).
 
 ### 6.4 Right now
 - Eyebrow "RIGHT NOW · <date>", h2 "You are in <planet>'s Mahadasha", one-liner "Life runs in nested periods, each led by a planet: a long chapter, a medium one inside it, and a short one inside that."
@@ -264,7 +268,7 @@ Dash column (desktop) / round icon button (phones), §3.10 (D-138/D-139).
 ### 6.8 Transits
 - Eyebrow, h2 "Where the planets are today", one-liner "Today's sky laid over your chart, counted from your Moon sign and from your Lagna."
 - Table: Planet · Sign · From Moon · From Lagna (ordinals "10th"); Saturn etc. "(R)" when retrograde (never on Rahu/Ketu).
-- **Next sign changes** card: the next three crossings (date · text, e.g. "Rahu moves into Capricorn, Ketu into Cancer"), then "All sign changes, next 10 years" (opener or link, enters / moves back / enters again wording, D-099). Desktop: table (1.3 fr) beside the card (1 fr).
+- **Next sign changes** card: the next three crossings (date · text, e.g. "Rahu moves into Capricorn, Ketu into Cancer"), then **"All sign changes, next 10 years"** as an opener (D-148, D-149): inside, a joined switch **Saturn · Jupiter · Rahu/Ketu** (§3.3; Saturn first, not remembered) and **one line per sign**, the back-and-forth crossings of that sign merged in date order, e.g. "Aries: enters 3 Jun 2027 · moves back 20 Oct 2027 · enters for good 23 Feb 2028". "Enters for good" only when a later sign change proves the planet stayed; otherwise "enters again" (e.g. near the end of the 10 years). Rahu/Ketu: one line per change, always "enters" (D-099): "Rahu into Capricorn, Ketu into Cancer: 5 Dec 2026". Dates never split across lines. Same dates and clock rule as before (D-098/D-099); the "Next sign changes" card itself is unchanged. Desktop: table (1.3 fr) beside the card (1 fr).
 
 ### 6.9 Planet positions (last, D-129)
 - Eyebrow, h2 "The exact numbers", one-liner. Table: Planet · Sign · Degree · Nakshatra (pada) · House · Dignity, plus Retrograde and Combust on desktop (phone: those as "(R)" in the name; the table scrolls sideways). Degrees cut off at the second (D-093).
@@ -294,15 +298,18 @@ Not drawn yet. When built: a section after Life areas or inside the chart sectio
 - 400 × 400 viewBox SVG, scaled to width; outer frame radius 10, grid lines `field-border` 1 px; centre 2 × 2 block in `raised`.
 - Fixed sign boxes: Pisces top-left, Aries, Taurus, Gemini along the top; Cancer, Leo down the right; Virgo, Libra, Scorpio, Sagittarius along the bottom (right to left); Capricorn, Aquarius up the left (D-101).
 - Each box: **sign name bottom-left** (10 units, `muted`), **house ordinal top-right** ("1st"…"12th", from the Lagna), planets centred (17 units, 500, `ink`), two per line, "Sa (R)" for retrograde. **Lagna box:** `accent-soft` fill, a gold 1.6 px diagonal across its top-left corner, "La" on its own first line in `accent-text` 600.
-- Centre: "Rasi chart (D-1)" / "Navamsa (D-9)" (Fraunces 16), date and time, place (11 units, `muted`). **No Moon lines in the centre** (D-129).
-- The SVG has `role="img"` and a full `aria-label` sentence; the planet table remains the text alternative (NFR-ACC-01).
+- Centre: **only "Rasi" or "Navamsa"**, in larger Fraunces type (D-148); chart name, date, time and place are in the caption line above the chart (§6.3). No Moon lines (D-129).
+- **D9 (D-143):** houses counted from the D9's own Lagna, whose box gets the Lagna marks; "(R)" shown as in the D1, never on Rahu / Ketu.
+- **Sizes as built (D-145):** at 390 px planets 15.2 px, sign names and ordinals 9.0 px; at 360 px 13.9 / 8.2 px. Crowded boxes shrink planet text one step at a time, never below 9.5 units. Degrees stay out of the boxes (D-108).
+- The SVG has `role="img"` and a full `aria-label` sentence (chart name, date, time, place); the caption above is hidden from screen readers because the label repeats it; the planet table remains the text alternative (NFR-ACC-01).
 
 ### 7.2 North Indian
 - Same frame; houses fixed: square, both diagonals, inner diamond; the 1st house is the top diamond (soft `accent-soft` fill), counting counter-clockwise.
-- In each house: the **short sign name** (Ari, Tau, Gem, Can, Leo, Vir, Lib, Sco, Sag, Cap, Aqu, Pis; 11 units `muted`) placed towards the centre, planets (15 units) in the open part of the house (D-130).
+- In each house: the **short sign name** (Ari, Tau, Gem, Can, Leo, Vir, Lib, Sco, Sag, Cap, Aqu, Pis; 11 units `muted`) placed towards the centre, planets (15 units) in the open part of the house (D-130). At 360 px: planets 12.3 px, sign names 9.0 px (D-145).
+- No centre text; the caption line above the chart (§6.3) carries the chart name, date, time and place (D-145, D-148). The North chart takes exactly the same square and the same space as the South (D-148). D9 and (R) rules as §7.1.
 
 ### 7.3 Index under every chart (D-130)
-- Under every drawn chart (South and North, D1 and D9, on every page and in downloads): eyebrow "INDEX", then **Signs**: the twelve "Ari Aries … Pis Pisces" pairs, and **Planets**: "La Lagna, rising sign · Su Sun · Mo Moon · Ma Mars · Me Mercury · Ju Jupiter · Ve Venus · Sa Saturn · Ra Rahu · Ke Ketu · (R) retrograde". 12/18 px; abbreviation 600 `ink`, name `muted`; 3 columns on phones, 4 on desktop; top hairline.
+- Every drawn chart (South and North, D1 and D9, on every page and in downloads) has an index (D-130). **On the chart page it sits behind a small "Index" button** under the switches (D-146), closed by default: on desktop a floating card that opens on hover and on click (InfoPopup behaviour, §3.8: closes about 0.1 s after the pointer leaves button and card, above the button when there is no room below); on phones a tap opens it as a bottom panel (§3.11 sheet, focus trapped). Esc, a tap outside or the button closes it. Content: eyebrow "INDEX", then **Signs**: the twelve "Ari Aries … Pis Pisces" pairs, and **Planets**: "La Lagna, rising sign · Su Sun · Mo Moon · Ma Mars · Me Mercury · Ju Jupiter · Ve Venus · Sa Saturn · Ra Rahu · Ke Ketu · (R) retrograde"; a clear gap and a hairline between Signs and Planets, whose labels carry the sub-heading underline (§3.12). 12/18 px; abbreviation 600 `ink`, name `muted`; 3 columns on phones, 4 on desktop; top hairline.
 - Planet abbreviations and sign names come from `en.json` (D-063) so the index is translatable later.
 - Tapping a planet in a chart opens its planet page (FR-CH-04, Should).
 
@@ -374,7 +381,8 @@ Not drawn yet. When built: a section after Life areas or inside the chart sectio
 | 0.4.6 Full form | Home layout (§5.1 incl. the 1024 px rule) and the full form with "Which clock?", Advanced settings, errors | §5, §6.12 B–E |
 | 0.4.7 Profiles | Saved profiles page, delete check, empty state | §11, §6.12 A |
 | 0.5.1 Chart page | `/chart` with details bar, SectionNav, the section order, Right now, Dasha periods, Life areas list, Sade Sati, Transits, planet table; Opener, Progress, InfoPopup (terms) | §3.7–§3.10, §6 |
-| 0.5.2 Charts | South/North × D1/D9 SVG with index, chart-type chips, style toggle | §7 |
+| 0.5.2 Charts | South/North × D1/D9 SVG with index; DMS / DD coordinates; "Near <place>" | §5.2, §7 |
+| 0.5.2.1 / 0.5.2.2 Polish | Two full-width switches under the chart, Index button, automatic time zone; caption line and equal chart size, sub-heading underline, pop-ups closing promptly, per-planet sign changes, coordinate entry off when Advanced settings closes | §3.3, §3.8, §3.12, §5.2, §6.1, §6.3, §6.8, §7 |
 | 0.5.3 Planets | Planet detail pages | §8 |
 | 0.6.1 / 0.6.2 | Timeline page; Sade Sati/transit layer and any remaining transit details | §9, §6.7–§6.8 |
 | 0.7.5 | Life-area pages, "why" pop-ups, readings in their slots, Sources | §10, §3.8 |
