@@ -7,11 +7,11 @@
 
 | | |
 |---|---|
-| **Milestone** | v0.5 Chart screens 🔄 (0.5.1 ✅, D-138 to D-141; 0.5.2 ✅, D-143 to D-145; 0.5.2.1 ✅, D-146/D-147; 0.5.2.2 ✅, D-148/D-149). v0.4 Design system + app shell ✅ (0.4.1–0.4.7 done; 0.4.1–0.4.4 in the Project, D-125 to D-132; 0.4.5 D-133; 0.4.6 D-135; 0.4.7 D-137); v0.9 🔄 (0.9.1 ✅, pulled forward, D-123/D-124). v0.3 Timing engine ✅ (D-121) |
-| **Current step** | 0.5.3 Planet pages, in review |
-| **Next step** | 0.6.1 Dasha timeline |
-| **Blocked on** | Project review of the 0.5.3 PR |
-| **Live site** | https://jathag.vercel.app (design system "Still Water": one-line header, phone menu, Beta band, footer v0.5.2.2, Light / Dark / Match device, placeholder pages and a 404; home page = welcome + full birth form with Advanced settings (D-134) and a "See a sample chart" link; saved profiles kept in this browser (every chart saved automatically, "Your charts" page with Open / Edit / Delete, count in the phone menu, D-136); the chart page /chart (D-138 to D-140: details bar fixed on desktop with Edit details in place, contents panel, sections Chart · Right now · Dashas · Life areas · Sade Sati · Transits · Planets, drawn South / North Indian charts, the same size in both styles and both chart types with one caption line above the chart (South centre = "Rasi" / "Navamsa", D-148), with two full-width switches stacked under the chart, Rasi (D1) | Navamsa (D9) and South | North (the same remembered style as the form), and a small "Index" button (floating card on desktop, bottom panel on phones, D-146), three fact tiles and "i" pop-ups (hover-opened ones close about 0.1 s after the mouse leaves); Transits' "All sign changes" one planet at a time (Saturn · Jupiter · Rahu/Ketu), one line per sign; closing Advanced settings switches coordinate entry off (typed values kept); typed coordinates in DMS or DD with no time-zone field: the server works the time zone out from the coordinates (India defaults as for a searched place, offset shown in the details bar, D-146), named "Near <place>" in the chart and details bar (D-144); /chart?sample shows a made-up sample chart); `POST /api/chart/range` (approximate-time scan) and the chart API's `panchanga` section have no screen yet; hidden from search engines) |
+| **Milestone** | v0.5 Chart screens ✅ (0.5.1 to 0.5.3 done: 0.5.1 D-138 to D-141; 0.5.2 D-143 to D-145; 0.5.2.1 D-146/D-147; 0.5.2.2 D-148/D-149; 0.5.3 D-151 to D-153; JHora checks D-142 and D-152). Next: v0.6 Timing screens. v0.4 Design system + app shell ✅ (0.4.1–0.4.7 done; 0.4.1–0.4.4 in the Project, D-125 to D-132; 0.4.5 D-133; 0.4.6 D-135; 0.4.7 D-137); v0.9 🔄 (0.9.1 ✅, pulled forward, D-123/D-124). v0.3 Timing engine ✅ (D-121) |
+| **Current step** | 0.6.1 Dasha timeline |
+| **Next step** | 0.6.2 Transits + Sade Sati |
+| **Blocked on** | The Project's 0.6.1 handoff |
+| **Live site** | https://jathag.vercel.app (design system "Still Water": one-line header, phone menu, Beta band, footer v0.5.3, Light / Dark / Match device, placeholder pages and a 404; home page = welcome + full birth form with Advanced settings (D-134) and a "See a sample chart" link; saved profiles kept in this browser (every chart saved automatically, "Your charts" page with Open / Edit / Delete, count in the phone menu, D-136); the chart page /chart (D-138 to D-140: details bar fixed on desktop with Edit details in place, contents panel, sections Chart · Right now · Dashas · Life areas · Sade Sati · Transits · Planets, drawn South / North Indian charts, the same size in both styles and both chart types with one caption line above the chart (South centre = "Rasi" / "Navamsa", D-148), with two full-width switches stacked under the chart, Rasi (D1) | Navamsa (D9) and South | North (the same remembered style as the form), and a small "Index" button (floating card on desktop, bottom panel on phones, D-146), three fact tiles and "i" pop-ups (hover-opened ones close about 0.1 s after the mouse leaves); Transits' "All sign changes" one planet at a time (Saturn · Jupiter · Rahu/Ketu), one line per sign; closing Advanced settings switches coordinate entry off (typed values kept); typed coordinates in DMS or DD with no time-zone field: the server works the time zone out from the coordinates (India defaults as for a searched place, offset shown in the details bar, D-146), named "Near <place>" in the chart and details bar (D-144); /chart?sample shows a made-up sample chart; planet pages /planet/<slug> for the Lagna and nine planets (facts, linked life areas, timing), reached from the planet table, the drawn chart (click on desktop, box pop-up on phones) and a planet list beside the chart on desktop, D-151); `POST /api/chart/range` (approximate-time scan) and the chart API's `panchanga` section have no screen yet; hidden from search engines) |
 | **Last updated** | 2026-11-30 |
 
 Status key: ✅ done · 🔄 in progress · ⏳ not started · ⛔ blocked · ⏭ skipped (with reason)
@@ -26,7 +26,7 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started · ⛔ blocked · �
 | v0.2 First real chart | ✅ |
 | v0.3 Timing engine | ✅ |
 | v0.4 Design system + app shell | ✅ |
-| v0.5 Chart screens | 🔄 |
+| v0.5 Chart screens | ✅ |
 | v0.6 Timing screens | ⏳ |
 | v0.7 Interpretations | ⏳ |
 | v0.8 Approximate time, settings, downloads | ⏳ |
@@ -104,7 +104,7 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started · ⛔ blocked · �
 - ✅ 0.5.2 Drawn charts (PR #31, D-145): South and North Indian, Rasi (D1) and Navamsa (D9) with chips, toggle and index; coordinates in DMS or DD; "Near <place>" for typed coordinates (D-143, D-144). JHora visual check passed (D-152)
 - ✅ 0.5.2.1 Chart polish and automatic time zone (PR #32, D-146, D-147): merged. Two identical full-width switches under the chart (D1 | D9, South | North), the index behind a small "Index" button (floating card on desktop, bottom panel on phones), no time-zone field for typed coordinates (the server works the zone out, offline), the gap under the header fixed
 - ✅ 0.5.2.2 Chart page and form polish (PR #33, D-148, D-149): merged. Closing Advanced settings switches coordinate entry off (typed values kept); small sub-headings underlined in gold; South and North, D1 and D9 the same size with one caption line above the chart (South centre = "Rasi" / "Navamsa"); hover pop-ups close 0.1 s after the mouse leaves; "All sign changes" one planet at a time, one line per sign; README credits OpenStreetMap (O-012). Live checks passed (D-150)
-- 🔄 0.5.3 Planet pages (PR #34, D-151): in review. Ten pages /planet/<slug> (Lagna + nine planets) with facts, linked life areas and timing, reached from the planet table, the drawn chart (click on desktop, box pop-up on phones), the chips and a planet list beside the chart on desktop; Back returns to the same place on the chart page
+- ✅ 0.5.3 Planet pages (PR #34, D-151 to D-153): merged. Ten pages (Lagna + nine planets) with facts, linked life areas and timing, reached from the planet table, the drawn chart, the chips and a two-column planet list beside the chart on desktop
 
 ### v0.6 — Timing screens
 - ⏳ 0.6.1 Dasha timeline · ⏳ 0.6.2 Transits + Sade Sati
@@ -145,6 +145,7 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started · ⛔ blocked · �
 
 | Date | Step | PR | What happened |
 |---|---|---|---|
+| 2026-11-30 | 0.5.3 | #34 | Approved by the founder (D-153). D-153 committed unchanged. Squash-merged; live on jathag.vercel.app. v0.5 Chart screens complete. |
 | 2026-11-30 | 0.5.3 | #34 | Fix round: founder's longer house meanings in the House tile; the desktop planet list in two columns of five (48 px rows, short sign names when a row would not fit), right column now 37 px shorter than the chart at 1280 and 1440 px; D-152 (JHora visual check of the drawn charts passed) committed unchanged. |
 | 2026-11-30 | 0.5.3 | #34 | Planet pages built (D-151): ten pages (Lagna + nine planets) with the approved short lines, a summary sentence, fact tiles (incl. Rules, Looks at, Looked at by), linked life areas and "<Planet> and your timing"; planet names in the table, the chart's letters (desktop click) and its boxes (phone pop-up) and a desktop planet list beside the chart all lead there; no new calculation request when coming from /chart, and Back returns to the same scroll position. All 29 births match the planet table. Four Project docs (D-150, D-151) committed unchanged. Waiting for Project review. |
 | 2026-11-28 | 0.5.2.2 | #33 | Approved by the founder (D-149; O-012: README part done, Sources page still to come). D-149 committed unchanged. Squash-merged; live on jathag.vercel.app. |
