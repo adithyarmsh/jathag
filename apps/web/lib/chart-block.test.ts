@@ -1,5 +1,5 @@
 // South and North, Rasi and Navamsa take exactly the same space (step 0.5.2.2, D-148 item 3): one
-// caption line above the chart in both styles, the South centre only "Rasi" / "Navamsa", and a chart
+// caption line above the chart in both styles, the South centre only "Rasi (D1)" / "Navamsa (D9)" (D-154 item 7), and a chart
 // block whose height never changes when the style or the chart type is switched, so the switches, the
 // Index button and everything below stay where they are.
 //
@@ -116,8 +116,8 @@ describe("the caption: '<chart name> · <date>, <time> · <place>'", () => {
   });
 
   it("the South centre shows only the chart's name; the North chart has no centre text", () => {
-    expect([...draw("south", "d1").matchAll(/data-centre="name">([^<]+)</g)].map((m) => m[1])).toEqual(["Rasi"]);
-    expect([...draw("south", "d9").matchAll(/data-centre="name">([^<]+)</g)].map((m) => m[1])).toEqual(["Navamsa"]);
+    expect([...draw("south", "d1").matchAll(/data-centre="name">([^<]+)</g)].map((m) => m[1])).toEqual(["Rasi (D1)"]);
+    expect([...draw("south", "d9").matchAll(/data-centre="name">([^<]+)</g)].map((m) => m[1])).toEqual(["Navamsa (D9)"]);
     expect(draw("north", "d1")).not.toContain("data-centre");
   });
 });

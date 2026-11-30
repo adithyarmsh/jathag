@@ -24,6 +24,13 @@ const PLACES: [file: string, element: RegExp][] = [
   ["app/planet-page.tsx", /<h3 className="type-label sub-heading">\{p\.timing\.skyHeading\}<\/h3>/], // "Today in the sky"
   ["app/planet-page.tsx", /<h3 className="type-label sub-heading">\{p\.timing\.sadeSatiHeading\}<\/h3>/], // "Sade Sati" (Saturn)
   ["app/planet-page.tsx", /<h3 className="type-label sub-heading">\{p\.timing\.changeHeading\}<\/h3>/], // "Next sign change"
+  // Step 0.5.4 (spec §7.4): the house card's four inner cards and its Now / Next labels
+  ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.sign\.heading\}/], // "The sign here"
+  ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.planets\.heading\}/], // "Planets in this house"
+  ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.looking\.heading\}/], // "Looking at this house"
+  ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.lifeAreas\.heading\}/], // "Life areas"
+  ["app/house-card.tsx", /<h3 className="sub-heading house-card-sub">\{c\.active\.now\}<\/h3>/], // "Now"
+  ["app/house-card.tsx", /<h3 className="sub-heading house-card-sub">\{c\.active\.next\}<\/h3>/], // "Next"
 ];
 
 describe("the gold underline on small sub-headings (D-148 item 2)", () => {

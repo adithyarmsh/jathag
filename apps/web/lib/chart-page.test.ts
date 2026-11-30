@@ -348,7 +348,7 @@ describe("contents panel (D-138 Q1–Q3)", () => {
   it("seven items in order, one level, links to the anchors, the current one marked", () => {
     for (const html of [desktop, phone]) {
       const items = [...html.matchAll(/<a href="#([^"]+)"[^>]*>(?:<span[^>]*>)?([^<]+)/g)].map((m) => [m[1], m[2]]);
-      expect(items).toEqual([["chart", "Chart"], ["right-now", "Right now"], ["dashas", "Dashas"], ["life-areas", "Life areas"], ["sade-sati", "Sade Sati"], ["transits", "Transits"], ["planets", "Planets"]]);
+      expect(items).toEqual([["chart", "Birth chart"], ["right-now", "Right now"], ["dashas", "Dashas"], ["life-areas", "Life areas"], ["sade-sati", "Sade Sati"], ["transits", "Transits"], ["planets", "Planet positions"]]);
       expect([...html.matchAll(/aria-current="true"/g)]).toHaveLength(1);
     }
     expect(desktop).toMatch(/<a href="#sade-sati" aria-current="true"/);

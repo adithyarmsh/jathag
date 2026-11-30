@@ -1,6 +1,6 @@
 # JATHAG – DESIGN SPEC (Web v1)
 
-Version 1.4 · 2026-11-29 · Roadmap step 0.4.4 (design handoff), kept up to date after each step (v1.4: D-143 to D-149, steps 0.5.2 to 0.5.2.2). Companion to `docs/requirements.md` (v1.15), `docs/decisions-log.md` (D-125 to D-150) and `docs/roadmap.md`.
+Version 1.5 · 2026-11-30 · Roadmap step 0.4.4 (design handoff), kept up to date after each step (v1.4: D-143 to D-149, steps 0.5.2 to 0.5.2.2; v1.5: D-154/D-155, step 0.5.4 house cards). Companion to `docs/requirements.md` (v1.16), `docs/decisions-log.md` (D-125 to D-155) and `docs/roadmap.md`.
 
 **Read this before any step that changes what users see** (0.4.5 onward). It turns the approved Design System "Still Water" (D-126 to D-128) and the approved 0.4.3 mockups (D-129 to D-131) into build rules.
 
@@ -116,7 +116,7 @@ All text pairs were measured at WCAG AA in both themes (Design System README). A
 
 ## 2. Motion
 
-At most five kinds of motion (D-125, Design System README). Easing `cubic-bezier(.2,.7,.2,1)` (ease-out); no bounce, no spring, nothing loops.
+At most six kinds of motion (D-125, Design System README; the sixth, the card that grows from where it was opened, added by D-154). Easing `cubic-bezier(.2,.7,.2,1)` (ease-out); no bounce, no spring, nothing loops.
 
 | # | Motion | Spec | Where |
 |---|---|---|---|
@@ -125,6 +125,7 @@ At most five kinds of motion (D-125, Design System README). Easing `cubic-bezier
 | 3 | Sliding fill | The selected half of a toggle slides, 240 ms | South/North, AM/PM, theme |
 | 4 | Opener | Content slides open 240 ms; a short gold underline draws under the summary; chevron turns 180° | All openers (dasha rows, Sade Sati periods, FAQ, Advanced settings) |
 | 5 | Progress fill | Bars fill from 0 to their value, 400 ms, when they come into view | Right now tiers, dasha rows, timeline |
+| 6 | Card grows from its source | A detail card grows out of the element it was opened from (Material "container transform"), about 300 ms; closing shrinks it back; reduced motion: a 150 ms fade | House card (§7.4); later other detail cards (D-154 design rule) |
 
 - `prefers-reduced-motion: reduce` removes all movement and growth; only instant state changes remain. Content is fully visible without JavaScript (the fade-in is an enhancement; server-rendered HTML must not start hidden).
 - Outer-card hover highlight (D-066, FR-UI-08) stays: border turns `accent` on pointer hover and when keyboard focus is inside.
@@ -181,7 +182,7 @@ Build these once in `apps/web/components/` (plain React + Tailwind; no new UI li
 ### 3.10 Contents panel (replaces the SectionNav, D-138/D-139)
 - **Desktop (≥ 1024 px):** a slim sticky column at the left of the content, one short horizontal dash per section, the current one brighter/longer (`accent`), the others muted. Clicking/tapping the column or hovering it with a mouse opens a small card (eyebrow "CONTENTS", the section names, current highlighted; about 216 px wide, rows 40 px); it closes on Esc, outside click, mouse leave (hover-opened) or choosing an item. A real "Contents" button (`aria-expanded`) opens it by keyboard.
 - **Phones/tablets (< 1024 px):** a round 48 px icon button at the bottom right (2 px `field-border`, icon = three short lines of different lengths, not the ≡ of the menu; accessible name "Contents") that opens the same list as a bottom panel (§3.11 sheet, rows 44 px, focus trapped).
-- One level (chart page): **Chart · Right now · Dashas · Life areas · Sade Sati · Transits · Planets**. The current section is the last one whose top has passed the line where jumps land (just under the fixed details bar on desktop, under the header on phones), recomputed on scroll, resize and height changes; a chosen item is marked current at once; at the page end the last section is current. Choosing an item scrolls smoothly (instant with reduced motion), moves focus to the heading and sets the address hash.
+- One level (chart page): **Birth chart · Right now · Dashas · Life areas · Sade Sati · Transits · Planet positions** (labels match the section headings, D-154). The current section is the last one whose top has passed the line where jumps land (just under the fixed details bar on desktop, under the header on phones), recomputed on scroll, resize and height changes; a chosen item is marked current at once; at the page end the last section is current. Choosing an item scrolls smoothly (instant with reduced motion), moves focus to the heading and sets the address hash.
 
 ### 3.11 Also needed (small)
 - **Tag:** "Coming soon" pill (`soon-bg` / `soon-text`, 12 px 600), "Active now" pill (`accent-soft` / `accent-text`), "BETA" outline pill in the header.
@@ -298,7 +299,7 @@ Not drawn yet. When built: a section after Life areas or inside the chart sectio
 - 400 × 400 viewBox SVG, scaled to width; outer frame radius 10, grid lines `field-border` 1 px; centre 2 × 2 block in `raised`.
 - Fixed sign boxes: Pisces top-left, Aries, Taurus, Gemini along the top; Cancer, Leo down the right; Virgo, Libra, Scorpio, Sagittarius along the bottom (right to left); Capricorn, Aquarius up the left (D-101).
 - Each box: **sign name bottom-left** (10 units, `muted`), **house ordinal top-right** ("1st"…"12th", from the Lagna), planets centred (17 units, 500, `ink`), two per line, "Sa (R)" for retrograde. **Lagna box:** `accent-soft` fill, a gold 1.6 px diagonal across its top-left corner, "La" on its own first line in `accent-text` 600.
-- Centre: **only "Rasi" or "Navamsa"**, in larger Fraunces type (D-148); chart name, date, time and place are in the caption line above the chart (§6.3). No Moon lines (D-129).
+- Centre: **only "Rasi (D1)" or "Navamsa (D9)"**, in larger Fraunces type (D-148, D-154); chart name, date, time and place are in the caption line above the chart (§6.3). No Moon lines (D-129).
 - **D9 (D-143):** houses counted from the D9's own Lagna, whose box gets the Lagna marks; "(R)" shown as in the D1, never on Rahu / Ketu.
 - **Sizes as built (D-145):** at 390 px planets 15.2 px, sign names and ordinals 9.0 px; at 360 px 13.9 / 8.2 px. Crowded boxes shrink planet text one step at a time, never below 9.5 units. Degrees stay out of the boxes (D-108).
 - The SVG has `role="img"` and a full `aria-label` sentence (chart name, date, time, place); the caption above is hidden from screen readers because the label repeats it; the planet table remains the text alternative (NFR-ACC-01).
@@ -311,10 +312,19 @@ Not drawn yet. When built: a section after Life areas or inside the chart sectio
 ### 7.3 Index under every chart (D-130)
 - Every drawn chart (South and North, D1 and D9, on every page and in downloads) has an index (D-130). **On the chart page it sits behind a small "Index" button** under the switches (D-146), closed by default: on desktop a floating card that opens on hover and on click (InfoPopup behaviour, §3.8: closes about 0.1 s after the pointer leaves button and card, above the button when there is no room below); on phones a tap opens it as a bottom panel (§3.11 sheet, focus trapped). Esc, a tap outside or the button closes it. Content: eyebrow "INDEX", then **Signs**: the twelve "Ari Aries … Pis Pisces" pairs, and **Planets**: "La Lagna, rising sign · Su Sun · Mo Moon · Ma Mars · Me Mercury · Ju Jupiter · Ve Venus · Sa Saturn · Ra Rahu · Ke Ketu · (R) retrograde"; a clear gap and a hairline between Signs and Planets, whose labels carry the sub-heading underline (§3.12). 12/18 px; abbreviation 600 `ink`, name `muted`; 3 columns on phones, 4 on desktop; top hairline.
 - Planet abbreviations and sign names come from `en.json` (D-063) so the index is translatable later.
-- Tapping a planet in a chart opens its planet page (FR-CH-04, Should).
+- Tapping or clicking any box of a chart opens its house card (§7.4, FR-CH-04, D-154).
+
+### 7.4 House card (0.5.4, D-154, D-155)
+- **Opens** when any box of a drawn chart is tapped or clicked (D1 or D9, South or North): the card grows out of that box (motion 6, §2); closing shrinks it back into the box. The whole box is the target (≥ 44 px); hover on pointer devices: gold `accent` outline and a slight lift (×1.03) of the box. A hint line under the chart: "Tap any box to open that house." (touch) / "Click any box to open that house." (pointer). It replaces the 0.5.3 box pop-up and the click-on-letters.
+- **Frame:** a dialog (`role="dialog"`, labelled by its title, focus trapped, focus returns to the box) over the chart page; desktop: the page-content width (max 1120 px), from just under the header to the bottom of the screen, top corners 16 px; phones: full width minus 8 px each side, from under the header, top corners 20 px. Content scrolls inside. **Surface:** the theme's `card` colour at about 90% (light `rgba(255,255,255,0.9)`, dark `rgba(23,28,48,0.9)`) with a backdrop blur of about 18 px, 1 px `line` edge and a soft shadow; text contrast measured in both themes over the busiest part of the page; without backdrop-filter support the card is fully solid. **Closes** with the ✕ (44 px, top right), Esc, the browser Back button (opening adds a history entry; no new page) or a click/tap outside, returning to the chart at the same scroll position.
+- **Top row:** a house dropdown (native select, §3.4; "1st · Leo … 12th · Cancer" in house order, the current one selected; switching changes the card's content in place) and the ✕. Eyebrow "HOUSE" ("NAVAMSA HOUSE" for D9).
+- **Content (D1):** h1 "<nth> house · <Sign>"; the approved one-line house meaning (body-lg) and the house description (2–3 sentences, `muted`); four inner cards (two columns on desktop, one on phones), each with a §3.12 sub-heading: **The sign here** (sign name in Fraunces, the sign line, and "Its lord <Planet> sits in your <nth> house (<Sign>) →" linking to that planet's page; Lagna house: the same), **Planets in this house** (each planet: name, its one-line nature, "In <Sign> · <Nakshatra>, pada <n> · <dignity>" and "Open the <Planet>'s page →"; none: "No planets here."), **Looking at this house** (planets whose graha drishti falls on it, D-012, with the house they look from, plus the explainer line; none: "No planet looks at this house."), **Life areas** (the areas whose houses include this one, Requirements §6.6; Health keeps its wellness line). Then **When this house is active** (Now / Next per D-155, tier colours and labels as §6.4) and **What this means for you** (`accent-soft`, "Coming soon" tag, "A plain-language reading of <the planets in / the sign of> your <nth> house comes in a later version of Jathag.").
+- **Content (D9):** facts only: h1 "Navamsa <nth> house · <Sign>" (houses from the D9 Lagna), the sign line and lord (and where the lord sits in the D9), planets in it, and the note "Navamsa house meanings come with the readings in a later version of Jathag." No life areas or timing.
+- Reduced motion: the card fades in and out (no growth). Page never wider than the screen (D-120).
+
 
 ## 8. Planet detail page (PlanetPage · 0.5.3)
-- Back link "← <Name>'s chart"; planet chips (all nine, current selected).
+- Back link "← <Name>'s chart"; a dropdown to switch planet (native select, §3.4: Lagna, Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu; the current one selected) replaces the chip row (D-154).
 - Eyebrow "PLANET", h1 "Saturn" + Sanskrit name in `muted` ("Shani"), a one-line nature of the planet (content step), and an `accent-soft` summary sentence ("In Meera's chart Saturn is in **Capricorn**, its own sign, in the **6th house**, and it was **retrograde** at birth.").
 - Eight fact tiles (auto-fill, min 160 px): Sign (+ dignity in words) · Degree · Nakshatra · pada (+ its lord) · House (+ a plain house meaning) · Retrograde · Navamsa sign · Rules (houses and signs) · Looks at (aspected houses, FR-CALC-08).
 - "What this placement means" card with a "Coming soon" tag until v0.7 (then the reading with its "In a nutshell", source and "i").
@@ -383,7 +393,8 @@ Not drawn yet. When built: a section after Life areas or inside the chart sectio
 | 0.5.1 Chart page | `/chart` with details bar, SectionNav, the section order, Right now, Dasha periods, Life areas list, Sade Sati, Transits, planet table; Opener, Progress, InfoPopup (terms) | §3.7–§3.10, §6 |
 | 0.5.2 Charts | South/North × D1/D9 SVG with index; DMS / DD coordinates; "Near <place>" | §5.2, §7 |
 | 0.5.2.1 / 0.5.2.2 Polish | Two full-width switches under the chart, Index button, automatic time zone; caption line and equal chart size, sub-heading underline, pop-ups closing promptly, per-planet sign changes, coordinate entry off when Advanced settings closes | §3.3, §3.8, §3.12, §5.2, §6.1, §6.3, §6.8, §7 |
-| 0.5.3 Planets | Planet detail pages | §8 |
+| 0.5.3 Planets | Planet detail pages, planet list beside the chart | §8, §6.3 |
+| 0.5.4 House cards | House card from every chart box, planet-page dropdown, "Rasi (D1)" centre, contents labels, hover feedback | §2, §3.10, §7.1, §7.4, §8 |
 | 0.6.1 / 0.6.2 | Timeline page; Sade Sati/transit layer and any remaining transit details | §9, §6.7–§6.8 |
 | 0.7.5 | Life-area pages, "why" pop-ups, readings in their slots, Sources | §10, §3.8 |
 | 0.8.2 / 0.8.4 | Settings; downloads | §12, §13 |

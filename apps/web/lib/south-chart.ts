@@ -107,7 +107,10 @@ export function moonFacts(chart: ChartResponse["chart"], t: Messages["chart"]) {
 
 // ---- The centre (spec §7.1, amended by D-148 item 3) -----------------------------------------------
 
-/** "Rasi" / "Navamsa" in the centre, in Fraunces; the date, time and place are in the caption above. */
-export const CENTRE_NAME_FONT = 30;
+/**
+ * "Rasi (D1)" / "Navamsa (D9)" in the centre (D-154 item 7), in Fraunces; the date, time and place are in
+ * the caption above. 24 units (was 30 for the bare "Rasi" / "Navamsa"), so "Navamsa (D9)" fits the centre.
+ */
+export const CENTRE_NAME_FONT = 24;
 /** Baseline that puts the name's middle on the chart's middle (cap height ≈ 0.7 em). */
 export const CENTRE_NAME_Y = CHART_SIZE / 2 + Math.round(CENTRE_NAME_FONT * 0.35);

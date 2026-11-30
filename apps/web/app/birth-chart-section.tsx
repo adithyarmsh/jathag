@@ -15,13 +15,15 @@
 // - The page always opens on D1; the D1 / D9 choice is not remembered (D-143 item 2).
 // - South / North is the ONE remembered style ("chartStyle"), the same as the form's Chart style
 //   cards (components/chart-style-store.ts, D-143 item 1).
-// Step 0.5.3 (D-151): with `planetHref` (the chart page) the drawing's planets open their pages (click on
-// desktop, a box pop-up on phones, app/chart-taps.tsx), and on desktop (from 1024 px) the right column
-// ends with a compact planet list: Lagna first, the table's order, always the D1 birth facts, each row a
-// link to that planet's page.
+// Step 0.5.3 (D-151): with `planetHref` (the chart page), on desktop (from 1024 px) the right column ends
+// with a compact planet list: Lagna first, the table's order, always the D1 birth facts, each row a link to
+// that planet's page.
+// Step 0.5.4 (D-154, spec §7.4): on the chart page every box of the drawing opens its house card
+// (app/chart-boxes.tsx), and a one-line hint sits under the switches and the Index button ("Tap any box …"
+// on touch screens, "Click any box …" with a mouse; both are in the page, CSS shows the right one).
 
 import Link from "next/link";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { ChartResponse } from "@jathag/api";
 import { fill } from "@/lib/chart-format";
 import { chartAriaLabel, chartCaption, chartCentreName, type BodyCode, type ChartKind, type ChartStyleName } from "@/lib/drawn-chart";
@@ -34,10 +36,10 @@ import { InfoPopup } from "@/components/info-popup";
 import { Notice } from "@/components/notice";
 import { Toggle } from "@/components/toggle";
 import { ChartIndex } from "./chart-index";
-import { ChartTaps } from "./chart-taps";
+import { ChartBoxes } from "./chart-boxes";
 import { ChartSection } from "./list-bits";
 import { NorthChart } from "./north-chart";
-import { SouthChart } from "./south-chart";
+import { SouthChart, type ActiveBox } from "./south-chart";
 
 export interface ChartBirth {
   /** "14 Aug 1992, 6:45 AM" */
@@ -57,6 +59,7 @@ export function ChartDrawing({
   style,
   birth,
   t,
+  result,
   planetHref,
 }: {
   chart: ChartResponse["chart"];
@@ -64,11 +67,14 @@ export function ChartDrawing({
   style: ChartStyleName;
   birth: ChartBirth;
   t: Messages;
-  /** The planet page of a body; when given, the drawing's planets open their pages (step 0.5.3). */
+  /** The whole chart response and the planet pages: when given, every box opens its house card (0.5.4). */
+  result?: ChartResponse;
   planetHref?: (code: BodyCode) => string;
 }) {
   const label = chartAriaLabel(chart, kind, style, birth, t.chart);
   const svgRef = useRef<SVGSVGElement>(null);
+  const [active, setActive] = useState<ActiveBox | null>(null);
+  const onActive = useCallback((a: ActiveBox | null) => setActive((old) => (old?.house === a?.house && old?.focus === a?.focus ? old : a)), []);
   return (
     <>
       {/* The caption (the drawing's aria-label says the same, so it is hidden from screen readers). */}
@@ -80,11 +86,11 @@ export function ChartDrawing({
         ))}
       </div>
       {style === "north" ? (
-        <NorthChart chart={chart} kind={kind} label={label} t={t.chart} linkFor={planetHref} svgRef={svgRef} />
+        <NorthChart chart={chart} kind={kind} label={label} t={t.chart} active={active} svgRef={svgRef} />
       ) : (
-        <SouthChart chart={chart} kind={kind} centre={chartCentreName(kind, t.chart)} label={label} t={t.chart} linkFor={planetHref} svgRef={svgRef} />
+        <SouthChart chart={chart} kind={kind} centre={chartCentreName(kind, t.chart)} label={label} t={t.chart} active={active} svgRef={svgRef} />
       )}
-      {planetHref && <ChartTaps svgRef={svgRef} chart={chart} kind={kind} style={style} planetHref={planetHref} t={t} />}
+      {result && planetHref && <ChartBoxes svgRef={svgRef} result={result} kind={kind} style={style} planetHref={planetHref} t={t} onActive={onActive} />}
     </>
   );
 }
@@ -122,7 +128,7 @@ export function BirthChartSection({
   return (
     <ChartSection id="chart" level={1} eyebrow={c.eyebrow} heading={heading} intro={fill(c.oneLiner, { place })} className="birth-chart">
       <div className="birth-chart-drawing">
-        <ChartDrawing chart={chart} kind={kind} style={style} birth={birth} t={t} planetHref={planetHref} />
+        <ChartDrawing chart={chart} kind={kind} style={style} birth={birth} t={t} result={planetHref ? result : undefined} planetHref={planetHref} />
         <div className="birth-chart-controls">
           <Toggle
             label={c.types.label}
@@ -145,6 +151,12 @@ export function BirthChartSection({
             className="chart-switch"
           />
           <ChartIndex t={t.chart} />
+          {planetHref && (
+            <p className="chart-hint">
+              <span className="chart-hint-tap">{c.hintTap}</span>
+              <span className="chart-hint-click">{c.hintClick}</span>
+            </p>
+          )}
         </div>
       </div>
       <div className="birth-chart-facts">

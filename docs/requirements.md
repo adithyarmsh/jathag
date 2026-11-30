@@ -1,6 +1,6 @@
 # JATHAG – REQUIREMENTS DOCUMENT (WEB v1)
 
-Version 1.15 · 2026-11-29 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
+Version 1.16 · 2026-11-30 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
 
 Each requirement is tagged with the milestone that delivers it (see §14). How to read priorities: **"Must"** = required for the v1 beta launch. **"Should"** = wanted in v1, can slip to v1.1 if it blocks launch. **"Later"** = explicitly not in v1.
 
@@ -136,7 +136,7 @@ All calculations use Swiss Ephemeris (AGPL). The engine is a standalone TypeScri
 | FR-UI-10 | Background stars in both themes: random four-point gold stars at low opacity, behind everything, never behind card text, no clicks, hidden from screen readers (D-065, D-117, D-118). | Must |
 | FR-UI-06 | "Report an issue" link on every reading (opens a simple form or pre-filled email/GitHub issue; no personal data sent unless the user includes it). | Must |
 | FR-UI-11 | **Contents panel** on long pages (the chart page): on desktop a slim column of short dashes at the left (current one brighter) that opens a "Contents" card; on phones and tablets a round icon button at the bottom right that opens the same list as a bottom panel; the current section follows the scroll (D-138, D-139; replaces the chips and dot rail of D-125/D-127). | Must |
-| FR-UI-12 | **Motion as feedback, at most five kinds:** content fades up once as it scrolls into view, hover grow on buttons and chips, sliding fill on toggles, openers with a drawn gold underline, progress bars filling on view; 150–400 ms ease-out, no bounce; everything respects reduced-motion and the page is readable without JavaScript (D-125, D-127). | Must |
+| FR-UI-12 | **Motion as feedback, at most six kinds** (the sixth: detail cards growing from where they were opened, D-154): content fades up once as it scrolls into view, hover grow on buttons and chips, sliding fill on toggles, openers with a drawn gold underline, progress bars filling on view; 150–400 ms ease-out, no bounce; everything respects reduced-motion and the page is readable without JavaScript (D-125, D-127). | Must |
 | FR-UI-13 | **One-line "what this is"** under each section heading and for each chart type and Panchanga part: knowledge first, wit second (D-125). | Must |
 | FR-UI-14 | **Section divider:** a hairline with one small gold four-point star between sections, fading in once (D-126, D-127). | Must |
 | FR-UI-15 | **About page and FAQ page** (own pages; About linked from the footer and the menu; FAQ answers collapsible, each question linkable) (D-125). | Must (v0.9) |
@@ -159,7 +159,7 @@ All calculations use Swiss Ephemeris (AGPL). The engine is a standalone TypeScri
 | FR-OV-02 | Rasi chart in the chosen style. | Must |
 | FR-OV-03 | Three fact tiles under the chart: Lagna (rising sign), Moon sign, birth star (Moon nakshatra and pada), each with an "i" explaining the term; the Moon is not repeated in the chart centre (D-129). | Must |
 | FR-OV-04 | Current Mahadasha / Antardasha / Pratyantardasha with end dates. | Must |
-| FR-OV-05 | The contents panel (FR-UI-11) replaces link cards: Chart · Right now · Dashas · Life areas · Sade Sati · Transits · Planets. | Must |
+| FR-OV-05 | The contents panel (FR-UI-11) replaces link cards: Birth chart · Right now · Dashas · Life areas · Sade Sati · Transits · Planet positions (D-154). | Must |
 | FR-OV-06 | **Section order** on the chart page (its own page, opened by "See my chart"): birth details with Edit and Download → birth chart (with the Rasi/Navamsa and South/North switches, FR-CH-06, FR-CH-07) → Right now → Dasha periods → Life areas → Sade Sati → Transits → planet positions (D-125, D-126, D-129). | Must |
 
 ### 6.4 Charts
@@ -169,11 +169,12 @@ All calculations use Swiss Ephemeris (AGPL). The engine is a standalone TypeScri
 | FR-CH-01 | Rasi (D1) and Navamsa (D9), switchable; North and South Indian styles, switchable. Built in 0.5.2 (D-143): D9 houses counted from the D9's own Lagna; (R) in D1 and D9, never on Rahu/Ketu; the page always opens on D1. | Must |
 | FR-CH-02 | Drawn as SVG by code; crisp at any size; themed for dark/light. | Must |
 | FR-CH-03 | Planet abbreviations; retrograde marked (R); lagna marked. Degrees are not shown inside the chart: the planet table carries them (D-108, kept in the 0.4.3 design). North Indian charts show short sign names (Ari … Pis) instead of sign numbers (D-130). | Must |
-| FR-CH-04 | Tap/click a planet in the chart → its planet detail page. | Should |
+| FR-CH-04 | Tap/click any box of the chart (D1 or D9, either style) → its house card (FR-CH-09); planets reach their pages from the card, the planet list beside the chart and the planet table (D-151, D-154). | Should |
 | FR-CH-05 | **Divisional chart selector (v1.1):** beside the main chart, a list/selector of all 16 divisional charts; selecting one shows it in the chosen style with its short "what this chart is for" note. | Later (v1.1) |
 | FR-CH-06 | Chart style switch (South \| North) directly under the chart; changing it updates the remembered preference shared with the form (D-143). One chart is shown at a time (D-125). South and North, D1 and D9 take exactly the same space, with one caption line above the chart (chart name · date, time · place), so switching moves nothing (D-148). | Must |
 | FR-CH-07 | **Chart-type switch directly below the chart:** Rasi (D1) \| Navamsa (D9) as a joined switch identical to the style switch; both span the full chart width and are stacked (chart type on top, style below) on all screens (D-146); selected = filled gold with on-accent text, hover = border + slight grow (D-125). The 16 divisional charts get their own selector in v1.1 (FR-CH-05); this switch holds only D1/D9. | Must |
 | FR-CH-08 | **An index for every drawn chart** (South and North, D1 and D9, on every page and in downloads): all twelve sign abbreviations with full names and all planet abbreviations, Lagna and (R) (D-130). On the chart page it sits behind a small "Index" button under the switches: a floating card on desktop (hover or click), a bottom panel on phones; Signs and Planets clearly separated (D-146). | Must |
+| FR-CH-09 | **House card (D-154, D-155):** a card over the chart page, growing out of the tapped box, about 90% solid with the page behind blurred; a house dropdown, ✕, Esc, Back or outside click to close; the house, what it is about, its sign and lord, planets in it, planets looking at it, its life areas, when it is active (now / next periods of its lord and occupants) and "What this means for you" ("Coming soon" until v0.7). Navamsa boxes: facts only. Design spec §7.4. | Must |
 
 ### 6.5 Planets
 

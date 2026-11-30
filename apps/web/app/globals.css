@@ -371,19 +371,20 @@ body {
 /* Hover grow (motion 2, extended by D-140 item 3): every clickable thing grows a little under a mouse,
    so it reads as clickable. ONE rule for all of them: each kind only says how much (--grow): buttons
    ×1.02, small things (chips, toggle options, icon buttons, the "i", the contents dashes and button)
-   ×1.03, big full-width rows and cards ×1.01. Pointer devices with hover only, never with reduced
+   ×1.03, big full-width rows and cards ×1.01; the planet list's short rows beside the chart ×1.02, so their
+   growth is visible (D-154 item 7). Pointer devices with hover only, never with reduced
    motion, never when disabled or switched off, not the already selected toggle option. It uses the
    `scale` property (transform only: nothing around it moves) so it never fights a control's own
    transform. Links inside running text never grow (the line would jump); they change their underline
    instead (.footer-link, .clock-note-link). Tested in lib/hover-grow.test.ts. */
-.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle { --grow: 1.02; }
-.chip, .toggle-option, .icon-button, .info-button, .contents-dashes, .contents-fab, .index-button { --grow: 1.03; }
-.contents-item, .option-card, .radio-card, .check-row, .opener-button, .sub-row-opener, .jump-row, .menu-row, .planet-row, .tap-row { --grow: 1.01; }
-:where(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .chip, .toggle-option, .icon-button, .info-button, .contents-dashes, .contents-fab, .index-button, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .sub-row-opener, .jump-row, .menu-row, .planet-row, .tap-row) {
+.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .planet-row { --grow: 1.02; }
+.chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .index-button { --grow: 1.03; }
+.contents-item, .option-card, .radio-card, .check-row, .opener-button, .sub-row-opener, .jump-row, .menu-row { --grow: 1.01; }
+:where(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .planet-row, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .index-button, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .sub-row-opener, .jump-row, .menu-row) {
   transition: scale 150ms var(--ease);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .chip, .toggle-option, .icon-button, .info-button, .contents-dashes, .contents-fab, .index-button, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .sub-row-opener, .jump-row, .menu-row, .planet-row, .tap-row):hover:not(:disabled, [aria-disabled="true"], [aria-checked="true"], .radio-card-off) {
+  :is(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .planet-row, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .index-button, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .sub-row-opener, .jump-row, .menu-row):hover:not(:disabled, [aria-disabled="true"], [aria-checked="true"], .radio-card-off) {
     scale: var(--grow);
   }
 }
@@ -1013,6 +1014,12 @@ body {
   transform: translateY(-70%) rotate(45deg);
   pointer-events: none;
 }
+/* Dropdowns are fields, so they do not grow; their edge turns gold under a mouse (hover audit, 0.5.4). */
+@media (hover: hover) {
+  .form-select:hover:not(:disabled, [aria-invalid="true"]) {
+    border-color: var(--accent);
+  }
+}
 .form-select {
   appearance: none;
   -webkit-appearance: none;
@@ -1473,6 +1480,7 @@ body {
 
 /* ---- Birth chart section (spec §6.3): desktop = drawing left (440 px), everything else right */
 .birth-chart-drawing {
+  position: relative; /* holds the visually hidden house buttons (0.5.4) */
   margin-top: 20px;
   max-width: 520px;
 }
@@ -2198,63 +2206,212 @@ body {
   }
 }
 
-/* A planet's letters in the drawn chart (desktop): a pointer and a colour change on hover, no growth. */
-.chart-planet-link {
-  cursor: pointer;
+/* The boxes of the drawn chart (step 0.5.4, D-154, spec §7.4): the box under the mouse, focused by keyboard
+   or open is drawn once more on top of the chart, lifted ×1.03 with a gold outline (motion 2, 150 ms; no
+   lift with reduced motion); keyboard focus adds the focus ring. The twelve house buttons after the drawing
+   are visually hidden (the drawing shows which one has focus). */
+.chart-box-lift {
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.12));
 }
-.chart-planet-link:focus {
-  outline: none;
+@media (prefers-reduced-motion: no-preference) {
+  .chart-box-lift {
+    animation: chart-box-lift 150ms var(--ease) forwards;
+  }
+}
+@keyframes chart-box-lift {
+  from { scale: 1; }
+  to { scale: 1.03; }
+}
+.chart-lift-paper {
+  fill: var(--card);
+}
+.chart-lift-lagna {
+  fill: var(--accent-soft);
+}
+.chart-lift-outline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.chart-box-lift[data-focus] .chart-lift-outline {
+  stroke: var(--focus);
+  stroke-width: 3px;
+}
+.chart-box-keys {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.chart-box-key {
+  display: block;
+  width: 1px;
+  height: 1px;
+}
+
+/* The hint under the chart's switches: "Tap …" on touch screens, "Click …" with a mouse. */
+.chart-hint {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+.chart-hint-click {
+  display: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .chart-planet-link:hover text {
-    fill: var(--accent-text);
-    text-decoration: underline;
+  .chart-hint-tap {
+    display: none;
+  }
+  .chart-hint-click {
+    display: inline;
   }
 }
 
-/* The box pop-up on phones (D-151 item 4): floats above the page like the "i" panel (fixed, inside the
-   screen), the box's bodies as 44 px rows. */
-.tap-popup {
+/* The house card (spec §7.4): a frosted dialog from just under the header to the bottom of the screen;
+   phones: full width minus 8 px each side, top corners 20 px; desktop (from 1024 px): the page-content
+   width (max 1120 px), top corners 16 px. ~90% of the theme's card colour with the page behind blurred;
+   fully solid where backdrop-filter is not supported. The content scrolls inside; the top row stays. */
+.house-card-backdrop {
   position: fixed;
-  z-index: 25;
-  padding: 4px;
+  inset: 0;
+  z-index: 60;
+}
+.house-card {
+  position: fixed;
+  z-index: 61;
+  bottom: 0;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
   background-color: var(--card);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-pop);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -8px 32px rgb(0 0 0 / 0.14), 0 -1px 4px rgb(0 0 0 / 0.06);
+  will-change: transform;
 }
-.tap-popup:focus {
+@supports ((backdrop-filter: blur(18px)) or (-webkit-backdrop-filter: blur(18px))) {
+  .house-card {
+    background-color: color-mix(in srgb, var(--card) 90%, transparent);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+}
+@media (min-width: 1024px) {
+  .house-card {
+    left: max(24px, calc((100% - 1120px) / 2));
+    right: max(24px, calc((100% - 1120px) / 2));
+    border-radius: 16px 16px 0 0;
+  }
+}
+.house-card:focus {
   outline: none;
 }
-.tap-popup:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+.house-card-inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
 }
-.tap-popup-title {
-  padding: 8px 10px 4px;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.house-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 12px 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.house-card-eyebrow {
+  display: block;
   color: var(--muted);
 }
-.tap-row {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 500;
-  text-decoration: none;
+.house-select {
+  width: 100%;
+  font-weight: 600;
 }
-.tap-popup li + li .tap-row {
-  border-top-color: var(--line);
-  border-radius: 0;
+.house-card-close {
+  margin-top: -4px;
+}
+.house-card-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 16px 40px;
+}
+.house-card-title {
+  overflow-wrap: anywhere;
+}
+.house-card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.house-card-box {
+  padding: 14px 16px 16px;
+  background-color: var(--card);
+}
+.house-card-active {
+  padding: 16px;
+  background-color: var(--card);
+}
+.house-card-planets > li + li {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.house-card-link {
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms var(--ease);
+}
+@media (hover: hover) {
+  .house-card-link:hover {
+    text-decoration-color: var(--accent);
+  }
+}
+.house-card-when {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.house-card-tier {
+  margin-top: 12px;
+}
+.house-card-soon {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--accent-soft);
+}
+@media (min-width: 1024px) {
+  .house-card-top {
+    padding: 20px 20px 14px 32px;
+  }
+  .house-card-scroll {
+    padding: 28px 32px 56px;
+  }
+  .house-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .house-card-when {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The planet page's dropdown (spec §8, D-154 item 4): a native select styled as a field (§3.4). */
+.planet-select {
+  max-width: 240px;
 }
 
 /* The planet page: back link (a text link: underline on hover, no growth), chips that wrap, the second
@@ -2278,11 +2435,6 @@ body {
     text-decoration-color: var(--accent);
     text-decoration-thickness: 2px;
   }
-}
-.planet-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 .planet-other-name {
   color: var(--muted);

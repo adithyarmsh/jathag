@@ -1,12 +1,13 @@
-// Tapping the drawn chart and the planet list beside it (step 0.5.3, D-151 items 1 and 4, FR-CH-04):
-// every body's letters link to its page in all four chart combinations (out of the tab order); a tapped
-// box lists exactly the bodies drawn in it; the pop-up stays inside a 360 / 390 px screen; the planet list
+// The drawn chart's boxes and the planet list beside it (steps 0.5.3 and 0.5.4, D-151 item 1, D-154,
+// FR-CH-04): in all four chart combinations every box is one target for its house (a point inside it finds
+// that house; it holds that house's bodies); the drawing stays one image, followed by twelve house buttons
+// in house order; the 0.5.3 letter links and box pop-up are gone; the hint under the chart; the planet list
 // is desktop-only, ten rows, D1 facts, correct links; the planet table's names link too; each planet page
-// renders its sections. The click itself was checked in the browser (PR report).
+// renders its sections. Clicks, taps and the card itself were checked in the browser (PR report).
 import { vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {}, replace: () => {}, back: () => {} }), usePathname: () => "/" }));
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -18,11 +19,14 @@ import { PlanetBody } from "../app/planet-page";
 import { PlanetTable } from "../app/planet-table";
 import { TABLE_BODIES } from "./chart-format";
 import { chartDateTime, SAMPLE_BIRTH, shownPlace } from "./chart-page";
-import { boxAt, boxBodies, boxRect, tapPopupPosition, TAP_POPUP_EDGE, type TapBox } from "./chart-taps";
+import { boxAt, boxOfHouse, boxRect, houseAt, houseOfBox } from "./chart-taps";
+import { boxBodiesText } from "./house-card";
+import { NorthChart } from "../app/north-chart";
+import { SouthChart } from "../app/south-chart";
 import { chartSigns, type ChartKind, type ChartStyleName } from "./drawn-chart";
 import { listContext } from "./list-context";
 import { NORTH_HOUSES } from "./north-chart";
-import { planetHref, planetListRows, slugOf, type BodyCode } from "./planet-page";
+import { planetHref, planetListRows, type BodyCode } from "./planet-page";
 
 const WEB = join(import.meta.dirname, "..");
 const res = calculateChartResponse(
@@ -38,66 +42,90 @@ const COMBOS = [
   ["north", "d9"],
 ] as const satisfies readonly (readonly [ChartStyleName, ChartKind])[];
 
-describe("desktop: every body's letters link to its page, in all four combinations", () => {
-  it.each(COMBOS)("%s %s", (style, kind) => {
-    const html = renderToStaticMarkup(createElement(ChartDrawing, { chart: res.chart, kind, style, birth: BIRTH, t: en, planetHref: href }));
-    const links = [...html.matchAll(/<a href="([^"]+)" tabindex="-1" class="chart-planet-link" data-link="(\w+)"><text [^>]*data-code="(\w+)"/g)];
-    expect(links.map((m) => m[2]).sort()).toEqual([...TABLE_BODIES].sort());
-    for (const [, h, link, code] of links) {
-      expect(link).toBe(code);
-      expect(h).toBe(`/planet/${slugOf(code as BodyCode)}?sample`);
+describe("every box is one target that opens its house (D-154 item 2, spec §7.4)", () => {
+  it.each(COMBOS)("%s %s: a point inside each box finds its house; the box shows that house's bodies", (style, kind) => {
+    const drawn = renderToStaticMarkup(createElement(ChartDrawing, { chart: res.chart, kind, style, birth: BIRTH, t: en }));
+    const seen: string[] = [];
+    for (let house = 1; house <= 12; house++) {
+      const box = boxOfHouse(res.chart, kind, style, house);
+      expect(houseOfBox(res.chart, kind, box)).toBe(house);
+      const r = boxRect(box);
+      // a point well inside the box (South: the middle; North: its outline's centre) finds that house
+      const probe = style === "south" ? [r.x + r.width / 2, r.y + r.height / 2] : northCentre(box.id);
+      expect(houseAt(res.chart, kind, style, probe[0]!, probe[1]!), `${style} ${kind} ${house}`).toBe(house);
+      expect(boxAt(style, probe[0]!, probe[1]!)).toEqual(box);
+      // the box drawn for that house holds exactly the bodies of the house's sign
+      const group = new RegExp(`<g [^>]*data-house="${house}"[^>]*>([\\s\\S]*?)</g>`).exec(drawn)![1]!;
+      const codes = [...group.matchAll(/data-code="(\w+)"/g)].map((m) => m[1]!);
+      const sign = chartSigns(res.chart, kind, en.chart).find((s) => s.house === house)!;
+      expect(codes).toEqual(sign.bodies.map((b) => b.code));
+      seen.push(...codes);
     }
-    // still one image for screen readers, its full sentence kept
+    expect(seen.sort()).toEqual([...TABLE_BODIES].sort());
+  });
+
+  it("the South centre and the outside are no box", () => {
+    expect(boxAt("south", 200, 200)).toBeNull();
+    expect(houseAt(res.chart, "d1", "south", 150, 250)).toBeNull();
+    expect(boxAt("south", -1, 10)).toBeNull();
+    expect(boxAt("north", 400, 10)).toBeNull();
+  });
+
+  it.each(COMBOS)("%s %s: one image for screen readers, then twelve house buttons, Lagna's house first", (style, kind) => {
+    const html = renderToStaticMarkup(createElement(ChartDrawing, { chart: res.chart, kind, style, birth: BIRTH, t: en, result: res, planetHref: href }));
     expect(html).toMatch(/<svg [^>]*role="img" aria-label="[^"]{40,}"/);
-    // without links (anywhere else) the letters stay plain text
+    // no links inside the drawing any more (the 0.5.3 letter links are gone)
+    const svg = /<svg[\s\S]*<\/svg>/.exec(html)![0];
+    expect(svg).not.toMatch(/<a |tabindex/);
+    const group = /<div class="chart-box-keys" role="group" aria-label="Houses of this chart">([\s\S]*?)<\/div>/.exec(html)!;
+    expect(group).not.toBeNull();
+    const buttons = [...group[1]!.matchAll(/<button type="button" class="chart-box-key" data-house="(\d+)">([^<]+)<\/button>/g)];
+    expect(buttons.map((b) => Number(b[1]))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    for (const [, h, name] of buttons) expect(name!.replace(/&#x27;/g, "'")).toBe(boxBodiesText(res.chart, kind, Number(h), en));
+    if (kind === "d1") {
+      expect(buttons[0]![2]).toBe("1st house, Leo: Lagna, Jupiter and Venus");
+      expect(buttons[6]![2]).toBe("7th house, Aquarius: Moon");
+      expect(buttons[2]![2]).toBe("3rd house, Libra: no planets");
+    }
+    // without the chart response (anywhere but the chart page) the drawing has no buttons
     const plain = renderToStaticMarkup(createElement(ChartDrawing, { chart: res.chart, kind, style, birth: BIRTH, t: en }));
-    expect(plain).not.toContain("<a ");
+    expect(plain).not.toContain("chart-box-key");
+  });
+
+  it("the 0.5.3 box pop-up and the click-on-letters are gone", () => {
+    expect(existsSync(join(WEB, "app/chart-taps.tsx"))).toBe(false);
+    const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
+    expect(css).not.toMatch(/tap-popup|tap-row|chart-planet-link/);
+    expect(en.chartPage).not.toHaveProperty("chartTap");
+    for (const f of ["app/south-chart.tsx", "app/north-chart.tsx", "app/birth-chart-section.tsx"]) expect(readFileSync(join(WEB, f), "utf8")).not.toMatch(/PlanetLetters|linkFor|ChartTaps/);
+  });
+
+  it("a lifted box: drawn once more on top, aria-hidden, with the focus mark only for keyboard focus", () => {
+    for (const style of ["south", "north"] as const) {
+      const label = "x";
+      const draw = (focus: boolean) =>
+        renderToStaticMarkup(
+          style === "south"
+            ? createElement(SouthChart, { chart: res.chart, kind: "d1", centre: "Rasi (D1)", label, t: en.chart, active: { house: 7, focus } })
+            : createElement(NorthChart, { chart: res.chart, kind: "d1", label, t: en.chart, active: { house: 7, focus } }),
+        );
+      const hover = draw(false);
+      expect(hover).toMatch(/aria-hidden="true"[^>]*>[\s\S]*data-lift="7"/);
+      expect(hover).not.toContain("data-focus");
+      expect(hover.match(/data-code="Mo"/g)).toHaveLength(2);
+      expect(draw(true)).toContain('data-focus=""');
+    }
   });
 });
 
-describe("phones: a tapped box lists exactly its bodies", () => {
-  it.each(COMBOS)("%s %s: every box", (style, kind) => {
-    const signs = chartSigns(res.chart, kind, en.chart);
-    const seen: string[] = [];
-    for (let id = 1; id <= 12; id++) {
-      const box: TapBox = { style, id };
-      const r = boxRect(box);
-      // a point well inside the box (South: the middle; North: its label centre) finds that box
-      const probe = style === "south" ? [r.x + r.width / 2, r.y + r.height / 2] : northCentre(id);
-      expect(boxAt(style, probe[0]!, probe[1]!), `${style} ${id}`).toEqual(box);
-      const bodies = boxBodies(res.chart, kind, box, en.chart);
-      seen.push(...bodies.map((b) => b.code));
-      // the same bodies the drawing puts in that box
-      const drawn = renderToStaticMarkup(createElement(ChartDrawing, { chart: res.chart, kind, style, birth: BIRTH, t: en }));
-      const group = new RegExp(`<g [^>]*data-${style === "south" ? "sign" : "house"}="${id}"[^>]*>([\\s\\S]*?)</g>`).exec(drawn)![1]!;
-      expect(bodies.map((b) => b.code), `${style} ${kind} ${id}`).toEqual([...group.matchAll(/data-code="(\w+)"/g)].map((m) => m[1]));
-    }
-    expect(seen.sort()).toEqual([...TABLE_BODIES].sort());
-    expect(signs).toHaveLength(12);
-  });
-
-  it("the South centre is no box", () => {
-    expect(boxAt("south", 200, 200)).toBeNull();
-    expect(boxAt("south", -1, 10)).toBeNull();
-  });
-
-  it.each([360, 390])("the pop-up stays inside a %i px screen for every box", (width) => {
-    const chartPx = width - 32; // full width minus the page's 16 px sides
-    const k = chartPx / 400;
-    for (const style of ["south", "north"] as const) {
-      for (let id = 1; id <= 12; id++) {
-        const r = boxRect({ style, id });
-        const box = { top: 300 + r.y * k, bottom: 300 + (r.y + r.height) * k, left: 16 + r.x * k };
-        const p = tapPopupPosition(box, { width, height: 780 }, 180);
-        expect(p.left).toBeGreaterThanOrEqual(TAP_POPUP_EDGE);
-        expect(p.left + p.width).toBeLessThanOrEqual(width - TAP_POPUP_EDGE);
-      }
-    }
-  });
-
-  it("goes above its box when there is no room below", () => {
-    expect(tapPopupPosition({ top: 600, bottom: 700, left: 20 }, { width: 390, height: 780 }, 180).top).toBe(414);
-    expect(tapPopupPosition({ top: 100, bottom: 200, left: 20 }, { width: 390, height: 780 }, 180).top).toBe(206);
+describe("the hint under the chart (spec §7.4)", () => {
+  it("both lines in the page, CSS shows Tap on touch screens and Click with a mouse; only on the chart page", () => {
+    const html = renderToStaticMarkup(createElement(BirthChartSection, { result: res, birth: BIRTH, heading: "Sample chart", place: "Chennai", t: en, planetHref: href }));
+    expect(html).toContain('<p class="chart-hint"><span class="chart-hint-tap">Tap any box to open that house.</span><span class="chart-hint-click">Click any box to open that house.</span></p>');
+    const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
+    expect(css).toMatch(/@media \(hover: hover\) and \(pointer: fine\) \{\n  \.chart-hint-tap \{\n    display: none;/);
+    const plain = renderToStaticMarkup(createElement(BirthChartSection, { result: res, birth: BIRTH, heading: "Sample chart", place: "Chennai", t: en }));
+    expect(plain).not.toContain("chart-hint");
   });
 });
 
