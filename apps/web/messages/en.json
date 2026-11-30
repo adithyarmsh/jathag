@@ -667,6 +667,172 @@
       "oneLiner": "Everything the chart is drawn from, to the second.",
       "nakshatraPada": "Nakshatra · pada",
       "combustMark": " · combust"
+    },
+    "planetList": {
+      "heading": "Planets",
+      "row": "{planet} · {sign} · {house} house"
+    },
+    "chartTap": {
+      "label": "In {sign}",
+      "row": "{planet}",
+      "rowRetrograde": "{planet} (R)"
+    }
+  },
+  "planetPage": {
+    "title": "{planet} in your chart · Jathag",
+    "titleSample": "{planet} in the sample chart · Jathag",
+    "description": "One planet of a birth chart in detail: its sign, house, nakshatra, aspects, linked life areas and timing.",
+    "back": {
+      "named": "{name}'s chart",
+      "own": "Your chart",
+      "sample": "Sample chart"
+    },
+    "chipsLabel": "Planets in this chart",
+    "eyebrow": "Planet",
+    "eyebrowLagna": "Lagna",
+    "otherNames": {
+      "La": "Ascendant",
+      "Su": "Surya",
+      "Mo": "Chandra",
+      "Ma": "Mangala",
+      "Me": "Budha",
+      "Ju": "Guru",
+      "Ve": "Shukra",
+      "Sa": "Shani",
+      "Ra": "North node",
+      "Ke": "South node"
+    },
+    "natures": {
+      "La": "The sign rising in the east at the moment of birth: the starting point of the chart and of how you meet the world.",
+      "Su": "Your core self: vitality, confidence and sense of purpose.",
+      "Mo": "Your mind and feelings: moods, comfort and what feels like home.",
+      "Ma": "Energy and courage: the drive to act, compete and protect.",
+      "Me": "Thinking and speech: learning, reasoning, writing and trade.",
+      "Ju": "Growth and wisdom: teachers, faith, good counsel and generosity.",
+      "Ve": "Love and beauty: relationships, art, comfort and enjoyment.",
+      "Sa": "Time and structure: discipline, patience and steady effort.",
+      "Ra": "The Moon's north node: ambition, the new and the unfamiliar.",
+      "Ke": "The Moon's south node: letting go, inner focus and old skills."
+    },
+    "houseMeanings": [
+      "You: your body, nature and outlook.",
+      "Money, family and speech.",
+      "Courage, communication and siblings.",
+      "Home, mother and inner peace.",
+      "Learning, creativity and children.",
+      "Daily work, routines, health habits and overcoming obstacles.",
+      "Partners and marriage.",
+      "Change, the hidden and shared resources.",
+      "Luck, beliefs, teachers and long journeys.",
+      "Career, reputation and public life.",
+      "Gains, friends and hopes.",
+      "Rest, letting go, spending and faraway places."
+    ],
+    "summary": {
+      "owner": {
+        "named": "In {name}'s chart",
+        "own": "In your chart",
+        "sample": "In the sample chart"
+      },
+      "planet": "{owner} {planet} is in [{sign}]{dignity}, in the [{house} house]{retrograde}.",
+      "dignity": {
+        "EX": ", where it is exalted",
+        "MT": ", its moolatrikona sign",
+        "OS": ", its own sign",
+        "DB": ", where it is debilitated"
+      },
+      "retrograde": ", and it was [retrograde] at birth",
+      "lagna": "{owner} the Lagna is [{sign}], in the nakshatra [{nakshatra}], and its lord {lord} sits in the [{house} house]."
+    },
+    "factsLabel": "Facts",
+    "tiles": {
+      "sign": "Sign",
+      "degree": "Degree",
+      "degreeSub": "Within the sign",
+      "nakshatra": "Nakshatra · pada",
+      "nakshatraValue": "{nakshatra} · pada\u00a0{pada}",
+      "nakshatraLord": "Lord: {planet}",
+      "house": "House",
+      "retrograde": "Retrograde",
+      "yes": "Yes",
+      "no": "No",
+      "never": "Never retrograde",
+      "notMarked": "Not marked for Rahu and Ketu",
+      "combust": "Combust: close to the Sun",
+      "navamsa": "Navamsa sign",
+      "navamsaSub": "In the Navamsa (D9)",
+      "rules": "Rules",
+      "rulesItem": "{house} ({sign})",
+      "rulesNone": "No sign of their own in Jathag's method",
+      "looksAt": "Looks at",
+      "looksAtPlanets": "Planets there: {planets}",
+      "looksAtEmpty": "No planets there",
+      "looksAtNone": "No aspects in Jathag's method (classical graha drishti)",
+      "lookedAtBy": "Looked at by",
+      "none": "None",
+      "lagnaLord": "Lagna lord",
+      "lagnaLordValue": "{planet}, in the {house} house ({sign})",
+      "separator": " · ",
+      "comma": ", "
+    },
+    "info": {
+      "dignity": {
+        "label": "What does the dignity mean?",
+        "title": "Dignity, how comfortable a planet is",
+        "body": "Each planet does better in some signs than in others. Exalted is its strongest sign and debilitated its weakest; own sign and moolatrikona are signs it rules, where it is at home.",
+        "more": "Friendly, neutral and enemy signs say how it gets on with the lord of the sign."
+      },
+      "nakshatra": {
+        "label": "What are the nakshatra and pada?",
+        "title": "Nakshatra and pada",
+        "body": "The sky is divided into 27 stars, or nakshatras, each split into four quarters called padas. Every nakshatra has a planet as its lord.",
+        "more": "The Moon's nakshatra at birth decides where the dasha periods begin."
+      },
+      "retrograde": {
+        "label": "What does retrograde mean?",
+        "title": "Retrograde, moving backwards",
+        "body": "Seen from the Earth, a planet sometimes seems to move backwards through the signs for a while. It is an effect of where we watch from: the planet itself never turns around.",
+        "more": "The Sun and Moon never do; Rahu and Ketu always move this way, so they are not marked."
+      },
+      "navamsa": {
+        "label": "What is the Navamsa sign?",
+        "title": "Navamsa sign",
+        "body": "The Navamsa (D9) splits each sign into nine parts. The Navamsa sign is the sign of the part this planet falls in.",
+        "more": "It is read alongside the main chart, often for relationships and how strong each planet is."
+      }
+    },
+    "meaning": {
+      "heading": "What this placement means",
+      "text": "A plain-language reading of {planet} in this sign and house comes in a later version of Jathag.",
+      "textLagna": "A plain-language reading of the Lagna in this sign comes in a later version of Jathag."
+    },
+    "lifeAreas": {
+      "heading": "Life areas {planet} is linked to",
+      "rules": "rules the {houses}",
+      "sits": "sits in the {house}",
+      "rulesAndSits": "rules the {houses} and sits in the {house}",
+      "rulesAndSitsSame": "rules and sits in the {house}",
+      "none": "In this chart {planet} is not linked to any life area.",
+      "separator": " · "
+    },
+    "timing": {
+      "heading": "{planet} and your timing",
+      "mahaNow": "Running now, until {date}",
+      "mahaNext": "Starts {date}, lasts {years} years",
+      "mahaPast": "Ran {start} – {end}",
+      "mahaName": "{planet} Mahadasha",
+      "antarName": "{planet} Antardasha in the {maha} Mahadasha",
+      "antarBeforeBirth": "Ended before birth",
+      "antarNone": "No Mahadasha is running now, so there is no current Antardasha.",
+      "now": "Now",
+      "skyHeading": "Today in the sky",
+      "sky": "{sign}{retrograde} · {fromMoon} from the Moon · {fromLagna} from the Lagna",
+      "skyRetrograde": " (R)",
+      "sadeSatiHeading": "Sade Sati",
+      "sadeSatiLink": "Sade Sati on the chart page",
+      "changeHeading": "Next sign change",
+      "changeNone": "No sign change in the next 10 years.",
+      "changeLink": "All sign changes on the chart page"
     }
   },
   "profiles": {

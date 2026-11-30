@@ -15,11 +15,17 @@
 // - The page always opens on D1; the D1 / D9 choice is not remembered (D-143 item 2).
 // - South / North is the ONE remembered style ("chartStyle"), the same as the form's Chart style
 //   cards (components/chart-style-store.ts, D-143 item 1).
+// Step 0.5.3 (D-151): with `planetHref` (the chart page) the drawing's planets open their pages (click on
+// desktop, a box pop-up on phones, app/chart-taps.tsx), and on desktop (from 1024 px) the right column
+// ends with a compact planet list: Lagna first, the table's order, always the D1 birth facts, each row a
+// link to that planet's page.
 
-import { useState } from "react";
+import Link from "next/link";
+import { useRef, useState } from "react";
 import type { ChartResponse } from "@jathag/api";
 import { fill } from "@/lib/chart-format";
-import { chartAriaLabel, chartCaption, chartCentreName, type ChartKind, type ChartStyleName } from "@/lib/drawn-chart";
+import { chartAriaLabel, chartCaption, chartCentreName, type BodyCode, type ChartKind, type ChartStyleName } from "@/lib/drawn-chart";
+import { planetListRows } from "@/lib/planet-page";
 import type { Messages } from "@/lib/i18n";
 import { richText } from "@/lib/i18n";
 import { moonFacts } from "@/lib/south-chart";
@@ -28,6 +34,7 @@ import { InfoPopup } from "@/components/info-popup";
 import { Notice } from "@/components/notice";
 import { Toggle } from "@/components/toggle";
 import { ChartIndex } from "./chart-index";
+import { ChartTaps } from "./chart-taps";
 import { ChartSection } from "./list-bits";
 import { NorthChart } from "./north-chart";
 import { SouthChart } from "./south-chart";
@@ -50,14 +57,18 @@ export function ChartDrawing({
   style,
   birth,
   t,
+  planetHref,
 }: {
   chart: ChartResponse["chart"];
   kind: ChartKind;
   style: ChartStyleName;
   birth: ChartBirth;
   t: Messages;
+  /** The planet page of a body; when given, the drawing's planets open their pages (step 0.5.3). */
+  planetHref?: (code: BodyCode) => string;
 }) {
   const label = chartAriaLabel(chart, kind, style, birth, t.chart);
+  const svgRef = useRef<SVGSVGElement>(null);
   return (
     <>
       {/* The caption (the drawing's aria-label says the same, so it is hidden from screen readers). */}
@@ -69,10 +80,11 @@ export function ChartDrawing({
         ))}
       </div>
       {style === "north" ? (
-        <NorthChart chart={chart} kind={kind} label={label} t={t.chart} />
+        <NorthChart chart={chart} kind={kind} label={label} t={t.chart} linkFor={planetHref} svgRef={svgRef} />
       ) : (
-        <SouthChart chart={chart} kind={kind} centre={chartCentreName(kind, t.chart)} label={label} t={t.chart} />
+        <SouthChart chart={chart} kind={kind} centre={chartCentreName(kind, t.chart)} label={label} t={t.chart} linkFor={planetHref} svgRef={svgRef} />
       )}
+      {planetHref && <ChartTaps svgRef={svgRef} chart={chart} kind={kind} style={style} planetHref={planetHref} t={t} />}
     </>
   );
 }
@@ -83,6 +95,7 @@ export function BirthChartSection({
   heading,
   place,
   t,
+  planetHref,
 }: {
   result: ChartResponse;
   /** For the caption above the chart (and its screen-reader sentence): date, time and the place shown. */
@@ -91,6 +104,8 @@ export function BirthChartSection({
   /** "Chennai" for the one-liner */
   place: string;
   t: Messages;
+  /** The planet page of a body (the chart page passes it; step 0.5.3). */
+  planetHref?: (code: BodyCode) => string;
 }) {
   const c = t.chartPage.chart;
   const [kind, setKind] = useState<ChartKind>("d1");
@@ -107,7 +122,7 @@ export function BirthChartSection({
   return (
     <ChartSection id="chart" level={1} eyebrow={c.eyebrow} heading={heading} intro={fill(c.oneLiner, { place })} className="birth-chart">
       <div className="birth-chart-drawing">
-        <ChartDrawing chart={chart} kind={kind} style={style} birth={birth} t={t} />
+        <ChartDrawing chart={chart} kind={kind} style={style} birth={birth} t={t} planetHref={planetHref} />
         <div className="birth-chart-controls">
           <Toggle
             label={c.types.label}
@@ -156,6 +171,25 @@ export function BirthChartSection({
             </li>
           ))}
         </ul>
+        {planetHref && (
+          <div className="planet-list hidden lg:block">
+            <h2 id="planet-list-title" className="planet-list-heading sub-heading">
+              {t.chartPage.planetList.heading}
+            </h2>
+            <ul aria-labelledby="planet-list-title" className="mt-3">
+              {planetListRows(chart, t).map((r) => (
+                <li key={r.code}>
+                  <Link href={planetHref(r.code)} className="planet-row">
+                    <span className="min-w-0 truncate">{r.text}</span>
+                    <svg aria-hidden="true" viewBox="0 0 16 16" className="planet-row-chevron">
+                      <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </ChartSection>
   );

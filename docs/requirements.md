@@ -1,6 +1,6 @@
 # JATHAG – REQUIREMENTS DOCUMENT (WEB v1)
 
-Version 1.14 · 2026-11-27 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
+Version 1.15 · 2026-11-29 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
 
 Each requirement is tagged with the milestone that delivers it (see §14). How to read priorities: **"Must"** = required for the v1 beta launch. **"Should"** = wanted in v1, can slip to v1.1 if it blocks launch. **"Later"** = explicitly not in v1.
 
@@ -38,9 +38,9 @@ A free, ad-free, private-by-default web app that turns a person's birth details 
 | FR-IN-04 | Place search with type-ahead suggestions, starting at 3 characters. Each suggestion shows "Place, District, State, Country" (e.g. "Kumbakonam, Thanjavur, Tamil Nadu, India") to disambiguate duplicates: plain names without accents, repeats collapsed, the words "District"/"Division" dropped. Suggestions are ordered: places in India first (matched on all names, incl. old names, e.g. "Bombay" → Mumbai), largest population first; then places outside India (matched on their main name only), largest first; ties: cities and city neighbourhoods before villages, then alphabetical (e.g. "che" → Chennai first). (D-087, D-088) | Must |
 | FR-IN-05 | Place coverage: every populated place in India in GeoNames (cities, towns, villages, neighbourhoods, including abandoned and historical places) plus worldwide places with population ≥ 500. Every populated place worldwide does not fit the free plan (D-087). | Must |
 | FR-IN-06 | After a place is chosen, show its latitude, longitude and time zone in small text (expanded in advanced mode) so users can sanity-check. | Should |
-| FR-IN-07 | Advanced settings: manual entry of latitude, longitude and a UTC offset chosen from a dropdown (e.g. UTC+5:30, UTC−4:00), for places not found; while used, the place search and the "Which clock?" choice step aside (D-134). | Must |
+| FR-IN-07 | Advanced settings → "Enter coordinates yourself", for places not found: latitude and longitude in **DMS** (degrees, minutes, seconds with N/S and E/W; the default; N and E pre-selected; an empty minutes or seconds box counts as 00) or **DD** (decimal degrees, negative = South/West) (D-142, D-143). **No time-zone field:** the chart server works out the IANA zone from the coordinates (offline) and applies the same clock rule as a searched place, incl. the India defaults (D-146, D-147); the offset used is shown on the chart page; profiles saved with a typed offset before 0.5.2.1 keep it until edited. The chart page names the spot "Near <place>" (nearest place in the index within 50 km), otherwise shows the coordinates (D-144). While used, the place search and the "Which clock?" choice step aside; closing Advanced settings turns coordinate entry off, keeping the typed values (D-148). | Must |
 | FR-IN-08 | Input validation with friendly messages (e.g. missing place, impossible date like 31 Feb). | Must |
-| FR-IN-10 | "Chart style": South Indian / North Indian as two option cards with small chart icons (plain label, not a question, D-134). First chart ever: South Indian pre-selected. After that: the user's last choice is pre-selected. Always visible and editable on the form. | Must |
+| FR-IN-10 | "Chart style": South Indian / North Indian as two option cards with small chart icons (plain label, not a question, D-134). First chart ever: South Indian pre-selected. After that: the user's last choice is pre-selected. Always visible and editable on the form; the chart page's South/North switch changes the same remembered choice (FR-CH-06, D-143). | Must |
 | FR-IN-09 | **"Which clock?" for births in historical-clock windows (D-082).** Windows: anywhere in India before 1906-01-01 (IST or not sure / the town's own local time); Mumbai City + Mumbai Suburban 1906-01-01 – 1955-12-31 (IST or not sure / Bombay local time UTC+4:51); West Bengal 1906-01-01 – 1948-12-31 (IST or not sure / Calcutta local time UTC+5:53:20); anywhere in India 1941-10-01 – 1942-05-14 (IST or not sure / War Time UTC+6:30); anywhere in India 1942-09-01 – 1945-10-14 (War Time or not sure, UTC+6:30, pre-selected / IST UTC+5:30; D-086); overlaps offer all options (D-090). Default: "IST (or not sure)" (UTC+5:30), except "War Time (or not sure)" in 1942-09-01 – 1945-10-14. **From 0.4.6 (D-134):** a small circled "i" next to the date (black / ivory, D-092) shows the situation-specific note for every window and links to the choice, which sits **inside Advanced settings** and appears there only when it applies; the chart is calculated with the default unless the user changes it. No "i" and no choice outside these windows. | Should |
 | FR-PROF-01 | Profiles saved in the browser (local storage). Unlimited profiles. Each has a user-given name. | Must |
 | FR-PROF-02 | Profile list: view, open, edit (re-calculates), delete (with confirmation). | Must |
@@ -56,7 +56,7 @@ All calculations use Swiss Ephemeris (AGPL). The engine is a standalone TypeScri
 
 | ID | Requirement | Priority |
 |---|---|---|
-| FR-CALC-01 | Convert local birth date/time + place to UTC using the IANA time zone database with historical offsets (incl. Indian War Time 1942–45, foreign daylight saving rules), or using an explicit UTC offset given to the second (manual entry, FR-IN-07, or the "Which clock?" answer, FR-IN-09). | Must |
+| FR-CALC-01 | Convert local birth date/time + place to UTC using the IANA time zone database with historical offsets (incl. Indian War Time 1942–45, foreign daylight saving rules), or using an explicit UTC offset given to the second (the "Which clock?" answer, FR-IN-09, or an offset saved with a profile before 0.5.2.1, FR-IN-07). For typed coordinates the IANA zone is found from the coordinates (FR-IN-07). | Must |
 | FR-CALC-02 | Sidereal longitudes (Lahiri default) for the 9 grahas: Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu (Ketu = Rahu + 180°). | Must |
 | FR-CALC-03 | For each graha: sign, degree within sign (deg/min/sec), nakshatra, pada, nakshatra lord, retrograde status, speed. | Must |
 | FR-CALC-04 | Dignity for each graha: exalted, debilitated, moolatrikona, own sign, or neutral/friend/enemy sign (natural relationships), from a fixed, documented table. | Must |
@@ -135,7 +135,7 @@ All calculations use Swiss Ephemeris (AGPL). The engine is a standalone TypeScri
 | FR-UI-09 | Minimal numbering: no decorative numbers; hierarchy shown through headings, subheadings, spacing and type; numbers only where meaningful (D-067). | Must |
 | FR-UI-10 | Background stars in both themes: random four-point gold stars at low opacity, behind everything, never behind card text, no clicks, hidden from screen readers (D-065, D-117, D-118). | Must |
 | FR-UI-06 | "Report an issue" link on every reading (opens a simple form or pre-filled email/GitHub issue; no personal data sent unless the user includes it). | Must |
-| FR-UI-11 | **Section navigation** on long pages (the chart page): sticky chips under the header on phones and tablets, a thin dot rail beside the content on desktop; the active section follows the scroll (D-125, D-127). | Must |
+| FR-UI-11 | **Contents panel** on long pages (the chart page): on desktop a slim column of short dashes at the left (current one brighter) that opens a "Contents" card; on phones and tablets a round icon button at the bottom right that opens the same list as a bottom panel; the current section follows the scroll (D-138, D-139; replaces the chips and dot rail of D-125/D-127). | Must |
 | FR-UI-12 | **Motion as feedback, at most five kinds:** content fades up once as it scrolls into view, hover grow on buttons and chips, sliding fill on toggles, openers with a drawn gold underline, progress bars filling on view; 150–400 ms ease-out, no bounce; everything respects reduced-motion and the page is readable without JavaScript (D-125, D-127). | Must |
 | FR-UI-13 | **One-line "what this is"** under each section heading and for each chart type and Panchanga part: knowledge first, wit second (D-125). | Must |
 | FR-UI-14 | **Section divider:** a hairline with one small gold four-point star between sections, fading in once (D-126, D-127). | Must |
@@ -159,21 +159,21 @@ All calculations use Swiss Ephemeris (AGPL). The engine is a standalone TypeScri
 | FR-OV-02 | Rasi chart in the chosen style. | Must |
 | FR-OV-03 | Three fact tiles under the chart: Lagna (rising sign), Moon sign, birth star (Moon nakshatra and pada), each with an "i" explaining the term; the Moon is not repeated in the chart centre (D-129). | Must |
 | FR-OV-04 | Current Mahadasha / Antardasha / Pratyantardasha with end dates. | Must |
-| FR-OV-05 | The section navigation (FR-UI-11) replaces link cards: Chart · Right now · Dashas · Life areas · Sade Sati · Transits · Planets. | Must |
-| FR-OV-06 | **Section order** on the chart page (its own page, opened by "See my chart"): birth details with Edit and Download → birth chart (with the chart-type chips and South/North toggle, FR-CH-07) → Right now → Dasha periods → Life areas → Sade Sati → Transits → planet positions (D-125, D-126, D-129). | Must |
+| FR-OV-05 | The contents panel (FR-UI-11) replaces link cards: Chart · Right now · Dashas · Life areas · Sade Sati · Transits · Planets. | Must |
+| FR-OV-06 | **Section order** on the chart page (its own page, opened by "See my chart"): birth details with Edit and Download → birth chart (with the Rasi/Navamsa and South/North switches, FR-CH-06, FR-CH-07) → Right now → Dasha periods → Life areas → Sade Sati → Transits → planet positions (D-125, D-126, D-129). | Must |
 
 ### 6.4 Charts
 
 | ID | Requirement | Priority |
 |---|---|---|
-| FR-CH-01 | Rasi (D1) and Navamsa (D9), switchable; North and South Indian styles, switchable. (From step 0.3.2.1 a basic South Indian Rasi chart is already shown on the home page, D-101; replaced in 0.5.2.) | Must |
+| FR-CH-01 | Rasi (D1) and Navamsa (D9), switchable; North and South Indian styles, switchable. Built in 0.5.2 (D-143): D9 houses counted from the D9's own Lagna; (R) in D1 and D9, never on Rahu/Ketu; the page always opens on D1. | Must |
 | FR-CH-02 | Drawn as SVG by code; crisp at any size; themed for dark/light. | Must |
 | FR-CH-03 | Planet abbreviations; retrograde marked (R); lagna marked. Degrees are not shown inside the chart: the planet table carries them (D-108, kept in the 0.4.3 design). North Indian charts show short sign names (Ari … Pis) instead of sign numbers (D-130). | Must |
 | FR-CH-04 | Tap/click a planet in the chart → its planet detail page. | Should |
 | FR-CH-05 | **Divisional chart selector (v1.1):** beside the main chart, a list/selector of all 16 divisional charts; selecting one shows it in the chosen style with its short "what this chart is for" note. | Later (v1.1) |
-| FR-CH-06 | Chart style toggle (South/North) on the chart screen; changing it updates the remembered preference. One chart is shown at a time (D-125). | Must |
-| FR-CH-07 | **Chart-type buttons directly below the chart** (Rasi D1, Navamsa D9; only charts that exist, the 16 divisional charts join in v1.1); selected = filled gold with on-accent text, hover = border + slight grow (D-125). | Must |
-| FR-CH-08 | **An index under every drawn chart** (South and North, D1 and D9, on every page and in downloads): all twelve sign abbreviations with full names and all planet abbreviations, Lagna and (R) (D-130). | Must |
+| FR-CH-06 | Chart style switch (South \| North) directly under the chart; changing it updates the remembered preference shared with the form (D-143). One chart is shown at a time (D-125). South and North, D1 and D9 take exactly the same space, with one caption line above the chart (chart name · date, time · place), so switching moves nothing (D-148). | Must |
+| FR-CH-07 | **Chart-type switch directly below the chart:** Rasi (D1) \| Navamsa (D9) as a joined switch identical to the style switch; both span the full chart width and are stacked (chart type on top, style below) on all screens (D-146); selected = filled gold with on-accent text, hover = border + slight grow (D-125). The 16 divisional charts get their own selector in v1.1 (FR-CH-05); this switch holds only D1/D9. | Must |
+| FR-CH-08 | **An index for every drawn chart** (South and North, D1 and D9, on every page and in downloads): all twelve sign abbreviations with full names and all planet abbreviations, Lagna and (R) (D-130). On the chart page it sits behind a small "Index" button under the switches: a floating card on desktop (hover or click), a bottom panel on phones; Signs and Planets clearly separated (D-146). | Must |
 
 ### 6.5 Planets
 
@@ -225,7 +225,7 @@ Transits and Sade Sati are two sections of the chart page, not separate pages (D
 |---|---|---|
 | FR-TR-01 | Today's planetary positions and which house each is in from natal Moon and lagna. | Must |
 | FR-TR-02 | Sade Sati status card (none / rising / peak / setting, with dates). | Must |
-| FR-TR-03 | Upcoming major sign changes (Saturn, Jupiter, Rahu/Ketu) with dates. | Must |
+| FR-TR-03 | Upcoming major sign changes (Saturn, Jupiter, Rahu/Ketu) with dates: the next three, then "All sign changes, next 10 years" one planet at a time (Saturn · Jupiter · Rahu/Ketu switch), one line per sign with its back-and-forth crossings merged (e.g. "Aries: enters 3 Jun 2027 · moves back 20 Oct 2027 · enters for good 23 Feb 2028") (D-148, D-149). | Must |
 | FR-TR-04 | One-line basic meaning per transit. | Should |
 
 ### 6.8a Panchanga (v0.9)

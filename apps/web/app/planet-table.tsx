@@ -2,10 +2,13 @@
 // the 9 grahas with sign, degree in sign to the second, nakshatra and pada, house and dignity; Retrograde
 // and Combust as columns on desktop, as "(R)" / "combust" after the name on phones (the table scrolls
 // sideways inside a `relative` box, D-119). Under it the settings, place and clock used (FR-SET-03,
-// FR-IN-06). Every value comes from the chart API. Planet names are not links yet (0.5.3).
+// FR-IN-06). Every value comes from the chart API. With `planetHref` (the chart page, step 0.5.3, spec §6.9)
+// every name, the Lagna's too, links to its planet page: a link look that suits the table, no growing.
 
+import Link from "next/link";
 import type { ChartResponse } from "@jathag/api";
 import { clockUsed, fill, formatCoordinate, settingsLine, tableRows } from "@/lib/chart-format";
+import type { BodyCode } from "@/lib/drawn-chart";
 import type { Messages } from "@/lib/i18n";
 
 /** One cell: "—" gets a screen-reader label, "R" an abbreviation. */
@@ -22,7 +25,17 @@ export function Cell({ value, t }: { value: string; t: Messages["chart"] }) {
   return <>{value}</>;
 }
 
-export function PlanetTable({ result, t, labelledBy }: { result: ChartResponse; t: Messages; labelledBy: string }) {
+export function PlanetTable({
+  result,
+  t,
+  labelledBy,
+  planetHref,
+}: {
+  result: ChartResponse;
+  t: Messages;
+  labelledBy: string;
+  planetHref?: (code: BodyCode) => string;
+}) {
   const c = t.chart;
   const rows = tableRows(result.chart, c);
   const col = c.columns;
@@ -52,7 +65,13 @@ export function PlanetTable({ result, t, labelledBy }: { result: ChartResponse; 
             {rows.map((r) => (
               <tr key={r.code}>
                 <th scope="row">
-                  {r.name}
+                  {planetHref ? (
+                    <Link href={planetHref(r.code)} className="table-planet-link">
+                      {r.name}
+                    </Link>
+                  ) : (
+                    r.name
+                  )}
                   {r.retrograde === c.retrograde && (
                     <span className="lg:hidden">
                       {" "}

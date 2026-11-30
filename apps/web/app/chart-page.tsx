@@ -17,6 +17,10 @@
 //    Edit: a successful "Update chart" has already saved the same profile; the page shows the new result,
 //    closes the panel and goes back to the top of the chart. Cancel closes it unchanged.
 // The title is set here ("Meera's chart · Jathag"); no birth detail is ever in the title or the address.
+// Planet pages (step 0.5.3, D-151): the drawn chart, the planet list (desktop) and the planet table link to
+// /planet/<slug>. The result stays in this tab's memory (lib/chart-memory.ts), so the planet pages and
+// coming back here need no new request. Leaving for a planet page stores the scroll position in this
+// history entry; coming back (the back link or the browser's Back) puts the page where it was left.
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -41,6 +45,9 @@ import {
   type ChartSource,
 } from "@/lib/chart-page";
 import { headingId, sectionFromHash } from "@/lib/contents";
+import { keepChart, noteLeftChart, recallChart, sourceKey } from "@/lib/chart-memory";
+import type { BodyCode } from "@/lib/drawn-chart";
+import { planetHref as planetHrefFor } from "@/lib/planet-page";
 import { formFromBirth } from "@/lib/form-values";
 import type { Messages } from "@/lib/i18n";
 import { listContext } from "@/lib/list-context";
@@ -121,7 +128,7 @@ export function ChartPage({ t }: { t: Messages }) {
     }
     if (picked.fromStorage && picked.id) markOpened(picked.id);
     const next: Shown = { source, id: picked.id, name: picked.name, birth: picked.birth };
-    const result = picked.result;
+    const result = picked.result ?? recallChart(sourceKey(source), picked.birth);
     // "&edit" (Edit on /profiles) opens the panel once and leaves the address.
     if (source.kind === "profile" && source.edit) {
       window.history.replaceState(window.history.state, "", chartHref(source.id) + window.location.hash);
@@ -184,11 +191,57 @@ export function ChartPage({ t }: { t: Messages }) {
   const ctx = useMemo(() => (ready ? listContext(ready, t) : null), [ready, t]);
   const active = useActiveSection(ctx);
 
-  // After loading: a section in the address (#transits) is scrolled to once the sections exist.
+  // The result stays in this tab's memory for the planet pages (no new request there, D-151 item 2).
+  const key = shown ? sourceKey(shown.source.kind === "sample" ? shown.source : { kind: "profile", id: shown.id ?? shown.source.id }) : null;
+  useEffect(() => {
+    if (ready && shown && key) keepChart(key, shown.birth, ready);
+  }, [ready, shown, key]);
+
+  // Planet links: /planet/<slug>?profile=<id> or ?sample (only the id, never a birth detail).
+  const planetHref = useMemo(() => {
+    if (!shown) return undefined;
+    const src = shown.source.kind === "sample" ? ({ kind: "sample" } as const) : ({ kind: "profile", id: shown.id ?? shown.source.id } as const);
+    return (code: BodyCode) => planetHrefFor(code, src);
+  }, [shown]);
+
+  // Leaving for a planet page: remember where this page was (in this history entry) and that the planet
+  // page came from here, so its back link can step back to this very entry.
+  useEffect(() => {
+    if (!key) return;
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a");
+      const href = a?.getAttribute("href");
+      if (!href?.startsWith("/planet/")) return;
+      window.history.replaceState({ ...window.history.state, jathagChartY: Math.round(window.scrollY) }, "");
+      noteLeftChart(key);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [key]);
+
+  // After loading: a section in the address (#transits) is scrolled to once the sections exist; coming
+  // back from a planet page, the page goes back to where it was left.
   const jumped = useRef(false);
+  // A page kept alive while hidden and shown again (Back) looks for its place once more.
+  useEffect(
+    () => () => {
+      jumped.current = false;
+    },
+    [],
+  );
   useEffect(() => {
     if (!ctx || jumped.current) return;
     jumped.current = true;
+    const state = window.history.state as ({ jathagChartY?: unknown } & Record<string, unknown>) | null;
+    const y = state?.jathagChartY;
+    if (typeof y === "number") {
+      // Used once: the entry forgets it, so a later visit (or an edit) starts as usual.
+      const rest = { ...state };
+      delete rest.jathagChartY;
+      window.history.replaceState(rest, "");
+      requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "instant" }));
+      return;
+    }
     const id = sectionFromHash(window.location.hash);
     if (id) goToSection(id, { instant: true, focus: false });
   }, [ctx]);
@@ -323,6 +376,7 @@ export function ChartPage({ t }: { t: Messages }) {
               heading={names.heading}
               place={shortPlace(birthPlaceLabel(shown.birth, t))}
               t={t}
+              planetHref={planetHref}
             />
             <Divider />
             {/* Keyed by the calculation moment: a new result starts with every opener closed */}
@@ -336,7 +390,7 @@ export function ChartPage({ t }: { t: Messages }) {
             <Divider />
             <TransitList key={`t-${ready.dashas.asOf}`} ctx={ctx} />
             <Divider />
-            <PlanetsSection result={ready} t={t} />
+            <PlanetsSection result={ready} t={t} planetHref={planetHref} />
           </div>
         </div>
       )}
@@ -344,12 +398,12 @@ export function ChartPage({ t }: { t: Messages }) {
   );
 }
 
-function PlanetsSection({ result, t }: { result: ChartResponse; t: Messages }) {
+function PlanetsSection({ result, t, planetHref }: { result: ChartResponse; t: Messages; planetHref?: (code: BodyCode) => string }) {
   const p = t.chartPage.planets;
   return (
     <ChartSection id="planets" eyebrow={p.eyebrow} heading={p.heading} intro={p.oneLiner}>
       <div className="mt-6">
-        <PlanetTable result={result} t={t} labelledBy={headingId("planets")} />
+        <PlanetTable result={result} t={t} labelledBy={headingId("planets")} planetHref={planetHref} />
       </div>
     </ChartSection>
   );
