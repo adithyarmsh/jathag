@@ -116,12 +116,25 @@ describe("the planet list beside the chart (D-151 item 1)", () => {
     expect(list![1]).toContain('class="planet-list-heading sub-heading">Planets</h2>');
   });
 
-  it("ten rows, Lagna first, D1 facts, each a link to its page", () => {
-    const rows = [...list![1]!.matchAll(/<a class="planet-row" href="([^"]+)"><span[^>]*>([^<]+)<\/span>/g)].map((m) => [m[1], m[2]]);
-    expect(rows).toEqual(planetListRows(res.chart, en).map((r) => [href(r.code), r.text]));
-    expect(rows[0]![1]).toBe("Lagna · Leo · 1st house");
-    expect(rows.find((r) => r[0]!.includes("saturn"))![1]).toBe("Saturn · Capricorn · 6th house (R)");
+  it("ten rows, Lagna first, D1 facts, each a link to its page; full sign names first", () => {
+    const rows = [...list![1]!.matchAll(/<a class="planet-row" href="([^"]+)"><span class="planet-row-text">([^<]+)<\/span><span class="planet-row-measure" aria-hidden="true">([^<]+)<\/span>/g)].map((m) => [m[1], m[2], m[3]]);
+    expect(rows).toEqual(planetListRows(res.chart, en).map((r) => [href(r.code), r.text, r.text]));
+    expect(rows[0]![1]).toBe("Lagna · Leo · 1st");
+    expect(rows.find((r) => r[0]!.includes("saturn"))![1]).toBe("Saturn · Capricorn · 6th (R)");
     expect(rows.find((r) => r[0]!.includes("rahu"))![1]).not.toContain("(R)");
+    expect(planetListRows(res.chart, en).find((r) => r.code === "Sa")!.short).toBe("Saturn · Cap · 6th (R)");
+  });
+
+  it("two columns of five: Lagna … Mercury, then Jupiter … Ketu (the list fills columns first)", () => {
+    expect(list![0]).toContain('class="planet-list-grid mt-3"');
+    const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
+    const grid = /\n\.planet-list-grid \{([^}]*)\}/.exec(css)![1]!;
+    expect(grid).toContain("grid-template-columns: repeat(2, minmax(0, 1fr));");
+    expect(grid).toContain("grid-template-rows: repeat(5, auto);");
+    expect(grid).toContain("grid-auto-flow: column;");
+    // one line per row: no wrapping; the measuring copy is clipped inside its row (D-119)
+    expect(/\n\.planet-row-text \{([^}]*)\}/.exec(css)![1]).toContain("white-space: nowrap;");
+    expect(css).toMatch(/\n\.planet-row \{\n  position: relative;\n  overflow: hidden;/);
   });
 
   it("built from the D1 chart, never the chart type shown", () => {

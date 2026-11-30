@@ -2122,12 +2122,18 @@ body {
 
 /* ---------------------------------------------------------------- planet pages (step 0.5.3, spec §8, D-151) */
 
-/* The planet list beside the chart, desktop only (D-151 item 1): ten 40 px rows in one inner card,
-   Lagna first, always the D1 facts; each row a link (hover grow ×1.01, border turns accent). */
+/* The planet list beside the chart, desktop only (D-151 item 1): ten 48 px rows in two columns of five in
+   one inner card, Lagna first, always the D1 facts; each row a link (hover grow ×1.01, border turns accent);
+   short sign names when a full row would not fit (app/birth-chart-section.tsx PlanetList). */
 .planet-list {
   margin-top: 24px;
 }
-.planet-list ul {
+.planet-list-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(5, auto);
+  grid-auto-flow: column;
+  column-gap: 4px;
   padding: 4px;
   background-color: var(--card);
   border: 1px solid var(--line);
@@ -2138,7 +2144,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 40px;
+  min-height: 48px; /* 0.5.3 fix round: two columns of five; 48 px brings the right column level with the chart */
   padding: 0 10px 0 12px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
@@ -2149,6 +2155,25 @@ body {
 }
 @media (hover: hover) {
   .planet-row:hover { border-color: var(--accent); }
+}
+.planet-row {
+  position: relative;
+  overflow: hidden; /* clips the invisible measuring copy below (D-119) */
+}
+.planet-row-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.planet-row-measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: none;
 }
 .planet-row-chevron {
   width: 16px;

@@ -670,7 +670,7 @@
     },
     "planetList": {
       "heading": "Planets",
-      "row": "{planet} · {sign} · {house} house"
+      "row": "{planet} · {sign} · {house}"
     },
     "chartTap": {
       "label": "In {sign}",
@@ -715,18 +715,18 @@
       "Ke": "The Moon's south node: letting go, inner focus and old skills."
     },
     "houseMeanings": [
-      "You: your body, nature and outlook.",
-      "Money, family and speech.",
-      "Courage, communication and siblings.",
-      "Home, mother and inner peace.",
-      "Learning, creativity and children.",
-      "Daily work, routines, health habits and overcoming obstacles.",
-      "Partners and marriage.",
-      "Change, the hidden and shared resources.",
-      "Luck, beliefs, teachers and long journeys.",
-      "Career, reputation and public life.",
-      "Gains, friends and hopes.",
-      "Rest, letting go, spending and faraway places."
+      "You: your body, energy, appearance, nature and outlook on life.",
+      "Money and savings, family, speech, food and the values you hold.",
+      "Courage and effort, communication, siblings, short trips and hobbies.",
+      "Home and property, mother, comfort, vehicles and inner peace.",
+      "Learning and intelligence, creativity, children, romance and joy.",
+      "Daily work and service, routines and health habits, competition, debts and overcoming obstacles.",
+      "Partners and marriage, business partnerships, contracts and how you deal with others.",
+      "Change and renewal, the hidden and unknown, research, inheritance and shared resources.",
+      "Luck and blessings, beliefs, teachers, father, higher learning and long journeys.",
+      "Career and your work in the world, reputation, achievement and public life.",
+      "Gains and income, friends and networks, elder siblings, hopes and wishes.",
+      "Rest and sleep, letting go, spending, solitude, spiritual life and faraway places."
     ],
     "summary": {
       "owner": {

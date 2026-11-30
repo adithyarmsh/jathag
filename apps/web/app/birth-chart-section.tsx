@@ -21,7 +21,7 @@
 // link to that planet's page.
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { ChartResponse } from "@jathag/api";
 import { fill } from "@/lib/chart-format";
 import { chartAriaLabel, chartCaption, chartCentreName, type BodyCode, type ChartKind, type ChartStyleName } from "@/lib/drawn-chart";
@@ -171,26 +171,63 @@ export function BirthChartSection({
             </li>
           ))}
         </ul>
-        {planetHref && (
-          <div className="planet-list hidden lg:block">
-            <h2 id="planet-list-title" className="planet-list-heading sub-heading">
-              {t.chartPage.planetList.heading}
-            </h2>
-            <ul aria-labelledby="planet-list-title" className="mt-3">
-              {planetListRows(chart, t).map((r) => (
-                <li key={r.code}>
-                  <Link href={planetHref(r.code)} className="planet-row">
-                    <span className="min-w-0 truncate">{r.text}</span>
-                    <svg aria-hidden="true" viewBox="0 0 16 16" className="planet-row-chevron">
-                      <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {planetHref && <PlanetList chart={chart} planetHref={planetHref} t={t} />}
       </div>
     </ChartSection>
+  );
+}
+
+/**
+ * The planet list beside the chart, desktop only (D-151 item 1; two columns since the 0.5.3 fix round):
+ * Lagna, Sun, Moon, Mars, Mercury in the first column, Jupiter … Ketu in the second; always the D1 birth
+ * facts. Each row stays on one line: when any full row ("Mercury · Capricorn · 12th") would not fit at the
+ * current width, the whole list uses the short sign names ("Mercury · Cap · 12th") instead of wrapping.
+ */
+function PlanetList({ chart, planetHref, t }: { chart: ChartResponse["chart"]; planetHref: (code: BodyCode) => string; t: Messages }) {
+  const rows = planetListRows(chart, t);
+  const listRef = useRef<HTMLUListElement>(null);
+  const [short, setShort] = useState(false);
+  useLayoutEffect(() => {
+    const ul = listRef.current;
+    if (!ul || typeof ResizeObserver === "undefined") return;
+    const check = () => {
+      const tooWide = [...ul.querySelectorAll<HTMLElement>(".planet-row")].some((a) => {
+        const slot = a.querySelector<HTMLElement>(".planet-row-text");
+        const full = a.querySelector<HTMLElement>(".planet-row-measure");
+        return !!slot && !!full && full.offsetWidth > slot.clientWidth + 0.5;
+      });
+      setShort(tooWide);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(ul);
+    window.addEventListener("resize", check);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", check);
+    };
+  }, [rows.length]);
+  return (
+    <div className="planet-list hidden lg:block">
+      <h2 id="planet-list-title" className="planet-list-heading sub-heading">
+        {t.chartPage.planetList.heading}
+      </h2>
+      <ul ref={listRef} aria-labelledby="planet-list-title" className="planet-list-grid mt-3" data-short={short ? "" : undefined}>
+        {rows.map((r) => (
+          <li key={r.code}>
+            <Link href={planetHref(r.code)} className="planet-row">
+              <span className="planet-row-text">{short ? r.short : r.text}</span>
+              {/* The full row, invisible and out of the flow: measured to decide when to use short names. */}
+              <span className="planet-row-measure" aria-hidden="true">
+                {r.text}
+              </span>
+              <svg aria-hidden="true" viewBox="0 0 16 16" className="planet-row-chevron">
+                <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

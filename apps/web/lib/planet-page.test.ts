@@ -126,9 +126,11 @@ describe("every page's numbers for all 29 reference births (D-151 test 1)", () =
       expect(lookedAtBy(chart, body.house, code), at).toEqual(by);
       expect(t["looked-at-by"]!.value, at).toBe(by.length ? by.map(name).join(", ") : "None");
     }
-    // The planet list beside the chart: the same D1 facts, Lagna first
-    expect(planetListRows(chart, en).map((r) => r.text), id).toEqual(
-      rows.map((r) => `${r.name} · ${r.sign} · ${ord(Number(r.house))} house${r.retrograde === "R" ? " (R)" : ""}`),
+    // The planet list beside the chart: the same D1 facts, Lagna first; the short form only swaps the sign
+    const list = planetListRows(chart, en);
+    expect(list.map((r) => r.text), id).toEqual(rows.map((r) => `${r.name} · ${r.sign} · ${ord(Number(r.house))}${r.retrograde === "R" ? " (R)" : ""}`));
+    expect(list.map((r) => r.short), id).toEqual(
+      rows.map((r) => `${r.name} · ${en.chart.signsShort[chart.bodies[r.code].sign - 1]} · ${ord(Number(r.house))}${r.retrograde === "R" ? " (R)" : ""}`),
     );
   });
 });

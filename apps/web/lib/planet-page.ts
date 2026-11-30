@@ -355,15 +355,21 @@ export function planetTiming(code: BodyCode, ctx: ListContext): Timing | null {
 
 export interface PlanetListRow {
   code: BodyCode;
-  /** "Saturn · Capricorn · 6th house (R)" — always the D1 birth facts (D-151 item 1). */
+  /** "Saturn · Capricorn · 6th (R)" — always the D1 birth facts (D-151 item 1). */
   text: string;
+  /** The same with the short sign name ("Saturn · Cap · 6th (R)"), used when a row would not fit. */
+  short: string;
 }
 
+/** Ten rows, Lagna first; shown as two columns of five (Lagna … Mercury, then Jupiter … Ketu). */
 export function planetListRows(chart: ChartResponse["chart"], t: Messages): PlanetListRow[] {
   return TABLE_BODIES.map((code) => {
     const b = chart.bodies[code];
     const retro = code !== "La" && !isNode(code) && b.retrograde === true;
-    const text = fill(t.chartPage.planetList.row, { planet: t.chart.bodies[code], sign: signName(b.sign, t), house: ordinal(b.house, t) });
-    return { code, text: retro ? `${text} ${t.chart.southChart.retrogradeMark}` : text };
+    const row = (sign: string) => {
+      const text = fill(t.chartPage.planetList.row, { planet: t.chart.bodies[code], sign, house: ordinal(b.house, t) });
+      return retro ? `${text} ${t.chart.southChart.retrogradeMark}` : text;
+    };
+    return { code, text: row(signName(b.sign, t)), short: row(t.chart.signsShort[b.sign - 1]!) };
   });
 }
