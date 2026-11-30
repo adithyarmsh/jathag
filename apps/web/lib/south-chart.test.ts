@@ -1,5 +1,5 @@
 // The South Indian chart (step 0.5.2, spec §7.1, D-101): fixed sign boxes, house ordinals from the
-// chart's Lagna, labels that fit (the shrink rule), the centre (only "Rasi" / "Navamsa" since D-148; no Moon
+// chart's Lagna, labels that fit (the shrink rule), the centre (only "Rasi (D1)" / "Navamsa (D9)" since D-154; no Moon
 // lines, D-129), no degrees in the boxes (D-108). Replaces the 0.3.2.1 tests of the provisional chart.
 import { describe, expect, it } from "vitest";
 import en from "../messages/en.json";

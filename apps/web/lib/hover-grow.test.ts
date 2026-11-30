@@ -35,9 +35,12 @@ function list(fn: ":where" | ":is"): string[] {
 
 describe("hover grow: one shared rule (D-140 item 3)", () => {
   it("buttons ×1.02; chips, toggle options, icon buttons, the i, contents dashes and button ×1.03; big rows and cards ×1.01", () => {
-    for (const c of ["btn", "profile-btn", "nav-link", "sample-link", "advanced-toggle"]) expect(BUTTONS).toContain(c);
-    for (const c of ["chip", "toggle-option", "icon-button", "info-button", "contents-dashes", "contents-fab"]) expect(SMALL).toContain(c);
-    for (const c of ["contents-item", "option-card", "radio-card", "check-row", "opener-button", "sub-row-opener", "jump-row", "menu-row", "planet-row", "tap-row"]) expect(BIG).toContain(c);
+    for (const c of ["btn", "profile-btn", "nav-link", "sample-link", "advanced-toggle", "brand-link", "planet-row"]) expect(BUTTONS).toContain(c);
+    for (const c of ["chip", "toggle-option", "icon-button", "info-button", "clock-note-button", "contents-dashes", "contents-fab"]) expect(SMALL).toContain(c);
+    for (const c of ["contents-item", "option-card", "radio-card", "check-row", "opener-button", "sub-row-opener", "jump-row", "menu-row"]) expect(BIG).toContain(c);
+    // step 0.5.4: the planet list rows beside the chart grow ×1.02 (were ×1.01), the 0.5.3 tap rows are gone
+    expect(BIG).not.toContain("planet-row");
+    expect(ALL).not.toContain("tap-row");
     expect(new Set(ALL).size).toBe(ALL.length); // each kind in one tier only
   });
 
@@ -88,5 +91,17 @@ describe("hover grow: one shared rule (D-140 item 3)", () => {
     expect(desk).toMatch(/class="contents-item"/);
     const phone = renderToStaticMarkup(createElement(PhoneContents, { t: en.chartPage.contents, active: "chart" }));
     expect(phone).toMatch(/class="contents-fab"/);
+    // step 0.5.4 hover audit: the wordmark link, the old-clock "i", the house card's ✕
+    expect(source("components/site-header.tsx")).toMatch(/<Link href="\/" className="brand-link /);
+    expect(source("app/clock-note-button.tsx")).toMatch(/className="clock-note-button"/);
+    expect(source("app/house-card.tsx")).toMatch(/className="icon-button house-card-close"/);
+  });
+
+  it("step 0.5.4: dropdowns turn their edge gold, links in the house card underline, chart boxes lift", () => {
+    expect(css).toMatch(/@media \(hover: hover\) \{\n  \.form-select:hover:not\(:disabled, \[aria-invalid="true"\]\) \{\n    border-color: var\(--accent\);/);
+    expect(css).toMatch(/\.house-card-link:hover \{\n    text-decoration-color: var\(--accent\);/);
+    expect(css).toMatch(/@keyframes chart-box-lift \{\n  from \{ scale: 1; \}\n  to \{ scale: 1\.03; \}/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\n  \.chart-box-lift \{\n    animation: chart-box-lift 150ms/);
+    expect(css).toMatch(/\.chart-lift-outline \{[^}]*stroke: var\(--accent\);/);
   });
 });

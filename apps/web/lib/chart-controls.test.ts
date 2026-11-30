@@ -53,11 +53,11 @@ describe("the drawn charts (R01)", () => {
   });
 
   it("South centre: only the chart's name, in larger Fraunces (D-148 item 3; date, time and place are in the caption)", () => {
-    for (const [kind, name] of [["d1", "Rasi"], ["d9", "Navamsa"]] as const) {
+    for (const [kind, name] of [["d1", "Rasi (D1)"], ["d9", "Navamsa (D9)"]] as const) {
       const html = render(kind, "south");
       expect(svgTexts(html).at(-1)).toBe(name);
       expect([...html.matchAll(/data-centre="([^"]+)"/g)].map((m) => m[1])).toEqual(["name"]);
-      expect(html).toMatch(new RegExp(`font-size="30" class="chart-title fill-ink font-display" data-centre="name">${name}</text>`));
+      expect(html).toMatch(new RegExp(`font-size="24" class="chart-title fill-ink font-display" data-centre="name">${name.replace(/[()]/g, "\\$&")}</text>`));
       expect(text(html)).not.toContain("1992");
       expect(text(html)).not.toContain("Chennai");
     }

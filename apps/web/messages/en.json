@@ -302,8 +302,8 @@
       "styleNorth": "North Indian",
       "dateTime": "{date}, {time}",
       "caption": "{chart} · {dateTime} · {place}",
-      "centreD1": "Rasi",
-      "centreD9": "Navamsa",
+      "centreD1": "Rasi (D1)",
+      "centreD9": "Navamsa (D9)",
       "near": "Near {place}",
       "aria": {
         "intro": "{style} {chart} for {dateTime}, {place}.",
@@ -523,13 +523,13 @@
       "label": "Sections",
       "close": "Close contents",
       "items": {
-        "chart": "Chart",
+        "chart": "Birth chart",
         "right-now": "Right now",
         "dashas": "Dashas",
         "life-areas": "Life areas",
         "sade-sati": "Sade Sati",
         "transits": "Transits",
-        "planets": "Planets"
+        "planets": "Planet positions"
       }
     },
     "chart": {
@@ -542,6 +542,11 @@
       "navamsaNotice": "[Navamsa.] Each sign split into nine parts. Read alongside the main chart, often for relationships and how strong each planet is.",
       "types": { "label": "Chart type", "d1": "Rasi (D1)", "d9": "Navamsa (D9)" },
       "style": { "label": "Chart style", "south": "South", "north": "North" },
+      "hintTap": "Tap any box to open that house.",
+      "hintClick": "Click any box to open that house.",
+      "boxLabel": "{house} house, {sign}: {bodies}",
+      "boxLabelEmpty": "{house} house, {sign}: no planets",
+      "boxesLabel": "Houses of this chart",
       "facts": {
         "lagna": "Lagna (rising sign)",
         "moon": "Moon sign",
@@ -671,11 +676,6 @@
     "planetList": {
       "heading": "Planets",
       "row": "{planet} · {sign} · {house}"
-    },
-    "chartTap": {
-      "label": "In {sign}",
-      "row": "{planet}",
-      "rowRetrograde": "{planet} (R)"
     }
   },
   "planetPage": {
@@ -687,7 +687,7 @@
       "own": "Your chart",
       "sample": "Sample chart"
     },
-    "chipsLabel": "Planets in this chart",
+    "planetSelect": "Planet",
     "eyebrow": "Planet",
     "eyebrowLagna": "Lagna",
     "otherNames": {
@@ -834,6 +834,84 @@
       "changeNone": "No sign change in the next 10 years.",
       "changeLink": "All sign changes on the chart page"
     }
+  },
+  "houseCard": {
+    "eyebrow": "House",
+    "eyebrowNavamsa": "Navamsa house",
+    "option": "{house} · {sign}",
+    "close": "Close",
+    "title": "{house} house · {sign}",
+    "titleNavamsa": "Navamsa {house} house · {sign}",
+    "descriptions": [
+      "The 1st house is the sign that was rising at your birth, the Lagna. It stands for you as a person: your body and energy, how you come across and how you meet life. Every other house is counted from here.",
+      "The 2nd house is about what you hold on to: money and savings, your family, and the food and values you grew up with. It also covers speech, how you use your voice.",
+      "The 3rd house is about your own effort: courage, initiative and the drive to try. It covers communication, writing, short trips, hobbies and younger siblings.",
+      "The 4th house is your base: home, property, vehicles and the comfort you come back to. It is linked with your mother and with a settled, peaceful heart.",
+      "The 5th house is about what you create and enjoy: learning, intelligence, creativity, romance and play. It is also the house of children.",
+      "The 6th house is about daily life and its challenges: work and service, routines, health habits, competition and debts. It shows how you handle obstacles and keep going.",
+      "The 7th house sits opposite the Lagna, so it shows the people who stand across from you: a spouse or life partner, close business partners and anyone you make an agreement with. It describes how you meet others one to one, and what you look for in them.",
+      "The 8th house is about change and what lies beneath the surface: endings that lead to renewal, research and the unknown. It also covers shared money, such as an inheritance, insurance or a partner's resources.",
+      "The 9th house is about meaning and good fortune: luck, faith, beliefs, teachers and your father. It covers higher learning and long journeys that widen your view.",
+      "The 10th house is the top of the chart: your career and work in the world, your reputation and what you achieve. It shows how you are seen in public life.",
+      "The 11th house is about gains: income, rewards and the fulfilment of hopes and wishes. It covers friends, networks and elder siblings.",
+      "The 12th house is about rest and release: sleep, solitude, spending, letting go and spiritual life. It also covers faraway places, including living or working abroad."
+    ],
+    "signLines": [
+      "A fire sign, movable: bold, quick to start and direct. Lord: Mars.",
+      "An earth sign, fixed: steady, patient and fond of comfort and beauty. Lord: Venus.",
+      "An air sign, dual: curious, talkative and quick to learn. Lord: Mercury.",
+      "A water sign, movable: caring, protective and led by feelings. Lord: Moon.",
+      "A fire sign, fixed: warm, proud and generous, made to lead. Lord: Sun.",
+      "An earth sign, dual: careful, practical, with an eye for detail. Lord: Mercury.",
+      "An air sign, movable: fair, sociable and seeking balance. Lord: Venus.",
+      "A water sign, fixed: intense, private and determined. Lord: Mars.",
+      "A fire sign, dual: optimistic, free-spirited and drawn to big ideas. Lord: Jupiter.",
+      "An earth sign, movable: ambitious, disciplined and practical. Lord: Saturn.",
+      "An air sign, fixed: independent, thoughtful and focused on the wider group. Lord: Saturn.",
+      "A water sign, dual: gentle, imaginative and compassionate. Lord: Jupiter."
+    ],
+    "sign": {
+      "heading": "The sign here",
+      "lord": "Its lord {planet} sits in your {house} house ({sign})",
+      "lordNavamsa": "Its lord {planet} sits in your Navamsa {house} house ({sign})"
+    },
+    "planets": {
+      "heading": "Planets in this house",
+      "facts": "In {sign} · {nakshatra}, pada {pada}",
+      "dignity": " · {dignity}",
+      "retrograde": " (R)",
+      "link": "Open the {planet}'s page",
+      "none": "No planets here."
+    },
+    "looking": {
+      "heading": "Looking at this house",
+      "from": "{planets}, from your {house} house ({sign}).",
+      "none": "No planet looks at this house.",
+      "explainer": "Every planet looks at the house 7 places from its own; Mars, Jupiter and Saturn look at two more."
+    },
+    "lifeAreas": {
+      "heading": "Life areas"
+    },
+    "active": {
+      "heading": "When this house is active",
+      "explainer": "Through the periods of its lord ({lord}) and of the planets in it ({planets}).",
+      "explainerLord": "Through the periods of its lord ({lord}).",
+      "now": "Now",
+      "next": "Next",
+      "nowMaha": "{planet} Mahadasha until {date}",
+      "nowAntar": "{planet} Antardasha in the {maha} Mahadasha until {date}",
+      "notActive": "Not active now: you are in {maha} Mahadasha, {antar} Antardasha.",
+      "notActiveNoPeriod": "Not active now: no Mahadasha is running at this date.",
+      "nextMaha": "{planet} Mahadasha from {date}, lasting {years} years",
+      "nextAntar": "{planet} Antardasha in the {maha} Mahadasha from {date}",
+      "nextNone": "No further period of these planets in the 120-year cycle."
+    },
+    "meaning": {
+      "heading": "What this means for you",
+      "planets": "A plain-language reading of the planets in your {house} house comes in a later version of Jathag.",
+      "sign": "A plain-language reading of the sign of your {house} house comes in a later version of Jathag."
+    },
+    "navamsaNote": "Navamsa house meanings come with the readings in a later version of Jathag."
   },
   "profiles": {
     "defaultName": "My chart",

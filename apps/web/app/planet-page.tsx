@@ -7,8 +7,9 @@
 //    "?sample". Nothing usable → the home page (replacing this entry).
 // 2. The result: the one this tab already has (lib/chart-memory.ts: arriving from /chart, or switching
 //    planets) or, on a direct load or refresh, one POST /api/chart with exactly the chart page's body.
-// 3. The page: back link (to the chart page at the place it was left), the ten chips (Lagna first; they
-//    replace this history entry, so Back always returns to the chart), the heading, the one-line nature,
+// 3. The page: back link (to the chart page at the place it was left), the planet dropdown (Lagna first,
+//    native select, step 0.5.4, D-154 item 4; a choice replaces this history entry, so Back always returns
+//    to the chart), the heading, the one-line nature,
 //    the summary sentence, the fact tiles, "What this placement means" (Coming soon), the linked life
 //    areas and "<Planet> and your timing". Facts only (D-151 item 5): no reading, no interpretation.
 // The title never carries the name or a birth detail ("Saturn in your chart · Jathag").
@@ -150,17 +151,25 @@ export function PlanetPage({ t, code }: { t: Messages; code: BodyCode }) {
           <Link href={chartHrefFor(shown.link)} onClick={back} className="back-link">
             <span aria-hidden="true">←</span> {backLabel(owner, t)}
           </Link>
-          <nav aria-label={p.chipsLabel} className="mt-3">
-            <ul className="planet-chips">
-              {TABLE_BODIES.map((c) => (
-                <li key={c}>
-                  <Link href={planetHref(c, shown.link)} replace aria-current={c === code ? "page" : undefined} className="chip">
+          <div className="mt-3">
+            <label htmlFor="planet-select" className="field-label">
+              {p.planetSelect}
+            </label>
+            <span className="select-wrap planet-select mt-1">
+              <select
+                id="planet-select"
+                value={code}
+                onChange={(e) => router.replace(planetHref(e.target.value as BodyCode, shown.link))}
+                className="form-input form-select planet-select-control"
+              >
+                {TABLE_BODIES.map((c) => (
+                  <option key={c} value={c}>
                     {t.chart.bodies[c]}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+                  </option>
+                ))}
+              </select>
+            </span>
+          </div>
         </>
       )}
 

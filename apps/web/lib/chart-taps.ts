@@ -1,13 +1,14 @@
-// Tapping the drawn chart (step 0.5.3, D-151 item 4, FR-CH-04), the pure part:
+// The boxes of the drawn chart (step 0.5.3, D-151; since 0.5.4 every box opens its house card, D-154,
+// spec §7.4), the pure part:
 // - which box a point of the 400 × 400 drawing is in (South: a sign box; North: a house), the centre
-//   and the lines between boxes count as no box;
-// - the bodies in that box (the same list the drawing shows, lib/drawn-chart.ts chartSigns);
-// - the box's outline as a rectangle in drawing units, and where the small pop-up goes on the screen.
-// The component is app/chart-taps.tsx; tested in chart-taps.test.ts.
+//   and the outside count as no box;
+// - which HOUSE a box is for this chart (South boxes are fixed signs, so the house depends on the chart's
+//   own Lagna, D1 or D9; North boxes are fixed houses);
+// - a box's outline as a rectangle in drawing units (where the house card grows from).
+// The component is app/chart-boxes.tsx; tested in chart-taps.test.ts.
 
 import type { ChartResponse } from "@jathag/api";
-import { chartSigns, signOfHouse, type BodyLabel, type ChartKind, type ChartStyleName } from "./drawn-chart";
-import type { Messages } from "./i18n";
+import { houseFromLagna, signIn, signOfHouse, type ChartKind, type ChartStyleName } from "./drawn-chart";
 import { insideHouse, NORTH_HOUSES } from "./north-chart";
 import { CELL, SIGN_CELLS } from "./south-chart";
 
@@ -33,16 +34,20 @@ export function boxAt(style: ChartStyleName, x: number, y: number): TapBox | nul
   return null;
 }
 
-/** The sign shown in a box of this chart (North houses count from the chart's own Lagna). */
-export function boxSign(chart: ChartResponse["chart"], kind: ChartKind, box: TapBox, t: Messages["chart"]): number {
-  if (box.style === "south") return box.id;
-  const lagna = chartSigns(chart, kind, t).find((s) => s.isLagna)!.sign;
-  return signOfHouse(box.id, lagna);
+/** The house (1–12, from this chart's Lagna) a box stands for. */
+export function houseOfBox(chart: ChartResponse["chart"], kind: ChartKind, box: TapBox): number {
+  return box.style === "north" ? box.id : houseFromLagna(box.id, signIn(chart, "La", kind));
 }
 
-/** The bodies drawn in a box, in the planet table's order (La first). */
-export function boxBodies(chart: ChartResponse["chart"], kind: ChartKind, box: TapBox, t: Messages["chart"]): BodyLabel[] {
-  return chartSigns(chart, kind, t)[boxSign(chart, kind, box, t) - 1]!.bodies;
+/** The box that shows a house of this chart. */
+export function boxOfHouse(chart: ChartResponse["chart"], kind: ChartKind, style: ChartStyleName, house: number): TapBox {
+  return { style, id: style === "north" ? house : signOfHouse(house, signIn(chart, "La", kind)) };
+}
+
+/** The house under a point of the drawing, or null. */
+export function houseAt(chart: ChartResponse["chart"], kind: ChartKind, style: ChartStyleName, x: number, y: number): number | null {
+  const box = boxAt(style, x, y);
+  return box ? houseOfBox(chart, kind, box) : null;
 }
 
 /** The box's bounding rectangle in drawing units. */
@@ -57,26 +62,4 @@ export function boxRect(box: TapBox): { x: number; y: number; width: number; hei
   const x = Math.min(...xs);
   const y = Math.min(...ys);
   return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
-}
-
-/** Pop-up width (px) and the margin it keeps from the screen edges. */
-export const TAP_POPUP_WIDTH = 220;
-export const TAP_POPUP_EDGE = 12;
-export const TAP_POPUP_GAP = 6;
-
-/**
- * Where the pop-up goes (position: fixed): under the box, its left edge at the box's left, kept inside
- * the screen; above the box when there is no room below. Never wider than the screen minus its margins.
- */
-export function tapPopupPosition(
-  box: { top: number; bottom: number; left: number },
-  viewport: { width: number; height: number },
-  panelHeight: number,
-): { top: number; left: number; width: number } {
-  const width = Math.min(TAP_POPUP_WIDTH, viewport.width - 2 * TAP_POPUP_EDGE);
-  const left = Math.min(Math.max(box.left, TAP_POPUP_EDGE), viewport.width - TAP_POPUP_EDGE - width);
-  const below = box.bottom + TAP_POPUP_GAP;
-  const above = box.top - TAP_POPUP_GAP - panelHeight;
-  const top = below + panelHeight <= viewport.height - TAP_POPUP_EDGE || above < TAP_POPUP_EDGE ? below : above;
-  return { top: Math.round(top), left: Math.round(left), width };
 }
