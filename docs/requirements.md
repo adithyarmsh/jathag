@@ -1,6 +1,6 @@
 # JATHAG – REQUIREMENTS DOCUMENT (WEB v1)
 
-Version 1.19 · 2026-12-01 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
+Version 1.20 · 2026-12-01 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
 
 Each requirement is tagged with the milestone that delivers it (see §14). How to read priorities: **"Must"** = required for the v1 beta launch. **"Should"** = wanted in v1, can slip to v1.1 if it blocks launch. **"Later"** = explicitly not in v1.
 
@@ -65,7 +65,7 @@ All calculations use Swiss Ephemeris (AGPL). The engine is a standalone TypeScri
 | FR-CALC-07 | Navamsa (D9) placement for lagna and all grahas. | Must |
 | FR-CALC-08 | Aspects: classical graha drishti only (all → 7th; Mars + 4th, 8th; Jupiter + 5th, 9th; Saturn + 3rd, 10th). Output: which planets aspect which houses and which planets. No Rahu/Ketu aspects. | Must |
 | FR-CALC-09 | Combustion (planet too close to the Sun) flag, using a documented standard set of orbs. | Should |
-| FR-CALC-10 | **Divisional charts (v1.1):** all 16 Shodashavarga charts — D1, D2, D3, D4, D7, D9, D10, D12, D16, D20, D24, D27, D30, D40, D45, D60 — for lagna and all grahas, using JHora's default method for each, reference-tested. | Later (v1.1) |
+| FR-CALC-10 | **Divisional charts (v0.6, D-167):** all 16 Shodashavarga charts — D1, D2, D3, D4, D7, D9, D10, D12, D16, D20, D24, D27, D30, D40, D45, D60 — plus the additional D5, D6, D8, D11, for lagna and all grahas, using the methods of the founder's JHora export (D-070), reference-tested against the JHora answer key (signs exact). Built in 0.6.1.1–0.6.1.3. | Must (v0.6) |
 | FR-CALC-11 | **Panchanga at birth (v0.9):** tithi (with paksha), vara (weekday, sunrise-based as in JHora), nakshatra, yoga, karana — reference-tested against JHora. | Must (v0.9) |
 
 ### 5.2 Timing
@@ -170,7 +170,7 @@ All calculations use Swiss Ephemeris (AGPL). The engine is a standalone TypeScri
 | FR-CH-02 | Drawn as SVG by code; crisp at any size; themed for dark/light. | Must |
 | FR-CH-03 | Planet abbreviations; retrograde marked (R); lagna marked. Degrees are not shown inside the chart: the planet table carries them (D-108, kept in the 0.4.3 design). North Indian charts show short sign names (Ari … Pis) instead of sign numbers (D-130); South Indian charts show full sign names (Aries … Pisces) in the box corners (since 0.5.2; 11 units since 0.5.5, D-163). | Must |
 | FR-CH-04 | Tap/click any box of the chart (D1 or D9, either style) → its house card (FR-CH-09). Planet details are inside the house card ("More about <planet>" openers); a planet's name in the planet table opens the house card where it sits with its opener open. No separate planet pages and no planet list beside the chart (D-158). | Must |
-| FR-CH-05 | **Divisional chart selector (v1.1):** beside the main chart, a list/selector of all 16 divisional charts; selecting one shows it in the chosen style with its short "what this chart is for" note. | Later (v1.1) |
+| FR-CH-05 | **Divisional chart selector (v0.6, D-167):** the right chart's title is a dropdown with every divisional chart in two groups ("Shodashavarga", "Additional charts"), always opening on Navamsa (D-9); choosing one changes only the right chart, shown in the chosen style with its short "what this chart is for" note; phones use "Rasi (D1) \| <chosen chart>" with a small arrow that opens the list. Every box opens a facts-only house card. | Must (v0.6) |
 | FR-CH-06 | Chart style switch (South \| North) directly under the chart (on wide screens centred under both charts, D-164); changing it updates the remembered preference shared with the form (D-143). One chart is shown at a time (D-125). South and North, D1 and D9 take exactly the same space, with one caption line above the chart (chart name · date, time · place), so switching moves nothing (D-148). | Must |
 | FR-CH-07 | **Chart-type switch directly below the chart:** Rasi (D1) \| Navamsa (D9) as a joined switch identical to the style switch; both span the full chart width and are stacked (chart type on top, style below) on all screens (D-146); selected = filled gold with on-accent text, hover = border + slight grow (D-125). The 16 divisional charts get their own selector in v1.1 (FR-CH-05); this switch holds only D1/D9. On wide screens, where D1 and D9 are shown side by side (FR-CH-12), this switch is not shown (D-164). | Must |
 | FR-CH-08 | **An index for every drawn chart** (South and North, D1 and D9, on every page and in downloads): all twelve sign abbreviations with full names and all planet abbreviations, Lagna and (R) (D-130). On the chart page it is part of the **"How to read your chart" guide card** (FR-CH-10), opened from a link under the switches; Signs and Planets clearly separated (D-146, D-158). | Must |
@@ -272,7 +272,7 @@ Transits and Sade Sati are two sections of the chart page, not separate pages (D
 | FR-CONT-01 | Style: matches the Saturn-in-7th sample — 50–120 words, simple modern language, "In a nutshell" one-liner, reminds that the whole chart matters, suitable for 16+. | Must |
 | FR-CONT-02 | Tone rules: constructive; no fear; no fatalistic predictions ("you will divorce"); no remedies; doshas stated factually with balancing context; health = general wellness + disclaimer. | Must |
 | FR-CONT-03 | Each entry stored as data with fields: ID, factor (e.g. "saturn_house_7"), title, body, nutshell, source citation, source summary, status (draft / founder-approved), version. | Must |
-| FR-CONT-04 | v1 inventory (basic): Lagna in 12 signs (12); planets in signs (9×12 = 108, short); planets in houses (9×12 = 108); Moon nakshatras (27); Mahadashas (9); Antardasha one-liners (81); house-lord-in-house blocks for life areas (12×12 = 144, short); transit one-liners (~108, short); Sade Sati phases (3); dosha explainers (few); "what this chart is for" notes for 16 divisional charts (16, v1.1); explanations of the 5 parts of panchanga (5, v0.9). **≈ 620 entries, most short.** | Must (one-liners may be "Should") |
+| FR-CONT-04 | v1 inventory (basic): Lagna in 12 signs (12); planets in signs (9×12 = 108, short); planets in houses (9×12 = 108); Moon nakshatras (27); Mahadashas (9); Antardasha one-liners (81); house-lord-in-house blocks for life areas (12×12 = 144, short); transit one-liners (~108, short); Sade Sati phases (3); dosha explainers (few); "what this chart is for" notes for the divisional charts (19, v0.6, D-167); explanations of the 5 parts of panchanga (5, v0.9). **≈ 620 entries, most short.** | Must (one-liners may be "Should") |
 | FR-CONT-05 | All content written in original words by Claude, reviewed and approved by the founder for tone; source citation required before an entry is marked approved. | Must |
 | FR-CONT-06 | Content stored separately from code, under a separate licence (wording TBD, O-003). | Must |
 | FR-CONT-07 | Deeper, synthesised readings; per-planet readings for divisional charts other than D1/D9; other languages; AI readings. | Later |
@@ -354,7 +354,7 @@ Reference case coverage (Claude will specify exact births):
 
 ## 12. Out of scope for web v1
 
-Accounts and sync (v1.1) · 16 divisional charts (v1.1) · payments and ads · offline mode · tarot · compatibility (porutham) · AI readings · Indian languages (v1.7–v1.9) · mobile apps (test builds v1.2–v1.3, public v2.0) · remedies · other house systems · other dasha systems · transit-combined life-area windows · retrograde station alerts · notifications · Learn section (v1.4–v1.6) · per-planet readings for divisional charts other than D1/D9 · True node and other ayanamsas (v1.2, FR-SET-04).
+Accounts and sync (v1.1) · payments and ads · offline mode · tarot · compatibility (porutham) · AI readings · Indian languages (v1.7–v1.9) · mobile apps (test builds v1.2–v1.3, public v2.0) · remedies · other house systems · other dasha systems · transit-combined life-area windows · retrograde station alerts · notifications · Learn section (v1.4–v1.6) · per-planet readings for divisional charts other than D1/D9 · True node and other ayanamsas (v1.2, FR-SET-04).
 
 ## 13. Definition of done for the v1 beta launch
 
@@ -374,12 +374,12 @@ Accounts and sync (v1.1) · 16 divisional charts (v1.1) · payments and ads · o
 | v0.3 Timing engine | Dashas (3 levels), transits, Sade Sati, life-area windows, approximate-time scanner | FR-TIME-*, FR-TRAN-*, FR-APX-01…03 |
 | v0.4 Design system + app shell | Approved design system and screen mockups; design spec; app shell; full B2 home form; profiles in browser | FR-UI-01…14, FR-HOME-01…04, FR-IN-*, FR-PROF-* |
 | v0.5 Chart screens | Chart page in the new order; D1/D9 charts in both styles with index; planets table; house cards with planet details; guide card | FR-OV-*, FR-CH-01…04, FR-CH-06…10, FR-CH-12, FR-PL-* |
-| v0.6 Timing screens | Timeline, transits, Sade Sati card | FR-TM-*, FR-TR-* |
+| v0.6 Divisional charts + timing screens | All divisional charts (D2–D60 and D5, D6, D8, D11); dasha timeline; transits and Sade Sati | FR-CALC-10, FR-CH-05, FR-TM-*, FR-TR-* |
 | v0.7 Interpretations | Style guide; ~600 approved entries; "i" pop-ups; Sources screen; life-area pages | FR-CONT-*, FR-UI-05, FR-SRC-*, FR-LA-* |
 | v0.8 Approximate time, settings, downloads | Certain/uncertain UX; beginner/advanced settings; PNG/PDF downloads; report-an-issue | FR-APX-04, FR-SET-*, FR-ST-*, FR-DL-*, FR-UI-06 |
 | v0.9 Panchanga + legal | Panchanga calc + card; privacy, disclaimer, about, FAQ, credits, content licence | FR-CALC-11, FR-PAN-01, FR-UI-15, NFR-PRIV-*, NFR-LEG-* |
 | v1.0 Beta launch | Quality pass; domain; `noindex` removed (public launch, English web app) | NFR-ACC-01, NFR-PERF-01, NFR-BRW-01, §13 |
-| v1.1 | Beta feedback fixes; 16 divisional charts; accounts (sign-in, saved profiles and charts) | FR-CALC-10, FR-CH-05, FR-CH-11, FR-PROF-05 |
+| v1.1 | Beta feedback fixes; Compare charts; accounts (sign-in, saved profiles and charts); app groundwork and user-flow design | FR-CH-11, FR-PROF-05 |
 | v1.2 | Mobile test build (founder's phone); framework decided; more calculation options | FR-SET-04 |
 | v1.3 | Mobile test version for a few friends | — |
 | v1.4 | Basic Learn | FR-CONT-08 |

@@ -337,7 +337,10 @@ export function ChartPage({ t }: { t: Messages }) {
           <div className="chart-layout">
             <ContentsPanel t={p.contents} active={active} />
             <div className="min-w-0">
+              {/* Keyed by the calculation moment: a new or edited chart starts on Rasi with Navamsa on the
+                  right (D-143 item 2, D-167 item 4) */}
               <BirthChartSection
+                key={`c-${ready.dashas.asOf}`}
                 result={ready}
                 birth={shownBirth}
                 heading={names.heading}

@@ -1,14 +1,17 @@
-// The shooting star (step 0.5.5.1, D-164 item 8, design spec §2): rare (every 20–40 s), about 1 s, random
-// direction, start and end never in the top or bottom 10% of the screen; behind everything, just above the
-// background stars; no clicks, hidden from screen readers; not rendered at all with reduced motion; paused
-// while the tab is hidden; no dependency. The flight itself was checked in the browser (PR report).
+// The shooting star (step 0.5.5.1, D-164 item 8, design spec §2; tuned in 0.6.1.1, D-167 item 2): every
+// 10–20 s, about 1 s, random direction, start and end never in the top or bottom 10% of the screen; on wide
+// screens mostly in the empty side margins and gaps between sections; 2 px in the full star colour with a
+// tail of about 140 px; behind everything, just above the background stars; no clicks, hidden from screen
+// readers; not rendered at all with reduced motion; paused while the tab is hidden; no dependency. The
+// flight itself was checked in the browser (PR report).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ShootingStar } from "../app/shooting-star";
-import { band, EDGE_BAND, FLIGHT_MS, flightKeyframes, flightStyle, GAP_MAX_MS, GAP_MIN_MS, nextGap, planFlight, TAIL } from "./shooting-star";
+import { BLOCK_SELECTOR } from "../app/shooting-star";
+import { band, EDGE_BAND, FLIGHT_MS, flightKeyframes, flightStyle, GAP_MAX_MS, GAP_MIN_MS, inFreeSpace, nextGap, planFlight, TAIL, WIDE_FROM, type Block } from "./shooting-star";
 import type { Random } from "./stars";
 
 const WEB = join(import.meta.dirname, "..");
@@ -37,13 +40,13 @@ const SCREENS = [
 ] as const;
 
 describe("when and how long", () => {
-  it("a random wait of 20–40 s between stars, each about 1 s", () => {
+  it("a random wait of 10–20 s between stars, each about 1 s (D-167 item 2)", () => {
     const r = seeded(7);
     const gaps = Array.from({ length: 2000 }, () => nextGap(r));
     expect(Math.min(...gaps)).toBeGreaterThanOrEqual(GAP_MIN_MS);
     expect(Math.max(...gaps)).toBeLessThanOrEqual(GAP_MAX_MS);
-    expect([GAP_MIN_MS, GAP_MAX_MS, FLIGHT_MS]).toEqual([20_000, 40_000, 1_000]);
-    expect(Math.max(...gaps) - Math.min(...gaps)).toBeGreaterThan(19_000); // really random across the range
+    expect([GAP_MIN_MS, GAP_MAX_MS, FLIGHT_MS]).toEqual([10_000, 20_000, 1_000]);
+    expect(Math.max(...gaps) - Math.min(...gaps)).toBeGreaterThan(9_500); // really random across the range
   });
 });
 
@@ -103,12 +106,17 @@ describe("behind everything, faint, no clicks, hidden from screen readers", () =
     expect(layer).toContain("overflow: hidden;");
   });
 
-  it("the theme's star colour at the stars' strength (faint gold in light, the accent in dark); no hard-coded colour", () => {
+  it("2 px in the theme's FULL star colour (not at the background stars' strength), tail about 140 px; no hard-coded colour", () => {
     const streak = /\n\.shooting-star \{([^}]*)\}/.exec(css)![1]!;
     expect(streak).toContain("background: linear-gradient(to right, transparent, var(--star-colour));");
-    expect(streak).toContain("filter: opacity(var(--star-strength));");
-    expect(streak).toMatch(/height: 1\.5px;/);
+    expect(streak).not.toContain("star-strength");
+    expect(streak).not.toContain("filter");
+    expect(streak).toMatch(/height: 2px;/);
     expect(streak).not.toMatch(/#[0-9a-f]{3,6}|rgb/i);
+    expect(TAIL).toBe(140);
+    // wide screens: flights are long enough for the whole tail
+    const f = planFlight(1280, 800, seeded(11));
+    expect(f.tail).toBe(140);
   });
 
   it("aria-hidden, no focusable parts; nothing on the server (made in the browser only when motion is welcome)", () => {
@@ -142,5 +150,50 @@ describe("reduced motion and hidden tabs", () => {
     expect(code).toMatch(/el\.animate\(flightKeyframes\(f\)/);
     const imports = [...code.matchAll(/from "([^"]+)"/g)].map((m) => m[1]);
     expect(imports).toEqual(["react", "@/lib/shooting-star"]);
+  });
+});
+
+describe("wide screens: mostly in the empty side margins and the gaps between sections (D-167 item 2)", () => {
+  // A chart page at 1280 × 800: header, the 1168 px column's sections with 32 px gaps, page margins 56 px.
+  const W = 1280;
+  const H = 800;
+  const blocks: Block[] = [
+    { left: 0, top: 0, right: W, bottom: 64 }, // header
+    { left: 56, top: 96, right: W - 56, bottom: 400 }, // a section
+    { left: 56, top: 432, right: W - 56, bottom: 760 }, // the next section, 32 px further down
+  ];
+
+  it("on a wide screen, start, middle and end of (nearly) every flight lie outside every block", () => {
+    const r = seeded(42);
+    let free = 0;
+    for (let i = 0; i < 2000; i++) {
+      const f = planFlight(W, H, r, blocks);
+      const pts = [[f.x1, f.y1], [(f.x1 + f.x2) / 2, (f.y1 + f.y2) / 2], [f.x2, f.y2]] as const;
+      if (pts.every(([x, y]) => inFreeSpace(x, y, blocks))) free++;
+      // the 10% rule still holds for every flight
+      expect(Math.min(f.y1, f.y2)).toBeGreaterThanOrEqual(H * EDGE_BAND);
+      expect(Math.max(f.y1, f.y2)).toBeLessThanOrEqual(H * (1 - EDGE_BAND));
+    }
+    expect(free / 2000).toBeGreaterThan(0.9);
+  });
+
+  it("with no free space at all it still flies (anywhere), never failing", () => {
+    const all: Block[] = [{ left: 0, top: 0, right: W, bottom: H }];
+    const f = planFlight(W, H, seeded(5), all);
+    expect(Number.isFinite(f.x1 + f.y1 + f.x2 + f.y2)).toBe(true);
+  });
+
+  it("phones and tablets: anywhere (the blocks are not used below the wide width)", () => {
+    expect(WIDE_FROM).toBe(1024);
+    const phone: Block[] = [{ left: 16, top: 0, right: 374, bottom: 844 }];
+    let inside = 0;
+    const r = seeded(9);
+    for (let i = 0; i < 500; i++) if (!inFreeSpace(planFlight(390, 844, r, phone).x1, 400, phone)) inside++;
+    expect(inside).toBeGreaterThan(400);
+  });
+
+  it("the blocks are the page's header, Beta band, details bar, sections, outer cards and footer", () => {
+    for (const part of ["header", "footer", "main section", ".card-outer", ".details-sticky", ".beta-band"]) expect(BLOCK_SELECTOR).toContain(part);
+    expect(read("app/shooting-star.tsx")).toMatch(/planFlight\(window\.innerWidth, window\.innerHeight, Math\.random, pageBlocks\(\)\)/);
   });
 });

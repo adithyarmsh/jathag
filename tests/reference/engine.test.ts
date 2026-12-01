@@ -1,14 +1,16 @@
 // Engine reference tests: Jathag's engine must reproduce the JHora answer key (tests/reference/expected/).
 //
 // STATUS: written in step 0.2.7, before the engine existed. Positions (0.2.8), dashas (0.3.1) and
-// panchanga (0.9.1) are ON; divisional charts (1.0.1) are still SKIPPED.
+// panchanga (0.9.1) are ON; divisional charts are switched on chart by chart (D-167): D-2, D-3, D-4,
+// D-7, D-10, D-12 since 0.6.1.1; the rest are still SKIPPED.
 //
 // HOW TO SWITCH THEM ON (step 0.2.8 and later):
 //   1. Fill in `runEngine()` below so it calls the real engine (packages/engine) and returns an `EngineResult`.
 //      If the engine's real output shape differs, adapt it here — keep the assertions unchanged.
 //   2. Flip the matching flag in `ENABLED` to true:
 //        positions   → 0.2.8  (longitudes, sign, nakshatra, pada, retrograde, D-9)
-//        divisional  → 1.0.1  (all other divisional charts, D-2 … D-60)
+//        divisional  → a LIST of chart numbers (D-167: 0.6.1.1 = 2, 3, 4, 7, 10, 12; 0.6.1.2 = 16 … 60;
+//                       0.6.1.3 = 5, 6, 8, 11). Charts not in the list stay skipped.
 //        dashas      → 0.3.1  (Vimshottari mahadasha, antardasha, pratyantardasha)  ← ON since 0.3.1
 //        panchanga   → 0.9.1  (tithi, nakshatra, weekday, yoga, karana, hora)  ← ON since 0.9.1
 //   3. Run `pnpm test`. All enabled groups must pass before the step is merged (CLAUDE.md rule 4).
@@ -36,7 +38,7 @@ import { BODIES } from './scripts/ids.mjs';
 
 const ENABLED = {
   positions: true, // 0.2.8
-  divisional: false, // 1.0.1
+  divisional: [2, 3, 4, 7, 10, 12] as number[], // 0.6.1.1 (D-167)
   dashas: true, // 0.3.1
   panchanga: true, // 0.9.1
 };
@@ -108,7 +110,9 @@ async function runEngine(input: EngineInput): Promise<EngineResult> {
     divisional: (n) => {
       if (n === 1) return Object.fromEntries((BODIES as BodyCode[]).map((c) => [c, chart.bodies[c].sign])) as Record<BodyCode, number>;
       if (n === 9) return Object.fromEntries((BODIES as BodyCode[]).map((c) => [c, chart.bodies[c].navamsaSign])) as Record<BodyCode, number>;
-      throw new Error(`D-${n} not built yet (step 1.0.1)`);
+      const d = (chart.divisional as Record<string, { signs: Record<BodyCode, number> } | undefined>)[String(n)];
+      if (d) return { ...d.signs };
+      throw new Error(`D-${n} not built yet`);
     },
     vimshottari: timeline.mahadashas.map((m) => ({
       ...period(m),
@@ -206,12 +210,23 @@ describe.skipIf(!ENABLED.positions)('engine: positions (0.2.8)', () => {
   });
 });
 
-// ---------------------------------------------------------------- divisional charts (1.0.1)
+// ---------------------------------------------------------------- divisional charts (0.6.1.x, D-167)
 
-describe.skipIf(!ENABLED.divisional)('engine: divisional charts D-1 … D-60 (1.0.1)', () => {
-  it.each(cases)('%s: every divisional sign exact', async (id, b) => {
+for (const n of ENABLED.divisional) {
+  describe(`engine: divisional chart D-${n}`, () => {
+    it.each(cases)(`%s: D-${n} signs exact`, async (id, b) => {
+      const r = await engine(b);
+      expect(r.divisional(n), `D-${n}`).toEqual(expected[id].divisional[n]);
+    });
+  });
+}
+
+// The charts of later steps (0.6.1.2, 0.6.1.3): one skipped group until their numbers are in the list.
+describe.skip('engine: divisional charts not built yet', () => {
+  it.each(cases)('%s: every other divisional sign exact', async (id, b) => {
     const r = await engine(b);
     for (const n of Object.keys(expected[id].divisional).map(Number)) {
+      if (n === 1 || n === 9 || ENABLED.divisional.includes(n)) continue;
       expect(r.divisional(n), `D-${n}`).toEqual(expected[id].divisional[n]);
     }
   });

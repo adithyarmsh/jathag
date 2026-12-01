@@ -13,13 +13,41 @@ import { fill, TABLE_BODIES } from "./chart-format";
 import type { Messages } from "./i18n";
 
 export type BodyCode = keyof ChartResponse["chart"]["bodies"];
-export type ChartKind = "d1" | "d9";
 export type Chart = ChartResponse["chart"];
+
+/**
+ * The divisional charts besides D1 and D9 (step 0.6.1.1, D-167): calculated by the engine
+ * (`chart.divisional`, checked against Jagannatha Hora for all 29 reference births). Later steps add
+ * D16 … D60 (Shodashavarga) and D5, D6, D8, D11 ("Additional charts").
+ */
+export const VARGA_KINDS = ["d2", "d3", "d4", "d7", "d10", "d12"] as const;
+export type VargaKind = (typeof VARGA_KINDS)[number];
+export type ChartKind = "d1" | "d9" | VargaKind;
+/** A chart the right-hand (second) chart can show: the Navamsa or one of the vargas. */
+export type SecondKind = Exclude<ChartKind, "d1">;
+
+/**
+ * The second chart's dropdown (spec §6.3, §7.5): two native option groups in this order. A group with
+ * no charts yet is not shown. The right chart always opens on the Navamsa (D-167 item 4).
+ */
+export const SECOND_CHART_GROUPS: readonly { id: "shodashavarga" | "additional"; kinds: readonly SecondKind[] }[] = [
+  { id: "shodashavarga", kinds: ["d2", "d3", "d4", "d7", "d9", "d10", "d12"] },
+  { id: "additional", kinds: [] },
+];
+export const DEFAULT_SECOND: SecondKind = "d9";
+
+export const isVarga = (kind: ChartKind): kind is VargaKind => kind !== "d1" && kind !== "d9";
+
+/** The chart's number: "d10" → 10. */
+export function chartNumber(kind: ChartKind): number {
+  return Number(kind.slice(1));
+}
 
 /** The sign (1 = Aries … 12 = Pisces) of a body in this chart type. */
 export function signIn(chart: Chart, code: BodyCode, kind: ChartKind): number {
-  const b = chart.bodies[code];
-  return kind === "d1" ? b.sign : b.navamsaSign;
+  if (kind === "d1") return chart.bodies[code].sign;
+  if (kind === "d9") return chart.bodies[code].navamsaSign;
+  return chart.divisional[String(chartNumber(kind)) as keyof Chart["divisional"]].signs[code];
 }
 
 /** House of a sign counted from the Lagna's sign (whole signs): Lagna's sign = 1, next sign = 2, … */
@@ -104,6 +132,15 @@ export function textWidthEm(text: string): number {
   let w = 0;
   for (const ch of text) w += CHAR_EM[ch] ?? 1;
   return w * WIDTH_MARGIN;
+}
+
+/**
+ * True when the switch's second half needs the smaller type to stay on ONE line down to 360 px phones
+ * ("Chaturthamsa (D4)", "Dwadasamsa (D12)": 130 px at 14 px, about 117 px of room at 360 px), so the
+ * switch never grows a line and nothing below moves (D-148). Estimated with the Inter widths.
+ */
+export function longSwitchLabel(label: string): boolean {
+  return textWidthEm(label) * 14 > 120;
 }
 
 // ---- Fitting labels on rows -----------------------------------------------------------------------
@@ -237,14 +274,25 @@ function tryRows(items: readonly BodyLabel[], area: LabelArea, f: number, perRow
 
 export type ChartStyleName = "south" | "north";
 
-/** "Rasi chart (D-1)" / "Navamsa (D-9)": the chart's name in its screen-reader sentence. */
-export function chartTitle(kind: ChartKind, t: Messages["chart"]): string {
-  return kind === "d1" ? t.drawing.titleD1 : t.drawing.titleD9;
+/** A varga's plain name: "Dasamsa". */
+export function vargaName(kind: VargaKind, t: Messages["chart"]): string {
+  return t.vargas[kind];
 }
 
-/** The South chart's centre (D-148 item 3): only "Rasi" or "Navamsa". */
+/** "Rasi chart (D-1)" / "Navamsa (D-9)" / "Dasamsa (D-10)": the chart's name in its screen-reader
+ *  sentence, and the dropdown's option for the second chart. */
+export function chartTitle(kind: ChartKind, t: Messages["chart"]): string {
+  if (kind === "d1") return t.drawing.titleD1;
+  if (kind === "d9") return t.drawing.titleD9;
+  return fill(t.drawing.titleVarga, { name: vargaName(kind, t), n: chartNumber(kind) });
+}
+
+/** The South chart's centre (D-148 item 3) and the phone switch's label: "Rasi (D1)", "Navamsa (D9)",
+ *  "Dasamsa (D10)". */
 export function chartCentreName(kind: ChartKind, t: Messages["chart"]): string {
-  return kind === "d1" ? t.drawing.centreD1 : t.drawing.centreD9;
+  if (kind === "d1") return t.drawing.centreD1;
+  if (kind === "d9") return t.drawing.centreD9;
+  return fill(t.drawing.centreVarga, { name: vargaName(kind, t), n: chartNumber(kind) });
 }
 
 /**

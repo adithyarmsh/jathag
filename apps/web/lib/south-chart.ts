@@ -108,9 +108,48 @@ export function moonFacts(chart: ChartResponse["chart"], t: Messages["chart"]) {
 // ---- The centre (spec §7.1, amended by D-148 item 3) -----------------------------------------------
 
 /**
- * "Rasi (D1)" / "Navamsa (D9)" in the centre (D-154 item 7), in Fraunces; the date, time and place are in
- * the caption above. 24 units (was 30 for the bare "Rasi" / "Navamsa"), so "Navamsa (D9)" fits the centre.
+ * "Rasi (D1)" / "Navamsa (D9)" / "Dasamsa (D10)" in the centre (D-154 item 7, spec §7.5), in Fraunces; the
+ * date, time and place are in the caption above. 24 units (was 30 for the bare "Rasi" / "Navamsa"), so
+ * "Navamsa (D9)" fits the centre. A name that does not fit (step 0.6.1.1: "Chaturthamsa (D4)" is 215 units
+ * at 24, the centre 200) is shrunk ONE step, to 20 units (179 units), never below the sign names (11).
  */
 export const CENTRE_NAME_FONT = 24;
+export const CENTRE_NAME_FONT_SMALL = 20;
+/** The centre's 200 units minus 8 on each side. */
+export const CENTRE_NAME_ROOM = 184;
+
+/** Fraunces 400 widths in em AT 24 UNITS, measured in the browser (step 0.6.1.1; Fraunces' optical-size
+ *  axis makes letters wider at small sizes, so they are measured at the size the rule decides at).
+ *  Unknown characters count 1 em. */
+const FRAUNCES_EM: Readonly<Record<string, number>> = (() => {
+  const m: Record<string, number> = { " ": 0.25, "(": 0.343, ")": 0.343, "-": 0.406 };
+  const set = (chars: string, widths: number[]) => [...chars].forEach((c, i) => (m[c] = widths[i]!));
+  set("0123456789", [0.645, 0.443, 0.591, 0.536, 0.592, 0.562, 0.589, 0.503, 0.578, 0.594]);
+  set("abcdefghijklmnopqrstuvwxyz", [
+    0.536, 0.585, 0.502, 0.598, 0.515, 0.36, 0.553, 0.61, 0.296, 0.299, 0.588, 0.314, 0.923, 0.61, 0.578, 0.601, 0.586, 0.447,
+    0.461, 0.359, 0.601, 0.543, 0.802, 0.524, 0.548, 0.47,
+  ]);
+  set("ABCDEFGHIJKLMNOPQRSTUVWXYZ", [
+    0.706, 0.674, 0.692, 0.777, 0.642, 0.591, 0.753, 0.823, 0.377, 0.463, 0.754, 0.61, 0.892, 0.771, 0.79, 0.661, 0.791, 0.709,
+    0.588, 0.671, 0.738, 0.695, 1.023, 0.717, 0.677, 0.632,
+  ]);
+  return m;
+})();
+
+/** Estimated width of a centre name, in units, at a font size. */
+export function centreNameWidth(text: string, fontSize: number): number {
+  let w = 0;
+  for (const ch of text) w += FRAUNCES_EM[ch] ?? 1;
+  return w * fontSize;
+}
+
+/** The centre name's size: 24 units, or one step smaller when it does not fit. */
+export function centreNameFont(text: string): number {
+  return centreNameWidth(text, CENTRE_NAME_FONT) <= CENTRE_NAME_ROOM ? CENTRE_NAME_FONT : CENTRE_NAME_FONT_SMALL;
+}
+
 /** Baseline that puts the name's middle on the chart's middle (cap height ≈ 0.7 em). */
-export const CENTRE_NAME_Y = CHART_SIZE / 2 + Math.round(CENTRE_NAME_FONT * 0.35);
+export function centreNameY(fontSize: number): number {
+  return CHART_SIZE / 2 + Math.round(fontSize * 0.35);
+}
+export const CENTRE_NAME_Y = centreNameY(CENTRE_NAME_FONT);

@@ -11,11 +11,14 @@
 // - D9 (facts only, D-154 item 3): houses counted from the Navamsa Lagna; the sign, its lord (the same lord
 //   table as the D1 houses: chart.houses holds every sign once) and where that lord sits in the D9, the
 //   planets in it, and the Navamsa note.
+// - D2, D3, D4, D7, D10, D12 (step 0.6.1.1, spec §7.5, D-167 item 6): facts only, as the D9, from the
+//   engine's own houses for that chart (`chart.divisional[n].houses`, counted from its Lagna), with the
+//   chart's gold note at the top and "<Name> house meanings come … later".
 
 import type { ChartResponse } from "@jathag/api";
 import { degreeInSign, fill, tableRows } from "./chart-format";
 import { periodYears } from "./chart-sections";
-import { chartSigns, houseFromLagna, signIn, signOfHouse, type BodyCode, type ChartKind } from "./drawn-chart";
+import { chartNumber, chartSigns, houseFromLagna, isVarga, signIn, signOfHouse, vargaName, type BodyCode, type ChartKind, type VargaKind } from "./drawn-chart";
 import type { Messages } from "./i18n";
 import { GRAHA_ORDER, grahaName, LIFE_AREA_ORDER, signName, type DashaLevel, type GrahaCode, type LifeAreaId, type ListContext } from "./list-context";
 import { lookedAtBy, planetOpener, type OpenerView } from "./planet-opener";
@@ -37,12 +40,19 @@ export function lordOfSign(chart: Chart, sign: number): GrahaCode {
   return chart.houses.find((h) => h.sign === sign)!.lord as GrahaCode;
 }
 
-/** The sign of a house (1–12) in the D1 or the D9 (houses counted from that chart's own Lagna). */
-export function houseSign(chart: Chart, kind: ChartKind, house: number): number {
-  return kind === "d1" ? chart.houses[house - 1]!.sign : signOfHouse(house, signIn(chart, "La", kind));
+/** The engine's houses of a varga (D2 … D12), counted from that chart's own Lagna. */
+function vargaHouses(chart: Chart, kind: VargaKind) {
+  return chart.divisional[String(chartNumber(kind)) as keyof Chart["divisional"]].houses;
 }
 
-/** The house a body sits in, in the D1 or the D9. */
+/** The sign of a house (1–12) in this chart (houses counted from that chart's own Lagna). */
+export function houseSign(chart: Chart, kind: ChartKind, house: number): number {
+  if (kind === "d1") return chart.houses[house - 1]!.sign;
+  if (isVarga(kind)) return vargaHouses(chart, kind)[house - 1]!.sign;
+  return signOfHouse(house, signIn(chart, "La", kind));
+}
+
+/** The house a body sits in, in this chart. */
 export function houseOfBody(chart: Chart, kind: ChartKind, code: BodyCode): number {
   return kind === "d1" ? chart.bodies[code].house : houseFromLagna(signIn(chart, code, kind), signIn(chart, "La", kind));
 }
@@ -50,6 +60,7 @@ export function houseOfBody(chart: Chart, kind: ChartKind, code: BodyCode): numb
 /** The grahas in a house (Lagna not counted), in the planet table's order (Su Mo Ma Me Ju Ve Sa Ra Ke). */
 export function houseOccupants(chart: Chart, kind: ChartKind, house: number): GrahaCode[] {
   if (kind === "d1") return [...chart.houses[house - 1]!.occupants] as GrahaCode[];
+  if (isVarga(kind)) return [...vargaHouses(chart, kind)[house - 1]!.occupants] as GrahaCode[];
   const sign = houseSign(chart, kind, house);
   return GRAHA_ORDER.filter((g) => signIn(chart, g, kind) === sign);
 }
@@ -197,8 +208,10 @@ export interface HouseCardView {
   active: ActiveView | null;
   /** "A plain-language reading of …" (D1) */
   comingSoon: string | null;
-  /** D9 only. */
+  /** D9 and the vargas: "<Name> house meanings come with the readings in a later version of Jathag." */
   navamsaNote: string | null;
+  /** Vargas only (spec §7.5): the chart's gold note, shown at the top ("[Dasamsa (D-10).] Each sign …"). */
+  chartNote: string | null;
 }
 
 export function houseCardView(kind: ChartKind, house: number, ctx: ListContext): HouseCardView {
@@ -209,7 +222,9 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
   const lord = lordOfSign(chart, sign);
   const lordHouse = houseOfBody(chart, kind, lord);
   const lordHere = kind === "d1" && lordHouse === house;
-  const lordText = fill(lordHere ? c.sign.lordHere : kind === "d1" ? c.sign.lord : c.sign.lordNavamsa, {
+  const name = isVarga(kind) ? vargaName(kind, t.chart) : "";
+  const lordText = fill(lordHere ? c.sign.lordHere : kind === "d1" ? c.sign.lord : kind === "d9" ? c.sign.lordNavamsa : c.sign.lordVarga, {
+    name,
     planet: grahaName(lord, t),
     house: ordinal(lordHouse, t),
     sign: signName(houseSign(chart, kind, lordHouse), t),
@@ -217,7 +232,7 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
   const occupants = houseOccupants(chart, kind, house);
   const rows = tableRows(chart, t.chart);
   const planets: CardPlanet[] = occupants.map((g) => {
-    if (kind === "d9") return { code: g, name: grahaName(g, t), nature: null, facts: null, combust: null, opener: null };
+    if (kind !== "d1") return { code: g, name: grahaName(g, t), nature: null, facts: null, combust: null, opener: null };
     const row = rows.find((r) => r.code === g)!;
     const b = chart.bodies[g];
     let facts = fill(c.planets.facts, { sign: row.sign, nakshatra: row.nakshatra, pada: row.pada });
@@ -258,6 +273,22 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
       active: null,
       comingSoon: null,
       navamsaNote: c.navamsaNote,
+      chartNote: null,
+    };
+  }
+  if (isVarga(kind)) {
+    return {
+      ...base,
+      eyebrow: fill(c.eyebrowVarga, { name }),
+      title: fill(c.titleVarga, { name, house: ordinal(house, t), sign: signName(sign, t) }),
+      meaning: null,
+      description: null,
+      looking: null,
+      lifeAreas: null,
+      active: null,
+      comingSoon: null,
+      navamsaNote: fill(c.vargaNote, { name }),
+      chartNote: t.chartPage.chart.vargaNotices[kind],
     };
   }
 
@@ -285,6 +316,7 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
     active: houseActive(house, ctx),
     comingSoon: fill(occupants.length ? c.meaning.planets : c.meaning.sign, { house: ordinal(house, t) }),
     navamsaNote: null,
+    chartNote: null,
   };
 }
 
@@ -300,13 +332,15 @@ export function lagnaLine(chart: Chart, t: Messages): string {
   });
 }
 
-/** The chart's bodies a box shows, for the box buttons' names (D1 or D9; Lagna included as drawn). */
+/** The chart's bodies a box shows, for the box buttons' names (any chart; Lagna included as drawn). */
 export function boxBodiesText(chart: Chart, kind: ChartKind, house: number, t: Messages): string {
   const sign = houseSign(chart, kind, house);
   const bodies = chartSigns(chart, kind, t.chart)[sign - 1]!.bodies;
   const c = t.chartPage.chart;
-  // D9 names start with "Navamsa", so the two charts' buttons can be told apart (step 0.5.5.1).
-  const [full, empty] = kind === "d9" ? [c.boxLabelD9, c.boxLabelEmptyD9] : [c.boxLabel, c.boxLabelEmpty];
-  if (!bodies.length) return fill(empty, { house: ordinal(house, t), sign: signName(sign, t) });
-  return fill(full, { house: ordinal(house, t), sign: signName(sign, t), bodies: joinNames(bodies.map((b) => t.chart.bodies[b.code]), t) });
+  // D9 names start with "Navamsa" and a varga's with its name ("Dasamsa 10th house, Gemini: Saturn"), so
+  // the two charts' buttons can be told apart (steps 0.5.5.1, 0.6.1.1).
+  const [full, empty] = kind === "d9" ? [c.boxLabelD9, c.boxLabelEmptyD9] : isVarga(kind) ? [c.boxLabelVarga, c.boxLabelEmptyVarga] : [c.boxLabel, c.boxLabelEmpty];
+  const chartName = isVarga(kind) ? vargaName(kind, t.chart) : "";
+  if (!bodies.length) return fill(empty, { chart: chartName, house: ordinal(house, t), sign: signName(sign, t) });
+  return fill(full, { chart: chartName, house: ordinal(house, t), sign: signName(sign, t), bodies: joinNames(bodies.map((b) => t.chart.bodies[b.code]), t) });
 }

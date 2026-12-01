@@ -1,6 +1,6 @@
 # JATHAG – DESIGN SPEC (Web v1)
 
-Version 1.8 · 2026-12-01 · Roadmap step 0.4.4 (design handoff), kept up to date after each step (v1.4: D-143 to D-149, steps 0.5.2 to 0.5.2.2; v1.5: D-154/D-155, step 0.5.4 house cards; v1.6: D-158 to D-161, steps 0.5.5 planets inside house cards + centred chart section and 0.6.1 dasha rows and period cards; v1.7: D-162, 0.5.5 details; v1.8: D-164/D-165, 0.5.5.1 Rasi and Navamsa side by side). Companion to `docs/requirements.md` (v1.19), `docs/decisions-log.md` (D-125 to D-165) and `docs/roadmap.md`.
+Version 1.9 · 2026-12-01 · Roadmap step 0.4.4 (design handoff), kept up to date after each step (v1.4: D-143 to D-149, steps 0.5.2 to 0.5.2.2; v1.5: D-154/D-155, step 0.5.4 house cards; v1.6: D-158 to D-161, steps 0.5.5 planets inside house cards + centred chart section and 0.6.1 dasha rows and period cards; v1.7: D-162, 0.5.5 details; v1.8: D-164/D-165, 0.5.5.1 Rasi and Navamsa side by side; v1.9: D-167/D-168, 0.6.1 divisional charts). Companion to `docs/requirements.md` (v1.20), `docs/decisions-log.md` (D-125 to D-168) and `docs/roadmap.md`.
 
 **Read this before any step that changes what users see** (0.4.5 onward). It turns the approved Design System "Still Water" (D-126 to D-128) and the approved 0.4.3 mockups (D-129 to D-131) into build rules.
 
@@ -130,7 +130,7 @@ At most six kinds of motion (D-125, Design System README; the sixth, the card th
 | 6 | Card grows from its source | A detail card grows out of the element it was opened from (Material "container transform"), about 300 ms; closing shrinks it back; reduced motion: a 150 ms fade | House card (§7.4), guide card (§7.3, grows from its link), period and Antardasha cards (§9, grow from their row); later other detail cards (D-154 design rule) |
 
 - `prefers-reduced-motion: reduce` removes all movement and growth; only instant state changes remain. Content is fully visible without JavaScript (the fade-in is an enhancement; server-rendered HTML must not start hidden).
-- **Shooting star (D-164 item 8; the one decorative exception to "nothing loops"):** a faint gold shooting star about once every 20–40 s (random interval), about 1 s long, in a random direction; its start and end points anywhere except the top and bottom 10% of the viewport; drawn **behind everything, just above the background stars** (§1.6), never over text; no clicks, `aria-hidden`; none at all with reduced motion.
+- **Shooting star (D-164 item 8; the one decorative exception to "nothing loops"):** a gold shooting star about once every 10–20 s (random interval, D-167), about 1 s long, 2 px thick in the full star colour with a tail of about 140 px, in a random direction; on wide screens it flies mostly in the empty side margins and the gaps between sections (anywhere on phones); its start and end points anywhere except the top and bottom 10% of the viewport; drawn **behind everything, just above the background stars** (§1.6), never over text; no clicks, `aria-hidden`; none at all with reduced motion.
 - Outer-card hover highlight (D-066, FR-UI-08) stays: border turns `accent` on pointer hover and when keyboard focus is inside.
 
 ---
@@ -243,12 +243,12 @@ Dash column (desktop) / round icon button (phones), §3.10 (D-138/D-139).
 - **Wide screens** (from the width where two 440 px charts fit beside the contents column; Claude Code measures, about 1200 px): the section is **left-aligned** (no centred column). Top to bottom:
   1. Eyebrow "BIRTH CHART", h1 "<Name>'s chart" (or "Your chart" for "My chart"), one-liner "A map of the sky at the moment of birth, seen from <place>. Each box is a sign; the numbers count houses from the Lagna."
   2. **One shared caption line** above both charts: "<date>, <time> · <place>" (the searched place, "Near …" (D-144) or the coordinates).
-  3. **Two charts side by side, each 440 px wide, 32 px apart** (never larger than the 0.5.4 drawing). **Left:** the title "Rasi (D-1)" (Fraunces 22) with "your main chart" (13 px `muted`), the D1 drawing, and under it its gold note "**Rasi, the main chart.** Where each planet stood at birth. Most readings start here." **Right:** a **native select** as the title (§3.4, 44 px high, Fraunces 20) holding only **"Navamsa (D-9)"**, with "read alongside your main chart" (13 px `muted`) beside it; its list shows Navamsa and the one line **"All other divisional charts are coming soon."** (as a disabled last option or the accessible equivalent Claude Code chooses and reports); no greyed-out list of other charts, no per-option tags (D-165). Then the D9 drawing and its note "**Navamsa.** Each sign split into nine parts. Read alongside the main chart, often for relationships and how strong each planet is." Every box of both charts opens its house card (§7.4). In v1.1 the select lists the divisional charts (Compare charts, FR-CH-11).
+  3. **Two charts side by side, each 440 px wide, 32 px apart** (never larger than the 0.5.4 drawing). **Left:** the title "Rasi (D-1)" (Fraunces 22) with "your main chart" (13 px `muted`), the D1 drawing, and under it its gold note "**Rasi, the main chart.** Where each planet stood at birth. Most readings start here." **Right:** a **native select** as the title (§3.4, 44 px high, Fraunces 20) listing every built divisional chart (from 0.6.1.1, D-167, §7.5) in two option groups, **"Shodashavarga"** and **"Additional charts"**, and **always opening on "Navamsa (D-9)"** (a new chart, the sample, a refresh, an opened profile; the choice is never remembered), with "read alongside your main chart" (13 px `muted`) beside it; its list ends with the line **"All other divisional charts are coming soon."** until the last chart is built (as a disabled last option or the accessible equivalent Claude Code chooses and reports); no greyed-out list of other charts, no per-option tags (D-165). Then the chosen chart's drawing (choosing changes only the right chart; Rasi stays on the left) and its note (§7.5); for Navamsa "**Navamsa.** Each sign split into nine parts. Read alongside the main chart, often for relationships and how strong each planet is." Every box of both charts opens its house card (§7.4). Compare charts (v1.1) adds two or three charts at once with links highlighted (FR-CH-11).
   4. **Hint** "Click any box to open that house." (13 px `muted`), centred under both charts.
   5. **South | North** switch (§3.3), 440 px wide, centred under both charts. **No Rasi | Navamsa switch** on wide screens.
-  6. **"How to read your chart ›"** (14 px 600 `accent-text`, ≥ 44 px target, opens the guide card §7.3), then on its own line **"Compare charts"** with the red "Coming soon" tag (§3.11), not clickable (D-160).
+  6. **"How to read your chart ›"** (14 px 600 `accent-text`, ≥ 44 px target, opens the guide card §7.3), then on its own line, not clickable (D-160, D-168): **"Compare charts"** with the red "Coming soon" tag and the text "two or three charts side by side, with links highlighted, like a planet in the same sign in each."
   7. **Three fact tiles** (Lagna · Moon sign · Birth star with pada) in one row across the width of both charts, each with an "i" in its top-right corner (§3.8); always the D1 birth facts (D-143).
-- **Narrower screens (phones, tablets, small laptops):** one chart at a time, as in 0.5.5: shared caption line, the title of the shown chart ("Rasi (D-1)" "your main chart" / "Navamsa (D-9)"), the chart (full width on phones, at most 520 px), the hint ("Tap …" on touch), the **Rasi (D1) | Navamsa (D9)** switch, the **South | North** switch, the gold note of the shown chart, "How to read your chart ›", "Compare charts" on its own line, the three tiles. The page always opens on Rasi (D1) (D-143).
+- **Narrower screens (phones, tablets, small laptops):** one chart at a time, as in 0.5.5: shared caption line, the title of the shown chart ("Rasi (D-1)" "your main chart" / "Navamsa (D-9)"), the chart (full width on phones, at most 520 px), the hint ("Tap …" on touch), the chart-type switch **"Rasi (D1) | <chosen chart>"** (the second half shows the chosen chart, Navamsa by default) with a **small arrow button (▾, ≥ 44 px, accessible name "Choose the second chart") right next to it, which alone opens the same grouped list** (D-167, D-168), the **South | North** switch, the gold note of the shown chart, "How to read your chart ›", "Compare charts" on its own line, the three tiles. The page always opens on Rasi (D1) (D-143).
 - Switching South / North (or D1 / D9 where shown) never moves anything below the charts (D-148, D-149).
 
 ### 6.4 Right now
@@ -256,9 +256,9 @@ Dash column (desktop) / round icon button (phones), §3.10 (D-138/D-139).
 - **Tiers card:** three tiers, each: level label (12 px 600 uppercase in its tier colour: "LONG-TERM · MAHADASHA" / "MEDIUM-TERM · ANTARDASHA" / "SHORT-TERM · PRATYANTARDASHA"), planet name (Fraunces 24 / 21 / 18 phone; 28 / 23 / 20 desktop), the time left ("95% · about 10 months left", "5 days left"), the bar (§3.7), the dates. **No left-border rules** (replace today's 4 px rule).
 - **Coming up** card: two-column rows (date in `muted` tabular, text): next short period, next Mahadasha (with its length).
 - Link rows (12 px radius cards with ↓): "Sade Sati: <status>, until <date>" (jumps to the section); desktop also "Active life areas: …". Desktop: tiers card (1.5 fr) beside the coming-up column (1 fr).
-- **From 0.6.1 (D-159):** each tier (Mahadasha, Antardasha, Pratyantardasha) is tappable and opens the same period card as the Dasha periods section (§9), growing from the tier.
+- **From 0.6.2 (D-159; was 0.6.1, D-167):** each tier (Mahadasha, Antardasha, Pratyantardasha) is tappable and opens the same period card as the Dasha periods section (§9), growing from the tier.
 
-### 6.5 Dasha periods (rows from 0.6.1, D-159)
+### 6.5 Dasha periods (rows from 0.6.2, D-159)
 - Eyebrow "DASHA PERIODS", h2 "Your life in nine chapters", one-liner "The Vimshottari cycle: 120 years of planetary periods, starting from the Moon's birth star. Tap a period to open it." ("Click" on pointer devices.) **No comparison bars** and no separate timeline page (D-159).
 - **Nine Mahadasha rows, each the full content width**, a `card` button (radius 10, 1 px `line`, min height 52 px, padding 11 × 18 desktop, 10 × 12 phones), 10 px apart. Each row: **"<Planet> Mahadasha"** (Fraunces 19) with its length in `muted` ("· 16 years"); the **full dates** ("11 Oct 2011 – 11 Oct 2027", D-098 clock) and the **ages** ("age 19 to 35"); a **status** word on the right (12 px 600 uppercase): **Done**, **Now**, **Next** (the one after the current), **Later**. Desktop: one line (name · dates and ages · status); phones: two lines (name and status, then dates and ages).
 - **Before birth (D-113):** the first row's ages read "began before birth · to age <n>", and its start date is the true start; its length is the full Mahadasha length.
@@ -342,12 +342,26 @@ Not drawn yet. When built: a section after Life areas or inside the chart sectio
 - Reduced motion: the card fades in and out (no growth). Page never wider than the screen (D-120).
 
 
+### 7.5 Divisional charts (0.6.1, D-167, D-168)
+- **Which and when:** 0.6.1.1 D2 Hora, D3 Drekkana, D4 Chaturthamsa, D7 Saptamsa, D10 Dasamsa, D12 Dwadasamsa; 0.6.1.2 D16 Shodasamsa, D20 Vimsamsa, D24 Chaturvimsamsa, D27 Bhamsa, D30 Trimsamsa, D40 Khavedamsa, D45 Akshavedamsa, D60 Shashtiamsa; 0.6.1.3 (group "Additional charts") D5 Panchamsa, D6 Shashthamsa, D8 Ashtamsa, D11 Rudramsa. Names in the dropdown as "<Name> (D-n)"; on the phone control and centre "<Name> (Dn)".
+- **Calculation:** engine and API, each sub-step for its own charts, with the JHora answer key's tests switched on for them (`tests/reference/expected/*.json` → `divisional`); methods as the founder's JHora export settings (D-070: D-2 Parasara hora, D-3 and D-4 standard Parasara, D-30 standard Trimsamsa, others JHora's traditional versions); signs must match exactly for all 29 births.
+- **Drawing:** exactly as the Navamsa (§7.1, §7.2): houses counted from that chart's own Lagna, whose box gets the Lagna marks; "(R)" as in the D1, never on Rahu / Ketu; South centre "<Name> (Dn)" in the centre type (shrunk one step if a long name does not fit; never below the sign-name size).
+- **House cards:** facts only, as the Navamsa card (§7.4 D9): eyebrow "<NAME> HOUSE", h1 "<Name> <nth> house · <Sign>", the chart's note at the top, the sign line, its lord and where the lord sits in that chart, the planets in it, and "<Name> house meanings come with the readings in a later version of Jathag."
+- **Notes (founder-approved, D-168), the gold note under the right chart:**
+  - **Hora (D-2).** Each sign split into two halves. Read for money and resources. In this method every planet sits in Cancer or Leo; that is expected.
+  - **Drekkana (D-3).** Each sign split into three parts. Read for siblings, courage and your own effort.
+  - **Chaturthamsa (D-4).** Each sign split into four parts. Read for home, property and a settled life.
+  - **Saptamsa (D-7).** Each sign split into seven parts. Read for children and what you create.
+  - **Dasamsa (D-10).** Each sign split into ten parts. Read for career, work and standing in public life.
+  - **Dwadasamsa (D-12).** Each sign split into twelve parts. Read for parents and family roots.
+  - From D16 upward each note ends with "Very sensitive to birth time: a few minutes can change this chart." (notes for 0.6.1.2 and 0.6.1.3 approved before those handoffs).
+
 ## 8. Planet detail page (removed in 0.5.5, D-158)
 - The ten planet pages of 0.5.3 (`/planet/<slug>`, Lagna included) and the planet dropdown of 0.5.4 are removed; their facts live in the house card's "More about <planet>" openers (§7.4) and, for the Lagna, in the 1st-house card.
 - **Old addresses:** any `/planet/<slug>?profile=<id>` or `?sample` address redirects (permanent, 308) to `/chart` with the same `profile` / `sample` query; an address without them redirects to the home page. Nothing is opened automatically. Unknown slugs follow the same rule (this also removes the 0.5.3 "404 with status 200" note).
 - Readings for "planet in sign / planet in house" (v0.7) go into the opener, under the facts.
 
-## 9. Period cards (0.6.1, D-159; replaces the timeline page)
+## 9. Period cards (0.6.2, D-159; replaces the timeline page)
 - There is **no separate timeline page and no whole-life strip** (D-159). The rows of §6.5 and the tiers of §6.4 open **period cards**: the house card's frame (§7.4: frosted, ✕ / Esc / Back / outside click, focus trapped and returned) growing from the tapped row (motion 6).
 - **Mahadasha card:** eyebrow "LONG-TERM · MAHADASHA · <status>" (status as the row: DONE / NOW / NEXT / LATER), h1 "<Planet> Mahadasha", ✕. Then:
   - A summary block: "<start> – <end> · <n> years · age <a> to <b>"; for the current period the progress bar and "<percent>% · about <time left> left" (`accent-soft` fill, 1 px `accent` border); for others the same block without the bar.
@@ -419,8 +433,9 @@ Not drawn yet. When built: a section after Life areas or inside the chart sectio
 | 0.5.4 House cards | House card from every chart box, planet-page dropdown, "Rasi (D1)" centre, contents labels, hover feedback | §2, §3.10, §7.1, §7.4, §8 |
 | 0.5.5 Planets in house cards | Centred Birth chart section, guide card with the index, "Compare charts" Coming soon, full sign names in the South chart, "More about <planet>" openers, planet table opening house cards, planet pages and planet list removed with redirects | §3.9, §6.3, §6.9, §7.1, §7.3, §7.4, §8 |
 | 0.5.5.1 Side by side | Rasi and Navamsa side by side on wide screens with the second-chart dropdown, one chart below that, guide card with the Index first and one heading style, hover outline on all sides, shooting star | §2, §6.3, §7.3, §7.4 |
-| 0.6.1 Dasha rows and period cards | Full-width Mahadasha rows with dates, ages and status; Mahadasha and Antardasha cards; Right now tiers opening them | §2, §6.4, §6.5, §9 |
-| 0.6.2 | Sade Sati/transit layer and any remaining transit details | §6.7–§6.8 |
+| 0.6.1.1–0.6.1.3 Divisional charts | D2–D60 and D5, D6, D8, D11 in the right chart's grouped dropdown, phone control with the arrow, facts-only house cards, notes; shooting star tuned | §2, §6.3, §7.5 |
+| 0.6.2 Dasha rows and period cards | Full-width Mahadasha rows with dates, ages and status; Mahadasha and Antardasha cards; Right now tiers opening them | §2, §6.4, §6.5, §9 |
+| 0.6.3 | Sade Sati/transit layer and any remaining transit details | §6.7–§6.8 |
 | 0.7.5 | Life-area pages, "why" pop-ups, readings in their slots, Sources | §10, §3.8 |
 | 0.8.2 / 0.8.4 | Settings; downloads | §12, §13 |
 | 0.9.3 / 0.9.5 | Panchanga card; About, FAQ, legal pages | §6.11, §14 |

@@ -235,9 +235,10 @@ body {
 }
 
 /* The shooting star (D-164 item 8, spec §2, app/shooting-star.tsx): a fixed layer at the background
-   stars' level (z-index -1, later in the page, so above them) and behind everything else; a thin streak
-   fading from nothing to the theme's star colour at its head, at the stars' strength (faint). Never with
-   reduced motion (the component does not render it; this rule is a second guard). */
+   stars' level (z-index -1, later in the page, so above them) and behind everything else; a 2 px streak
+   fading from nothing to the theme's FULL star colour at its head (D-167 item 2: not at the background
+   stars' faint strength). Never with reduced motion (the component does not render it; this rule is a
+   second guard). */
 .shooting-star-layer {
   position: fixed;
   inset: 0;
@@ -247,12 +248,11 @@ body {
 }
 .shooting-star {
   position: absolute;
-  height: 1.5px;
+  height: 2px;
   border-radius: 1px;
   background: linear-gradient(to right, transparent, var(--star-colour));
   transform-origin: 100% 50%;
   opacity: 0;
-  filter: opacity(var(--star-strength));
 }
 @media (prefers-reduced-motion: reduce) {
   .shooting-star-layer { display: none; }
@@ -1598,12 +1598,14 @@ body {
   color: var(--muted);
 }
 /* The second chart's title (wide screens): a native select (spec §3.4, 44 px), Fraunces 20, as wide as
-   "Navamsa (D-9)" + its arrow (a select is otherwise as wide as its longest line, the coming-soon one). */
+   the longest chart name, "Chaturthamsa (D-4)", + its arrow (step 0.6.1.1; a select is otherwise as wide
+   as its longest line, the coming-soon one). "read alongside your main chart" wraps under it when the
+   two do not fit in 440 px. */
 .chart-second {
   display: inline-block;
 }
 .chart-second-select {
-  width: 9.6em;
+  width: 11.6em;
   font-family: var(--font-display);
   font-size: 20px;
   line-height: 28px;
@@ -1643,6 +1645,61 @@ body {
 .chart-switch {
   width: 100%;
 }
+/* Narrower screens (step 0.6.1.1, D-168 item 3): "Rasi (D1) | <chosen chart>" and, right of it, the ▾
+   that alone opens the grouped list: as high as the switch (52 px), round, the switch's border. The
+   native select covers the whole button, invisible, so a tap opens the platform's own list and keyboard
+   and screen readers meet a normal select named "Choose the second chart". Hover grows it (icon-button,
+   ×1.03) and turns the border gold; keyboard focus draws the focus ring; pressed fills it accent-soft. */
+.chart-type-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chart-type-row .chart-switch {
+  flex: 1;
+  min-width: 0;
+}
+.chart-type-row .toggle-option {
+  white-space: nowrap;
+}
+/* A long chart name ("Chaturthamsa (D4)", "Dwadasamsa (D12)"): smaller type (12 px at 360 px, 14 px from
+   412 px) and 6 px side padding, so it stays on one line and the switch never grows. */
+.chart-type-row[data-long] .toggle-option {
+  padding-inline: 6px;
+  font-size: clamp(12px, 3.4vw, 14px);
+}
+.chart-arrow {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--field-border);
+  color: var(--ink);
+}
+.chart-arrow-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px; /* iPhones do not zoom into a 16 px select */
+  appearance: none;
+}
+.chart-arrow-icon {
+  pointer-events: none;
+}
+.chart-arrow:has(.chart-arrow-select:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.chart-arrow:active {
+  background-color: var(--accent-soft);
+}
+@media (hover: hover) {
+  .chart-arrow:hover {
+    border-color: var(--accent);
+  }
+}
 .chart-switch .toggle-option {
   min-height: 44px;
   font-size: 14px;
@@ -1657,14 +1714,14 @@ body {
   margin-top: 8px;
 }
 .compare-soon {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
+  padding-block: 12px; /* as tall as the 44 px line before it when on one line */
   font-size: 14px;
   line-height: 20px;
-  font-weight: 600;
   color: var(--muted);
+}
+/* D-168 item 2: "Compare charts" (600) · the Coming soon tag · its description; wraps as running text. */
+.compare-soon-name {
+  font-weight: 600;
 }
 
 /* The index (spec §7.3, D-130), inside the guide card since 0.5.5 (D-158), FIRST since 0.5.5.1 (D-164 item 6,

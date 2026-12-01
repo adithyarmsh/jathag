@@ -18,6 +18,16 @@
 //   (visibility, not display: invisible things take no clicks, no focus and are not read out), and both
 //   notes likewise, so switching D1 / D9 or South / North never moves anything below (D-148, D-149).
 // Every box of both charts opens its house card (chart-boxes.tsx; D9 cards show the D9 facts only).
+// - Step 0.6.1.1 (D-167, D-168, spec §6.3, §7.5): the right (second) chart can be any built divisional
+//   chart. Wide screens: its title select lists them in two option groups ("Shodashavarga", "Additional
+//   charts", a group shown only when it has charts) + the disabled coming-soon line. Narrower screens:
+//   the switch reads "Rasi (D1) | <chosen chart>" and a small ▾ button right of it (a native select laid
+//   over the arrow, so the platform's own list opens; its accessible name "Choose the second chart") is
+//   the ONLY way to open that list; choosing a chart also shows it. Choosing changes only the right chart
+//   (drawing, centre name, note); Rasi stays. Every second chart's note is in the page, stacked in one
+//   grid cell, so changing the choice never moves anything below.
+// - The right chart ALWAYS opens on the Navamsa (a new chart, the sample, a refresh, a profile): the
+//   choice lives in this component's state only, never stored, never in the address (D-167 item 4).
 // - The page always opens on D1; the D1 / D9 choice is not remembered (D-143 item 2).
 // - South / North is the ONE remembered style ("chartStyle"), the same as the form's Chart style
 //   cards (components/chart-style-store.ts, D-143 item 1).
@@ -26,7 +36,18 @@
 import { useCallback, useId, useRef, useState } from "react";
 import type { ChartResponse } from "@jathag/api";
 import { fill } from "@/lib/chart-format";
-import { chartAriaLabel, chartCaption, chartCentreName, type ChartKind, type ChartStyleName } from "@/lib/drawn-chart";
+import {
+  chartAriaLabel,
+  chartCaption,
+  chartCentreName,
+  chartTitle,
+  DEFAULT_SECOND,
+  SECOND_CHART_GROUPS,
+  type ChartKind,
+  type ChartStyleName,
+  longSwitchLabel,
+  type SecondKind,
+} from "@/lib/drawn-chart";
 import type { Messages } from "@/lib/i18n";
 import { richText } from "@/lib/i18n";
 import { moonFacts } from "@/lib/south-chart";
@@ -41,7 +62,11 @@ import { ChartSection } from "./list-bits";
 import { NorthChart } from "./north-chart";
 import { SouthChart, type ActiveBox } from "./south-chart";
 
-const KINDS = ["d1", "d9"] as const;
+/** Every chart the second (right) chart can show, in the dropdown's order. */
+const SECOND_KINDS: readonly SecondKind[] = SECOND_CHART_GROUPS.flatMap((g) => g.kinds);
+/** Which half of the narrow screens' chart-type switch is shown. */
+type Shown = "d1" | "second";
+
 
 export interface ChartBirth {
   /** "14 Aug 1992, 6:45 AM" */
@@ -87,10 +112,33 @@ export function ChartDrawing({
   );
 }
 
-/** The title above one chart. D1: "Rasi (D-1)" + "your main chart". D9: on wide screens a native select
- *  (only Navamsa, plus the disabled "coming soon" line, D-165) + "read alongside your main chart"; on
- *  narrower screens the plain "Navamsa (D-9)". */
-function ChartColumnTitle({ kind, t }: { kind: ChartKind; t: Messages }) {
+/** The second chart's options: the groups that have charts (native option groups), then the disabled
+ *  coming-soon line (D-165, D-167 item 4). Shared by the wide title select and the phone arrow. */
+function SecondOptions({ t }: { t: Messages }) {
+  const n = t.chartPage.chart.titles;
+  const groupLabel = { shodashavarga: n.groupShodashavarga, additional: n.groupAdditional };
+  return (
+    <>
+      {SECOND_CHART_GROUPS.filter((g) => g.kinds.length > 0).map((g) => (
+        <optgroup key={g.id} label={groupLabel[g.id]}>
+          {g.kinds.map((k) => (
+            <option key={k} value={k}>
+              {chartTitle(k, t.chart)}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+      <option value="soon" disabled>
+        {n.secondSoon}
+      </option>
+    </>
+  );
+}
+
+/** The title above one chart. D1: "Rasi (D-1)" + "your main chart". The second chart: on wide screens a
+ *  native select (every built chart in its groups, plus the disabled "coming soon" line) + "read alongside
+ *  your main chart"; on narrower screens the plain name of the chosen chart ("Dasamsa (D-10)"). */
+function ChartColumnTitle({ kind, t, onPick }: { kind: ChartKind; t: Messages; onPick?: (k: SecondKind) => void }) {
   const n = t.chartPage.chart.titles;
   const subId = useId();
   if (kind === "d1") {
@@ -104,17 +152,20 @@ function ChartColumnTitle({ kind, t }: { kind: ChartKind; t: Messages }) {
   return (
     <div className="chart-col-title">
       <span className="select-wrap chart-second pair-only">
-        <select className="form-input form-select chart-second-select" aria-label={n.second} aria-describedby={subId} defaultValue="d9">
-          <option value="d9">{n.d9}</option>
-          <option value="soon" disabled>
-            {n.secondSoon}
-          </option>
+        <select
+          className="form-input form-select chart-second-select"
+          aria-label={n.second}
+          aria-describedby={subId}
+          value={kind}
+          onChange={(e) => onPick?.(e.target.value as SecondKind)}
+        >
+          <SecondOptions t={t} />
         </select>
       </span>
       <span id={subId} className="chart-col-sub pair-only">
         {n.d9Sub}
       </span>
-      <h2 className="chart-col-name single-only">{n.d9}</h2>
+      <h2 className="chart-col-name single-only">{kind === "d9" ? n.d9 : chartTitle(kind, t.chart)}</h2>
     </div>
   );
 }
@@ -135,7 +186,8 @@ export function BirthChartSection({
   t: Messages;
 }) {
   const c = t.chartPage.chart;
-  const [kind, setKind] = useState<ChartKind>("d1");
+  const [shown, setShown] = useState<Shown>("d1");
+  const [second, setSecond] = useState<SecondKind>(DEFAULT_SECOND);
   const style = useChartStyle();
   const host = useCardHost();
   const guideRef = useRef<HTMLButtonElement>(null);
@@ -148,8 +200,10 @@ export function BirthChartSection({
     { key: "star", label: c.facts.star, value: moon.nakshatra, pada: moon.pada, info: c.info.star, align: "end" as const },
   ];
 
+  const shownKind: ChartKind = shown === "d1" ? "d1" : second;
+  const secondLabel = second === "d9" ? c.types.d9 : chartCentreName(second, t.chart);
   const noteFor = (k: ChartKind) =>
-    richText(k === "d1" ? c.rasiNotice : c.navamsaNotice, (part, key) => (
+    richText(k === "d1" ? c.rasiNotice : k === "d9" ? c.navamsaNotice : c.vargaNotices[k], (part, key) => (
       <strong key={key} className="font-semibold">
         {part}
       </strong>
@@ -172,31 +226,65 @@ export function BirthChartSection({
         {chartCaption(birth, t.chart)}
       </p>
       <div className="chart-pair">
-        {KINDS.map((k) => (
-          <div key={k} className={k === kind ? "chart-col" : "chart-col chart-col-off"} data-chart={k}>
-            <ChartColumnTitle kind={k} t={t} />
-            <div className="birth-chart-drawing">
-              <ChartDrawing chart={chart} kind={k} style={style} birth={birth} t={t} boxes />
+        {(["d1", "second"] as const).map((col) => {
+          const k: ChartKind = col === "d1" ? "d1" : second;
+          return (
+            <div key={col} className={col === shown ? "chart-col" : "chart-col chart-col-off"} data-chart={k} data-column={col}>
+              <ChartColumnTitle kind={k} t={t} onPick={setSecond} />
+              <div className="birth-chart-drawing">
+                <ChartDrawing chart={chart} kind={k} style={style} birth={birth} t={t} boxes />
+              </div>
+              {col === "d1" ? (
+                <Notice className="chart-note pair-only">{noteFor("d1")}</Notice>
+              ) : (
+                // Every second chart's note, one grid cell: the tallest sets the height, so nothing moves.
+                <div className="chart-notes pair-only">
+                  {SECOND_KINDS.map((s) => (
+                    <Notice key={s} className={s === second ? "chart-note" : "chart-note chart-note-off"}>
+                      {noteFor(s)}
+                    </Notice>
+                  ))}
+                </div>
+              )}
             </div>
-            <Notice className="chart-note pair-only">{noteFor(k)}</Notice>
-          </div>
-        ))}
+          );
+        })}
       </div>
       <p className="chart-hint">
         <span className="chart-hint-tap">{c.hintTap}</span>
         <span className="chart-hint-click">{c.hintClick}</span>
       </p>
       <div className="birth-chart-controls">
-        <Toggle
-          label={c.types.label}
-          options={[
-            { value: "d1", label: c.types.d1 },
-            { value: "d9", label: c.types.d9 },
-          ]}
-          value={kind}
-          onChange={setKind}
-          className="chart-switch single-only"
-        />
+        <div className="chart-type-row single-only" data-long={longSwitchLabel(secondLabel) || undefined}>
+          <Toggle
+            label={c.types.label}
+            options={[
+              { value: "d1", label: c.types.d1 },
+              { value: "second", label: secondLabel },
+            ]}
+            value={shown}
+            onChange={setShown}
+            className="chart-switch"
+          />
+          {/* The ▾ (D-168 item 3): a native select laid over the arrow, so tapping it opens the platform's
+              own grouped list; it is the only way to open that list. */}
+          <span className="icon-button chart-arrow">
+            <select
+              className="chart-arrow-select"
+              aria-label={c.titles.secondArrow}
+              value={second}
+              onChange={(e) => {
+                setSecond(e.target.value as SecondKind);
+                setShown("second");
+              }}
+            >
+              <SecondOptions t={t} />
+            </select>
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" className="chart-arrow-icon">
+              <path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+        </div>
         <Toggle
           label={c.style.label}
           options={[
@@ -210,8 +298,8 @@ export function BirthChartSection({
       </div>
       {/* Narrower screens: the shown chart's note; both share one grid cell, so switching moves nothing. */}
       <div className="chart-notes single-only">
-        {KINDS.map((k) => (
-          <Notice key={k} className={k === kind ? "chart-note" : "chart-note chart-note-off"}>
+        {(["d1", ...SECOND_KINDS] as const).map((k) => (
+          <Notice key={k} className={k === shownKind ? "chart-note" : "chart-note chart-note-off"}>
             {noteFor(k)}
           </Notice>
         ))}
@@ -223,9 +311,10 @@ export function BirthChartSection({
             <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
+        {/* D-168 item 2: "Compare charts" · Coming soon: two or three charts side by side … (not clickable) */}
         <p className="compare-soon">
-          <span>{c.compare}</span>
-          <Tag kind="soon">{t.pages.placeholder.comingSoon}</Tag>
+          <span className="compare-soon-name">{c.compare}</span> <Tag kind="soon">{t.pages.placeholder.comingSoon}</Tag>{" "}
+          <span className="compare-soon-text">{c.compareText}</span>
         </p>
       </div>
       <ul className="fact-tiles">

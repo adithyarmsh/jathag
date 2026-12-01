@@ -2,7 +2,7 @@
 // drawn as one SVG (400 × 400 units, scaled to its width) from lib/south-chart.ts. Colours come only
 // from the theme tokens (CSS classes in globals.css), so it follows light and dark. role="img" with a
 // full sentence; the planet table stays the text version (NFR-ACC-01).
-// The centre shows only "Rasi (D1)" or "Navamsa (D9)" (D-148 item 3, D-154 item 7); the chart name, date,
+// The centre shows only the chart's name, "Rasi (D1)", "Navamsa (D9)", "Dasamsa (D10)" … (D-148 item 3, D-154 item 7); the chart name, date,
 // time and place are the caption ABOVE the drawing (birth-chart-section.tsx), the same for both styles.
 // Step 0.5.4 (D-154, spec §7.4): every box opens its house card (app/chart-boxes.tsx). `active` = the box
 // under the mouse, focused by keyboard or open: it is drawn once more on top, lifted (×1.03) with a gold
@@ -11,7 +11,7 @@
 import { useId, type Ref } from "react";
 import type { ChartResponse } from "@jathag/api";
 import type { ChartKind } from "@/lib/drawn-chart";
-import { CELL, CENTRE_NAME_FONT, CENTRE_NAME_Y, CHART_SIZE, HOUSE_FONT, HOUSE_POS, LAGNA_MARK, SIGN_FONT, SIGN_POS, southChartBoxes, type ChartBox } from "@/lib/south-chart";
+import { CELL, centreNameFont, centreNameY, CHART_SIZE, HOUSE_FONT, HOUSE_POS, LAGNA_MARK, SIGN_FONT, SIGN_POS, southChartBoxes, type ChartBox } from "@/lib/south-chart";
 import type { Messages } from "@/lib/i18n";
 
 /** The box drawn on top: its house (1–12) and why (keyboard focus adds the focus ring). */
@@ -31,7 +31,7 @@ export function SouthChart({
 }: {
   chart: ChartResponse["chart"];
   kind: ChartKind;
-  /** "Rasi (D1)" / "Navamsa (D9)" */
+  /** "Rasi (D1)" / "Navamsa (D9)" / "Dasamsa (D10)" */
   centre: string;
   /** The screen-reader sentence (with the date, time and place) */
   label: string;
@@ -40,6 +40,7 @@ export function SouthChart({
   svgRef?: Ref<SVGSVGElement>;
 }) {
   const boxes = southChartBoxes(chart, t, kind);
+  const centreFont = centreNameFont(centre);
   const clip = `chart-clip-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const lifted = active ? boxes.find((b) => b.house === active.house) : undefined;
   return (
@@ -64,7 +65,7 @@ export function SouthChart({
       />
       </g>
       <rect x={0.5} y={0.5} width={CHART_SIZE - 1} height={CHART_SIZE - 1} rx={10} className="chart-frame" />
-      <text x={CHART_SIZE / 2} y={CENTRE_NAME_Y} textAnchor="middle" fontSize={CENTRE_NAME_FONT} className="chart-title fill-ink font-display" data-centre="name">
+      <text x={CHART_SIZE / 2} y={centreNameY(centreFont)} textAnchor="middle" fontSize={centreFont} className="chart-title fill-ink font-display" data-centre="name">
         {centre}
       </text>
       {lifted && (
