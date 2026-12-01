@@ -61,6 +61,8 @@ export { panchangaForChart, lunarParts, vedicDay, horaLordAt, karanaForHalfTithi
 export type { Panchanga, LunarParts, Paksha, VedicDay } from './panchanga.ts';
 export { ENGINE_VERSION } from './version.ts';
 export * from './ids.ts';
+export { divisionalCharts, divisionalSign, DIVISIONAL_CHARTS } from './divisional.ts';
+export type { DivisionalChart, DivisionalCharts, DivisionalChartNumber, DivisionalHouse } from './divisional.ts';
 export { placement, angularDistance, houseOf, nthSignFrom } from './zodiac.ts';
 export type { ZodiacPlacement } from './zodiac.ts';
 export { dignity, EXALTATION, DEBILITATION_SIGN, MOOLATRIKONA, NATURAL_RELATIONSHIP } from './dignity.ts';

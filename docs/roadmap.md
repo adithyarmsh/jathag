@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.35 · 2026-12-01 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 2.36 · 2026-12-01 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -50,13 +50,13 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started. Every step table be
 | **v0.2 First real chart** | On the live site: enter real birth details, see planet positions that match JHora | ✅ |
 | **v0.3 Timing engine** | Dashas (3 levels), transits, Sade Sati, approximate-time results (as plain lists on the live site) | ✅ |
 | **v0.4 Design system + app shell** | Approved design system and screen mockups; real header/footer/theme; full B2 home form; saved profiles | ✅ (0.4.1–0.4.7 done; 0.4.7 D-137) |
-| **v0.5 Chart screens** | Overview, beautiful D1/D9 charts (South + North), planets table and planet pages | 🔄 (0.5.1 D-141; 0.5.2 D-145, JHora D-152; 0.5.2.1 D-147; 0.5.2.2 D-149; 0.5.3 D-153; 0.5.4 D-156, live D-157; 0.5.5 D-163; next 0.5.5.1, D-164) |
-| **v0.6 Timing screens** | Timeline with "you are here", transits, Sade Sati card | ⏳ |
+| **v0.5 Chart screens** | Overview, beautiful D1/D9 charts (South + North), planets table and planet pages | ✅ (0.5.1 D-141; 0.5.2 D-145, JHora D-152; 0.5.2.1 D-147; 0.5.2.2 D-149; 0.5.3 D-153; 0.5.4 D-156, live D-157; 0.5.5 D-163; 0.5.5.1 D-166, live D-167) |
+| **v0.6 Divisional charts + timing screens** | All divisional charts beside the Rasi (D-167); dasha rows and period cards; transits and Sade Sati | ⏳ |
 | **v0.7 Interpretations** | ~600 approved readings, "i" pop-ups, Sources screen, life-area pages | ⏳ |
 | **v0.8 Approx. time, settings, downloads** | Certain/uncertain markers, settings, PNG/PDF downloads, report-an-issue | ⏳ |
 | **v0.9 Panchanga + legal** | Panchanga card; privacy, disclaimer, about, credits pages | 🔄 (0.9.1 ✅, pulled forward) |
 | **v1.0 Beta launch** | Quality pass; domain; Jathag (English web app) goes public | ⏳ |
-| v1.1 | Beta feedback fixes; 16 divisional charts; accounts (sign in, save profiles and charts) | ⏳ |
+| v1.1 | Beta feedback fixes; Compare charts; accounts (sign in, save profiles and charts); app groundwork and user-flow design | ⏳ |
 | v1.2 | Mobile test build on your own phone | ⏳ |
 | v1.3 | Mobile test version for a few friends | ⏳ |
 | v1.4 | Basic Learn (scope decided after v1.1) | ⏳ |
@@ -146,14 +146,17 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.5.3 | CODE | Planets table + planet detail pages (numbers; readings "Coming soon" until v0.7): ten pages incl. the Lagna, tapping planets in the chart, planet names in the table as links, and a planet list beside the chart on desktop that fills the empty space (D-151) | Merged | ✅ (#34, D-153) |
 | 0.5.4 | PROJECT → CODE | House cards (D-154): tapping a box of the chart opens a frosted card over the page, growing from that box, with the house, its sign and lord, planets in it and looking at it, life areas and when it is active; Navamsa boxes too (facts only); planet-page chips become a dropdown; "Rasi (D1)" / "Navamsa (D9)" in the South centre; contents labels; hover feedback on every clickable thing. Words and design approved in the Project first | Live; founder checks | ✅ (#35, D-156; live D-157) |
 | 0.5.5 | PROJECT → CODE | Planets inside house cards and a centred chart section (D-158): planet list and planet pages removed; "More about <planet>" openers in the house card; planet-table names open that planet's house card; one centred column (chart, switches, "How to read your chart" guide card with the merged index, "Compare charts" Coming soon, gold note, three tiles). Design approved in the Project first | Live; founder checks | ✅ (#36, D-163) |
-| 0.5.5.1 | PROJECT → CODE | Rasi and Navamsa side by side (D-164): on desktop D1 (main) and D9 ("read alongside") side by side at 440 px each, one chart with the Rasi / Navamsa switch on phones; short titles and one shared caption; a note under each chart; left-aligned section with the South / North switch centred under both; guide card with the Index first and one heading style; hover outline shown on all sides of every box; a rare shooting star behind everything. Design approved in the Project first | Live; founder checks | ⏳ |
+| 0.5.5.1 | PROJECT → CODE | Rasi and Navamsa side by side (D-164): on desktop D1 (main) and D9 ("read alongside") side by side at 440 px each, one chart with the Rasi / Navamsa switch on phones; short titles and one shared caption; a note under each chart; left-aligned section with the South / North switch centred under both; guide card with the Index first and one heading style; hover outline shown on all sides of every box; a rare shooting star behind everything. Design approved in the Project first | Live; founder checks | ✅ (#37, D-166; live D-167) |
 
 ## v0.6 — Timing screens
 
 | Step | Who | What | Done when | Status |
 |---|---|---|---|---|
-| 0.6.1 | PROJECT → CODE | Dasha timeline inside the chart page's Dasha periods section (D-159): no separate page, no whole-life strip, no comparison bars; full-width Mahadasha rows with dates, ages and status (finished ones dulled, current gold with progress); frosted period cards (areas of life touched, Antardasha cards with Pratyantardashas); design approved first | Matches JHora for today | ⏳ |
-| 0.6.2 | CODE | Transits screen + Sade Sati card + transit layer on the timeline | Merged | ⏳ |
+| 0.6.1.1 | PROJECT → CODE | Divisional charts, part 1 (D-167): D2 Hora, D3 Drekkana, D4 Chaturthamsa, D7 Saptamsa, D10 Dasamsa, D12 Dwadasamsa in the engine and API with their JHora tests switched on; in the right chart's dropdown (groups "Shodashavarga" / "Additional charts", always opening on D9); phone switch "Rasi (D1) \| <chosen chart>" with a small arrow for the list; facts-only house cards and a "what this chart is for" note per chart (notes approved first); fuller Compare charts Coming soon line; shooting star tuned | Every JHora reference test for these charts matches; live, founder checks | ⏳ |
+| 0.6.1.2 | PROJECT → CODE | Divisional charts, part 2: D16, D20, D24, D27, D30, D40, D45, D60 (engine, API, JHora tests, dropdown, cards, notes with the birth-time line) | Every JHora reference test matches; live | ⏳ |
+| 0.6.1.3 | PROJECT → CODE | Additional charts: D5, D6, D8, D11 (engine, API, JHora tests, dropdown group "Additional charts", cards, notes); the "coming soon" line goes | Every JHora reference test matches; live | ⏳ |
+| 0.6.2 | PROJECT → CODE | Dasha timeline inside the chart page's Dasha periods section (D-159, design D-161; was 0.6.1): no separate page, no whole-life strip, no comparison bars; full-width Mahadasha rows with dates, ages and status (finished ones dulled, current gold with progress); frosted period cards (areas of life touched, Antardasha cards with Pratyantardashas) | Matches JHora for today | ⏳ |
+| 0.6.3 | PROJECT → CODE | Transits and Sade Sati (was 0.6.2): scope and design first; transit layer on the timeline (FR-TM-05), the visual sign timeline idea | Merged | ⏳ |
 
 ## v0.7 — Interpretations (Track C; writing can start after v0.2)
 
@@ -205,9 +208,9 @@ Marketing of the English web app may start any time after 1.0.5 (D-084). SEO/AEO
 |---|---|---|---|---|
 | 1.1.1 | YOU + PROJECT | Sort beta feedback into fixes | List agreed | ⏳ |
 | 1.1.2 | CODE | Beta feedback fixes | Merged | ⏳ |
-| 1.1.3 | CODE | All 16 divisional charts (D1–D60) using JHora's default methods | Every reference test matches | ⏳ |
-| 1.1.4 | PROJECT | 16 "what this chart is for" notes | You approve | ⏳ |
-| 1.1.5 | CODE | Divisional chart selector beside the main chart, both styles; **"Compare charts"** frosted card (2–3 charts side by side, chosen from dropdowns; links between them such as vargottama), D-160 | Merged | ⏳ |
+| 1.1.3 | CODE | App groundwork: the engine runs inside a phone with no internet (Swiss Ephemeris WebAssembly, D-069) and passes the 29-birth JHora tests there; a feasibility check, no app | Tests pass on the phone engine | ⏳ |
+| 1.1.4 | PROJECT | Detailed user-flow diagram of the web site and the phone app (every screen and path), first of the spread-out app design steps (D-167) | You approve | ⏳ |
+| 1.1.5 | CODE | **"Compare charts"** frosted card (2–3 charts side by side, chosen from dropdowns; links between them such as vargottama highlighted), D-160, D-167 | Merged | ⏳ |
 | 1.1.6 | PROJECT | Accounts plan (O-008): sign-in options (email, Google, Apple, phone number, maybe Facebook), costs, privacy and DPDP rules, what is stored | You decide | ⏳ |
 | 1.1.7 | CODE | Accounts: sign-in, profiles and charts saved and synced; moving browser-saved profiles into an account | Merged; tested on phone + desktop | ⏳ |
 | 1.1.8 | PROJECT | Plan scope for Learn (v1.4–v1.6) and Indian languages (v1.7–v1.9). **Reminder (O-011):** the founder wants Learn behind sign-in; discuss the middle path first (Learn free to read so search engines and AI answers can find it, sign-in adds the user's own chart to it) | You approve | ⏳ |
@@ -216,8 +219,8 @@ Marketing of the English web app may start any time after 1.0.5 (D-084). SEO/AEO
 
 | Milestone | What | Rough steps | Status |
 |---|---|---|---|
-| **v1.2** | Mobile test build | Decide framework (D-045, prototype comparison) → engine runs on the phone (offline) → install a test build on your own phone. A free Android test install is possible; iPhone test builds via TestFlight need the Apple Developer account (US$99/yr). Also: the extra calculation options moved out of v1 (D-131): True node, Raman and KP ayanamsas, each reference-tested before it is offered | ⏳ |
-| **v1.3** | Mobile test version for friends | Core screens on mobile → share test builds with a few friends → fix | ⏳ |
+| **v1.2** | Mobile test build | App screen designs, batch 1: core screens (form, chart page, house cards, guide) in the Project, approved first (D-167) → framework decision (D-045, prototype comparison of Capacitor and React Native/Expo) → core screens in the app → offline engine wired in → Android test install on your phone (free) → iPhone test install via TestFlight (Apple Developer account US$99/yr). Also: the extra calculation options moved out of v1 (D-131): True node, Raman and KP ayanamsas, each reference-tested before it is offered | ⏳ |
+| **v1.3** | Mobile test version for friends | App screen designs, batch 2: remaining screens, interface details and animations (Project, approved first) → remaining screens in the app → sign-in inside the app (same account as the web) → test builds for a few friends (TestFlight, Google Play internal testing) → fix round | ⏳ |
 | **v1.4** | Basic Learn | Scope (decided after v1.1) → write → build, on web and mobile | ⏳ |
 | **v1.5** | Basic Learn, more detail | Every chart term and detail: what it means and how it is calculated | ⏳ |
 | **v1.6** | Interactive Learn | Simple, intuitive interactive explanations driven by the engine: how a chart is derived, how planets move between boxes, mahadasha and antardasha | ⏳ |

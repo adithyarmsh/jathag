@@ -304,6 +304,8 @@
       "caption": "{dateTime} · {place}",
       "centreD1": "Rasi (D1)",
       "centreD9": "Navamsa (D9)",
+      "titleVarga": "{name} (D-{n})",
+      "centreVarga": "{name} (D{n})",
       "near": "Near {place}",
       "aria": {
         "intro": "{style} {chart} for {dateTime}, {place}.",
@@ -335,6 +337,7 @@
       "Ke": "Ketu"
     },
     "signs": ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"],
+    "vargas": { "d2": "Hora", "d3": "Drekkana", "d4": "Chaturthamsa", "d7": "Saptamsa", "d10": "Dasamsa", "d12": "Dwadasamsa" },
     "signsShort": ["Ari", "Tau", "Gem", "Can", "Leo", "Vir", "Lib", "Sco", "Sag", "Cap", "Aqu", "Pis"],
     "nakshatras": [
       "Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra", "Punarvasu", "Pushya", "Ashlesha",
@@ -537,13 +540,24 @@
       "oneLiner": "A map of the sky at the moment of birth, seen from {place}. Each box is a sign; the numbers count houses from the Lagna.",
       "rasiNotice": "[Rasi, the main chart.] Where each planet stood at birth. Most readings start here.",
       "navamsaNotice": "[Navamsa.] Each sign split into nine parts. Read alongside the main chart, often for relationships and how strong each planet is.",
+      "vargaNotices": {
+        "d2": "[Hora (D-2).] Each sign split into two halves. Read for money and resources. In this method every planet sits in Cancer or Leo; that is expected.",
+        "d3": "[Drekkana (D-3).] Each sign split into three parts. Read for siblings, courage and your own effort.",
+        "d4": "[Chaturthamsa (D-4).] Each sign split into four parts. Read for home, property and a settled life.",
+        "d7": "[Saptamsa (D-7).] Each sign split into seven parts. Read for children and what you create.",
+        "d10": "[Dasamsa (D-10).] Each sign split into ten parts. Read for career, work and standing in public life.",
+        "d12": "[Dwadasamsa (D-12).] Each sign split into twelve parts. Read for parents and family roots."
+      },
       "titles": {
         "d1": "Rasi (D-1)",
         "d1Sub": "your main chart",
         "d9": "Navamsa (D-9)",
         "d9Sub": "read alongside your main chart",
         "second": "Second chart",
-        "secondSoon": "All other divisional charts are coming soon."
+        "secondSoon": "All other divisional charts are coming soon.",
+        "groupShodashavarga": "Shodashavarga",
+        "groupAdditional": "Additional charts",
+        "secondArrow": "Choose the second chart"
       },
       "types": { "label": "Chart type", "d1": "Rasi (D1)", "d9": "Navamsa (D9)" },
       "style": { "label": "Chart style", "south": "South", "north": "North" },
@@ -551,12 +565,16 @@
       "hintClick": "Click any box to open that house.",
       "guideLink": "How to read your chart",
       "compare": "Compare charts",
+      "compareText": "two or three charts side by side, with links highlighted, like a planet in the same sign in each.",
       "boxLabel": "{house} house, {sign}: {bodies}",
       "boxLabelEmpty": "{house} house, {sign}: no planets",
       "boxLabelD9": "Navamsa {house} house, {sign}: {bodies}",
       "boxLabelEmptyD9": "Navamsa {house} house, {sign}: no planets",
       "boxesLabel": "Houses of the Rasi chart",
       "boxesLabelD9": "Houses of the Navamsa chart",
+      "boxLabelVarga": "{chart} {house} house, {sign}: {bodies}",
+      "boxLabelEmptyVarga": "{chart} {house} house, {sign}: no planets",
+      "boxesLabelVarga": "Houses of the {chart} chart",
       "facts": {
         "lagna": "Lagna (rising sign)",
         "moon": "Moon sign",
@@ -687,10 +705,12 @@
   "houseCard": {
     "eyebrow": "House",
     "eyebrowNavamsa": "Navamsa house",
+    "eyebrowVarga": "{name} house",
     "option": "{house} · {sign}",
     "close": "Close",
     "title": "{house} house · {sign}",
     "titleNavamsa": "Navamsa {house} house · {sign}",
+    "titleVarga": "{name} {house} house · {sign}",
     "meanings": [
       "You: your body, energy, appearance, nature and outlook on life.",
       "Money and savings, family, speech, food and the values you hold.",
@@ -748,6 +768,7 @@
       "heading": "The sign here",
       "lord": "Its lord {planet} sits in your {house} house ({sign})",
       "lordNavamsa": "Its lord {planet} sits in your Navamsa {house} house ({sign})",
+      "lordVarga": "Its lord {planet} sits in your {name} {house} house ({sign})",
       "lordHere": "Its lord {planet} sits right here, in your {house} house.",
       "lagna": "Your Lagna: {degree} {sign} · {nakshatra}, pada {pada}."
     },
@@ -820,7 +841,8 @@
       "planets": "A plain-language reading of the planets in your {house} house comes in a later version of Jathag.",
       "sign": "A plain-language reading of the sign of your {house} house comes in a later version of Jathag."
     },
-    "navamsaNote": "Navamsa house meanings come with the readings in a later version of Jathag."
+    "navamsaNote": "Navamsa house meanings come with the readings in a later version of Jathag.",
+    "vargaNote": "{name} house meanings come with the readings in a later version of Jathag."
   },
   "guide": {
     "eyebrow": "Guide",

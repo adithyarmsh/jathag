@@ -1,4 +1,5 @@
-// The birth chart (D-1): positions, Lagna, whole-sign houses, D-9, dignity, aspects, combustion.
+// The birth chart (D-1): positions, Lagna, whole-sign houses, D-9 and the other divisional charts, dignity,
+// aspects, combustion.
 //
 // Pure TypeScript: all astronomy comes from the ephemeris adapter (D-025, D-069).
 // The calculation is synchronous from start to finish, so Swiss Ephemeris' process-wide settings
@@ -7,6 +8,7 @@
 import { aspects, type AspectResult } from './aspects.ts';
 import { isCombust } from './combustion.ts';
 import { dignity } from './dignity.ts';
+import { divisionalCharts, type DivisionalCharts } from './divisional.ts';
 import { createSwephAdapter } from './ephemeris/sweph.ts';
 import type { EphemerisAdapter, EphemerisInfo } from './ephemeris/types.ts';
 import { BODIES, GRAHAS, signLord, type BodyCode, type DignityCode, type GrahaCode, type PlanetCode, type Sign } from './ids.ts';
@@ -56,6 +58,12 @@ export interface Chart {
   bodies: Record<BodyCode, BodyResult>;
   houses: HouseResult[];
   aspects: Record<GrahaCode, AspectResult>;
+  /**
+   * Divisional charts besides D-9 (step 0.6.1.1, D-167): for D-2, D-3, D-4, D-7, D-10, D-12 the sign of
+   * every body and the twelve houses counted from that chart's own Lagna (sign, lord, occupants).
+   * Keys are the chart numbers as strings ("2", "10" …). The D-9 stays on each body as `navamsaSign`.
+   */
+  divisional: DivisionalCharts;
 }
 
 export class ChartInputError extends Error {
@@ -157,5 +165,6 @@ export function calculateChart(
     bodies,
     houses,
     aspects: aspects(signs, lagna.sign),
+    divisional: divisionalCharts(Object.fromEntries(BODIES.map((b) => [b, bodies[b].lon])) as Record<BodyCode, number>),
   };
 }

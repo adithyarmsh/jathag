@@ -6,6 +6,7 @@
 // houses are app/card-host.tsx's. This file draws the card's content.
 // - Top row: the eyebrow ("HOUSE" / "NAVAMSA HOUSE") as the label of a native house dropdown (spec §3.4;
 //   switching changes the content in place, no new animation) and the 44 px ✕.
+// - D2 … D12 cards (step 0.6.1.1, spec §7.5): facts only like the D9, with the chart's gold note under the title.
 // - Every planet of a D1 card has a "More about <Planet>" opener (spec §3.9, closed by default) with its
 //   own facts (lib/planet-opener.ts). The lord link in "The sign here" switches the card in place to the
 //   lord's house with the lord's opener open and scrolled into view. D9 cards are facts only.
@@ -18,7 +19,9 @@ import type { Messages } from "@/lib/i18n";
 import type { GrahaCode } from "@/lib/list-context";
 import type { OpenerView } from "@/lib/planet-opener";
 import { CloseIcon } from "@/components/icons";
+import { Notice } from "@/components/notice";
 import { Tag } from "@/components/tag";
+import { richText } from "@/lib/i18n";
 import { CardFrame, scrollIntoCard } from "./card-frame";
 import { Chevron } from "./list-bits";
 
@@ -136,6 +139,15 @@ export function HouseCardBody({
       <h1 id={titleId} className="type-h1 house-card-title">
         {view.title}
       </h1>
+      {view.chartNote && (
+        <Notice className="house-card-note mt-3">
+          {richText(view.chartNote, (part, key) => (
+            <strong key={key} className="font-semibold">
+              {part}
+            </strong>
+          ))}
+        </Notice>
+      )}
       {view.meaning && <p className="type-body-lg mt-3">{view.meaning}</p>}
       {view.description && <p className="mt-2 text-[15px] leading-6 text-muted">{view.description}</p>}
 

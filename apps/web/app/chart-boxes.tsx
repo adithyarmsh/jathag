@@ -19,7 +19,8 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import type { ChartResponse } from "@jathag/api";
 import { boxOnScreen } from "@/lib/card-motion";
 import { boxOfHouse, boxRect, DRAWING, houseAt } from "@/lib/chart-taps";
-import type { ChartKind, ChartStyleName } from "@/lib/drawn-chart";
+import { fill } from "@/lib/chart-format";
+import { isVarga, vargaName, type ChartKind, type ChartStyleName } from "@/lib/drawn-chart";
 import { boxBodiesText } from "@/lib/house-card";
 import type { Messages } from "@/lib/i18n";
 import { useCardHost } from "./card-host";
@@ -118,7 +119,7 @@ export function ChartBoxes({
   }, [svgRef, chart, kind, style, openCard]);
 
   return (
-    <div ref={keysRef} className="chart-box-keys" role="group" aria-label={kind === "d9" ? t.chartPage.chart.boxesLabelD9 : t.chartPage.chart.boxesLabel}>
+    <div ref={keysRef} className="chart-box-keys" role="group" aria-label={kind === "d9" ? t.chartPage.chart.boxesLabelD9 : isVarga(kind) ? fill(t.chartPage.chart.boxesLabelVarga, { chart: vargaName(kind, t.chart) }) : t.chartPage.chart.boxesLabel}>
       {HOUSES.map((h) => (
         <button
           key={h}

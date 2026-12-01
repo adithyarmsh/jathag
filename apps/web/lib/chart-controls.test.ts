@@ -89,17 +89,18 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
   it("opens on Rasi (D1), South style; the D1 | D9 switch is for narrower screens only, South | North for all", () => {
     const groups = [...html.matchAll(/<div role="radiogroup" aria-label="([^"]+)" class="([^"]+)">/g)].map((m) => [m[1], m[2]]);
     expect(groups).toEqual([
-      ["Chart type", "toggle chart-switch single-only"],
+      ["Chart type", "toggle chart-switch"], // inside the narrower screens' row with the ▾ (0.6.1.1)
       ["Chart style", "toggle chart-switch"],
     ]);
+    expect(html).toMatch(/<div class="chart-type-row single-only"><div role="radiogroup" aria-label="Chart type"/);
     expect(html).toMatch(/role="radio" aria-checked="true" tabindex="0" class="toggle-option">Rasi \(D1\)</);
     expect(html).toMatch(/role="radio" aria-checked="false" tabindex="-1" class="toggle-option">Navamsa \(D9\)</);
     expect(html).toMatch(/role="radio" aria-checked="true" tabindex="0" class="toggle-option">South</);
     expect(html).not.toContain('class="chip"'); // the 0.5.2 chips are gone
     // both charts are drawn, D1 first; below 1088 px the one not chosen is invisible (it keeps its room)
-    expect([...html.matchAll(/<div class="(chart-col[^"]*)" data-chart="(d\d)">/g)].map((m) => [m[1], m[2]])).toEqual([
-      ["chart-col", "d1"],
-      ["chart-col chart-col-off", "d9"],
+    expect([...html.matchAll(/<div class="(chart-col[^"]*)" data-chart="(d\d+)" data-column="(\w+)">/g)].map((m) => [m[1], m[2], m[3]])).toEqual([
+      ["chart-col", "d1", "d1"],
+      ["chart-col chart-col-off", "d9", "second"], // the right chart opens on the Navamsa (D-167 item 4)
     ]);
     expect([...html.matchAll(/data-style="(\w+)" data-kind="(d\d)"/g)].map((m) => `${m[1]} ${m[2]}`)).toEqual(["south d1", "south d9"]);
   });
@@ -116,9 +117,10 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
       'data-chart="d9"',
       'aria-label="Second chart"',
       "<svg",
-      "chart-note pair-only",
+      "chart-notes pair-only",
       'class="chart-hint"',
       'aria-label="Chart type"',
+      'aria-label="Choose the second chart"',
       'aria-label="Chart style"',
       'class="chart-notes single-only"',
       'class="advanced-toggle guide-link"',
@@ -136,23 +138,32 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
     expect(html).not.toMatch(/birth-chart-facts|planet-list|index-button|index-card/);
   });
 
-  it("the titles: \"Rasi (D-1)\" + \"your main chart\"; Navamsa a native select (wide) or a plain title (narrower)", () => {
+  it("the titles: \"Rasi (D-1)\" + \"your main chart\"; the second chart a native select (wide) or a plain title (narrower)", () => {
     expect(html).toContain('<div class="chart-col-title"><h2 class="chart-col-name">Rasi (D-1)</h2><span class="chart-col-sub">your main chart</span></div>');
-    const d9 = /<div class="chart-col chart-col-off" data-chart="d9"><div class="chart-col-title">([\s\S]*?)<\/div>/.exec(html)![1]!;
+    const d9 = /<div class="chart-col chart-col-off" data-chart="d9" data-column="second"><div class="chart-col-title">([\s\S]*?)<\/div>/.exec(html)![1]!;
     expect(d9).toMatch(/^<span class="select-wrap chart-second pair-only"><select class="form-input form-select chart-second-select" aria-label="Second chart" aria-describedby="([^"]+)">/);
     const sub = /aria-describedby="([^"]+)"/.exec(d9)![1]!;
     expect(d9).toContain(`<span id="${sub}" class="chart-col-sub pair-only">read alongside your main chart</span>`);
     expect(d9).toMatch(/<h2 class="chart-col-name single-only">Navamsa \(D-9\)<\/h2>$/);
   });
 
-  it("the select holds only Navamsa and the one coming-soon line, as a disabled last option (D-165: no other charts, no tags)", () => {
-    const options = [...html.matchAll(/<option([^>]*)>([^<]*)<\/option>/g)].map((m) => [m[1]!.trim(), m[2]]);
-    expect(options).toEqual([
-      ['value="d9" selected=""', "Navamsa (D-9)"],
-      ['value="soon" disabled=""', "All other divisional charts are coming soon."],
-    ]);
-    expect(html.match(/<select/g)).toHaveLength(1);
-    // the select is as wide as "Navamsa (D-9)" (a select is otherwise as wide as its longest line), 44 px, Fraunces 20
+  it("the select lists every built chart in its option groups, then the disabled coming-soon line (D-165, D-167 item 4)", () => {
+    const wide = /<select class="form-input form-select chart-second-select"[^>]*>([\s\S]*?)<\/select>/.exec(html)![1]!;
+    expect(wide).toBe(
+      '<optgroup label="Shodashavarga">' +
+        '<option value="d2">Hora (D-2)</option><option value="d3">Drekkana (D-3)</option><option value="d4">Chaturthamsa (D-4)</option>' +
+        '<option value="d7">Saptamsa (D-7)</option><option value="d9" selected="">Navamsa (D-9)</option>' +
+        '<option value="d10">Dasamsa (D-10)</option><option value="d12">Dwadasamsa (D-12)</option>' +
+        "</optgroup>" +
+        '<option value="soon" disabled="">All other divisional charts are coming soon.</option>',
+    );
+    // "Additional charts" has no charts yet (0.6.1.3), so its group is not shown
+    expect(html).not.toContain("Additional charts");
+    // two selects: the wide title and the phone arrow, the same list
+    expect(html.match(/<select/g)).toHaveLength(2);
+    const arrow = /<select class="chart-arrow-select"[^>]*>([\s\S]*?)<\/select>/.exec(html)![1]!;
+    expect(arrow).toBe(wide);
+    // the select is as wide as the longest chart name (a select is otherwise as wide as its longest line), 44 px, Fraunces 20
     const rule = /\n\.chart-second-select \{([^}]*)\}/.exec(css)![1]!;
     expect(rule).toMatch(/width: [\d.]+em;/);
     expect(rule).toContain("font-family: var(--font-display);");
@@ -162,16 +173,24 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
 
   it("a gold note under each chart (wide) and the shown chart's note under the switches (narrower), both in one cell", () => {
     const wide = [...html.matchAll(/<div class="notice +chart-note pair-only">([\s\S]*?)<\/div>/g)].map((m) => text(m[1]!));
-    expect(wide).toEqual([text(en.chartPage.chart.rasiNotice.replace(/[[\]]/g, "")), text(en.chartPage.chart.navamsaNotice.replace(/[[\]]/g, ""))]);
+    expect(wide).toEqual([text(en.chartPage.chart.rasiNotice.replace(/[[\]]/g, ""))]);
+    // under the right chart: every second chart's note in one cell, only the chosen (Navamsa) one visible
+    const right = html.slice(html.indexOf('<div class="chart-notes pair-only">'), html.indexOf('class="chart-hint"'));
+    const rightNotes = [...right.matchAll(/<div class="notice +(chart-note[^"]*)">([\s\S]*?)<\/div>/g)];
+    expect(rightNotes.map((m) => m[1])).toEqual(["d2", "d3", "d4", "d7", "d9", "d10", "d12"].map((k) => (k === "d9" ? "chart-note" : "chart-note chart-note-off")));
+    expect(text(rightNotes[4]![2]!)).toBe(text(en.chartPage.chart.navamsaNotice.replace(/[[\]]/g, "")));
     const narrow = /<div class="chart-notes single-only">([\s\S]*?)<\/div><\/div>/.exec(html)![1]!;
-    expect([...narrow.matchAll(/<div class="notice +(chart-note[^"]*)">/g)].map((m) => m[1])).toEqual(["chart-note", "chart-note chart-note-off"]);
+    expect([...narrow.matchAll(/<div class="notice +(chart-note[^"]*)">/g)].map((m) => m[1])).toEqual(["chart-note", ...Array(7).fill("chart-note chart-note-off")]);
     expect(css).toMatch(/\n\.chart-notes > \.chart-note \{\n  grid-area: 1 \/ 1;\n\}\n\.chart-note-off \{\n  visibility: hidden;\n\}/);
   });
 
   it("\"How to read your chart ›\" (the Advanced settings link style), then Compare charts on its own line, not clickable (D-160, D-164 item 5)", () => {
     const row = /<div class="chart-guide-row">([\s\S]*?)<\/p><\/div>/.exec(html)![1]!;
     expect(row).toMatch(/^<button type="button" class="advanced-toggle guide-link" aria-haspopup="dialog">How to read your chart<svg aria-hidden="true"[^>]*>/);
-    expect(row).toMatch(/<p class="compare-soon"><span>Compare charts<\/span><span class="[^"]*">Coming soon<\/span>$/);
+    // D-168 item 2: "Compare charts" + Coming soon + the short description, one paragraph that wraps as text
+    expect(row).toMatch(
+      /<p class="compare-soon"><span class="compare-soon-name">Compare charts<\/span> <span class="[^"]*">Coming soon<\/span> <span class="compare-soon-text">two or three charts side by side, with links highlighted, like a planet in the same sign in each\.<\/span>$/,
+    );
     const compare = row.slice(row.indexOf("compare-soon"));
     expect(compare).not.toMatch(/<button|<a |tabindex|role=/); // not focusable or clickable
     expect(css).not.toMatch(/\.compare-soon[^{]*:hover/);
@@ -231,10 +250,11 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
     expect(v).toContain("Birth star Dhanishta 4");
   });
 
-  it("the D1 / D9 choice is not remembered; the D9 notice has its own words", () => {
+  it("neither the D1 / second choice nor the chosen second chart is remembered; the D9 notice has its own words", () => {
     const code = readFileSync(join(WEB, "app/birth-chart-section.tsx"), "utf8");
-    expect(code).toContain('useState<ChartKind>("d1")');
-    expect(code).not.toMatch(/setItem|localStorage|chartKind/);
+    expect(code).toContain('useState<Shown>("d1")');
+    expect(code).toContain("useState<SecondKind>(DEFAULT_SECOND)");
+    expect(code).not.toMatch(/setItem|localStorage|chartKind|browserStore|history\.|router|searchParams/);
     expect(en.chartPage.chart.navamsaNotice).toMatch(/^\[Navamsa\.\] Each sign split into nine parts\./);
   });
 
@@ -246,6 +266,9 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
       d9Sub: "read alongside your main chart",
       second: "Second chart",
       secondSoon: "All other divisional charts are coming soon.",
+      groupShodashavarga: "Shodashavarga",
+      groupAdditional: "Additional charts",
+      secondArrow: "Choose the second chart",
     });
   });
 });
