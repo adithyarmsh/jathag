@@ -21,9 +21,10 @@
 // - Step 0.6.1.1 (D-167, D-168, spec §6.3, §7.5): the right (second) chart can be any built divisional
 //   chart. Wide screens: its title select lists them in two option groups ("Shodashavarga", "Additional
 //   charts", a group shown only when it has charts) + the disabled coming-soon line. Narrower screens:
-//   the switch reads "Rasi (D1) | <chosen chart>" and a small ▾ button right of it (a native select laid
-//   over the arrow, so the platform's own list opens; its accessible name "Choose the second chart") is
-//   the ONLY way to open that list; choosing a chart also shows it. Choosing changes only the right chart
+//   the switch reads "Rasi (D1) | <chosen chart>" with a small ▾ INSIDE the second half (0.6.1.1.A,
+//   D-170): its 44 px area is a native select laid over it (accessible name "Choose the second chart"),
+//   so a tap there opens the platform's own list; a double-tap anywhere on the second half opens it too;
+//   a single tap elsewhere switches to the chart. Choosing a chart also shows it. Choosing changes only the right chart
 //   (drawing, centre name, note); Rasi stays. Every second chart's note is in the page, stacked in one
 //   grid cell, so changing the choice never moves anything below.
 // - The right chart ALWAYS opens on the Navamsa (a new chart, the sample, a refresh, a profile): the
@@ -33,7 +34,7 @@
 //   cards (components/chart-style-store.ts, D-143 item 1).
 // - The fact tiles are always the D1 birth facts (D-143 item 6).
 
-import { useCallback, useId, useRef, useState } from "react";
+import { useCallback, useId, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import type { ChartResponse } from "@jathag/api";
 import { fill } from "@/lib/chart-format";
 import {
@@ -56,6 +57,7 @@ import { InfoPopup } from "@/components/info-popup";
 import { Notice } from "@/components/notice";
 import { Tag } from "@/components/tag";
 import { Toggle } from "@/components/toggle";
+import { secondHalfTap } from "@/lib/double-tap";
 import { useCardHost } from "./card-host";
 import { ChartBoxes } from "./chart-boxes";
 import { ChartSection } from "./list-bits";
@@ -66,6 +68,21 @@ import { SouthChart, type ActiveBox } from "./south-chart";
 const SECOND_KINDS: readonly SecondKind[] = SECOND_CHART_GROUPS.flatMap((g) => g.kinds);
 /** Which half of the narrow screens' chart-type switch is shown. */
 type Shown = "d1" | "second";
+
+/** Opens a select's own list (showPicker, where the browser has it; otherwise the select gets focus, and
+ *  the arrow keys or a further tap on the ▾ open it). */
+function openList(select: HTMLSelectElement | null) {
+  if (!select) return;
+  try {
+    if (typeof select.showPicker === "function") {
+      select.showPicker();
+      return;
+    }
+  } catch {
+    // not allowed here (no user gesture, or not supported for selects): fall through
+  }
+  select.focus();
+}
 
 
 export interface ChartBirth {
@@ -109,6 +126,26 @@ export function ChartDrawing({
       )}
       {boxes && <ChartBoxes svgRef={svgRef} chart={chart} kind={kind} style={style} t={t} onActive={onActive} />}
     </>
+  );
+}
+
+/** Every chart a note box can show, Rasi first. */
+const NOTE_KINDS: readonly ChartKind[] = ["d1", ...SECOND_KINDS];
+
+/**
+ * A note box (spec §6.3, §7.5, D-170): every chart's note in ONE grid cell, only `shown` visible (the others
+ * keep their room, are invisible and not read out), so the box is always as tall as the tallest note.
+ * Used under both wide charts and once on narrower screens, so all of them have the same height.
+ */
+function NoteStack({ shown, className, noteFor }: { shown: ChartKind; className: string; noteFor: (k: ChartKind) => ReactNode }) {
+  return (
+    <div className={`chart-notes ${className}`}>
+      {NOTE_KINDS.map((k) => (
+        <Notice key={k} className={k === shown ? "chart-note" : "chart-note chart-note-off"}>
+          {noteFor(k)}
+        </Notice>
+      ))}
+    </div>
   );
 }
 
@@ -201,6 +238,15 @@ export function BirthChartSection({
   ];
 
   const shownKind: ChartKind = shown === "d1" ? "d1" : second;
+  const arrowRef = useRef<HTMLSelectElement>(null);
+  const lastTap = useRef(0);
+  // A double-tap on the second half opens the list (lib/double-tap.ts); the first tap has already switched
+  // to the chart as usual.
+  const onSecondTap = (e: ReactMouseEvent<HTMLButtonElement>) => {
+    const tap = secondHalfTap(lastTap.current, e.timeStamp, e.detail);
+    lastTap.current = tap.last;
+    if (tap.open) openList(arrowRef.current);
+  };
   const secondLabel = second === "d9" ? c.types.d9 : chartCentreName(second, t.chart);
   const noteFor = (k: ChartKind) =>
     richText(k === "d1" ? c.rasiNotice : k === "d9" ? c.navamsaNotice : c.vargaNotices[k], (part, key) => (
@@ -234,18 +280,9 @@ export function BirthChartSection({
               <div className="birth-chart-drawing">
                 <ChartDrawing chart={chart} kind={k} style={style} birth={birth} t={t} boxes />
               </div>
-              {col === "d1" ? (
-                <Notice className="chart-note pair-only">{noteFor("d1")}</Notice>
-              ) : (
-                // Every second chart's note, one grid cell: the tallest sets the height, so nothing moves.
-                <div className="chart-notes pair-only">
-                  {SECOND_KINDS.map((s) => (
-                    <Notice key={s} className={s === second ? "chart-note" : "chart-note chart-note-off"}>
-                      {noteFor(s)}
-                    </Notice>
-                  ))}
-                </div>
-              )}
+              {/* Wide screens: under each chart ALL eight notes in one grid cell, only its own visible, so both
+                  boxes are as tall as the tallest note and always line up (D-170). */}
+              <NoteStack shown={k} className="pair-only" noteFor={noteFor} />
             </div>
           );
         })}
@@ -255,6 +292,10 @@ export function BirthChartSection({
         <span className="chart-hint-click">{c.hintClick}</span>
       </p>
       <div className="birth-chart-controls">
+        {/* "Rasi (D1) | <chosen chart>" with a small ▾ inside the second half (D-170). The ▾ area is a
+            native select ("Choose the second chart") laid invisibly over the right 44 px of that half, so a
+            tap there opens the platform's own grouped list, and keyboard and screen-reader users meet a
+            normal select. A double-tap anywhere on the second half also opens it (openList). */}
         <div className="chart-type-row single-only" data-long={longSwitchLabel(secondLabel) || undefined}>
           <Toggle
             label={c.types.label}
@@ -265,25 +306,30 @@ export function BirthChartSection({
             value={shown}
             onChange={setShown}
             className="chart-switch"
+            extras={{
+              second: {
+                className: "chart-second-half",
+                after: (
+                  <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" className="chart-arrow-icon">
+                    <path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                ),
+                onClick: onSecondTap,
+              },
+            }}
           />
-          {/* The ▾ (D-168 item 3): a native select laid over the arrow, so tapping it opens the platform's
-              own grouped list; it is the only way to open that list. */}
-          <span className="icon-button chart-arrow">
-            <select
-              className="chart-arrow-select"
-              aria-label={c.titles.secondArrow}
-              value={second}
-              onChange={(e) => {
-                setSecond(e.target.value as SecondKind);
-                setShown("second");
-              }}
-            >
-              <SecondOptions t={t} />
-            </select>
-            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" className="chart-arrow-icon">
-              <path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
+          <select
+            ref={arrowRef}
+            className="chart-arrow-select"
+            aria-label={c.titles.secondArrow}
+            value={second}
+            onChange={(e) => {
+              setSecond(e.target.value as SecondKind);
+              setShown("second");
+            }}
+          >
+            <SecondOptions t={t} />
+          </select>
         </div>
         <Toggle
           label={c.style.label}
@@ -296,14 +342,8 @@ export function BirthChartSection({
           className="chart-switch"
         />
       </div>
-      {/* Narrower screens: the shown chart's note; both share one grid cell, so switching moves nothing. */}
-      <div className="chart-notes single-only">
-        {(["d1", ...SECOND_KINDS] as const).map((k) => (
-          <Notice key={k} className={k === shownKind ? "chart-note" : "chart-note chart-note-off"}>
-            {noteFor(k)}
-          </Notice>
-        ))}
-      </div>
+      {/* Narrower screens: the shown chart's note, the same stack, so switching moves nothing. */}
+      <NoteStack shown={shownKind} className="single-only" noteFor={noteFor} />
       <div className="chart-guide-row">
         <button ref={guideRef} type="button" className="advanced-toggle guide-link" aria-haspopup="dialog" onClick={openGuide}>
           {c.guideLink}

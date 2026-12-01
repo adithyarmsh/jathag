@@ -60,7 +60,8 @@ describe("the drawn charts (R01)", () => {
       const html = render(kind, "south");
       expect(svgTexts(html).at(-1)).toBe(name);
       expect([...html.matchAll(/data-centre="([^"]+)"/g)].map((m) => m[1])).toEqual(["name"]);
-      expect(html).toMatch(new RegExp(`font-size="24" class="chart-title fill-ink font-display" data-centre="name">${name.replace(/[()]/g, "\\$&")}</text>`));
+      // 20 units since 0.6.1.1.A (D-170; was 24)
+      expect(html).toMatch(new RegExp(`font-size="20" class="chart-title fill-ink font-display" data-centre="name">${name.replace(/[()]/g, "\\$&")}</text>`));
       expect(text(html)).not.toContain("1992");
       expect(text(html)).not.toContain("Chennai");
     }
@@ -94,7 +95,7 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
     ]);
     expect(html).toMatch(/<div class="chart-type-row single-only"><div role="radiogroup" aria-label="Chart type"/);
     expect(html).toMatch(/role="radio" aria-checked="true" tabindex="0" class="toggle-option">Rasi \(D1\)</);
-    expect(html).toMatch(/role="radio" aria-checked="false" tabindex="-1" class="toggle-option">Navamsa \(D9\)</);
+    expect(html).toMatch(/role="radio" aria-checked="false" tabindex="-1" class="toggle-option chart-second-half">Navamsa \(D9\)<svg aria-hidden="true"/);
     expect(html).toMatch(/role="radio" aria-checked="true" tabindex="0" class="toggle-option">South</);
     expect(html).not.toContain('class="chip"'); // the 0.5.2 chips are gone
     // both charts are drawn, D1 first; below 1088 px the one not chosen is invisible (it keeps its room)
@@ -113,7 +114,7 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
       'data-chart="d1"',
       ">Rasi (D-1)</h2>",
       "<svg",
-      "chart-note pair-only",
+      "chart-notes pair-only",
       'data-chart="d9"',
       'aria-label="Second chart"',
       "<svg",
@@ -167,21 +168,32 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
     const rule = /\n\.chart-second-select \{([^}]*)\}/.exec(css)![1]!;
     expect(rule).toMatch(/width: [\d.]+em;/);
     expect(rule).toContain("font-family: var(--font-display);");
-    expect(rule).toContain("font-size: 20px;");
-    expect(/\n\.form-input \{([^}]*)\}/.exec(css)![1]).toContain("min-height: 44px;");
+    // about 15% smaller since 0.6.1.1.A (D-170): Fraunces 17 (was 20), 38 px high (was 44)
+    expect(rule).toContain("font-size: 17px;");
+    expect(rule).toContain("min-height: 38px;");
+    expect(rule).toMatch(/line-height: 24px;[\s\S]*padding-block: 6px;/); // 24 + 2 × 6 + 2 × 1 border = 38
   });
 
-  it("a gold note under each chart (wide) and the shown chart's note under the switches (narrower), both in one cell", () => {
-    const wide = [...html.matchAll(/<div class="notice +chart-note pair-only">([\s\S]*?)<\/div>/g)].map((m) => text(m[1]!));
-    expect(wide).toEqual([text(en.chartPage.chart.rasiNotice.replace(/[[\]]/g, ""))]);
-    // under the right chart: every second chart's note in one cell, only the chosen (Navamsa) one visible
-    const right = html.slice(html.indexOf('<div class="chart-notes pair-only">'), html.indexOf('class="chart-hint"'));
-    const rightNotes = [...right.matchAll(/<div class="notice +(chart-note[^"]*)">([\s\S]*?)<\/div>/g)];
-    expect(rightNotes.map((m) => m[1])).toEqual(["d2", "d3", "d4", "d7", "d9", "d10", "d12"].map((k) => (k === "d9" ? "chart-note" : "chart-note chart-note-off")));
-    expect(text(rightNotes[4]![2]!)).toBe(text(en.chartPage.chart.navamsaNotice.replace(/[[\]]/g, "")));
-    const narrow = /<div class="chart-notes single-only">([\s\S]*?)<\/div><\/div>/.exec(html)![1]!;
-    expect([...narrow.matchAll(/<div class="notice +(chart-note[^"]*)">/g)].map((m) => m[1])).toEqual(["chart-note", ...Array(7).fill("chart-note chart-note-off")]);
+  it("note boxes (D-170): every box holds ALL eight notes in one cell (only its own visible), the title on its own line", () => {
+    const stacks = [...html.matchAll(/<div class="chart-notes (pair-only|single-only)">/g)].map((m) => m[1]);
+    expect(stacks).toEqual(["pair-only", "pair-only", "single-only"]); // under Rasi, under the second chart, narrower screens
+    const kinds = ["d1", "d2", "d3", "d4", "d7", "d9", "d10", "d12"];
+    const stackAt = (i: number) => {
+      const from = [...html.matchAll(/<div class="chart-notes /g)][i]!.index!;
+      return [...html.slice(from).matchAll(/<div class="notice +(chart-note[^"]*)">([\s\S]*?)<\/div>/g)].slice(0, 8);
+    };
+    const visible = (shown: string) => kinds.map((k) => (k === shown ? "chart-note" : "chart-note chart-note-off"));
+    expect(stackAt(0).map((m) => m[1])).toEqual(visible("d1"));
+    expect(stackAt(1).map((m) => m[1])).toEqual(visible("d9")); // the right chart opens on Navamsa
+    expect(stackAt(2).map((m) => m[1])).toEqual(visible("d1")); // narrower screens open on Rasi
+    // the same eight texts in the same order in every stack, so every box has the same height
+    for (const i of [1, 2]) expect(stackAt(i).map((m) => m[2])).toEqual(stackAt(0).map((m) => m[2]));
+    expect(text(stackAt(0)[0]![2]!)).toBe(text(en.chartPage.chart.rasiNotice.replace(/[[\]]/g, "")));
+    expect(text(stackAt(1)[5]![2]!)).toBe(text(en.chartPage.chart.navamsaNotice.replace(/[[\]]/g, "")));
     expect(css).toMatch(/\n\.chart-notes > \.chart-note \{\n  grid-area: 1 \/ 1;\n\}\n\.chart-note-off \{\n  visibility: hidden;\n\}/);
+    // the bold title on its own first line
+    expect(css).toMatch(/\n\.chart-note strong \{\n  display: block;\n\}/);
+    expect(stackAt(0)[0]![2]).toMatch(/^<strong class="font-semibold">Rasi, the main chart\.<\/strong>/);
   });
 
   it("\"How to read your chart ›\" (the Advanced settings link style), then Compare charts on its own line, not clickable (D-160, D-164 item 5)", () => {

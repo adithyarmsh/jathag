@@ -108,14 +108,16 @@ export function moonFacts(chart: ChartResponse["chart"], t: Messages["chart"]) {
 // ---- The centre (spec §7.1, amended by D-148 item 3) -----------------------------------------------
 
 /**
- * "Rasi (D1)" / "Navamsa (D9)" / "Dasamsa (D10)" in the centre (D-154 item 7, spec §7.5), in Fraunces; the
- * date, time and place are in the caption above. 24 units (was 30 for the bare "Rasi" / "Navamsa"), so
- * "Navamsa (D9)" fits the centre. A name that does not fit (step 0.6.1.1: "Chaturthamsa (D4)" is 215 units
- * at 24, the centre 200) is shrunk ONE step, to 20 units (179 units), never below the sign names (11).
+ * "Rasi (D1)" / "Navamsa (D9)" / "Dasamsa (D10)" in the centre (D-154 item 7, spec §7.1, §7.5), in Fraunces;
+ * the date, time and place are in the caption above. About 15% smaller since 0.6.1.1.A (D-170): 20 units
+ * (was 24), the same for every chart. A long name, one that would not fit the centre at the old 24 units
+ * ("Chaturthamsa (D4)" is 215 units there, the centre 200), is ONE step smaller: 17 units (was 20), so the
+ * long names keep their place relative to the others. Never below the sign names (11).
  */
-export const CENTRE_NAME_FONT = 24;
-export const CENTRE_NAME_FONT_SMALL = 20;
-/** The centre's 200 units minus 8 on each side. */
+export const CENTRE_NAME_FONT = 20;
+export const CENTRE_NAME_FONT_SMALL = 17;
+/** The size the long-name test is made at (the 0.6.1.1 centre size) and the centre's 200 units minus 8 on each side. */
+const LONG_NAME_TEST_FONT = 24;
 export const CENTRE_NAME_ROOM = 184;
 
 /** Fraunces 400 widths in em AT 24 UNITS, measured in the browser (step 0.6.1.1; Fraunces' optical-size
@@ -143,9 +145,9 @@ export function centreNameWidth(text: string, fontSize: number): number {
   return w * fontSize;
 }
 
-/** The centre name's size: 24 units, or one step smaller when it does not fit. */
+/** The centre name's size: 20 units, or one step smaller (17) for a long name. */
 export function centreNameFont(text: string): number {
-  return centreNameWidth(text, CENTRE_NAME_FONT) <= CENTRE_NAME_ROOM ? CENTRE_NAME_FONT : CENTRE_NAME_FONT_SMALL;
+  return centreNameWidth(text, LONG_NAME_TEST_FONT) <= CENTRE_NAME_ROOM ? CENTRE_NAME_FONT : CENTRE_NAME_FONT_SMALL;
 }
 
 /** Baseline that puts the name's middle on the chart's middle (cap height ≈ 0.7 em). */
