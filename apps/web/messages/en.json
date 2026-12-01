@@ -301,7 +301,7 @@
       "styleSouth": "South Indian",
       "styleNorth": "North Indian",
       "dateTime": "{date}, {time}",
-      "caption": "{chart} · {dateTime} · {place}",
+      "caption": "{dateTime} · {place}",
       "centreD1": "Rasi (D1)",
       "centreD9": "Navamsa (D9)",
       "near": "Near {place}",
@@ -317,7 +317,6 @@
       }
     },
     "index": {
-      "eyebrow": "Index",
       "signs": "Signs",
       "planets": "Planets",
       "lagna": "Lagna, rising sign",
@@ -538,6 +537,14 @@
       "oneLiner": "A map of the sky at the moment of birth, seen from {place}. Each box is a sign; the numbers count houses from the Lagna.",
       "rasiNotice": "[Rasi, the main chart.] Where each planet stood at birth. Most readings start here.",
       "navamsaNotice": "[Navamsa.] Each sign split into nine parts. Read alongside the main chart, often for relationships and how strong each planet is.",
+      "titles": {
+        "d1": "Rasi (D-1)",
+        "d1Sub": "your main chart",
+        "d9": "Navamsa (D-9)",
+        "d9Sub": "read alongside your main chart",
+        "second": "Second chart",
+        "secondSoon": "All other divisional charts are coming soon."
+      },
       "types": { "label": "Chart type", "d1": "Rasi (D1)", "d9": "Navamsa (D9)" },
       "style": { "label": "Chart style", "south": "South", "north": "North" },
       "hintTap": "Tap any box to open that house.",
@@ -546,7 +553,10 @@
       "compare": "Compare charts",
       "boxLabel": "{house} house, {sign}: {bodies}",
       "boxLabelEmpty": "{house} house, {sign}: no planets",
-      "boxesLabel": "Houses of this chart",
+      "boxLabelD9": "Navamsa {house} house, {sign}: {bodies}",
+      "boxLabelEmptyD9": "Navamsa {house} house, {sign}: no planets",
+      "boxesLabel": "Houses of the Rasi chart",
+      "boxesLabelD9": "Houses of the Navamsa chart",
       "facts": {
         "lagna": "Lagna (rising sign)",
         "moon": "Moon sign",
@@ -835,7 +845,8 @@
       },
       "switches": {
         "heading": "The switches",
-        "text": "Rasi is your main chart. Navamsa splits each sign into nine and is read alongside it. South and North are two ways of drawing the same chart."
+        "text": "Rasi is your main chart. Navamsa splits each sign into nine and is read alongside it. South and North are two ways of drawing the same chart.",
+        "textWide": "Rasi, on the left, is your main chart. Navamsa, on the right, splits each sign into nine and is read alongside it. South and North are two ways of drawing the same chart."
       }
     }
   },

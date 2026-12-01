@@ -69,9 +69,9 @@ describe("one right edge (D-140 item 1)", () => {
     }
   });
 
-  it("the Birth chart section is the one centred column (step 0.5.5, D-158): centred by margin-inline: auto only", () => {
+  it("the Birth chart section: centred by margin-inline: auto below 1088 px, left-aligned (margin-inline: 0) from 1088 px (step 0.5.5.1, D-164); no padding", () => {
     const sides = rules(".birth-chart").flatMap((body) => body.match(/(?:^|[\s;])((?:margin|padding)[\w-]*):[^;]*/g)?.map((d) => d.trim()) ?? []);
-    expect(sides).toEqual(["margin-inline: auto"]);
+    expect(sides).toEqual(["margin-inline: auto", "margin-inline: 0"]);
   });
 });
 

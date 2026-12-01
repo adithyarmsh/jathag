@@ -234,6 +234,30 @@ body {
   .star-field-svg { animation: none; }
 }
 
+/* The shooting star (D-164 item 8, spec §2, app/shooting-star.tsx): a fixed layer at the background
+   stars' level (z-index -1, later in the page, so above them) and behind everything else; a thin streak
+   fading from nothing to the theme's star colour at its head, at the stars' strength (faint). Never with
+   reduced motion (the component does not render it; this rule is a second guard). */
+.shooting-star-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.shooting-star {
+  position: absolute;
+  height: 1.5px;
+  border-radius: 1px;
+  background: linear-gradient(to right, transparent, var(--star-colour));
+  transform-origin: 100% 50%;
+  opacity: 0;
+  filter: opacity(var(--star-strength));
+}
+@media (prefers-reduced-motion: reduce) {
+  .shooting-star-layer { display: none; }
+}
+
 /* Section divider (components/divider.tsx, spec §3.6): hairline · gold star · hairline. Fades in once
    when it scrolls into view; the server HTML is never hidden (the fade is added by script). */
 .divider {
@@ -1062,8 +1086,14 @@ body {
    card in both themes, like form fields), drawn 1 px at any size; the Lagna's corner mark in gold. */
 /* ---- Drawn charts (step 0.5.2, spec §7): South and North, D1 and D9, theme tokens only. Lines stay
    1 px (and the Lagna mark 1.6 px) at any size. */
+/* The hover / focus lift (×1.03, below) of a box on the chart's edge reaches up to about 5.5 px past the
+   drawing (OUTLINE_REACH_PX in lib/chart-taps.ts); an SVG clips to its own box by default, which cut
+   that box's gold outline off along the edge (D-164 item 7). Letting it paint into the space that is
+   already around the chart (title row 8 px above, note / hint 10+ px below, page gutter 16+ px and the
+   32 px gap at the sides) keeps the outline on all four sides without shrinking the chart at all. */
 .drawn-chart {
   font-variant-numeric: tabular-nums;
+  overflow: visible;
 }
 .chart-paper {
   fill: var(--card);
@@ -1478,10 +1508,14 @@ body {
   color: var(--muted);
 }
 
-/* ---- Birth chart section (spec §6.3, step 0.5.5, D-158, D-161, D-162): ONE centred column on every screen,
-   as wide as the chart: at most 520 px below 1024 px (full width on phones), 440 px from 1024 px (never
-   larger than the 0.5.4 chart). Order: heading → caption → chart → hint → switches → guide row → notice →
-   tiles. */
+/* ---- Birth chart section (spec §6.3). Narrower screens (step 0.5.5, D-158, D-161, D-162): ONE centred
+   column, as wide as the chart: at most 520 px below 1024 px (full width on phones), 440 px from 1024 px.
+   Wide screens (step 0.5.5.1, D-164, D-165), from 68rem = 1088 px: Rasi and Navamsa side by side, 440 px
+   each, 32 px apart, and the whole section LEFT-ALIGNED at their combined 912 px. 1088 px is where two
+   charts fit beside the contents column with room to spare: the column holds 1088 − 48 (page padding)
+   − 72 (contents dashes + gap) = 968 px, minus up to 17 px for a classic scroll bar = 951 ≥ 912; at
+   1024 px only 904 px (or 887 px) are left. The two layouts are switched by CSS alone: `.pair-only` shows
+   only from 1088 px, `.single-only` only below (also in the guide card's "The switches", spec §7.3). */
 .birth-chart {
   max-width: 520px;
   margin-inline: auto;
@@ -1491,18 +1525,120 @@ body {
     max-width: 440px;
   }
 }
+@media (width >= 68rem) {
+  .birth-chart {
+    max-width: 912px;
+    margin-inline: 0;
+  }
+}
+@media (width < 68rem) {
+  :is(.birth-chart, .guide-card) .pair-only {
+    display: none;
+  }
+}
+@media (width >= 68rem) {
+  :is(.birth-chart, .guide-card) .single-only {
+    display: none;
+  }
+}
+/* The caption: ONE line above the chart(s), "<date>, <time> · <place>" (D-164 item 3). */
+.chart-caption {
+  margin-top: 20px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+  font-variant-numeric: lining-nums;
+}
+/* The two charts. Narrower screens: both in ONE grid cell, the one not shown invisible (it keeps its
+   room, takes no clicks or focus and is not read out), so switching D1 / D9 moves nothing. Wide: two
+   440 px columns, both shown. */
+.chart-pair {
+  display: grid;
+  margin-top: 8px;
+}
+.chart-col {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.chart-col-off {
+  visibility: hidden;
+}
+@media (width >= 68rem) {
+  .chart-pair {
+    grid-template-columns: 440px 440px;
+    column-gap: 32px;
+  }
+  .chart-col {
+    grid-area: auto;
+  }
+  .chart-col-off {
+    visibility: visible;
+  }
+}
+/* The title above each chart: "Rasi (D-1)" (Fraunces 22) + "your main chart" (13 px muted); the D9
+   select is 44 px high, so every title row is 44 px and both drawings start at the same height. */
+.chart-col-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  min-height: 44px;
+  margin-bottom: 8px;
+}
+.chart-col-name {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 400;
+  font-variant-numeric: lining-nums;
+}
+.chart-col-sub {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+/* The second chart's title (wide screens): a native select (spec §3.4, 44 px), Fraunces 20, as wide as
+   "Navamsa (D-9)" + its arrow (a select is otherwise as wide as its longest line, the coming-soon one). */
+.chart-second {
+  display: inline-block;
+}
+.chart-second-select {
+  width: 9.6em;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 28px;
+  padding-block: 7px;
+  font-variant-numeric: lining-nums;
+}
 .birth-chart-drawing {
   position: relative; /* holds the visually hidden house buttons (0.5.4) */
-  margin-top: 20px;
 }
-/* Under the hint (D-146 item 1): two identical joined switches, each the full width of the column (each
-   option half of it), stacked with a small gap: Rasi (D1) | Navamsa (D9), then South | North. Options 44 px
-   high. */
+.chart-note {
+  margin-top: 12px;
+}
+.chart-notes {
+  display: grid;
+}
+.chart-notes > .chart-note {
+  grid-area: 1 / 1;
+}
+.chart-note-off {
+  visibility: hidden;
+}
+/* Under the hint (D-146 item 1): the joined switches, each the full width of the column (each option half
+   of it), stacked with a small gap: Rasi (D1) | Navamsa (D9) (narrower screens only), then South | North.
+   Options 44 px high. Wide screens: only South | North, 440 px, centred under both charts. */
 .birth-chart-controls {
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin-top: 12px;
+}
+@media (width >= 68rem) {
+  .birth-chart-controls {
+    width: 440px;
+    margin-inline: auto;
+  }
 }
 .chart-switch {
   width: 100%;
@@ -1512,30 +1648,12 @@ body {
   font-size: 14px;
   line-height: 20px;
 }
-/* The caption above the chart, both styles (D-148 item 3): the D1 and D9 texts share one grid cell, the
-   one not shown is invisible, so the caption is as tall as the taller one and nothing below moves. */
-.chart-caption {
-  display: grid;
-  margin-bottom: 10px;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--muted);
-}
-.chart-caption > p {
-  grid-area: 1 / 1;
-  font-variant-numeric: lining-nums;
-}
-.chart-caption > .chart-caption-spare {
-  visibility: hidden;
-}
-/* "How to read your chart ›" (the home form's "Advanced settings" link style, 44 px target) on the left,
-   "Compare charts" + "Coming soon" on the right (not clickable, D-160); wraps on narrow phones. */
+/* "How to read your chart ›" (the home form's "Advanced settings" link style, 44 px target), then
+   "Compare charts" + "Coming soon" on its own line (not clickable, D-160, D-164 item 5). */
 .chart-guide-row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  column-gap: 12px;
+  flex-direction: column;
+  align-items: flex-start;
   margin-top: 8px;
 }
 .compare-soon {
@@ -1548,41 +1666,17 @@ body {
   font-weight: 600;
   color: var(--muted);
 }
-.birth-chart-notice {
-  margin-top: 8px;
-}
 
-/* The index (spec §7.3, D-130), inside the guide card since 0.5.5 (D-158): 12/18 px, abbreviation 600 ink,
-   name muted, 3 columns on phones, 4 on desktop; clear space between the Signs part and the Planets part. */
-.index-eyebrow {
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.chart-index-part {
-  margin-top: 8px;
-}
-.chart-index-planets {
-  margin-top: 20px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-}
-.chart-index-heading {
-  font-size: 12px;
-  line-height: 18px;
-  font-weight: 600;
-  color: var(--muted);
-}
+/* The index (spec §7.3, D-130), inside the guide card since 0.5.5 (D-158), FIRST since 0.5.5.1 (D-164 item 6,
+   D-165): its "Signs" and "Planets" headings are the guide's own sub-headings (.guide-sub); entries 13/20 px,
+   abbreviation 600 ink, name muted, 3 columns on phones, 4 on desktop. */
 .chart-index-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px 10px;
-  margin-top: 4px;
-  font-size: 12px;
-  line-height: 18px;
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 20px;
 }
 @media (width >= 64rem) {
   .chart-index-grid {
@@ -2357,9 +2451,10 @@ body {
   line-height: 26px;
   color: var(--ink);
 }
-.guide-index {
-  margin-top: 28px;
-  padding-top: 18px;
+/* The index first, then a hairline, then the five sections (D-164 item 6). */
+.guide-index + .guide-part {
+  margin-top: 24px;
+  padding-top: 20px;
   border-top: 1px solid var(--line);
 }
 

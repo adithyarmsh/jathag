@@ -1,6 +1,7 @@
-// The chart page's drawn chart, its controls and its index (step 0.5.2, spec §6.3, §7, D-143; the centred
-// column, the guide row and the index inside the guide card since 0.5.5, D-158, D-161, D-162), plus the
-// browser side of "Near <place>" (D-144) and the one remembered chart style (D-143 item 1).
+// The chart page's drawn chart, its controls and its index (step 0.5.2, spec §6.3, §7, D-143; the index
+// inside the guide card since 0.5.5, D-158; Rasi and Navamsa side by side on wide screens, the second
+// chart's select, the guide card's index first since 0.5.5.1, D-164, D-165), plus the browser side of
+// "Near <place>" (D-144) and the one remembered chart style (D-143 item 1).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createElement } from "react";
@@ -9,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { calculateChartResponse } from "@jathag/api";
 import en from "../messages/en.json";
 import { BirthChartSection } from "../app/birth-chart-section";
-import { IndexContent, indexEntries } from "../app/chart-index";
+import { indexEntries } from "../app/chart-index";
 import { GuideBody } from "../app/guide-card";
 import { NorthChart } from "../app/north-chart";
 import { SouthChart } from "../app/south-chart";
@@ -80,73 +81,149 @@ describe("the drawn charts (R01)", () => {
   });
 });
 
-describe("the birth chart section: one centred column (spec §6.3, D-158, D-161, D-162)", () => {
+describe("the birth chart section: Rasi and Navamsa side by side on wide screens, one at a time below (spec §6.3, D-164, D-165)", () => {
   const html = renderToStaticMarkup(createElement(BirthChartSection, { result: res, birth: BIRTH, heading: "Meera's chart", place: "Chennai", t: en }));
+  const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
+  const at = (s: string, from = 0) => html.indexOf(s, from);
 
-  it("opens on Rasi (D1), South style: two identical joined switches (radiogroups), stacked under the chart (D-146 item 1)", () => {
+  it("opens on Rasi (D1), South style; the D1 | D9 switch is for narrower screens only, South | North for all", () => {
     const groups = [...html.matchAll(/<div role="radiogroup" aria-label="([^"]+)" class="([^"]+)">/g)].map((m) => [m[1], m[2]]);
     expect(groups).toEqual([
-      ["Chart type", "toggle chart-switch"],
+      ["Chart type", "toggle chart-switch single-only"],
       ["Chart style", "toggle chart-switch"],
     ]);
     expect(html).toMatch(/role="radio" aria-checked="true" tabindex="0" class="toggle-option">Rasi \(D1\)</);
     expect(html).toMatch(/role="radio" aria-checked="false" tabindex="-1" class="toggle-option">Navamsa \(D9\)</);
     expect(html).toMatch(/role="radio" aria-checked="true" tabindex="0" class="toggle-option">South</);
-    expect(html).toMatch(/role="radio" aria-checked="false" tabindex="-1" class="toggle-option">North</);
     expect(html).not.toContain('class="chip"'); // the 0.5.2 chips are gone
-    expect(html).toContain('data-style="south" data-kind="d1"');
-    // In order (spec §6.3 items 1–8): heading and one-liner, caption, chart, hint, the D1 | D9 switch,
-    // the South | North switch, the guide row, the notice, the tiles.
-    const at = (s: string) => html.indexOf(s);
+    // both charts are drawn, D1 first; below 1088 px the one not chosen is invisible (it keeps its room)
+    expect([...html.matchAll(/<div class="(chart-col[^"]*)" data-chart="(d\d)">/g)].map((m) => [m[1], m[2]])).toEqual([
+      ["chart-col", "d1"],
+      ["chart-col chart-col-off", "d9"],
+    ]);
+    expect([...html.matchAll(/data-style="(\w+)" data-kind="(d\d)"/g)].map((m) => `${m[1]} ${m[2]}`)).toEqual(["south d1", "south d9"]);
+  });
+
+  it("in order: heading, ONE caption, Rasi (title, chart, note), Navamsa (title, chart, note), hint, switches, the narrow note, guide link, Compare charts, tiles", () => {
     const order = [
       'class="type-label">Birth chart',
       "section-intro",
       'class="chart-caption"',
+      'data-chart="d1"',
+      ">Rasi (D-1)</h2>",
       "<svg",
+      "chart-note pair-only",
+      'data-chart="d9"',
+      'aria-label="Second chart"',
+      "<svg",
+      "chart-note pair-only",
       'class="chart-hint"',
       'aria-label="Chart type"',
       'aria-label="Chart style"',
-      'class="chart-guide-row"',
-      "birth-chart-notice",
+      'class="chart-notes single-only"',
+      'class="advanced-toggle guide-link"',
+      'class="compare-soon"',
       'class="fact-tiles"',
     ];
-    for (const s of order) expect(at(s), s).toBeGreaterThan(-1);
-    for (let i = 1; i < order.length; i++) expect(at(order[i - 1]!), `${order[i - 1]} before ${order[i]}`).toBeLessThan(at(order[i]!));
-    // one column: no side column, no planet list, no Index button
+    let from = 0;
+    for (const s of order) {
+      const i = at(s, from);
+      expect(i, s).toBeGreaterThan(-1);
+      from = i + 1;
+    }
+    expect(html.match(/class="chart-caption"/g)).toHaveLength(1);
+    expect(html).toContain('<p class="chart-caption" aria-hidden="true">14 Aug 1992, 6:45 AM · Chennai, Tamil Nadu, India</p>');
     expect(html).not.toMatch(/birth-chart-facts|planet-list|index-button|index-card/);
-    expect(text(html)).toContain("Rasi, the main chart. Where each planet stood at birth.");
-    expect(text(html)).not.toContain("North Indian drawing arrives"); // the old note is gone
   });
 
-  it("the guide row: \"How to read your chart ›\" (the Advanced settings link style) and a Compare charts that is not clickable (D-160)", () => {
+  it("the titles: \"Rasi (D-1)\" + \"your main chart\"; Navamsa a native select (wide) or a plain title (narrower)", () => {
+    expect(html).toContain('<div class="chart-col-title"><h2 class="chart-col-name">Rasi (D-1)</h2><span class="chart-col-sub">your main chart</span></div>');
+    const d9 = /<div class="chart-col chart-col-off" data-chart="d9"><div class="chart-col-title">([\s\S]*?)<\/div>/.exec(html)![1]!;
+    expect(d9).toMatch(/^<span class="select-wrap chart-second pair-only"><select class="form-input form-select chart-second-select" aria-label="Second chart" aria-describedby="([^"]+)">/);
+    const sub = /aria-describedby="([^"]+)"/.exec(d9)![1]!;
+    expect(d9).toContain(`<span id="${sub}" class="chart-col-sub pair-only">read alongside your main chart</span>`);
+    expect(d9).toMatch(/<h2 class="chart-col-name single-only">Navamsa \(D-9\)<\/h2>$/);
+  });
+
+  it("the select holds only Navamsa and the one coming-soon line, as a disabled last option (D-165: no other charts, no tags)", () => {
+    const options = [...html.matchAll(/<option([^>]*)>([^<]*)<\/option>/g)].map((m) => [m[1]!.trim(), m[2]]);
+    expect(options).toEqual([
+      ['value="d9" selected=""', "Navamsa (D-9)"],
+      ['value="soon" disabled=""', "All other divisional charts are coming soon."],
+    ]);
+    expect(html.match(/<select/g)).toHaveLength(1);
+    // the select is as wide as "Navamsa (D-9)" (a select is otherwise as wide as its longest line), 44 px, Fraunces 20
+    const rule = /\n\.chart-second-select \{([^}]*)\}/.exec(css)![1]!;
+    expect(rule).toMatch(/width: [\d.]+em;/);
+    expect(rule).toContain("font-family: var(--font-display);");
+    expect(rule).toContain("font-size: 20px;");
+    expect(/\n\.form-input \{([^}]*)\}/.exec(css)![1]).toContain("min-height: 44px;");
+  });
+
+  it("a gold note under each chart (wide) and the shown chart's note under the switches (narrower), both in one cell", () => {
+    const wide = [...html.matchAll(/<div class="notice +chart-note pair-only">([\s\S]*?)<\/div>/g)].map((m) => text(m[1]!));
+    expect(wide).toEqual([text(en.chartPage.chart.rasiNotice.replace(/[[\]]/g, "")), text(en.chartPage.chart.navamsaNotice.replace(/[[\]]/g, ""))]);
+    const narrow = /<div class="chart-notes single-only">([\s\S]*?)<\/div><\/div>/.exec(html)![1]!;
+    expect([...narrow.matchAll(/<div class="notice +(chart-note[^"]*)">/g)].map((m) => m[1])).toEqual(["chart-note", "chart-note chart-note-off"]);
+    expect(css).toMatch(/\n\.chart-notes > \.chart-note \{\n  grid-area: 1 \/ 1;\n\}\n\.chart-note-off \{\n  visibility: hidden;\n\}/);
+  });
+
+  it("\"How to read your chart ›\" (the Advanced settings link style), then Compare charts on its own line, not clickable (D-160, D-164 item 5)", () => {
     const row = /<div class="chart-guide-row">([\s\S]*?)<\/p><\/div>/.exec(html)![1]!;
     expect(row).toMatch(/^<button type="button" class="advanced-toggle guide-link" aria-haspopup="dialog">How to read your chart<svg aria-hidden="true"[^>]*>/);
     expect(row).toMatch(/<p class="compare-soon"><span>Compare charts<\/span><span class="[^"]*">Coming soon<\/span>$/);
     const compare = row.slice(row.indexOf("compare-soon"));
     expect(compare).not.toMatch(/<button|<a |tabindex|role=/); // not focusable or clickable
-    const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
     expect(css).not.toMatch(/\.compare-soon[^{]*:hover/);
     expect(css).not.toMatch(/[,(]\s*\.compare-soon\b/); // not in the hover-grow lists
     expect(/\n\.advanced-toggle \{([^}]*)\}/.exec(css)![1]).toContain("min-height: 44px;");
-    expect(/\n\.chart-guide-row \{([^}]*)\}/.exec(css)![1]).toContain("flex-wrap: wrap;");
+    const guideRow = /\n\.chart-guide-row \{([^}]*)\}/.exec(css)![1]!;
+    expect(guideRow).toContain("flex-direction: column;"); // each on its own line
+    expect(guideRow).toContain("align-items: flex-start;");
   });
 
-  it("the column: as wide as the chart, centred; 440 px from 1024 px, at most 520 px below (D-161, D-162 a)", () => {
-    const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
-    expect(css).toMatch(/\n\.birth-chart \{\n  max-width: 520px;\n  margin-inline: auto;\n\}\n@media \(width >= 64rem\) \{\n  \.birth-chart \{\n    max-width: 440px;\n  \}\n\}/);
-    // the drawing, switches, guide row, notice and tiles fill the column; no other width is set on them
-    for (const c of ["birth-chart-drawing", "birth-chart-controls", "chart-guide-row", "fact-tiles"]) {
+  it("widths: one centred column below 1088 px (at most 520 px; 440 px from 1024 px); from 1088 px left-aligned, two 440 px charts 32 px apart", () => {
+    expect(css).toMatch(
+      /\n\.birth-chart \{\n  max-width: 520px;\n  margin-inline: auto;\n\}\n@media \(width >= 64rem\) \{\n  \.birth-chart \{\n    max-width: 440px;\n  \}\n\}\n@media \(width >= 68rem\) \{\n  \.birth-chart \{\n    max-width: 912px;\n    margin-inline: 0;\n  \}\n\}/,
+    );
+    expect(css).toMatch(/@media \(width >= 68rem\) \{\n  \.chart-pair \{\n    grid-template-columns: 440px 440px;\n    column-gap: 32px;\n  \}/);
+    expect(440 * 2 + 32).toBe(912);
+    // South | North: 440 px, centred under both charts; the hint is centred under both
+    expect(css).toMatch(/@media \(width >= 68rem\) \{\n  \.birth-chart-controls \{\n    width: 440px;\n    margin-inline: auto;\n  \}/);
+    // the two layouts are switched at the same width, by CSS alone
+    expect(css).toMatch(/@media \(width < 68rem\) \{\n  :is\(\.birth-chart, \.guide-card\) \.pair-only \{\n    display: none;/);
+    expect(css).toMatch(/@media \(width >= 68rem\) \{\n  :is\(\.birth-chart, \.guide-card\) \.single-only \{\n    display: none;/);
+    // narrower screens: both charts in one grid cell, the one not shown invisible; wide: both shown
+    expect(css).toMatch(/\n\.chart-col \{\n  grid-area: 1 \/ 1;\n  min-width: 0;\n\}\n\.chart-col-off \{\n  visibility: hidden;\n\}/);
+    expect(css).toMatch(/  \.chart-col \{\n    grid-area: auto;\n  \}\n  \.chart-col-off \{\n    visibility: visible;\n  \}/);
+    // the drawing, guide row and tiles fill their column; no other width is set on them
+    for (const c of ["birth-chart-drawing", "chart-guide-row", "fact-tiles"]) {
       const rules = [...css.matchAll(new RegExp(`\\.${c} \\{([^}]*)\\}`, "g"))].map((m) => m[1]).join("");
       expect(rules, c).not.toMatch(/(max-)?width: \d/);
     }
-    // the 0.5.3 side column is gone
-    expect(css).not.toMatch(/grid-template-columns: minmax\(0, 440px\) minmax\(0, 1fr\)/);
+  });
+
+  // The breakpoint (step 0.5.5.1): two 440 px charts + 32 px need 912 px in the content column, which is
+  // the page (max 1168 px) minus 2 × 24 px padding minus the 40 px contents dashes and their 32 px gap.
+  it.each([
+    [1023, false],
+    [1024, false],
+    [1087, false],
+    [1088, true],
+    [1089, true],
+    [1280, true],
+    [1440, true],
+  ])("at %i px: side by side = %s, and when side by side the two charts fit (with a 17 px scroll bar too)", (w, pair) => {
+    expect(w >= 68 * 16).toBe(pair);
+    const column = Math.min(w - 17, 1168) - 48 - 72;
+    if (pair) expect(column).toBeGreaterThanOrEqual(912);
+  });
+  it.each([360, 390])("at %i px: one chart (phones), full width", (w) => {
+    expect(w >= 68 * 16).toBe(false);
   });
 
   it("the three fact tiles are the D1 birth facts, three across from 640 px, the \"i\" in the corner", () => {
-    const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
     expect(css).toMatch(/@media \(width >= 40rem\) \{\n  \.fact-tiles \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}\n\}/);
-    expect(css).not.toMatch(/\.fact-tiles \{ grid-template-columns: minmax\(0, 1fr\); \}\n\}/); // no stacking at 1024–1199 px any more
     expect(html.match(/<div class="fact-tile-info">/g)).toHaveLength(3);
     const v = text(html);
     expect(v).toContain("Lagna (rising sign) Leo");
@@ -160,10 +237,22 @@ describe("the birth chart section: one centred column (spec §6.3, D-158, D-161,
     expect(code).not.toMatch(/setItem|localStorage|chartKind/);
     expect(en.chartPage.chart.navamsaNotice).toMatch(/^\[Navamsa\.\] Each sign split into nine parts\./);
   });
+
+  it("the words, all from en.json (D-063)", () => {
+    expect(en.chartPage.chart.titles).toEqual({
+      d1: "Rasi (D-1)",
+      d1Sub: "your main chart",
+      d9: "Navamsa (D-9)",
+      d9Sub: "read alongside your main chart",
+      second: "Second chart",
+      secondSoon: "All other divisional charts are coming soon.",
+    });
+  });
 });
 
-describe("the index, inside the guide card (spec §7.3, D-130, D-143 item 8, D-158)", () => {
-  const html = renderToStaticMarkup(createElement(IndexContent, { t: en.chart, titleId: "ix", title: "h2" }));
+describe("the guide card: the index first, one heading style (spec §7.3, D-130, D-164 item 6, D-165)", () => {
+  const guide = renderToStaticMarkup(createElement(GuideBody, { t: en, titleId: "g" }));
+  const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
 
   it("signs Ari Aries … Pis Pisces, planets La … Ke and (R), from en.json", () => {
     const { signs, planets } = indexEntries(en.chart);
@@ -173,23 +262,44 @@ describe("the index, inside the guide card (spec §7.3, D-130, D-143 item 8, D-1
     expect(planets.map((s) => `${s.a} ${s.n}`)).toEqual([
       "La Lagna, rising sign", "Su Sun", "Mo Moon", "Ma Mars", "Me Mercury", "Ju Jupiter", "Ve Venus", "Sa Saturn", "Ra Rahu", "Ke Ketu", "(R) retrograde",
     ]);
-    expect(text(html)).toContain("Index Signs Ari Aries Tau Taurus");
   });
 
-  it("the eyebrow, then Signs and Planets with clear space between; 3 columns on phones, 4 on desktop", () => {
-    expect(html).toMatch(/^<h2 id="ix" class="index-eyebrow">Index<\/h2>/);
-    expect(html).toMatch(/<div class="chart-index-part chart-index-planets"><p class="chart-index-heading sub-heading">Planets<\/p>/);
-    const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
-    expect(css).toMatch(/\.chart-index-planets \{\n  margin-top: 20px;/);
+  it("the index FIRST (Signs, Planets; no INDEX eyebrow), a hairline, then the five sections", () => {
+    const headings = [...guide.matchAll(/<h2 id="g-(\w+)" class="([^"]+)">([^<]+)<\/h2>/g)].map((m) => [m[1], m[3]]);
+    expect(headings).toEqual([
+      ["signs", "Signs"],
+      ["planets", "Planets"],
+      ["boxes", "The boxes"],
+      ["letters", "The letters"],
+      ["start", "Where it starts"],
+      ["deeper", "Going deeper"],
+      ["switches", "The switches"],
+    ]);
+    expect(guide).toMatch(/^<div class="guide-index"><section class="guide-part" aria-labelledby="g-signs" data-guide="signs">/);
+    expect(guide).toMatch(/<\/section><\/div><section class="guide-part" aria-labelledby="g-boxes" data-guide="boxes">/);
+    expect(text(guide)).not.toMatch(/\bIndex\b/);
+    expect(en.chart.index).not.toHaveProperty("eyebrow");
+    expect(css).not.toMatch(/index-eyebrow|chart-index-heading/);
+    expect(css).toMatch(/\n\.guide-index \+ \.guide-part \{\n  margin-top: 24px;\n  padding-top: 20px;\n  border-top: 1px solid var\(--line\);\n\}/);
+  });
+
+  it("EVERY heading in the card has exactly the same style: the sub-heading with its gold line (one element)", () => {
+    const classes = [...guide.matchAll(/<h2 id="g-\w+" class="([^"]+)">/g)].map((m) => m[1]);
+    expect(classes).toHaveLength(7);
+    expect(new Set(classes)).toEqual(new Set(["sub-heading guide-sub"]));
+    expect(readFileSync(join(WEB, "app/guide-card.tsx"), "utf8").match(/className="sub-heading guide-sub"/g)).toHaveLength(1);
+    // the index entries 13/20 px; 3 columns on phones, 4 on desktop
+    expect(css).toMatch(/\n\.chart-index-grid \{[^}]*font-size: 13px;\n  line-height: 20px;/);
     expect(css).toMatch(/\.chart-index-grid \{[^}]*repeat\(3, minmax\(0, 1fr\)\)/);
     expect(css).toMatch(/@media \(width >= 64rem\) \{\n  \.chart-index-grid \{\n    grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
   });
 
-  it("the guide card shows it after the five sections (one index component for every chart)", () => {
-    const guide = renderToStaticMarkup(createElement(GuideBody, { t: en, titleId: "g" }));
-    expect(guide).toMatch(/<section class="guide-index" aria-labelledby="g-index"><h2 id="g-index" class="index-eyebrow">Index<\/h2>/);
-    const code = readFileSync(join(WEB, "app/guide-card.tsx"), "utf8");
-    expect(code.match(/<IndexContent /g)).toHaveLength(1);
+  it("\"The switches\": today's words below 1088 px, the side-by-side words on wide screens (D-165 item 4)", () => {
+    const sw = /data-guide="switches">[\s\S]*?<p class="guide-text">([\s\S]*?)<\/p>/.exec(guide)![1]!;
+    expect(sw).toBe(
+      '<span class="single-only">Rasi is your main chart. Navamsa splits each sign into nine and is read alongside it. South and North are two ways of drawing the same chart.</span>' +
+        '<span class="pair-only">Rasi, on the left, is your main chart. Navamsa, on the right, splits each sign into nine and is read alongside it. South and North are two ways of drawing the same chart.</span>',
+    );
   });
 
   it("the small \"Index\" button, its floating card and phone panel are gone (D-158)", () => {

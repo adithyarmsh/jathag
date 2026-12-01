@@ -13,8 +13,6 @@ const css = read("app/globals.css");
 const PLACES: [file: string, element: RegExp][] = [
   ["app/sade-sati-section.tsx", /<h4 id=\{`\$\{subId\}-dips`\} className="sub-list-label sub-heading mt-4">\s*\{t\.sadeSati\.crossingsHeading\}/], // "Saturn's sign changes in this period"
   ["app/dasha-list.tsx", /<p id=\{`\$\{subId\}-label`\} className="sub-list-label sub-heading">\s*\{subLabel\("antardasha"/], // "Antardashas of …" inside a Mahadasha
-  ["app/chart-index.tsx", /<p className="chart-index-heading sub-heading">\{t\.index\.signs\}<\/p>/], // index "Signs"
-  ["app/chart-index.tsx", /<p className="chart-index-heading sub-heading">\{t\.index\.planets\}<\/p>/], // index "Planets"
   ["app/right-now.tsx", /<h3 className="type-label sub-heading">\{t\.lists\.rightNow\.comingUp\}<\/h3>/], // "Coming up" card
   ["app/transit-list.tsx", /<h3 className="type-label sub-heading">\{tr\.nextTitle\}<\/h3>/], // "Next sign changes" card
   // Step 0.5.4 (spec §7.4): the house card's four inner cards and its Now / Next labels
@@ -24,9 +22,10 @@ const PLACES: [file: string, element: RegExp][] = [
   ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.lifeAreas\.heading\}/], // "Life areas"
   ["app/house-card.tsx", /<h3 className="sub-heading house-card-sub">\{c\.active\.now\}<\/h3>/], // "Now"
   ["app/house-card.tsx", /<h3 className="sub-heading house-card-sub">\{c\.active\.next\}<\/h3>/], // "Next"
-  // Step 0.5.5 (D-158, spec §7.3, §7.4): the guide card's five section headings (one element, mapped) and
-  // the "More about <Planet>" opener label. The 0.5.3 planet list and planet pages are gone.
-  ["app/guide-card.tsx", /<h2 id=\{`\$\{titleId\}-\$\{p\.key\}`\} className="sub-heading guide-sub">\s*\{p\.heading\}/], // "The boxes" … "The switches"
+  // Step 0.5.5 (D-158, spec §7.3, §7.4): the guide card's headings (one element, mapped; since 0.5.5.1 all
+  // seven, the index's "Signs" and "Planets" first, D-164 item 6) and the "More about <Planet>" opener
+  // label. The 0.5.3 planet list and planet pages are gone.
+  ["app/guide-card.tsx", /<h2 id=\{`\$\{titleId\}-\$\{p\.key\}`\} className="sub-heading guide-sub">\s*\{p\.heading\}/], // "Signs", "Planets", "The boxes" … "The switches"
   ["app/house-card.tsx", /<span className="planet-opener-label sub-heading">\{opener\.label\}<\/span>/], // "More about Saturn"
 ];
 
@@ -58,7 +57,7 @@ describe("the gold underline on small sub-headings (D-148 item 2)", () => {
     for (const f of ["app/list-bits.tsx", "app/page.tsx", "app/profiles/page.tsx", "components/placeholder-page.tsx", "app/birth-form.tsx", "app/advanced-settings.tsx", "components/field.tsx"]) {
       expect(read(f), f).not.toContain("sub-heading");
     }
-    expect(read("app/chart-index.tsx")).toMatch(/className="index-eyebrow">/); // "INDEX" stays an eyebrow
+    expect(read("app/chart-index.tsx")).not.toMatch(/index-eyebrow|sub-heading/); // no "INDEX" eyebrow since 0.5.5.1; its headings are the guide's
     expect(read("app/guide-card.tsx")).toMatch(/<p className="house-card-eyebrow type-label">\{t\.guide\.eyebrow\}<\/p>/); // "GUIDE" too
   });
 });

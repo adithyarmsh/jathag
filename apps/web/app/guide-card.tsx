@@ -4,17 +4,19 @@
 // frosted dialog as the house card (app/card-frame.tsx: grows from the "How to read your chart ›" link,
 // ✕ / Esc / Back / outside click, focus trapped and returned to the link, reduced motion = a fade).
 // Phones: full width minus 8 px each side, top corners 20 px; desktop: centred, at most 640 px wide.
-// Content: eyebrow "GUIDE", h1, five short sections, each under a §3.12 heading, then a hairline and the
-// full index (app/chart-index.tsx, the 0.5.2.1 layout). "Going deeper" says "Tap …" on touch screens and
-// "Click …" with a mouse (both are in the page; CSS shows the right one, as the hint under the chart).
+// Content (step 0.5.5.1, D-164 item 6, D-165): eyebrow "GUIDE", h1, then the index FIRST (Signs, then
+// Planets; app/chart-index.tsx), a hairline, then the five short sections. All seven headings are ONE
+// element with ONE style (the §3.12 small heading with its gold line). "Going deeper" says "Tap …" on touch
+// screens and "Click …" with a mouse; "The switches" has a wide-screen wording (both charts shown side by
+// side, ≥ 1088 px) and today's wording below (both are in the page; CSS shows the right one).
 // All words from en.json (guide, chart.index).
 
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import type { Rect } from "@/lib/card-motion";
 import type { Messages } from "@/lib/i18n";
 import { CloseIcon } from "@/components/icons";
 import { CardFrame } from "./card-frame";
-import { IndexContent } from "./chart-index";
+import { indexEntries, IndexList } from "./chart-index";
 
 export function GuideCard({
   t,
@@ -52,36 +54,48 @@ export function GuideCard({
   );
 }
 
-/** The guide's sections and the index (exported for the render tests). */
+interface GuidePart {
+  key: string;
+  heading: string;
+  body: ReactNode;
+}
+
+/** The guide's index and sections (exported for the render tests). */
 export function GuideBody({ t, titleId }: { t: Messages; titleId: string }) {
   const s = t.guide.sections;
-  const parts = [
-    { key: "boxes", heading: s.boxes.heading, text: s.boxes.text },
-    { key: "letters", heading: s.letters.heading, text: s.letters.text },
-    { key: "start", heading: s.start.heading, text: s.start.text },
-    { key: "deeper", heading: s.deeper.heading, text: s.deeper.text, click: s.deeper.textClick },
-    { key: "switches", heading: s.switches.heading, text: s.switches.text },
+  const { signs, planets } = indexEntries(t.chart);
+  const index: GuidePart[] = [
+    { key: "signs", heading: t.chart.index.signs, body: <IndexList items={signs} /> },
+    { key: "planets", heading: t.chart.index.planets, body: <IndexList items={planets} /> },
   ];
+  const text = (tap: string, other?: string, otherClass?: [string, string]) =>
+    other && otherClass ? (
+      <p className="guide-text">
+        <span className={otherClass[0]}>{tap}</span>
+        <span className={otherClass[1]}>{other}</span>
+      </p>
+    ) : (
+      <p className="guide-text">{tap}</p>
+    );
+  const parts: GuidePart[] = [
+    { key: "boxes", heading: s.boxes.heading, body: text(s.boxes.text) },
+    { key: "letters", heading: s.letters.heading, body: text(s.letters.text) },
+    { key: "start", heading: s.start.heading, body: text(s.start.text) },
+    { key: "deeper", heading: s.deeper.heading, body: text(s.deeper.text, s.deeper.textClick, ["chart-hint-tap", "chart-hint-click"]) },
+    { key: "switches", heading: s.switches.heading, body: text(s.switches.text, s.switches.textWide, ["single-only", "pair-only"]) },
+  ];
+  const part = (p: GuidePart) => (
+    <section key={p.key} className="guide-part" aria-labelledby={`${titleId}-${p.key}`} data-guide={p.key}>
+      <h2 id={`${titleId}-${p.key}`} className="sub-heading guide-sub">
+        {p.heading}
+      </h2>
+      {p.body}
+    </section>
+  );
   return (
     <>
-      {parts.map((p) => (
-        <section key={p.key} className="guide-part" aria-labelledby={`${titleId}-${p.key}`} data-guide={p.key}>
-          <h2 id={`${titleId}-${p.key}`} className="sub-heading guide-sub">
-            {p.heading}
-          </h2>
-          {p.click ? (
-            <p className="guide-text">
-              <span className="chart-hint-tap">{p.text}</span>
-              <span className="chart-hint-click">{p.click}</span>
-            </p>
-          ) : (
-            <p className="guide-text">{p.text}</p>
-          )}
-        </section>
-      ))}
-      <section className="guide-index" aria-labelledby={`${titleId}-index`}>
-        <IndexContent t={t.chart} titleId={`${titleId}-index`} title="h2" />
-      </section>
+      <div className="guide-index">{index.map(part)}</div>
+      {parts.map(part)}
     </>
   );
 }

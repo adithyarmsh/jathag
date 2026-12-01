@@ -3,7 +3,9 @@
 // that house; it holds that house's bodies); the drawing stays one image, followed by twelve house buttons
 // in house order; the 0.5.3 letter links and box pop-up are gone; the hint directly under the chart; the
 // planet list beside the chart and the planet pages are gone (D-158); the planet table's names are buttons
-// that open the house card. Clicks, taps and the cards themselves were checked in the browser (PR report).
+// that open the house card. Step 0.5.5.1 (D-164): both charts on the page, each with its own named group of
+// house buttons, and the hover outline's geometry (never cut off at the drawing's edge). Clicks, taps and
+// the cards themselves were checked in the browser (PR report).
 import { vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {}, replace: () => {}, back: () => {} }), usePathname: () => "/" }));
@@ -18,7 +20,7 @@ import { BirthChartSection, ChartDrawing } from "../app/birth-chart-section";
 import { PlanetTable } from "../app/planet-table";
 import { TABLE_BODIES } from "./chart-format";
 import { chartDateTime, SAMPLE_BIRTH, shownPlace } from "./chart-page";
-import { boxAt, boxOfHouse, boxRect, houseAt, houseOfBox } from "./chart-taps";
+import { boxAt, boxOfHouse, boxRect, houseAt, houseOfBox, LIFT_SCALE, OUTLINE_REACH_PX, OUTLINE_STROKE_PX, outlineReach } from "./chart-taps";
 import { boxBodiesText } from "./house-card";
 import { NorthChart } from "../app/north-chart";
 import { SouthChart } from "../app/south-chart";
@@ -73,7 +75,9 @@ describe("every box is one target that opens its house (D-154 item 2, spec §7.4
     // no links inside the drawing any more (the 0.5.3 letter links are gone)
     const svg = /<svg[\s\S]*<\/svg>/.exec(html)![0];
     expect(svg).not.toMatch(/<a |tabindex/);
-    const group = /<div class="chart-box-keys" role="group" aria-label="Houses of this chart">([\s\S]*?)<\/div>/.exec(html)!;
+    // each chart's buttons in their own named group (step 0.5.5.1: both charts can be on the page)
+    const groupName = kind === "d1" ? "Houses of the Rasi chart" : "Houses of the Navamsa chart";
+    const group = new RegExp(`<div class="chart-box-keys" role="group" aria-label="${groupName}">([\\s\\S]*?)<\\/div>`).exec(html)!;
     expect(group).not.toBeNull();
     const buttons = [...group[1]!.matchAll(/<button type="button" class="chart-box-key" data-house="(\d+)">([^<]+)<\/button>/g)];
     expect(buttons.map((b) => Number(b[1]))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
@@ -83,6 +87,8 @@ describe("every box is one target that opens its house (D-154 item 2, spec §7.4
       expect(buttons[6]![2]).toBe("7th house, Aquarius: Moon");
       expect(buttons[2]![2]).toBe("3rd house, Libra: no planets");
     }
+    // D9 names start with "Navamsa" (step 0.5.5.1), so no D9 name equals a D1 name
+    else for (const [, , name] of buttons) expect(name).toMatch(/^Navamsa (1st|2nd|3rd|\d+th) house, /);
     // anywhere but the chart page the drawing has no buttons
     const plain = renderToStaticMarkup(createElement(ChartDrawing, { chart: res.chart, kind, style, birth: BIRTH, t: en }));
     expect(plain).not.toContain("chart-box-key");
@@ -118,8 +124,8 @@ describe("the hint directly under the chart (spec §6.3 item 4, D-161 item 2)", 
   it("both lines in the page, CSS shows Tap on touch screens and Click with a mouse; centred", () => {
     const html = renderToStaticMarkup(createElement(BirthChartSection, { result: res, birth: BIRTH, heading: "Sample chart", place: "Chennai", t: en }));
     expect(html).toContain('<p class="chart-hint"><span class="chart-hint-tap">Tap any box to open that house.</span><span class="chart-hint-click">Click any box to open that house.</span></p>');
-    // right after the drawing (its house buttons), before the switches
-    expect(html).toMatch(/<\/button><\/div><\/div><p class="chart-hint">[\s\S]*?<\/p><div class="birth-chart-controls">/);
+    // right after the charts (each with its house buttons, and on wide screens its note), before the switches
+    expect(html).toMatch(/<\/button><\/div><\/div><div class="notice +chart-note pair-only">[^]*?<\/div><\/div><\/div><p class="chart-hint">[\s\S]*?<\/p><div class="birth-chart-controls">/);
     const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
     expect(css).toMatch(/@media \(hover: hover\) and \(pointer: fine\) \{\n  \.chart-hint-tap \{\n    display: none;/);
     expect(/\n\.chart-hint \{([^}]*)\}/.exec(css)![1]).toContain("text-align: center;");
@@ -164,5 +170,76 @@ describe("the planet table's names open the house card (spec §6.9, D-158)", () 
     expect(src).toContain('planet: code === "La" ? null : code,');
     expect(src).toContain("focusBack: () => button,");
     expect(res.chart.bodies.La.house).toBe(1);
+  });
+});
+
+describe("both charts on the page (step 0.5.5.1, D-164): every box of both opens its house; buttons for both", () => {
+  const html = renderToStaticMarkup(createElement(BirthChartSection, { result: res, birth: BIRTH, heading: "Sample chart", place: "Chennai", t: en }));
+
+  it("two groups of twelve hidden house buttons, Rasi first, then Navamsa; all 24 names differ", () => {
+    const groups = [...html.matchAll(/<div class="chart-box-keys" role="group" aria-label="([^"]+)">([\s\S]*?)<\/div>/g)];
+    expect(groups.map((g) => g[1])).toEqual(["Houses of the Rasi chart", "Houses of the Navamsa chart"]);
+    const names = groups.flatMap((g) => [...g[2]!.matchAll(/data-house="\d+">([^<]+)<\/button>/g)].map((m) => m[1]!));
+    expect(names).toHaveLength(24);
+    expect(new Set(names).size).toBe(24);
+    expect(names[12]).toBe(boxBodiesText(res.chart, "d9", 1, en).replace(/'/g, "&#x27;"));
+  });
+
+  it.each(COMBOS)("%s %s: a point inside every box finds that box's house, in the chart it belongs to", (style, kind) => {
+    for (let house = 1; house <= 12; house++) {
+      const r = boxRect(boxOfHouse(res.chart, kind, style, house));
+      const [x, y] = style === "south" ? [r.x + r.width / 2, r.y + r.height / 2] : northCentre(house);
+      expect(houseAt(res.chart, kind, style, x, y)).toBe(house);
+    }
+  });
+});
+
+describe("the hover outline shows on all four sides of every box (step 0.5.5.1, D-164 item 7, spec §7.4)", () => {
+  const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
+  const rule = (sel: string) => new RegExp(`\\n${sel.replace(/[.[\]]/g, "\\$&")} \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
+
+  it("the lift and the strokes are the ones the geometry uses", () => {
+    expect(css).toMatch(new RegExp(`@keyframes chart-box-lift \\{\\n  from \\{ scale: 1; \\}\\n  to \\{ scale: ${LIFT_SCALE}; \\}`));
+    expect(rule(".chart-box-lift")).toContain("transform-box: fill-box;");
+    expect(rule(".chart-box-lift")).toContain("transform-origin: center;");
+    expect(rule(".chart-lift-outline")).toContain("stroke-width: 2px;");
+    expect(rule(".chart-lift-outline")).toContain("vector-effect: non-scaling-stroke;");
+    expect(css).toContain(`.chart-box-lift[data-focus] .chart-lift-outline {\n  stroke: var(--focus);\n  stroke-width: ${OUTLINE_STROKE_PX}px;`);
+  });
+
+  // The bug: a box on the chart's edge, lifted, reached past the drawing, and the SVG cut it off there.
+  it.each(COMBOS)("%s %s: edge boxes reach past the drawing (so they need the room), never more than OUTLINE_REACH_PX", (style, kind) => {
+    let widest = 0;
+    let sides = 0;
+    for (let house = 1; house <= 12; house++) {
+      const box = boxOfHouse(res.chart, kind, style, house);
+      for (const px of [328, 358, 440, 520]) {
+        const reach = outlineReach(box, px);
+        widest = Math.max(widest, reach.top, reach.right, reach.bottom, reach.left);
+        sides |= (reach.top > 0 ? 1 : 0) | (reach.right > 0 ? 2 : 0) | (reach.bottom > 0 ? 4 : 0) | (reach.left > 0 ? 8 : 0);
+      }
+    }
+    expect(sides).toBe(15); // some box reaches past each of the four edges
+    expect(widest).toBeGreaterThan(1);
+    expect(widest).toBeLessThanOrEqual(OUTLINE_REACH_PX);
+  });
+
+  it("the drawing does not cut it off, and nothing around it does either", () => {
+    expect(rule(".drawn-chart")).toContain("overflow: visible;");
+    for (const sel of [".birth-chart", ".chart-pair", ".chart-col", ".birth-chart-drawing", ".chart-section"]) {
+      expect(rule(sel), sel).not.toMatch(/overflow|clip-path|contain:/);
+    }
+    // the room around the drawing is at least the reach: 8 px title gap above, 10+ px below, 16+ px at the sides
+    expect(rule(".chart-col-title")).toMatch(/margin-bottom: (\d+)px;/);
+    expect(Number(/margin-bottom: (\d+)px;/.exec(rule(".chart-col-title"))![1])).toBeGreaterThanOrEqual(OUTLINE_REACH_PX);
+    expect(Number(/margin-top: (\d+)px;/.exec(rule(".chart-hint"))![1])).toBeGreaterThanOrEqual(OUTLINE_REACH_PX);
+    expect(Number(/margin-top: (\d+)px;/.exec(rule(".chart-note"))![1])).toBeGreaterThanOrEqual(OUTLINE_REACH_PX);
+  });
+
+  it("no room was taken from the chart: still a 400 × 400 drawing at the full column width", () => {
+    for (const [style, kind] of COMBOS) {
+      const html = renderToStaticMarkup(createElement(ChartDrawing, { chart: res.chart, kind, style, birth: BIRTH, t: en }));
+      expect(html).toMatch(/^<svg viewBox="0 0 400 400" [^>]*class="drawn-chart block h-auto w-full font-sans"/);
+    }
   });
 });

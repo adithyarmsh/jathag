@@ -237,7 +237,7 @@ function tryRows(items: readonly BodyLabel[], area: LabelArea, f: number, perRow
 
 export type ChartStyleName = "south" | "north";
 
-/** "Rasi chart (D-1)" / "Navamsa (D-9)": the title in the South centre and above the North chart. */
+/** "Rasi chart (D-1)" / "Navamsa (D-9)": the chart's name in its screen-reader sentence. */
 export function chartTitle(kind: ChartKind, t: Messages["chart"]): string {
   return kind === "d1" ? t.drawing.titleD1 : t.drawing.titleD9;
 }
@@ -248,12 +248,12 @@ export function chartCentreName(kind: ChartKind, t: Messages["chart"]): string {
 }
 
 /**
- * The one caption line above the chart, the same in both styles (D-148 item 3):
- * "Rasi chart (D-1) · 14 Aug 1992, 6:45 AM · Chennai, Tamil Nadu, India" (the place, "Near …" or the
- * coordinates, as shown elsewhere).
+ * The ONE caption line above the chart(s), shared by Rasi and Navamsa and both styles (step 0.5.5.1,
+ * D-164 item 3; the chart names are the titles above each drawing): "14 Aug 1992, 6:45 AM · Chennai,
+ * Tamil Nadu, India" (the place, "Near …" or the coordinates, as shown elsewhere).
  */
-export function chartCaption(kind: ChartKind, birth: { dateTime: string; place: string }, t: Messages["chart"]): string {
-  return fill(t.drawing.caption, { chart: chartTitle(kind, t), dateTime: birth.dateTime, place: birth.place });
+export function chartCaption(birth: { dateTime: string; place: string }, t: Messages["chart"]): string {
+  return fill(t.drawing.caption, { dateTime: birth.dateTime, place: birth.place });
 }
 
 /**
