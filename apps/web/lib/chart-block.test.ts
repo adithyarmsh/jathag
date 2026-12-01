@@ -61,7 +61,8 @@ describe("the chart block is the same in all four combinations", () => {
     // tallest note sets the height and choosing another chart moves nothing below (D-148)
     const html = section();
     expect(html.match(/<div class="chart-col[^"]*" data-chart="d\d+" data-column="\w+">/g)).toHaveLength(2);
-    expect(html.match(/class="notice +chart-note(?: chart-note-off)?">/g)).toHaveLength(7 + 8); // Rasi's wide note is "chart-note pair-only"
+    // 0.6.1.1.A (D-170): three identical stacks of all eight notes (under each wide chart, and the narrow one)
+    expect(html.match(/class="notice +chart-note(?: chart-note-off)?">/g)).toHaveLength(3 * 8);
   });
 
   it("every title row is at least 44 px (the D9 select is 44 px), so both drawings start at the same height", () => {

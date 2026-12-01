@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.36 · 2026-12-01 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 2.37 · 2026-12-01 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -152,7 +152,8 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 
 | Step | Who | What | Done when | Status |
 |---|---|---|---|---|
-| 0.6.1.1 | PROJECT → CODE | Divisional charts, part 1 (D-167): D2 Hora, D3 Drekkana, D4 Chaturthamsa, D7 Saptamsa, D10 Dasamsa, D12 Dwadasamsa in the engine and API with their JHora tests switched on; in the right chart's dropdown (groups "Shodashavarga" / "Additional charts", always opening on D9); phone switch "Rasi (D1) \| <chosen chart>" with a small arrow for the list; facts-only house cards and a "what this chart is for" note per chart (notes approved first); fuller Compare charts Coming soon line; shooting star tuned | Every JHora reference test for these charts matches; live, founder checks | ⏳ |
+| 0.6.1.1 | PROJECT → CODE | Divisional charts, part 1 (D-167): D2 Hora, D3 Drekkana, D4 Chaturthamsa, D7 Saptamsa, D10 Dasamsa, D12 Dwadasamsa in the engine and API with their JHora tests switched on; in the right chart's dropdown (groups "Shodashavarga" / "Additional charts", always opening on D9); phone switch "Rasi (D1) \| <chosen chart>" with a small arrow for the list; facts-only house cards and a "what this chart is for" note per chart (notes approved first); fuller Compare charts Coming soon line; shooting star tuned | Every JHora reference test for these charts matches; live, founder checks | ✅ (#38, D-169; live D-170) |
+| 0.6.1.1.A | PROJECT → CODE | Chart polish (D-170): right-chart dropdown and South centre text about 15% smaller; note boxes with the title on its own line and equal heights left and right; phone toggle with the ▾ inside its second half (tap the ▾ or double-tap the half to open the list) | Live; founder checks | ⏳ |
 | 0.6.1.2 | PROJECT → CODE | Divisional charts, part 2: D16, D20, D24, D27, D30, D40, D45, D60 (engine, API, JHora tests, dropdown, cards, notes with the birth-time line) | Every JHora reference test matches; live | ⏳ |
 | 0.6.1.3 | PROJECT → CODE | Additional charts: D5, D6, D8, D11 (engine, API, JHora tests, dropdown group "Additional charts", cards, notes); the "coming soon" line goes | Every JHora reference test matches; live | ⏳ |
 | 0.6.2 | PROJECT → CODE | Dasha timeline inside the chart page's Dasha periods section (D-159, design D-161; was 0.6.1): no separate page, no whole-life strip, no comparison bars; full-width Mahadasha rows with dates, ages and status (finished ones dulled, current gold with progress); frosted period cards (areas of life touched, Antardasha cards with Pratyantardashas) | Matches JHora for today | ⏳ |

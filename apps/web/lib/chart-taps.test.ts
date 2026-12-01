@@ -125,7 +125,8 @@ describe("the hint directly under the chart (spec §6.3 item 4, D-161 item 2)", 
     const html = renderToStaticMarkup(createElement(BirthChartSection, { result: res, birth: BIRTH, heading: "Sample chart", place: "Chennai", t: en }));
     expect(html).toContain('<p class="chart-hint"><span class="chart-hint-tap">Tap any box to open that house.</span><span class="chart-hint-click">Click any box to open that house.</span></p>');
     // right after the charts (each with its house buttons, and on wide screens its note), before the switches
-    expect(html).toMatch(/<\/button><\/div><\/div><div class="notice +chart-note pair-only">[^]*?<\/div><\/div><\/div><p class="chart-hint">[\s\S]*?<\/p><div class="birth-chart-controls">/);
+    // the hint follows the chart pair (the second column ends with its note stack, step 0.6.1.1.A)
+    expect(html).toMatch(/<div class="chart-notes pair-only">[\s\S]*?<\/div><\/div><\/div><\/div><p class="chart-hint">[\s\S]*?<\/p><div class="birth-chart-controls">/);
     const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
     expect(css).toMatch(/@media \(hover: hover\) and \(pointer: fine\) \{\n  \.chart-hint-tap \{\n    display: none;/);
     expect(/\n\.chart-hint \{([^}]*)\}/.exec(css)![1]).toContain("text-align: center;");

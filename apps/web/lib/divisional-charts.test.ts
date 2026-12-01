@@ -34,6 +34,7 @@ import {
 import { boxBodiesText, houseCardView } from "./house-card";
 import { listContext, GRAHA_ORDER } from "./list-context";
 import { northChartHouses } from "./north-chart";
+import { DOUBLE_TAP_MS, secondHalfTap } from "./double-tap";
 import { centreNameFont, centreNameWidth, CENTRE_NAME_FONT, CENTRE_NAME_FONT_SMALL, southChartBoxes } from "./south-chart";
 
 const WEB = join(import.meta.dirname, "..");
@@ -185,45 +186,84 @@ describe("the dropdown, the default and the phone control (test 3, 4)", () => {
     expect(rules).not.toMatch(/SecondKind|DEFAULT_SECOND|"d9"|navamsa/i);
   });
 
-  it("the phone control: Rasi (D1) | Navamsa (D9) by default, the ▾ is a select named \"Choose the second chart\"", () => {
-    expect(html).toMatch(/aria-checked="true" tabindex="0" class="toggle-option">Rasi \(D1\)<\/button><button[^>]*class="toggle-option">Navamsa \(D9\)<\/button>/);
-    expect(html).toMatch(/<span class="icon-button chart-arrow"><select class="chart-arrow-select" aria-label="Choose the second chart">/);
-    expect(html).toMatch(/<\/select><svg aria-hidden="true"[^>]*class="chart-arrow-icon">/);
+  it("the phone control (D-170): a normal two-part toggle with the ▾ drawn INSIDE the second half; no separate arrow button", () => {
+    expect(html).toMatch(
+      /aria-checked="true" tabindex="0" class="toggle-option">Rasi \(D1\)<\/button><button[^>]*class="toggle-option chart-second-half">Navamsa \(D9\)<svg aria-hidden="true"[^>]*class="chart-arrow-icon">/,
+    );
+    expect(html).not.toMatch(/icon-button chart-arrow|class="chart-arrow"/);
+    // the hidden select right after the toggle, in the same row, named "Choose the second chart"
+    expect(html).toMatch(/<div class="chart-type-row single-only"><div role="radiogroup" aria-label="Chart type" class="toggle chart-switch">[\s\S]*?<\/div><select class="chart-arrow-select" aria-label="Choose the second chart">/);
     // the switch's second half follows the chosen chart; long names get the smaller type (one line at 360 px)
     expect(VARGA_KINDS.map((k) => chartCentreName(k, en.chart))).toEqual(["Hora (D2)", "Drekkana (D3)", "Chaturthamsa (D4)", "Saptamsa (D7)", "Dasamsa (D10)", "Dwadasamsa (D12)"]);
     expect(["Rasi (D1)", "Navamsa (D9)", ...VARGA_KINDS.map((k) => chartCentreName(k, en.chart))].filter(longSwitchLabel)).toEqual(["Chaturthamsa (D4)", "Dwadasamsa (D12)"]);
-    // choosing with the ▾ sets the chart AND shows it; the halves themselves never open the list
+    // choosing in the list sets the chart AND shows it; a single tap on the half switches (onChange) and only
+    // a double-tap there opens the list
     const code = readFileSync(join(WEB, "app/birth-chart-section.tsx"), "utf8");
     expect(code).toMatch(/setSecond\(e\.target\.value as SecondKind\);\n\s+setShown\("second"\);/);
     expect(code).toMatch(/\{ value: "second", label: secondLabel \}/);
+    expect(code).toMatch(/onClick: onSecondTap,/);
+    expect(code).toMatch(/const tap = secondHalfTap\(lastTap\.current, e\.timeStamp, e\.detail\);\n\s+lastTap\.current = tap\.last;\n\s+if \(tap\.open\) openList\(arrowRef\.current\);/);
+    expect(code).toMatch(/select\.showPicker\(\)/);
   });
 
-  it("the ▾: ≥ 44 px, round, the select covers it invisibly, focus ring, hover grow + gold border, pressed fill", () => {
+  it("double-tap: two pointer taps within 300 ms open the list; a single tap, slow taps or keyboard clicks never do", () => {
+    expect(DOUBLE_TAP_MS).toBe(300);
+    // single tap: switches only
+    expect(secondHalfTap(0, 1000, 1)).toEqual({ open: false, last: 1000 });
+    // second tap 250 ms later: opens, and the count starts again
+    expect(secondHalfTap(1000, 1250, 1)).toEqual({ open: true, last: 0 });
+    // exactly 300 ms still counts; 301 ms is a new single tap
+    expect(secondHalfTap(1000, 1300, 1).open).toBe(true);
+    expect(secondHalfTap(1000, 1301, 1)).toEqual({ open: false, last: 1301 });
+    // a third quick tap after a double-tap is a fresh first tap (no second opening)
+    expect(secondHalfTap(0, 1400, 1)).toEqual({ open: false, last: 1400 });
+    // keyboard clicks (detail 0) never count and never reset
+    expect(secondHalfTap(1000, 1100, 0)).toEqual({ open: false, last: 1000 });
+    expect(secondHalfTap(0, 1100, 0)).toEqual({ open: false, last: 0 });
+  });
+
+  it("the ▾ area: the right 44 px of the second half is the invisible select; focus ring, pressed dim; no zoom or selection", () => {
     const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
-    const arrow = /\n\.chart-arrow \{([^}]*)\}/.exec(css)![1]!;
-    expect(arrow).toMatch(/width: 52px;[\s\S]*height: 52px;/);
+    const row = /\n\.chart-type-row \{([^}]*)\}/.exec(css)![1]!;
+    for (const p of ["position: relative;", "touch-action: manipulation;", "user-select: none;"]) expect(row).toContain(p);
     const sel = /\n\.chart-arrow-select \{([^}]*)\}/.exec(css)![1]!;
-    for (const p of ["position: absolute;", "inset: 0;", "opacity: 0;", "font-size: 16px;"]) expect(sel).toContain(p);
-    expect(css).toMatch(/\.chart-arrow:has\(\.chart-arrow-select:focus-visible\) \{\n  outline: 2px solid var\(--focus\);/);
-    expect(css).toMatch(/\.chart-arrow:active \{\n  background-color: var\(--accent-soft\);/);
-    expect(css).toMatch(/\.chart-arrow:hover \{\n    border-color: var\(--accent\);/);
-    expect(css).toMatch(/\.chart-type-row\[data-long\] \.toggle-option \{\n  padding-inline: 6px;\n  font-size: clamp\(12px, 3\.4vw, 14px\);/);
+    // toggle: 1 px border + 3 px padding = 4 px; options 44 px high, so the select is exactly the ▾ end of the second half
+    for (const p of ["position: absolute;", "top: 4px;", "right: 4px;", "bottom: 4px;", "width: 44px;", "opacity: 0;", "font-size: 16px;"]) expect(sel).toContain(p);
+    expect(/\n\.chart-type-row \.chart-second-half \{([^}]*)\}/.exec(css)![1]).toContain("padding-right: 26px;"); // the label stays clear of the ▾
+    const icon = /\n\.chart-arrow-icon \{([^}]*)\}/.exec(css)![1]!;
+    for (const p of ["position: absolute;", "right: 10px;", "pointer-events: none;"]) expect(icon).toContain(p);
+    expect(css).toMatch(/\.chart-type-row:has\(\.chart-arrow-select:focus-visible\) \.chart-second-half \{\n  outline: 2px solid var\(--focus\);/);
+    expect(css).toMatch(/\.chart-type-row:has\(\.chart-arrow-select:active\) \.chart-arrow-icon \{\n  opacity: 0\.6;/);
+    expect(css).toMatch(/\.chart-type-row\[data-long\] \.toggle-option \{\n  font-size: clamp\(12px, 3\.4vw, 14px\);/);
+    // the same height as South | North: both are .chart-switch toggles with 44 px options
+    expect(/\n\.chart-switch \.toggle-option \{([^}]*)\}/.exec(css)![1]).toContain("min-height: 44px;");
+    expect(css).not.toMatch(/\n\.chart-arrow \{/);
   });
 });
 
 describe("drawing: the South centre and the screen-reader sentence (spec §7.5)", () => {
   const res = responseOf(births.find((b) => b.id === "R01")!);
 
-  it("centre \"<Name> (Dn)\"; a long name shrinks ONE step (24 → 20), never below the sign names", () => {
+  it("centre \"<Name> (Dn)\" about 15% smaller (D-170): 20 units, long names 17; Rasi and Navamsa the same size as the others", () => {
     const fonts = Object.fromEntries(VARGA_KINDS.map((k) => [k, centreNameFont(chartCentreName(k, en.chart))]));
-    expect(fonts).toEqual({ d2: 24, d3: 24, d4: 20, d7: 24, d10: 24, d12: 20 });
-    expect(centreNameFont("Navamsa (D9)")).toBe(CENTRE_NAME_FONT);
-    expect(CENTRE_NAME_FONT_SMALL).toBe(20);
-    // "Chaturthamsa (D4)" measured in the browser at 24: 215 units; the centre is 200
-    expect(Math.round(centreNameWidth("Chaturthamsa (D4)", 24))).toBeGreaterThan(200);
-    for (const k of VARGA_KINDS) expect(centreNameWidth(chartCentreName(k, en.chart), centreNameFont(chartCentreName(k, en.chart)))).toBeLessThanOrEqual(184);
+    expect(fonts).toEqual({ d2: 20, d3: 20, d4: 17, d7: 20, d10: 20, d12: 17 });
+    expect([centreNameFont("Rasi (D1)"), centreNameFont("Navamsa (D9)")]).toEqual([20, 20]);
+    expect([CENTRE_NAME_FONT, CENTRE_NAME_FONT_SMALL]).toEqual([20, 17]);
+    // never below the sign names (11 units)
+    expect(CENTRE_NAME_FONT_SMALL).toBeGreaterThan(11);
+    // every name fits the 200-unit centre with 8 units each side, so at 360 and 390 px too (the drawing
+    // scales as one: 400 units = the column width)
+    for (const k of ["d1", "d9", ...VARGA_KINDS] as const) {
+      const name = chartCentreName(k, en.chart);
+      expect(centreNameWidth(name, centreNameFont(name)), name).toBeLessThanOrEqual(184);
+    }
+    for (const [screen, column] of [[360, 328], [390, 358]]) {
+      const px = (units: number) => (units * column) / 400;
+      expect(px(CENTRE_NAME_FONT_SMALL), `${screen} px`).toBeGreaterThan(13); // the long names at 360 px: 13.9 px
+      expect(px(centreNameWidth("Chaturthamsa (D4)", 17))).toBeLessThan(px(200));
+    }
     const html = renderToStaticMarkup(createElement(SouthChart, { chart: res.chart, kind: "d4", centre: chartCentreName("d4", en.chart), label: "l", t: en.chart }));
-    expect(html).toMatch(/font-size="20" class="chart-title fill-ink font-display" data-centre="name">Chaturthamsa \(D4\)<\/text>/);
+    expect(html).toMatch(/font-size="17" class="chart-title fill-ink font-display" data-centre="name">Chaturthamsa \(D4\)<\/text>/);
   });
 
   it("the sentence names the chart", () => {

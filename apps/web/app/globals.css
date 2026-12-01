@@ -1597,26 +1597,39 @@ body {
   line-height: 18px;
   color: var(--muted);
 }
-/* The second chart's title (wide screens): a native select (spec §3.4, 44 px), Fraunces 20, as wide as
-   the longest chart name, "Chaturthamsa (D-4)", + its arrow (step 0.6.1.1; a select is otherwise as wide
-   as its longest line, the coming-soon one). "read alongside your main chart" wraps under it when the
-   two do not fit in 440 px. */
+/* The second chart's title (wide screens): a native select (spec §3.4), as wide as the longest chart name,
+   "Chaturthamsa (D-4)", + its arrow (step 0.6.1.1; a select is otherwise as wide as its longest line, the
+   coming-soon one). About 15% smaller since 0.6.1.1.A (D-170): Fraunces 17 (was 20), 38 px high (was 44;
+   a pointer target, still well above the WCAG 2.2 minimum), padding and chevron scaled to match. "read
+   alongside your main chart" (unchanged) wraps under it when the two do not fit in 440 px. */
 .chart-second {
   display: inline-block;
 }
 .chart-second-select {
   width: 11.6em;
+  min-height: 38px;
   font-family: var(--font-display);
-  font-size: 20px;
-  line-height: 28px;
-  padding-block: 7px;
+  font-size: 17px;
+  line-height: 24px;
+  padding-block: 6px;
+  padding-left: 0.5rem;
+  padding-right: 1.4rem;
   font-variant-numeric: lining-nums;
+}
+.chart-second::after {
+  right: 0.6rem;
+  width: 0.34rem;
+  height: 0.34rem;
 }
 .birth-chart-drawing {
   position: relative; /* holds the visually hidden house buttons (0.5.4) */
 }
 .chart-note {
   margin-top: 12px;
+}
+/* D-170: the bold title ("Dwadasamsa (D-12).", "Rasi, the main chart.") on its own first line. */
+.chart-note strong {
+  display: block;
 }
 .chart-notes {
   display: grid;
@@ -1645,60 +1658,56 @@ body {
 .chart-switch {
   width: 100%;
 }
-/* Narrower screens (step 0.6.1.1, D-168 item 3): "Rasi (D1) | <chosen chart>" and, right of it, the ▾
-   that alone opens the grouped list: as high as the switch (52 px), round, the switch's border. The
-   native select covers the whole button, invisible, so a tap opens the platform's own list and keyboard
-   and screen readers meet a normal select named "Choose the second chart". Hover grows it (icon-button,
-   ×1.03) and turns the border gold; keyboard focus draws the focus ring; pressed fills it accent-soft. */
+/* Narrower screens: "Rasi (D1) | <chosen chart>", a normal two-part toggle as tall as South | North, with a
+   small ▾ drawn INSIDE the second half at its right edge (step 0.6.1.1.A, D-170; it was a separate round
+   button in 0.6.1.1). The ▾ area, the right 44 px of the second half, is the native select
+   (.chart-arrow-select, "Choose the second chart"), invisible and laid over it: a tap there opens the
+   platform's own grouped list; keyboard and screen readers meet a normal select. The label stays on one
+   line, clear of the ▾ (26 px on the right). No double-tap zoom and no text selection on the toggle. */
 .chart-type-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.chart-type-row .chart-switch {
-  flex: 1;
-  min-width: 0;
+  position: relative;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .chart-type-row .toggle-option {
   white-space: nowrap;
 }
-/* A long chart name ("Chaturthamsa (D4)", "Dwadasamsa (D12)"): smaller type (12 px at 360 px, 14 px from
-   412 px) and 6 px side padding, so it stays on one line and the switch never grows. */
-.chart-type-row[data-long] .toggle-option {
-  padding-inline: 6px;
-  font-size: clamp(12px, 3.4vw, 14px);
+.chart-type-row .chart-second-half {
+  padding-left: 8px;
+  padding-right: 26px;
 }
-.chart-arrow {
-  position: relative;
-  width: 52px;
-  height: 52px;
-  border: 1px solid var(--field-border);
-  color: var(--ink);
+.chart-arrow-icon {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
 }
 .chart-arrow-select {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  width: 44px;
   opacity: 0;
   cursor: pointer;
   font-size: 16px; /* iPhones do not zoom into a 16 px select */
   appearance: none;
+  touch-action: manipulation;
 }
-.chart-arrow-icon {
-  pointer-events: none;
-}
-.chart-arrow:has(.chart-arrow-select:focus-visible) {
+/* Keyboard focus on the select shows on the second half; pressed, the ▾ dims for a moment. */
+.chart-type-row:has(.chart-arrow-select:focus-visible) .chart-second-half {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
-.chart-arrow:active {
-  background-color: var(--accent-soft);
+.chart-type-row:has(.chart-arrow-select:active) .chart-arrow-icon {
+  opacity: 0.6;
 }
-@media (hover: hover) {
-  .chart-arrow:hover {
-    border-color: var(--accent);
-  }
+/* A long chart name ("Chaturthamsa (D4)", "Dwadasamsa (D12)"): smaller type (12 px at 360 px, 14 px from
+   412 px), so it stays on one line beside the ▾ and the switch never grows. */
+.chart-type-row[data-long] .toggle-option {
+  font-size: clamp(12px, 3.4vw, 14px);
 }
 .chart-switch .toggle-option {
   min-height: 44px;

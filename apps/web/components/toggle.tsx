@@ -6,12 +6,22 @@
 // `value` may be null: nothing selected yet (AM / PM, D-094), then there is no fill.
 // For forms (0.4.6): `firstId` names the first option (the focus target for an error), `describedBy`
 // links hints and errors, `invalid` draws the 2 px error edge (spec §3.4).
+// `extras` (step 0.6.1.1.A, D-170): per option, something drawn inside it after the label (the ▾ of the
+// chart-type switch) and a click handler that runs after the usual onChange (its double-tap).
 
-import { useRef, type KeyboardEvent } from "react";
+import { useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 
 export interface ToggleOption<V extends string> {
   value: V;
   label: string;
+}
+
+export interface ToggleExtra {
+  /** Drawn inside the option after its label (decoration: mark it aria-hidden). */
+  after?: ReactNode;
+  className?: string;
+  /** Runs after onChange on every click of this option. */
+  onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
 }
 
 export function Toggle<V extends string>({
@@ -23,6 +33,7 @@ export function Toggle<V extends string>({
   firstId,
   describedBy,
   invalid = false,
+  extras,
 }: {
   label: string;
   options: readonly ToggleOption<V>[];
@@ -32,6 +43,7 @@ export function Toggle<V extends string>({
   firstId?: string;
   describedBy?: string;
   invalid?: boolean;
+  extras?: Partial<Record<V, ToggleExtra>>;
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const index = options.findIndex((o) => o.value === value);
@@ -67,6 +79,7 @@ export function Toggle<V extends string>({
       )}
       {options.map((o, i) => {
         const on = i === index;
+        const extra = extras?.[o.value];
         return (
           <button
             key={o.value}
@@ -78,11 +91,15 @@ export function Toggle<V extends string>({
             role="radio"
             aria-checked={on}
             tabIndex={on || (index < 0 && i === 0) ? 0 : -1}
-            onClick={() => onChange(o.value)}
+            onClick={(e) => {
+              onChange(o.value);
+              extra?.onClick?.(e);
+            }}
             onKeyDown={(e) => onKeyDown(e, i)}
-            className="toggle-option"
+            className={extra?.className ? `toggle-option ${extra.className}` : "toggle-option"}
           >
             {o.label}
+            {extra?.after}
           </button>
         );
       })}
