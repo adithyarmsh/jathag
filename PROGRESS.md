@@ -152,6 +152,7 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started · ⛔ blocked · �
 
 | Date | Step | PR | What happened |
 |---|---|---|---|
+| 2026-12-01 | 0.6.1.3 | #41 | Approved by the founder (D-177). Removed the empty skipped "not built yet" reference-test group (3,056 passed + 1 skipped). D-177 committed unchanged. Squash-merged; live. |
 | 2026-12-01 | 0.6.1.3 | #41 | Additional charts built (D-176): D5, D6, D8, D11 calculated by the engine (version 0.9.0) and sent by the chart API, every sign matching JHora for all 29 reference births; the right chart's dropdown now lists all 19 charts, the four new ones in an "Additional charts" group, and the coming-soon line is gone; each new chart with its drawing, gold note and facts-only house cards. 0.6.1.2 marked done (D-175). Three Project docs committed unchanged. In review. |
 | 2026-12-01 | 0.6.1.2 | #40 | Approved by the founder (D-174). D-174 committed unchanged. Squash-merged; live. |
 | 2026-12-01 | 0.6.1.2 | #40 | Divisional charts part 2 built (D-172): D16, D20, D24, D27, D30, D40, D45, D60 calculated by the engine (version 0.8.0) and sent by the chart API, every sign matching JHora for all 29 reference births; the right chart's dropdown now lists 15 charts, each new one with its drawing, gold note and facts-only house cards; long names always in full ("Chaturvimsamsa" / "(D24)" on two lines where needed); the wide dropdown a little wider for the longest name; note boxes taller (146 px at 1280 px) for the Trimsamsa note. 0.6.1.1.A marked done (D-173). Three Project docs committed unchanged. In review. |

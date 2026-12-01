@@ -1,8 +1,8 @@
 // Engine reference tests: Jathag's engine must reproduce the JHora answer key (tests/reference/expected/).
 //
 // STATUS: written in step 0.2.7, before the engine existed. Positions (0.2.8), dashas (0.3.1) and
-// panchanga (0.9.1) are ON; divisional charts are switched on chart by chart (D-167): D-2, D-3, D-4,
-// D-7, D-10, D-12 since 0.6.1.1; the rest are still SKIPPED.
+// panchanga (0.9.1) are ON; all divisional charts are ON (switched on chart by chart, D-167): D-2 … D-60
+// and D-5, D-6, D-8, D-11, since 0.6.1.1 to 0.6.1.3.
 //
 // HOW TO SWITCH THEM ON (step 0.2.8 and later):
 //   1. Fill in `runEngine()` below so it calls the real engine (packages/engine) and returns an `EngineResult`.
@@ -10,7 +10,7 @@
 //   2. Flip the matching flag in `ENABLED` to true:
 //        positions   → 0.2.8  (longitudes, sign, nakshatra, pada, retrograde, D-9)
 //        divisional  → a LIST of chart numbers (D-167: 0.6.1.1 = 2, 3, 4, 7, 10, 12; 0.6.1.2 = 16 … 60;
-//                       0.6.1.3 = 5, 6, 8, 11). Charts not in the list stay skipped.
+//                       0.6.1.3 = 5, 6, 8, 11).
 //        dashas      → 0.3.1  (Vimshottari mahadasha, antardasha, pratyantardasha)  ← ON since 0.3.1
 //        panchanga   → 0.9.1  (tithi, nakshatra, weekday, yoga, karana, hora)  ← ON since 0.9.1
 //   3. Run `pnpm test`. All enabled groups must pass before the step is merged (CLAUDE.md rule 4).
@@ -220,17 +220,6 @@ for (const n of ENABLED.divisional) {
     });
   });
 }
-
-// The charts of later steps (0.6.1.2, 0.6.1.3): one skipped group until their numbers are in the list.
-describe.skip('engine: divisional charts not built yet', () => {
-  it.each(cases)('%s: every other divisional sign exact', async (id, b) => {
-    const r = await engine(b);
-    for (const n of Object.keys(expected[id].divisional).map(Number)) {
-      if (n === 1 || n === 9 || ENABLED.divisional.includes(n)) continue;
-      expect(r.divisional(n), `D-${n}`).toEqual(expected[id].divisional[n]);
-    }
-  });
-});
 
 // ---------------------------------------------------------------- dashas (0.3.1)
 
