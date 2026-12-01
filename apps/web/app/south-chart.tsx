@@ -11,7 +11,7 @@
 import { useId, type Ref } from "react";
 import type { ChartResponse } from "@jathag/api";
 import type { ChartKind } from "@/lib/drawn-chart";
-import { CELL, centreNameFont, centreNameY, CHART_SIZE, HOUSE_FONT, HOUSE_POS, LAGNA_MARK, SIGN_FONT, SIGN_POS, southChartBoxes, type ChartBox } from "@/lib/south-chart";
+import { CELL, centreLineYs, centreNameLayout, CHART_SIZE, HOUSE_FONT, HOUSE_POS, LAGNA_MARK, SIGN_FONT, SIGN_POS, southChartBoxes, type ChartBox } from "@/lib/south-chart";
 import type { Messages } from "@/lib/i18n";
 
 /** The box drawn on top: its house (1–12) and why (keyboard focus adds the focus ring). */
@@ -40,7 +40,8 @@ export function SouthChart({
   svgRef?: Ref<SVGSVGElement>;
 }) {
   const boxes = southChartBoxes(chart, t, kind);
-  const centreFont = centreNameFont(centre);
+  const centreLayout = centreNameLayout(centre);
+  const centreYs = centreLineYs(centreLayout);
   const clip = `chart-clip-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const lifted = active ? boxes.find((b) => b.house === active.house) : undefined;
   return (
@@ -65,8 +66,15 @@ export function SouthChart({
       />
       </g>
       <rect x={0.5} y={0.5} width={CHART_SIZE - 1} height={CHART_SIZE - 1} rx={10} className="chart-frame" />
-      <text x={CHART_SIZE / 2} y={centreNameY(centreFont)} textAnchor="middle" fontSize={centreFont} className="chart-title fill-ink font-display" data-centre="name">
-        {centre}
+      {/* A very long name puts "(Dn)" on a second line (spec §7.5 "Long names", D-172) */}
+      <text x={CHART_SIZE / 2} y={centreYs[0]} textAnchor="middle" fontSize={centreLayout.fontSize} className="chart-title fill-ink font-display" data-centre="name" data-lines={centreLayout.lines.length > 1 ? centreLayout.lines.length : undefined}>
+        {centreLayout.lines.length === 1
+          ? centre
+          : centreLayout.lines.map((line, i) => (
+              <tspan key={line} x={CHART_SIZE / 2} y={centreYs[i]}>
+                {line}
+              </tspan>
+            ))}
       </text>
       {lifted && (
         <g transform={`translate(${lifted.col * CELL} ${lifted.row * CELL})`} aria-hidden="true">

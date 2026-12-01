@@ -7,7 +7,8 @@
 // For forms (0.4.6): `firstId` names the first option (the focus target for an error), `describedBy`
 // links hints and errors, `invalid` draws the 2 px error edge (spec §3.4).
 // `extras` (step 0.6.1.1.A, D-170): per option, something drawn inside it after the label (the ▾ of the
-// chart-type switch) and a click handler that runs after the usual onChange (its double-tap).
+// chart-type switch) and a click handler that runs after the usual onChange (its double-tap); since 0.6.1.2
+// also a label node to show instead of the plain label (the chart name, maybe on two lines).
 
 import { useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 
@@ -17,6 +18,8 @@ export interface ToggleOption<V extends string> {
 }
 
 export interface ToggleExtra {
+  /** Shown instead of the plain label (same words; e.g. the chart name split over two lines). */
+  label?: ReactNode;
   /** Drawn inside the option after its label (decoration: mark it aria-hidden). */
   after?: ReactNode;
   className?: string;
@@ -98,7 +101,7 @@ export function Toggle<V extends string>({
             onKeyDown={(e) => onKeyDown(e, i)}
             className={extra?.className ? `toggle-option ${extra.className}` : "toggle-option"}
           >
-            {o.label}
+            {extra?.label ?? o.label}
             {extra?.after}
           </button>
         );

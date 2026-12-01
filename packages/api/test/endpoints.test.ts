@@ -48,7 +48,7 @@ describe('chart: a normal birth', () => {
     expect(res.headers.get('content-type')).toContain('application/json');
     expect(res.headers.get('server-timing')).toMatch(/transits;dur=[\d.]+, calc;dur=[\d.]+, cpu;dur=[\d.]+, total;dur=[\d.]+/);
     expect(json.apiVersion).toBe(1);
-    expect(json.engineVersion).toBe('0.7.0');
+    expect(json.engineVersion).toBe('0.8.0');
     expect(json.settings).toEqual({ ayanamsa: 'lahiri', node: 'mean', houseSystem: 'whole-sign', dashaYear: '365.25' });
     expect(json.place).toEqual({ kind: 'search', ...CHENNAI });
     expect(json.clock).toEqual({ source: 'timeZone', id: null, chosen: false, utcOffsetSeconds: 19800, timeZone: 'Asia/Kolkata', tzdataVersion: process.versions.tz });
@@ -56,8 +56,8 @@ describe('chart: a normal birth', () => {
     expect(json.clockQuestion).toEqual({ applies: false, windows: [], options: [], defaultClock: null });
     expect(Object.keys(json.chart.bodies)).toEqual(['La', 'Su', 'Mo', 'Ma', 'Me', 'Ju', 'Ve', 'Sa', 'Ra', 'Ke']);
     expect(json.chart.houses).toHaveLength(12);
-    // Divisional charts (step 0.6.1.1): D-2 … D-12, each with signs and houses from its own Lagna.
-    expect(Object.keys(json.chart.divisional)).toEqual(['2', '3', '4', '7', '10', '12']);
+    // Divisional charts (steps 0.6.1.1, 0.6.1.2): D-2 … D-60, each with signs and houses from its own Lagna.
+    expect(Object.keys(json.chart.divisional)).toEqual(['2', '3', '4', '7', '10', '12', '16', '20', '24', '27', '30', '40', '45', '60']);
     for (const d of Object.values(json.chart.divisional)) {
       expect(Object.keys(d.signs)).toEqual(['La', 'Su', 'Mo', 'Ma', 'Me', 'Ju', 'Ve', 'Sa', 'Ra', 'Ke']);
       expect(d.houses).toHaveLength(12);

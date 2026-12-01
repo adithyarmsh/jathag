@@ -38,7 +38,7 @@ import { BODIES } from './scripts/ids.mjs';
 
 const ENABLED = {
   positions: true, // 0.2.8
-  divisional: [2, 3, 4, 7, 10, 12] as number[], // 0.6.1.1 (D-167)
+  divisional: [2, 3, 4, 7, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60] as number[], // 0.6.1.1 (D-167), 0.6.1.2 (D-172)
   dashas: true, // 0.3.1
   panchanga: true, // 0.9.1
 };

@@ -337,7 +337,11 @@
       "Ke": "Ketu"
     },
     "signs": ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"],
-    "vargas": { "d2": "Hora", "d3": "Drekkana", "d4": "Chaturthamsa", "d7": "Saptamsa", "d10": "Dasamsa", "d12": "Dwadasamsa" },
+    "vargas": {
+      "d2": "Hora", "d3": "Drekkana", "d4": "Chaturthamsa", "d7": "Saptamsa", "d10": "Dasamsa", "d12": "Dwadasamsa",
+      "d16": "Shodasamsa", "d20": "Vimsamsa", "d24": "Chaturvimsamsa", "d27": "Bhamsa", "d30": "Trimsamsa", "d40": "Khavedamsa",
+      "d45": "Akshavedamsa", "d60": "Shashtiamsa"
+    },
     "signsShort": ["Ari", "Tau", "Gem", "Can", "Leo", "Vir", "Lib", "Sco", "Sag", "Cap", "Aqu", "Pis"],
     "nakshatras": [
       "Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra", "Punarvasu", "Pushya", "Ashlesha",
@@ -546,7 +550,15 @@
         "d4": "[Chaturthamsa (D-4).] Each sign split into four parts. Read for home, property and a settled life.",
         "d7": "[Saptamsa (D-7).] Each sign split into seven parts. Read for children and what you create.",
         "d10": "[Dasamsa (D-10).] Each sign split into ten parts. Read for career, work and standing in public life.",
-        "d12": "[Dwadasamsa (D-12).] Each sign split into twelve parts. Read for parents and family roots."
+        "d12": "[Dwadasamsa (D-12).] Each sign split into twelve parts. Read for parents and family roots.",
+        "d16": "[Shodasamsa (D-16).] Each sign split into sixteen parts. Read for comforts, vehicles and everyday happiness. Very sensitive to birth time: a few minutes can change this chart.",
+        "d20": "[Vimsamsa (D-20).] Each sign split into twenty parts. Read for spiritual life and devotion. Very sensitive to birth time: a few minutes can change this chart.",
+        "d24": "[Chaturvimsamsa (D-24).] Each sign split into twenty-four parts. Read for learning and education. Very sensitive to birth time: a few minutes can change this chart.",
+        "d27": "[Bhamsa (D-27).] Each sign split into twenty-seven parts. Read for strengths and weaknesses. Very sensitive to birth time: a few minutes can change this chart.",
+        "d30": "[Trimsamsa (D-30).] Each sign split into five unequal parts. Read for difficulties and how you meet them. In this method no planet sits in Cancer or Leo; that is expected. Very sensitive to birth time: a few minutes can change this chart.",
+        "d40": "[Khavedamsa (D-40).] Each sign split into forty parts. Read for what comes from your mother's side of the family. Very sensitive to birth time: a few minutes can change this chart.",
+        "d45": "[Akshavedamsa (D-45).] Each sign split into forty-five parts. Read for character and what comes from your father's side. Very sensitive to birth time: a few minutes can change this chart.",
+        "d60": "[Shashtiamsa (D-60).] Each sign split into sixty parts. The finest detail of the whole chart; tradition links it to past karma. Very sensitive to birth time: a few minutes can change this chart."
       },
       "titles": {
         "d1": "Rasi (D-1)",

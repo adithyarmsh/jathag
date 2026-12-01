@@ -16,11 +16,11 @@ export type BodyCode = keyof ChartResponse["chart"]["bodies"];
 export type Chart = ChartResponse["chart"];
 
 /**
- * The divisional charts besides D1 and D9 (step 0.6.1.1, D-167): calculated by the engine
- * (`chart.divisional`, checked against Jagannatha Hora for all 29 reference births). Later steps add
- * D16 … D60 (Shodashavarga) and D5, D6, D8, D11 ("Additional charts").
+ * The divisional charts besides D1 and D9 (steps 0.6.1.1 and 0.6.1.2, D-167, D-172): calculated by the
+ * engine (`chart.divisional`, checked against Jagannatha Hora for all 29 reference births). Step 0.6.1.3
+ * adds D5, D6, D8, D11 ("Additional charts").
  */
-export const VARGA_KINDS = ["d2", "d3", "d4", "d7", "d10", "d12"] as const;
+export const VARGA_KINDS = ["d2", "d3", "d4", "d7", "d10", "d12", "d16", "d20", "d24", "d27", "d30", "d40", "d45", "d60"] as const;
 export type VargaKind = (typeof VARGA_KINDS)[number];
 export type ChartKind = "d1" | "d9" | VargaKind;
 /** A chart the right-hand (second) chart can show: the Navamsa or one of the vargas. */
@@ -31,7 +31,7 @@ export type SecondKind = Exclude<ChartKind, "d1">;
  * no charts yet is not shown. The right chart always opens on the Navamsa (D-167 item 4).
  */
 export const SECOND_CHART_GROUPS: readonly { id: "shodashavarga" | "additional"; kinds: readonly SecondKind[] }[] = [
-  { id: "shodashavarga", kinds: ["d2", "d3", "d4", "d7", "d9", "d10", "d12"] },
+  { id: "shodashavarga", kinds: ["d2", "d3", "d4", "d7", "d9", "d10", "d12", "d16", "d20", "d24", "d27", "d30", "d40", "d45", "d60"] },
   { id: "additional", kinds: [] },
 ];
 export const DEFAULT_SECOND: SecondKind = "d9";
@@ -134,13 +134,38 @@ export function textWidthEm(text: string): number {
   return w * WIDTH_MARGIN;
 }
 
+/** The switch's text size (px) and the content width of its second half at 360 px (164 px wide, minus
+ *  8 px padding on the left and 26 px for the ▾), measured in the browser. */
+export const SWITCH_FONT = 14;
+const SWITCH_ROOM_360 = 130;
+/** The smallest one-line size on a 360 px phone before "(Dn)" moves to a second line (the 0.6.1.1 size). */
+const SWITCH_ONE_LINE_MIN = 12;
+
+export interface SwitchLabelLayout {
+  /** One line, or the name and "(Dn)" on two lines. */
+  lines: string[];
+  /** Width of the longest line in em: the CSS sets the size to min(14 px, room ÷ this), so the whole name
+   *  always fits whatever the phone's width (spec §7.5 "Long names", D-172: no lower limit). */
+  em: number;
+}
+
 /**
- * True when the switch's second half needs the smaller type to stay on ONE line down to 360 px phones
- * ("Chaturthamsa (D4)", "Dwadasamsa (D12)": 130 px at 14 px, about 117 px of room at 360 px), so the
- * switch never grows a line and nothing below moves (D-148). Estimated with the Inter widths.
+ * How the chosen chart's name sits in the switch's second half ("Rasi (D1) | <chosen chart>"), which
+ * never grows (44 px, the same size as South | North). One line, shrunk as needed; when one line would
+ * fall below 12 px on a 360 px phone ("Chaturvimsamsa (D24)", "Akshavedamsa (D45)"), "(Dn)" goes on a
+ * second line instead, which keeps the text larger. Estimated with the Inter widths (10% margin).
  */
-export function longSwitchLabel(label: string): boolean {
-  return textWidthEm(label) * 14 > 120;
+export function switchLabelLayout(label: string): SwitchLabelLayout {
+  const em = textWidthEm(label);
+  const cut = label.lastIndexOf(" (");
+  if ((SWITCH_ROOM_360 / em) >= SWITCH_ONE_LINE_MIN || cut <= 0) return { lines: [label], em };
+  const lines = [label.slice(0, cut), label.slice(cut + 1)];
+  return { lines, em: Math.max(...lines.map(textWidthEm)) };
+}
+
+/** The size (px) the CSS gives a label at a second-half content width (for tests; same formula). */
+export function switchLabelFont(layout: SwitchLabelLayout, room: number): number {
+  return Math.min(SWITCH_FONT, room / layout.em);
 }
 
 // ---- Fitting labels on rows -----------------------------------------------------------------------
