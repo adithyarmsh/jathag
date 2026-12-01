@@ -34,7 +34,7 @@
 //   cards (components/chart-style-store.ts, D-143 item 1).
 // - The fact tiles are always the D1 birth facts (D-143 item 6).
 
-import { useCallback, useId, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useCallback, useId, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import type { ChartResponse } from "@jathag/api";
 import { fill } from "@/lib/chart-format";
 import {
@@ -46,7 +46,7 @@ import {
   SECOND_CHART_GROUPS,
   type ChartKind,
   type ChartStyleName,
-  longSwitchLabel,
+  switchLabelLayout,
   type SecondKind,
 } from "@/lib/drawn-chart";
 import type { Messages } from "@/lib/i18n";
@@ -137,6 +137,22 @@ const NOTE_KINDS: readonly ChartKind[] = ["d1", ...SECOND_KINDS];
  * keep their room, are invisible and not read out), so the box is always as tall as the tallest note.
  * Used under both wide charts and once on narrower screens, so all of them have the same height.
  */
+/**
+ * The chosen chart's name in the switch's second half (spec §7.5 "Long names", D-172): always in full.
+ * The CSS sets its size to min(14 px, the half's content width ÷ the name's width in em) with a container
+ * query, so it shrinks only as far as the phone needs; a very long name puts "(Dn)" on a second line.
+ */
+function SwitchName({ label }: { label: string }) {
+  const layout = switchLabelLayout(label);
+  const style = { "--name-em": layout.em.toFixed(3) } as CSSProperties;
+  if (layout.lines.length === 1) return <span className="switch-name" style={style}>{label}</span>;
+  return (
+    <span className="switch-name" data-lines="2" style={style}>
+      <span className="block">{layout.lines[0]}</span> <span className="block">{layout.lines[1]}</span>
+    </span>
+  );
+}
+
 function NoteStack({ shown, className, noteFor }: { shown: ChartKind; className: string; noteFor: (k: ChartKind) => ReactNode }) {
   return (
     <div className={`chart-notes ${className}`}>
@@ -296,7 +312,7 @@ export function BirthChartSection({
             native select ("Choose the second chart") laid invisibly over the right 44 px of that half, so a
             tap there opens the platform's own grouped list, and keyboard and screen-reader users meet a
             normal select. A double-tap anywhere on the second half also opens it (openList). */}
-        <div className="chart-type-row single-only" data-long={longSwitchLabel(secondLabel) || undefined}>
+        <div className="chart-type-row single-only">
           <Toggle
             label={c.types.label}
             options={[
@@ -309,6 +325,7 @@ export function BirthChartSection({
             extras={{
               second: {
                 className: "chart-second-half",
+                label: <SwitchName label={secondLabel} />,
                 after: (
                   <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" className="chart-arrow-icon">
                     <path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />

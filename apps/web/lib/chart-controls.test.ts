@@ -95,7 +95,7 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
     ]);
     expect(html).toMatch(/<div class="chart-type-row single-only"><div role="radiogroup" aria-label="Chart type"/);
     expect(html).toMatch(/role="radio" aria-checked="true" tabindex="0" class="toggle-option">Rasi \(D1\)</);
-    expect(html).toMatch(/role="radio" aria-checked="false" tabindex="-1" class="toggle-option chart-second-half">Navamsa \(D9\)<svg aria-hidden="true"/);
+    expect(html).toMatch(/role="radio" aria-checked="false" tabindex="-1" class="toggle-option chart-second-half"><span class="switch-name" style="--name-em:[\d.]+">Navamsa \(D9\)<\/span><svg aria-hidden="true"/);
     expect(html).toMatch(/role="radio" aria-checked="true" tabindex="0" class="toggle-option">South</);
     expect(html).not.toContain('class="chip"'); // the 0.5.2 chips are gone
     // both charts are drawn, D1 first; below 1088 px the one not chosen is invisible (it keeps its room)
@@ -155,6 +155,9 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
         '<option value="d2">Hora (D-2)</option><option value="d3">Drekkana (D-3)</option><option value="d4">Chaturthamsa (D-4)</option>' +
         '<option value="d7">Saptamsa (D-7)</option><option value="d9" selected="">Navamsa (D-9)</option>' +
         '<option value="d10">Dasamsa (D-10)</option><option value="d12">Dwadasamsa (D-12)</option>' +
+        '<option value="d16">Shodasamsa (D-16)</option><option value="d20">Vimsamsa (D-20)</option><option value="d24">Chaturvimsamsa (D-24)</option>' +
+        '<option value="d27">Bhamsa (D-27)</option><option value="d30">Trimsamsa (D-30)</option><option value="d40">Khavedamsa (D-40)</option>' +
+        '<option value="d45">Akshavedamsa (D-45)</option><option value="d60">Shashtiamsa (D-60)</option>' +
         "</optgroup>" +
         '<option value="soon" disabled="">All other divisional charts are coming soon.</option>',
     );

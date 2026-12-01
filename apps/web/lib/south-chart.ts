@@ -145,13 +145,49 @@ export function centreNameWidth(text: string, fontSize: number): number {
   return w * fontSize;
 }
 
-/** The centre name's size: 20 units, or one step smaller (17) for a long name. */
+/** Safety margin on the estimated Fraunces widths (the estimate runs about 0.5% under the browser's). */
+const CENTRE_WIDTH_MARGIN = 1.03;
+/** Line height of a two-line centre name, × font size. */
+export const CENTRE_LINE_HEIGHT = 1.25;
+
+export interface CentreNameLayout {
+  /** One line, or the name and "(Dn)" on two lines. */
+  lines: string[];
+  fontSize: number;
+}
+
+/**
+ * How the centre name is set (spec §7.5 "Long names", D-172): a name ALWAYS shows in full.
+ * - A short name: one line at 20 units.
+ * - A long name (wider than the centre at the old 24 units): one line, one step smaller (17), when it fits.
+ * - Still too wide ("Chaturvimsamsa (D24)"): "(Dn)" goes on a second line, at 17 units, or smaller if
+ *   even the longer line needs it (no lower limit).
+ */
+export function centreNameLayout(text: string): CentreNameLayout {
+  if (centreNameWidth(text, LONG_NAME_TEST_FONT) <= CENTRE_NAME_ROOM) return { lines: [text], fontSize: CENTRE_NAME_FONT };
+  const fits = (t: string, f: number) => centreNameWidth(t, f) * CENTRE_WIDTH_MARGIN <= CENTRE_NAME_ROOM;
+  if (fits(text, CENTRE_NAME_FONT_SMALL)) return { lines: [text], fontSize: CENTRE_NAME_FONT_SMALL };
+  const cut = text.lastIndexOf(" (");
+  const lines = cut > 0 ? [text.slice(0, cut), text.slice(cut + 1)] : [text];
+  const widest = Math.max(...lines.map((l) => centreNameWidth(l, 1) * CENTRE_WIDTH_MARGIN));
+  const fontSize = Math.min(CENTRE_NAME_FONT_SMALL, Math.floor((CENTRE_NAME_ROOM / widest) * 10) / 10);
+  return { lines, fontSize };
+}
+
+/** The centre name's size: 20 units, 17 for a long name, smaller only when even two lines need it. */
 export function centreNameFont(text: string): number {
-  return centreNameWidth(text, LONG_NAME_TEST_FONT) <= CENTRE_NAME_ROOM ? CENTRE_NAME_FONT : CENTRE_NAME_FONT_SMALL;
+  return centreNameLayout(text).fontSize;
 }
 
 /** Baseline that puts the name's middle on the chart's middle (cap height ≈ 0.7 em). */
 export function centreNameY(fontSize: number): number {
   return CHART_SIZE / 2 + Math.round(fontSize * 0.35);
+}
+
+/** Baselines of each line of the centre name: the block of lines centred on the chart's middle. */
+export function centreLineYs(layout: CentreNameLayout): number[] {
+  const step = layout.fontSize * CENTRE_LINE_HEIGHT;
+  const first = centreNameY(layout.fontSize) - ((layout.lines.length - 1) * step) / 2;
+  return layout.lines.map((_, i) => Math.round((first + i * step) * 10) / 10);
 }
 export const CENTRE_NAME_Y = centreNameY(CENTRE_NAME_FONT);

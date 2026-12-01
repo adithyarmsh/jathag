@@ -1,4 +1,4 @@
-// Divisional charts part 1 (step 0.6.1.1, D-167, D-168, spec §6.3, §7.5): D2, D3, D4, D7, D10, D12 as the
+// Divisional charts parts 1 and 2 (steps 0.6.1.1/0.6.1.2, D-167, D-168, D-172, spec §6.3, §7.5): D2 … D60 as the
 // right-hand chart.
 // 1. All 29 reference births through the chart API: every body drawn in the sign JHora's answer key gives
 //    (expected/RNN.json → divisional), houses counted from THAT chart's Lagna (the engine's houses agree),
@@ -24,7 +24,10 @@ import {
   chartSigns,
   chartTitle,
   DEFAULT_SECOND,
-  longSwitchLabel,
+  switchLabelFont,
+  switchLabelLayout,
+  textWidthEm,
+  type ChartKind,
   SECOND_CHART_GROUPS,
   signIn,
   VARGA_KINDS,
@@ -35,7 +38,7 @@ import { boxBodiesText, houseCardView } from "./house-card";
 import { listContext, GRAHA_ORDER } from "./list-context";
 import { northChartHouses } from "./north-chart";
 import { DOUBLE_TAP_MS, secondHalfTap } from "./double-tap";
-import { centreNameFont, centreNameWidth, CENTRE_NAME_FONT, CENTRE_NAME_FONT_SMALL, southChartBoxes } from "./south-chart";
+import { centreNameFont, centreNameLayout, centreNameWidth, CENTRE_NAME_FONT, CENTRE_NAME_FONT_SMALL, southChartBoxes } from "./south-chart";
 
 const WEB = join(import.meta.dirname, "..");
 const REF = join(WEB, "../../tests/reference");
@@ -55,10 +58,10 @@ const signName = (s: number) => en.chart.signs[s - 1]!;
 const plain = (s: string) => s.replace(/[[\]]/g, "");
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
 
-describe("all 29 reference births: the six charts as drawn = the JHora answer key (test 1, 2)", () => {
-  it("covers 29 births and exactly D2, D3, D4, D7, D10, D12", () => {
+describe("all 29 reference births: every varga as drawn = the JHora answer key (test 1, 2; 0.6.1.2 adds eight)", () => {
+  it("covers 29 births and exactly D2, D3, D4, D7, D10, D12 (0.6.1.1) + D16, D20, D24, D27, D30, D40, D45, D60 (0.6.1.2)", () => {
     expect(births).toHaveLength(29);
-    expect(VARGA_KINDS).toEqual(["d2", "d3", "d4", "d7", "d10", "d12"]);
+    expect(VARGA_KINDS).toEqual(["d2", "d3", "d4", "d7", "d10", "d12", "d16", "d20", "d24", "d27", "d30", "d40", "d45", "d60"]);
   });
 
   it.each(births.map((b) => [b.id, b] as const))("%s", (id, b) => {
@@ -99,12 +102,14 @@ describe("all 29 reference births: the six charts as drawn = the JHora answer ke
       }
       // the Hora (Parasara, D-070): every body in Cancer or Leo
       if (k === "d2") for (const code of BODIES) expect([4, 5]).toContain(signIn(chart, code, k));
+      // the Trimsamsa (D-172): no body ever in Cancer or Leo
+      if (k === "d30") for (const code of BODIES) expect([4, 5]).not.toContain(signIn(chart, code, k));
     }
   });
 });
 
 describe("house cards from every box of each new chart: facts only (test 5)", () => {
-  it.each(births.map((b) => [b.id, b] as const))("%s: 6 charts × 12 houses", (_id, b) => {
+  it.each(births.map((b) => [b.id, b] as const))("%s: 14 charts × 12 houses", (_id, b) => {
     const res = responseOf(b);
     const ctx = listContext(res, en);
     const chart = res.chart;
@@ -153,9 +158,9 @@ describe("the dropdown, the default and the phone control (test 3, 4)", () => {
   const res = responseOf(births.find((b) => b.id === "R01")!);
   const html = renderToStaticMarkup(createElement(BirthChartSection, { result: res, birth: { dateTime: "x", place: "y" }, heading: "h", place: "p", t: en }));
 
-  it("two groups in order: Shodashavarga D2 D3 D4 D7 D9 D10 D12; Additional charts empty (and so not shown)", () => {
+  it("two groups in order: Shodashavarga D2 … D60 (15 charts); Additional charts empty (and so not shown)", () => {
     expect(SECOND_CHART_GROUPS.map((g) => [g.id, g.kinds])).toEqual([
-      ["shodashavarga", ["d2", "d3", "d4", "d7", "d9", "d10", "d12"]],
+      ["shodashavarga", ["d2", "d3", "d4", "d7", "d9", "d10", "d12", "d16", "d20", "d24", "d27", "d30", "d40", "d45", "d60"]],
       ["additional", []],
     ]);
     expect([...SECOND_CHART_GROUPS[0]!.kinds].map((k) => chartTitle(k, en.chart))).toEqual([
@@ -166,8 +171,18 @@ describe("the dropdown, the default and the phone control (test 3, 4)", () => {
       "Navamsa (D-9)",
       "Dasamsa (D-10)",
       "Dwadasamsa (D-12)",
+      "Shodasamsa (D-16)",
+      "Vimsamsa (D-20)",
+      "Chaturvimsamsa (D-24)",
+      "Bhamsa (D-27)",
+      "Trimsamsa (D-30)",
+      "Khavedamsa (D-40)",
+      "Akshavedamsa (D-45)",
+      "Shashtiamsa (D-60)",
     ]);
     expect(html.match(/<optgroup label="Shodashavarga">/g)).toHaveLength(2); // wide title + phone arrow
+    // the disabled coming-soon line stays last, in both selects (until 0.6.1.3)
+    expect(html.match(/<\/optgroup><option value="soon" disabled="">All other divisional charts are coming soon\.<\/option><\/select>/g)).toHaveLength(2);
     expect(html).not.toContain("<optgroup label=\"Additional charts\">");
   });
 
@@ -188,14 +203,16 @@ describe("the dropdown, the default and the phone control (test 3, 4)", () => {
 
   it("the phone control (D-170): a normal two-part toggle with the ▾ drawn INSIDE the second half; no separate arrow button", () => {
     expect(html).toMatch(
-      /aria-checked="true" tabindex="0" class="toggle-option">Rasi \(D1\)<\/button><button[^>]*class="toggle-option chart-second-half">Navamsa \(D9\)<svg aria-hidden="true"[^>]*class="chart-arrow-icon">/,
+      /aria-checked="true" tabindex="0" class="toggle-option">Rasi \(D1\)<\/button><button[^>]*class="toggle-option chart-second-half"><span class="switch-name" style="--name-em:[\d.]+">Navamsa \(D9\)<\/span><svg aria-hidden="true"[^>]*class="chart-arrow-icon">/,
     );
     expect(html).not.toMatch(/icon-button chart-arrow|class="chart-arrow"/);
     // the hidden select right after the toggle, in the same row, named "Choose the second chart"
     expect(html).toMatch(/<div class="chart-type-row single-only"><div role="radiogroup" aria-label="Chart type" class="toggle chart-switch">[\s\S]*?<\/div><select class="chart-arrow-select" aria-label="Choose the second chart">/);
-    // the switch's second half follows the chosen chart; long names get the smaller type (one line at 360 px)
-    expect(VARGA_KINDS.map((k) => chartCentreName(k, en.chart))).toEqual(["Hora (D2)", "Drekkana (D3)", "Chaturthamsa (D4)", "Saptamsa (D7)", "Dasamsa (D10)", "Dwadasamsa (D12)"]);
-    expect(["Rasi (D1)", "Navamsa (D9)", ...VARGA_KINDS.map((k) => chartCentreName(k, en.chart))].filter(longSwitchLabel)).toEqual(["Chaturthamsa (D4)", "Dwadasamsa (D12)"]);
+    // the switch's second half follows the chosen chart; only the two longest names wrap "(Dn)" (D-172)
+    expect(["Rasi (D1)", "Navamsa (D9)", ...VARGA_KINDS.map((k) => chartCentreName(k, en.chart))].filter((l) => switchLabelLayout(l).lines.length === 2)).toEqual([
+      "Chaturvimsamsa (D24)",
+      "Akshavedamsa (D45)",
+    ]);
     // choosing in the list sets the chart AND shows it; a single tap on the half switches (onChange) and only
     // a double-tap there opens the list
     const code = readFileSync(join(WEB, "app/birth-chart-section.tsx"), "utf8");
@@ -234,7 +251,10 @@ describe("the dropdown, the default and the phone control (test 3, 4)", () => {
     for (const p of ["position: absolute;", "right: 10px;", "pointer-events: none;"]) expect(icon).toContain(p);
     expect(css).toMatch(/\.chart-type-row:has\(\.chart-arrow-select:focus-visible\) \.chart-second-half \{\n  outline: 2px solid var\(--focus\);/);
     expect(css).toMatch(/\.chart-type-row:has\(\.chart-arrow-select:active\) \.chart-arrow-icon \{\n  opacity: 0\.6;/);
-    expect(css).toMatch(/\.chart-type-row\[data-long\] \.toggle-option \{\n  font-size: clamp\(12px, 3\.4vw, 14px\);/);
+    // the name's size follows the half's content width (container query, D-172), up to 14 px
+    expect(/\n\.chart-type-row \.chart-second-half \{\n  container-type: inline-size;\n\}/.test(css)).toBe(true);
+    expect(/\n\.switch-name \{([^}]*)\}/.exec(css)![1]).toContain("font-size: min(14px, 100cqi / var(--name-em));");
+    expect(css).not.toContain("data-long");
     // the same height as South | North: both are .chart-switch toggles with 44 px options
     expect(/\n\.chart-switch \.toggle-option \{([^}]*)\}/.exec(css)![1]).toContain("min-height: 44px;");
     expect(css).not.toMatch(/\n\.chart-arrow \{/);
@@ -246,7 +266,7 @@ describe("drawing: the South centre and the screen-reader sentence (spec §7.5)"
 
   it("centre \"<Name> (Dn)\" about 15% smaller (D-170): 20 units, long names 17; Rasi and Navamsa the same size as the others", () => {
     const fonts = Object.fromEntries(VARGA_KINDS.map((k) => [k, centreNameFont(chartCentreName(k, en.chart))]));
-    expect(fonts).toEqual({ d2: 20, d3: 20, d4: 17, d7: 20, d10: 20, d12: 17 });
+    expect(fonts).toEqual({ d2: 20, d3: 20, d4: 17, d7: 20, d10: 20, d12: 17, d16: 17, d20: 17, d24: 17, d27: 20, d30: 17, d40: 17, d45: 17, d60: 17 });
     expect([centreNameFont("Rasi (D1)"), centreNameFont("Navamsa (D9)")]).toEqual([20, 20]);
     expect([CENTRE_NAME_FONT, CENTRE_NAME_FONT_SMALL]).toEqual([20, 17]);
     // never below the sign names (11 units)
@@ -255,7 +275,8 @@ describe("drawing: the South centre and the screen-reader sentence (spec §7.5)"
     // scales as one: 400 units = the column width)
     for (const k of ["d1", "d9", ...VARGA_KINDS] as const) {
       const name = chartCentreName(k, en.chart);
-      expect(centreNameWidth(name, centreNameFont(name)), name).toBeLessThanOrEqual(184);
+      const layout = centreNameLayout(name);
+      for (const line of layout.lines) expect(centreNameWidth(line, layout.fontSize), name).toBeLessThanOrEqual(184);
     }
     for (const [screen, column] of [[360, 328], [390, 358]]) {
       const px = (units: number) => (units * column) / 400;
@@ -264,6 +285,44 @@ describe("drawing: the South centre and the screen-reader sentence (spec §7.5)"
     }
     const html = renderToStaticMarkup(createElement(SouthChart, { chart: res.chart, kind: "d4", centre: chartCentreName("d4", en.chart), label: "l", t: en.chart }));
     expect(html).toMatch(/font-size="17" class="chart-title fill-ink font-display" data-centre="name">Chaturthamsa \(D4\)<\/text>/);
+
+  });
+
+  it("long names (D-172): always in full; only \"Chaturvimsamsa (D24)\" puts \"(D24)\" on a second line, at 17 units", () => {
+    const twoLine = ["d1", "d9", ...VARGA_KINDS].filter((k) => centreNameLayout(chartCentreName(k as ChartKind, en.chart)).lines.length === 2);
+    expect(twoLine).toEqual(["d24"]);
+    expect(centreNameLayout("Chaturvimsamsa (D24)")).toEqual({ lines: ["Chaturvimsamsa", "(D24)"], fontSize: 17 });
+    const html = renderToStaticMarkup(createElement(SouthChart, { chart: res.chart, kind: "d24", centre: chartCentreName("d24", en.chart), label: "l", t: en.chart }));
+    expect(html).toMatch(/font-size="17" class="chart-title fill-ink font-display" data-centre="name" data-lines="2"><tspan x="200" y="[\d.]+">Chaturvimsamsa<\/tspan><tspan x="200" y="[\d.]+">\(D24\)<\/tspan><\/text>/);
+    // the two lines sit inside the 200-unit centre (100 … 300), centred on the middle
+    const ys = [...html.matchAll(/<tspan x="200" y="([\d.]+)">/g)].map((m) => Number(m[1]));
+    expect(ys[0]! - 17 * 0.75).toBeGreaterThan(100 + 8);
+    expect(ys[1]!).toBeLessThan(300 - 8);
+    expect(Math.abs((ys[0]! + ys[1]!) / 2 - (200 + Math.round(17 * 0.35)))).toBeLessThan(0.2);
+    // a name too long even for two lines at 17 shrinks (no lower limit) instead of being cut
+    const huge = centreNameLayout("Averyveryverylongchartname (D99)");
+    expect(huge.lines).toHaveLength(2);
+    expect(huge.fontSize).toBeLessThan(17);
+    expect(centreNameWidth(huge.lines[0]!, huge.fontSize) * 1.03).toBeLessThanOrEqual(184);
+  });
+
+  it("phone switch (D-172): every name fits its half at 360 and 390 px; the two longest wrap \"(Dn)\" and stay 14 px", () => {
+    // the second half's content width, measured in the browser: 130 px at 360, 145 px at 390
+    const sizes: Record<string, string> = {};
+    for (const [screen, room] of [[360, 130], [390, 145]] as const) {
+      for (const k of ["d9", ...VARGA_KINDS] as const) {
+        const label = chartCentreName(k, en.chart);
+        const layout = switchLabelLayout(label);
+        const font = switchLabelFont(layout, room);
+        for (const line of layout.lines) expect(textWidthEm(line) * font, `${label} at ${screen}`).toBeLessThanOrEqual(room + 0.01);
+        if (screen === 360) sizes[label] = `${layout.lines.length}:${font.toFixed(1)}`;
+      }
+    }
+    expect(sizes["Chaturvimsamsa (D24)"]).toBe("2:14.0");
+    expect(sizes["Akshavedamsa (D45)"]).toBe("2:14.0");
+    for (const [label, v] of Object.entries(sizes)) expect(Number(v.split(":")[1]), label).toBeGreaterThanOrEqual(12);
+    // two lines fit the 44 px half: 2 × 14 × 1.15 = 32.2 px
+    expect(2 * 14 * 1.15).toBeLessThan(44);
   });
 
   it("the sentence names the chart", () => {
@@ -272,7 +331,7 @@ describe("drawing: the South centre and the screen-reader sentence (spec §7.5)"
 });
 
 describe("the words, exactly (test 6)", () => {
-  it("the six notes (D-168 item 1); the Navamsa note unchanged", () => {
+  it("the fourteen notes (D-168 item 1, D-170 item 2); the Navamsa note unchanged", () => {
     expect(en.chartPage.chart.vargaNotices).toEqual({
       d2: "[Hora (D-2).] Each sign split into two halves. Read for money and resources. In this method every planet sits in Cancer or Leo; that is expected.",
       d3: "[Drekkana (D-3).] Each sign split into three parts. Read for siblings, courage and your own effort.",
@@ -280,6 +339,14 @@ describe("the words, exactly (test 6)", () => {
       d7: "[Saptamsa (D-7).] Each sign split into seven parts. Read for children and what you create.",
       d10: "[Dasamsa (D-10).] Each sign split into ten parts. Read for career, work and standing in public life.",
       d12: "[Dwadasamsa (D-12).] Each sign split into twelve parts. Read for parents and family roots.",
+      d16: "[Shodasamsa (D-16).] Each sign split into sixteen parts. Read for comforts, vehicles and everyday happiness. Very sensitive to birth time: a few minutes can change this chart.",
+      d20: "[Vimsamsa (D-20).] Each sign split into twenty parts. Read for spiritual life and devotion. Very sensitive to birth time: a few minutes can change this chart.",
+      d24: "[Chaturvimsamsa (D-24).] Each sign split into twenty-four parts. Read for learning and education. Very sensitive to birth time: a few minutes can change this chart.",
+      d27: "[Bhamsa (D-27).] Each sign split into twenty-seven parts. Read for strengths and weaknesses. Very sensitive to birth time: a few minutes can change this chart.",
+      d30: "[Trimsamsa (D-30).] Each sign split into five unequal parts. Read for difficulties and how you meet them. In this method no planet sits in Cancer or Leo; that is expected. Very sensitive to birth time: a few minutes can change this chart.",
+      d40: "[Khavedamsa (D-40).] Each sign split into forty parts. Read for what comes from your mother's side of the family. Very sensitive to birth time: a few minutes can change this chart.",
+      d45: "[Akshavedamsa (D-45).] Each sign split into forty-five parts. Read for character and what comes from your father's side. Very sensitive to birth time: a few minutes can change this chart.",
+      d60: "[Shashtiamsa (D-60).] Each sign split into sixty parts. The finest detail of the whole chart; tradition links it to past karma. Very sensitive to birth time: a few minutes can change this chart.",
     });
     expect(en.chartPage.chart.navamsaNotice).toBe("[Navamsa.] Each sign split into nine parts. Read alongside the main chart, often for relationships and how strong each planet is.");
   });
@@ -293,7 +360,10 @@ describe("the words, exactly (test 6)", () => {
   });
 
   it("names and patterns", () => {
-    expect(en.chart.vargas).toEqual({ d2: "Hora", d3: "Drekkana", d4: "Chaturthamsa", d7: "Saptamsa", d10: "Dasamsa", d12: "Dwadasamsa" });
+    expect(en.chart.vargas).toEqual({
+      d2: "Hora", d3: "Drekkana", d4: "Chaturthamsa", d7: "Saptamsa", d10: "Dasamsa", d12: "Dwadasamsa",
+      d16: "Shodasamsa", d20: "Vimsamsa", d24: "Chaturvimsamsa", d27: "Bhamsa", d30: "Trimsamsa", d40: "Khavedamsa", d45: "Akshavedamsa", d60: "Shashtiamsa",
+    });
     expect([en.chart.drawing.titleVarga, en.chart.drawing.centreVarga]).toEqual(["{name} (D-{n})", "{name} (D{n})"]);
     expect([en.houseCard.eyebrowVarga, en.houseCard.titleVarga, en.houseCard.sign.lordVarga, en.houseCard.vargaNote]).toEqual([
       "{name} house",
