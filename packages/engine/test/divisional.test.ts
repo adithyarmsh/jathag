@@ -1,5 +1,5 @@
 // Divisional charts D-2, D-3, D-4, D-7, D-10, D-12 (step 0.6.1.1, D-167) and D-16, D-20, D-24, D-27,
-// D-30, D-40, D-45, D-60 (step 0.6.1.2, D-172). The JHora answer key for
+// D-30, D-40, D-45, D-60 (step 0.6.1.2, D-172) and D-5, D-6, D-8, D-11 (step 0.6.1.3, D-176). The JHora answer key for
 // all 29 births is in tests/reference/engine.test.ts; these are hand-made cases for each rule and edge.
 
 import { describe, expect, it } from 'vitest';
@@ -151,6 +151,53 @@ describe('divisionalSign', () => {
     expect(divisionalSign(lon(6, 2), 45)).toBe(12); // part 4
   });
 
+  it('D-5: every part of an odd and an even sign (a lookup table, not a count)', () => {
+    // 6° per part; each part's start belongs to it.
+    const odd = [1, 11, 9, 3, 7]; // Ar Aq Sg Ge Li
+    const even = [2, 6, 12, 10, 8]; // Ta Vi Pi Cp Sc
+    for (let i = 0; i < 5; i++) {
+      expect(divisionalSign(lon(3, i * 6), 5), `Gemini part ${i}`).toBe(odd[i]);
+      expect(divisionalSign(lon(3, i * 6 + 5.999), 5), `Gemini part ${i} end`).toBe(odd[i]);
+      expect(divisionalSign(lon(8, i * 6), 5), `Scorpio part ${i}`).toBe(even[i]);
+      expect(divisionalSign(lon(8, i * 6 + 5.999), 5), `Scorpio part ${i} end`).toBe(even[i]);
+    }
+  });
+
+  it('D-6: odd signs from Aries, even signs from Libra', () => {
+    // 5° per part
+    expect(divisionalSign(lon(5, 0), 6)).toBe(1); // Leo part 0 → Aries
+    expect(divisionalSign(lon(5, 4.999), 6)).toBe(1);
+    expect(divisionalSign(lon(5, 5), 6)).toBe(2);
+    expect(divisionalSign(lon(5, 29.99), 6)).toBe(6); // part 5 → Virgo
+    expect(divisionalSign(lon(10, 0), 6)).toBe(7); // Capricorn part 0 → Libra
+    expect(divisionalSign(lon(10, 29.99), 6)).toBe(12); // part 5 → Pisces
+  });
+
+  it('D-8: movable from Aries, fixed from Sagittarius, dual from Leo', () => {
+    // 3.75° per part
+    expect(divisionalSign(lon(4, 0), 8)).toBe(1); // Cancer (movable) → Aries
+    expect(divisionalSign(lon(4, 29.99), 8)).toBe(8); // part 7 → Scorpio
+    expect(divisionalSign(lon(11, 0), 8)).toBe(9); // Aquarius (fixed) → Sagittarius
+    expect(divisionalSign(lon(11, 3.75), 8)).toBe(10); // part 1 starts exactly at its boundary
+    expect(divisionalSign(lon(11, 29.99), 8)).toBe(4); // part 7 → Cancer
+    expect(divisionalSign(lon(6, 0), 8)).toBe(5); // Virgo (dual) → Leo
+    expect(divisionalSign(lon(6, 29.99), 8)).toBe(12); // part 7 → Pisces
+  });
+
+  it('D-11: start sign for all twelve signs, then forward', () => {
+    // start = ((13 − s) mod 12) + 1: Ar→Ar, Ta→Pi, Ge→Aq, Cn→Cp, Le→Sg, Vi→Sc, Li→Li, Sc→Vi,
+    // Sg→Le, Cp→Cn, Aq→Ge, Pi→Ta.
+    const start = [1, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
+    for (let s = 1; s <= 12; s++) {
+      expect(divisionalSign(lon(s, 0), 11), `sign ${s} part 0`).toBe(start[s - 1]);
+      // part 10 (the last) = 11th sign from the start
+      expect(divisionalSign(lon(s, 29.99), 11), `sign ${s} part 10`).toBe(((start[s - 1]! + 9) % 12) + 1);
+    }
+    // 30/11 ≈ 2.7273° per part: Taurus part 1 starts at 2.7273° and is Aries (Pisces + 1).
+    expect(divisionalSign(lon(2, 2.727), 11)).toBe(12);
+    expect(divisionalSign(lon(2, 2.7275), 11)).toBe(1);
+  });
+
   it('D-60: from the sign itself', () => {
     // 0.5° per part
     expect(divisionalSign(lon(7, 0), 60)).toBe(7);
@@ -163,9 +210,9 @@ describe('divisionalCharts', () => {
   const lons = Object.fromEntries(BODIES.map((b, i) => [b, (i * 37.3 + 11) % 360])) as Record<BodyCode, number>;
   const charts = divisionalCharts(lons);
 
-  it('builds exactly D-2, D-3, D-4, D-7, D-10, D-12, D-16, D-20, D-24, D-27, D-30, D-40, D-45, D-60', () => {
+  it('builds every divisional chart besides D-1 and D-9 (18 charts)', () => {
     expect(Object.keys(charts).sort((a, b) => Number(a) - Number(b))).toEqual(
-      ['2', '3', '4', '7', '10', '12', '16', '20', '24', '27', '30', '40', '45', '60'],
+      ['2', '3', '4', '5', '6', '7', '8', '10', '11', '12', '16', '20', '24', '27', '30', '40', '45', '60'],
     );
   });
 

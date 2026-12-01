@@ -340,7 +340,8 @@
     "vargas": {
       "d2": "Hora", "d3": "Drekkana", "d4": "Chaturthamsa", "d7": "Saptamsa", "d10": "Dasamsa", "d12": "Dwadasamsa",
       "d16": "Shodasamsa", "d20": "Vimsamsa", "d24": "Chaturvimsamsa", "d27": "Bhamsa", "d30": "Trimsamsa", "d40": "Khavedamsa",
-      "d45": "Akshavedamsa", "d60": "Shashtiamsa"
+      "d45": "Akshavedamsa", "d60": "Shashtiamsa",
+      "d5": "Panchamsa", "d6": "Shashthamsa", "d8": "Ashtamsa", "d11": "Rudramsa"
     },
     "signsShort": ["Ari", "Tau", "Gem", "Can", "Leo", "Vir", "Lib", "Sco", "Sag", "Cap", "Aqu", "Pis"],
     "nakshatras": [
@@ -558,7 +559,11 @@
         "d30": "[Trimsamsa (D-30).] Each sign split into five unequal parts. Read for difficulties and how you meet them. In this method no planet sits in Cancer or Leo; that is expected. Very sensitive to birth time: a few minutes can change this chart.",
         "d40": "[Khavedamsa (D-40).] Each sign split into forty parts. Read for what comes from your mother's side of the family. Very sensitive to birth time: a few minutes can change this chart.",
         "d45": "[Akshavedamsa (D-45).] Each sign split into forty-five parts. Read for character and what comes from your father's side. Very sensitive to birth time: a few minutes can change this chart.",
-        "d60": "[Shashtiamsa (D-60).] Each sign split into sixty parts. The finest detail of the whole chart; tradition links it to past karma. Very sensitive to birth time: a few minutes can change this chart."
+        "d60": "[Shashtiamsa (D-60).] Each sign split into sixty parts. The finest detail of the whole chart; tradition links it to past karma. Very sensitive to birth time: a few minutes can change this chart.",
+        "d5": "[Panchamsa (D-5).] Each sign split into five parts. Read for fame, recognition and the good you have earned.",
+        "d6": "[Shashthamsa (D-6).] Each sign split into six parts. Read for daily struggles, health habits and how you overcome obstacles.",
+        "d8": "[Ashtamsa (D-8).] Each sign split into eight parts. Read for sudden changes and how you come through them.",
+        "d11": "[Rudramsa (D-11).] Each sign split into eleven parts. Read for gains and the rewards of your efforts."
       },
       "titles": {
         "d1": "Rasi (D-1)",
@@ -566,7 +571,6 @@
         "d9": "Navamsa (D-9)",
         "d9Sub": "read alongside your main chart",
         "second": "Second chart",
-        "secondSoon": "All other divisional charts are coming soon.",
         "groupShodashavarga": "Shodashavarga",
         "groupAdditional": "Additional charts",
         "secondArrow": "Choose the second chart"

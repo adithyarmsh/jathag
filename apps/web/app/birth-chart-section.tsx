@@ -7,8 +7,8 @@
 // - Wide screens (≥ 1088 px, where two 440 px charts fit beside the contents column): LEFT-ALIGNED,
 //   912 px wide. Eyebrow + h1 + one-liner → ONE shared caption "<date>, <time> · <place>" → Rasi (D1)
 //   on the left ("Rasi (D-1)" + "your main chart", the drawing, its gold note) and Navamsa (D9) on the
-//   right (a native select as its title, holding only "Navamsa (D-9)" and the disabled line "All other
-//   divisional charts are coming soon.", with "read alongside your main chart" beside it; the drawing;
+//   right (a native select as its title, listing every divisional chart in two groups since 0.6.1.3,
+//   with "read alongside your main chart" beside it; the drawing;
 //   its gold note), 440 px each, 32 px apart → the hint centred under both → South | North, 440 px,
 //   centred → "How to read your chart ›" → "Compare charts" + "Coming soon" on its own line → the three
 //   fact tiles in one row across both charts. No Rasi | Navamsa switch.
@@ -165,8 +165,8 @@ function NoteStack({ shown, className, noteFor }: { shown: ChartKind; className:
   );
 }
 
-/** The second chart's options: the groups that have charts (native option groups), then the disabled
- *  coming-soon line (D-165, D-167 item 4). Shared by the wide title select and the phone arrow. */
+/** The second chart's options: the groups that have charts (native option groups), nothing after them
+ *  (the coming-soon line went in 0.6.1.3, D-176). Shared by the wide title select and the phone arrow. */
 function SecondOptions({ t }: { t: Messages }) {
   const n = t.chartPage.chart.titles;
   const groupLabel = { shodashavarga: n.groupShodashavarga, additional: n.groupAdditional };
@@ -181,15 +181,12 @@ function SecondOptions({ t }: { t: Messages }) {
           ))}
         </optgroup>
       ))}
-      <option value="soon" disabled>
-        {n.secondSoon}
-      </option>
     </>
   );
 }
 
 /** The title above one chart. D1: "Rasi (D-1)" + "your main chart". The second chart: on wide screens a
- *  native select (every built chart in its groups, plus the disabled "coming soon" line) + "read alongside
+ *  native select (every chart in its two groups) + "read alongside
  *  your main chart"; on narrower screens the plain name of the chosen chart ("Dasamsa (D-10)"). */
 function ChartColumnTitle({ kind, t, onPick }: { kind: ChartKind; t: Messages; onPick?: (k: SecondKind) => void }) {
   const n = t.chartPage.chart.titles;

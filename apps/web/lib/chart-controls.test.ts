@@ -148,7 +148,7 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
     expect(d9).toMatch(/<h2 class="chart-col-name single-only">Navamsa \(D-9\)<\/h2>$/);
   });
 
-  it("the select lists every built chart in its option groups, then the disabled coming-soon line (D-165, D-167 item 4)", () => {
+  it("the select lists all 19 charts in its two option groups, no coming-soon line (D-165, D-167 item 4, D-176)", () => {
     const wide = /<select class="form-input form-select chart-second-select"[^>]*>([\s\S]*?)<\/select>/.exec(html)![1]!;
     expect(wide).toBe(
       '<optgroup label="Shodashavarga">' +
@@ -159,10 +159,13 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
         '<option value="d27">Bhamsa (D-27)</option><option value="d30">Trimsamsa (D-30)</option><option value="d40">Khavedamsa (D-40)</option>' +
         '<option value="d45">Akshavedamsa (D-45)</option><option value="d60">Shashtiamsa (D-60)</option>' +
         "</optgroup>" +
-        '<option value="soon" disabled="">All other divisional charts are coming soon.</option>',
+        '<optgroup label="Additional charts">' +
+        '<option value="d5">Panchamsa (D-5)</option><option value="d6">Shashthamsa (D-6)</option>' +
+        '<option value="d8">Ashtamsa (D-8)</option><option value="d11">Rudramsa (D-11)</option>' +
+        "</optgroup>",
     );
-    // "Additional charts" has no charts yet (0.6.1.3), so its group is not shown
-    expect(html).not.toContain("Additional charts");
+    // the coming-soon line is gone (0.6.1.3, D-176 Q3 A)
+    expect(html).not.toMatch(/value="soon"|coming soon\./);
     // two selects: the wide title and the phone arrow, the same list
     expect(html.match(/<select/g)).toHaveLength(2);
     const arrow = /<select class="chart-arrow-select"[^>]*>([\s\S]*?)<\/select>/.exec(html)![1]!;
@@ -280,7 +283,6 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
       d9: "Navamsa (D-9)",
       d9Sub: "read alongside your main chart",
       second: "Second chart",
-      secondSoon: "All other divisional charts are coming soon.",
       groupShodashavarga: "Shodashavarga",
       groupAdditional: "Additional charts",
       secondArrow: "Choose the second chart",

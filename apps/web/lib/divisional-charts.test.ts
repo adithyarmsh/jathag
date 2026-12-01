@@ -1,5 +1,5 @@
-// Divisional charts parts 1 and 2 (steps 0.6.1.1/0.6.1.2, D-167, D-168, D-172, spec §6.3, §7.5): D2 … D60 as the
-// right-hand chart.
+// Divisional charts (steps 0.6.1.1 to 0.6.1.3, D-167, D-168, D-172, D-176, spec §6.3, §7.5): D2 … D60 and
+// the additional charts D5, D6, D8, D11 as the right-hand chart.
 // 1. All 29 reference births through the chart API: every body drawn in the sign JHora's answer key gives
 //    (expected/RNN.json → divisional), houses counted from THAT chart's Lagna (the engine's houses agree),
 //    lords, (R) as in the D1 and never on Rahu/Ketu, the same in the South boxes and the North houses.
@@ -58,10 +58,10 @@ const signName = (s: number) => en.chart.signs[s - 1]!;
 const plain = (s: string) => s.replace(/[[\]]/g, "");
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
 
-describe("all 29 reference births: every varga as drawn = the JHora answer key (test 1, 2; 0.6.1.2 adds eight)", () => {
-  it("covers 29 births and exactly D2, D3, D4, D7, D10, D12 (0.6.1.1) + D16, D20, D24, D27, D30, D40, D45, D60 (0.6.1.2)", () => {
+describe("all 29 reference births: every varga as drawn = the JHora answer key (test 1, 2; 0.6.1.2 adds eight, 0.6.1.3 four)", () => {
+  it("covers 29 births and exactly D2, D3, D4, D7, D10, D12 (0.6.1.1) + D16 … D60 (0.6.1.2) + D5, D6, D8, D11 (0.6.1.3)", () => {
     expect(births).toHaveLength(29);
-    expect(VARGA_KINDS).toEqual(["d2", "d3", "d4", "d7", "d10", "d12", "d16", "d20", "d24", "d27", "d30", "d40", "d45", "d60"]);
+    expect(VARGA_KINDS).toEqual(["d2", "d3", "d4", "d7", "d10", "d12", "d16", "d20", "d24", "d27", "d30", "d40", "d45", "d60", "d5", "d6", "d8", "d11"]);
   });
 
   it.each(births.map((b) => [b.id, b] as const))("%s", (id, b) => {
@@ -158,11 +158,19 @@ describe("the dropdown, the default and the phone control (test 3, 4)", () => {
   const res = responseOf(births.find((b) => b.id === "R01")!);
   const html = renderToStaticMarkup(createElement(BirthChartSection, { result: res, birth: { dateTime: "x", place: "y" }, heading: "h", place: "p", t: en }));
 
-  it("two groups in order: Shodashavarga D2 … D60 (15 charts); Additional charts empty (and so not shown)", () => {
+  it("two groups in order: Shodashavarga D2 … D60 (15 charts), then Additional charts D5, D6, D8, D11; 19 in all", () => {
     expect(SECOND_CHART_GROUPS.map((g) => [g.id, g.kinds])).toEqual([
       ["shodashavarga", ["d2", "d3", "d4", "d7", "d9", "d10", "d12", "d16", "d20", "d24", "d27", "d30", "d40", "d45", "d60"]],
-      ["additional", []],
+      ["additional", ["d5", "d6", "d8", "d11"]],
     ]);
+    // Shashthamsa (D-6) and Shashtiamsa (D-60) are different charts: keys and names not swapped
+    expect([...SECOND_CHART_GROUPS[1]!.kinds].map((k) => chartTitle(k, en.chart))).toEqual([
+      "Panchamsa (D-5)",
+      "Shashthamsa (D-6)",
+      "Ashtamsa (D-8)",
+      "Rudramsa (D-11)",
+    ]);
+    expect(chartTitle("d60", en.chart)).toBe("Shashtiamsa (D-60)");
     expect([...SECOND_CHART_GROUPS[0]!.kinds].map((k) => chartTitle(k, en.chart))).toEqual([
       "Hora (D-2)",
       "Drekkana (D-3)",
@@ -181,9 +189,12 @@ describe("the dropdown, the default and the phone control (test 3, 4)", () => {
       "Shashtiamsa (D-60)",
     ]);
     expect(html.match(/<optgroup label="Shodashavarga">/g)).toHaveLength(2); // wide title + phone arrow
-    // the disabled coming-soon line stays last, in both selects (until 0.6.1.3)
-    expect(html.match(/<\/optgroup><option value="soon" disabled="">All other divisional charts are coming soon\.<\/option><\/select>/g)).toHaveLength(2);
-    expect(html).not.toContain("<optgroup label=\"Additional charts\">");
+    // both lists end with Rudramsa (D-11); the coming-soon line is gone (D-176 Q3 A)
+    expect(html.match(/<optgroup label="Additional charts">/g)).toHaveLength(2);
+    expect(html.match(/<option value="d11">Rudramsa \(D-11\)<\/option><\/optgroup><\/select>/g)).toHaveLength(2);
+    expect(html.match(/<option /g)).toHaveLength(2 * 19);
+    expect(html).not.toMatch(/value="soon"|coming soon\./);
+    expect(JSON.stringify(en)).not.toContain("All other divisional charts");
   });
 
   it("ALWAYS opens on Navamsa: the default, in state only; never stored, never in the address or the title", () => {
@@ -266,7 +277,7 @@ describe("drawing: the South centre and the screen-reader sentence (spec §7.5)"
 
   it("centre \"<Name> (Dn)\" about 15% smaller (D-170): 20 units, long names 17; Rasi and Navamsa the same size as the others", () => {
     const fonts = Object.fromEntries(VARGA_KINDS.map((k) => [k, centreNameFont(chartCentreName(k, en.chart))]));
-    expect(fonts).toEqual({ d2: 20, d3: 20, d4: 17, d7: 20, d10: 20, d12: 17, d16: 17, d20: 17, d24: 17, d27: 20, d30: 17, d40: 17, d45: 17, d60: 17 });
+    expect(fonts).toEqual({ d2: 20, d3: 20, d4: 17, d7: 20, d10: 20, d12: 17, d16: 17, d20: 17, d24: 17, d27: 20, d30: 17, d40: 17, d45: 17, d60: 17, d5: 20, d6: 17, d8: 20, d11: 20 });
     expect([centreNameFont("Rasi (D1)"), centreNameFont("Navamsa (D9)")]).toEqual([20, 20]);
     expect([CENTRE_NAME_FONT, CENTRE_NAME_FONT_SMALL]).toEqual([20, 17]);
     // never below the sign names (11 units)
@@ -331,7 +342,7 @@ describe("drawing: the South centre and the screen-reader sentence (spec §7.5)"
 });
 
 describe("the words, exactly (test 6)", () => {
-  it("the fourteen notes (D-168 item 1, D-170 item 2); the Navamsa note unchanged", () => {
+  it("the eighteen notes (D-168 item 1, D-170 item 2, D-176: the four additional charts with no birth-time line); the Navamsa note unchanged", () => {
     expect(en.chartPage.chart.vargaNotices).toEqual({
       d2: "[Hora (D-2).] Each sign split into two halves. Read for money and resources. In this method every planet sits in Cancer or Leo; that is expected.",
       d3: "[Drekkana (D-3).] Each sign split into three parts. Read for siblings, courage and your own effort.",
@@ -347,6 +358,10 @@ describe("the words, exactly (test 6)", () => {
       d40: "[Khavedamsa (D-40).] Each sign split into forty parts. Read for what comes from your mother's side of the family. Very sensitive to birth time: a few minutes can change this chart.",
       d45: "[Akshavedamsa (D-45).] Each sign split into forty-five parts. Read for character and what comes from your father's side. Very sensitive to birth time: a few minutes can change this chart.",
       d60: "[Shashtiamsa (D-60).] Each sign split into sixty parts. The finest detail of the whole chart; tradition links it to past karma. Very sensitive to birth time: a few minutes can change this chart.",
+      d5: "[Panchamsa (D-5).] Each sign split into five parts. Read for fame, recognition and the good you have earned.",
+      d6: "[Shashthamsa (D-6).] Each sign split into six parts. Read for daily struggles, health habits and how you overcome obstacles.",
+      d8: "[Ashtamsa (D-8).] Each sign split into eight parts. Read for sudden changes and how you come through them.",
+      d11: "[Rudramsa (D-11).] Each sign split into eleven parts. Read for gains and the rewards of your efforts.",
     });
     expect(en.chartPage.chart.navamsaNotice).toBe("[Navamsa.] Each sign split into nine parts. Read alongside the main chart, often for relationships and how strong each planet is.");
   });
@@ -363,6 +378,7 @@ describe("the words, exactly (test 6)", () => {
     expect(en.chart.vargas).toEqual({
       d2: "Hora", d3: "Drekkana", d4: "Chaturthamsa", d7: "Saptamsa", d10: "Dasamsa", d12: "Dwadasamsa",
       d16: "Shodasamsa", d20: "Vimsamsa", d24: "Chaturvimsamsa", d27: "Bhamsa", d30: "Trimsamsa", d40: "Khavedamsa", d45: "Akshavedamsa", d60: "Shashtiamsa",
+      d5: "Panchamsa", d6: "Shashthamsa", d8: "Ashtamsa", d11: "Rudramsa",
     });
     expect([en.chart.drawing.titleVarga, en.chart.drawing.centreVarga]).toEqual(["{name} (D-{n})", "{name} (D{n})"]);
     expect([en.houseCard.eyebrowVarga, en.houseCard.titleVarga, en.houseCard.sign.lordVarga, en.houseCard.vargaNote]).toEqual([
