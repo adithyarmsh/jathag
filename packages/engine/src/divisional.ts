@@ -1,5 +1,6 @@
 // Divisional charts (vargas) other than D-9, step 0.6.1.1 (D-167, FR-CALC-10): D-2, D-3, D-4, D-7,
-// D-10, D-12; step 0.6.1.2 (D-172): D-16, D-20, D-24, D-27, D-30, D-40, D-45, D-60. Fixed divisions of a sign applied to the sidereal longitudes the chart already has:
+// D-10, D-12; step 0.6.1.2 (D-172): D-16, D-20, D-24, D-27, D-30, D-40, D-45, D-60; step 0.6.1.3
+// (D-176): D-5, D-6, D-8, D-11. Fixed divisions of a sign applied to the sidereal longitudes the chart already has:
 // no astronomy here, and nothing about how longitudes are calculated changes.
 //
 // Methods = the founder's JHora export (tests/reference/raw/jhora-settings-jathag.ini, D-070), where
@@ -19,6 +20,15 @@
 //   D-40 odd signs from Aries, even signs from Libra.
 //   D-45 from Aries / Leo / Sagittarius for movable / fixed / dual signs.
 //   D-60 from the sign itself.
+// Step 0.6.1.3 (D-176, the Project checked each against the answer key: 290/290 per chart; the
+// .ini has D5, D8, D11 Preference = 0 and no D6 line):
+//   D-5  a lookup table, NOT a count forward: odd signs → Aries, Aquarius, Sagittarius, Gemini, Libra;
+//        even signs → Taurus, Virgo, Pisces, Capricorn, Scorpio (see PANCHAMSA below).
+//   D-6  odd signs from Aries, even signs from Libra.
+//   D-8  from Aries / Sagittarius / Leo for movable / fixed / dual signs.
+//   D-11 from the sign as far before Aries as the planet's sign is after it (sign number s = 1 … 12:
+//        start = ((13 − s) mod 12) + 1, so Aries → Aries, Taurus → Pisces … Pisces → Taurus), then
+//        part i signs forward. NOT the common textbook D-11; this one matches JHora for all 29 births.
 // Each part's start belongs to that part (as in every chart here).
 // "Odd" = Aries, Gemini, Leo … (sign IDs 1, 3, 5 …). Signs must match JHora exactly for all 29
 // reference births (tests/reference/engine.test.ts).
@@ -28,8 +38,8 @@
 import { BODIES, GRAHAS, signLord, type BodyCode, type GrahaCode, type PlanetCode, type Sign } from './ids.ts';
 import { nthSignFrom, toArcsec } from './zodiac.ts';
 
-/** The divisional charts built so far (besides D-1 and D-9). Step 0.6.1.3 adds D-5, D-6, D-8, D-11. */
-export const DIVISIONAL_CHARTS = [2, 3, 4, 7, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60] as const;
+/** Every divisional chart besides D-1 and D-9 (all built since step 0.6.1.3). */
+export const DIVISIONAL_CHARTS = [2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 16, 20, 24, 27, 30, 40, 45, 60] as const;
 export type DivisionalChartNumber = (typeof DIVISIONAL_CHARTS)[number];
 
 const ARCSEC_SIGN = 108_000;
@@ -56,6 +66,12 @@ const TRIMSAMSA: Record<'odd' | 'even', readonly (readonly [number, Sign])[]> = 
   ],
 };
 
+/** Panchamsa (D-5, D-176): the sign of part i (0–4) for odd and even signs. */
+const PANCHAMSA: Record<'odd' | 'even', readonly Sign[]> = {
+  odd: [1, 11, 9, 3, 7],
+  even: [2, 6, 12, 10, 8],
+};
+
 /** 0 = movable (Ar Cn Li Cp), 1 = fixed (Ta Le Sc Aq), 2 = dual (Ge Vi Sg Pi). */
 const modality = (sign: Sign): 0 | 1 | 2 => ((sign - 1) % 3) as 0 | 1 | 2;
 /** 0 = fire, 1 = earth, 2 = air, 3 = water. */
@@ -72,8 +88,8 @@ export function divisionalSign(lonDeg: number, n: DivisionalChartNumber): Sign {
     for (const [end, s] of TRIMSAMSA[odd ? 'odd' : 'even']) if (inSign < end * 3600) return s;
     return odd ? 7 : 8; // unreachable: inSign < 30°
   }
-  // Which part of the sign (0 … n−1). Whole arcsecond boundaries for every n except 7, where the
-  // product keeps the comparison exact enough (parts are 15 428.57…″ long).
+  // Which part of the sign (0 … n−1). Whole arcsecond boundaries for every n except 7 and 11, where
+  // the product keeps the comparison exact enough (parts are 15 428.57…″ and 9 818.18…″ long).
   const part = Math.min(n - 1, Math.floor((inSign * n) / ARCSEC_SIGN));
   switch (n) {
     case 2:
@@ -82,6 +98,14 @@ export function divisionalSign(lonDeg: number, n: DivisionalChartNumber): Sign {
       return nthSignFrom(sign, 1 + 4 * part);
     case 4:
       return nthSignFrom(sign, 1 + 3 * part);
+    case 5:
+      return PANCHAMSA[odd ? 'odd' : 'even'][part]!;
+    case 6:
+      return nthSignFrom(odd ? 1 : 7, 1 + part);
+    case 8:
+      return nthSignFrom(([1, 9, 5] as const)[modality(sign)], 1 + part);
+    case 11:
+      return nthSignFrom((((13 - sign) % 12) + 1) as Sign, 1 + part);
     case 7:
       return nthSignFrom(sign, (odd ? 1 : 7) + part);
     case 10:

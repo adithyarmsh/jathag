@@ -16,23 +16,27 @@ export type BodyCode = keyof ChartResponse["chart"]["bodies"];
 export type Chart = ChartResponse["chart"];
 
 /**
- * The divisional charts besides D1 and D9 (steps 0.6.1.1 and 0.6.1.2, D-167, D-172): calculated by the
- * engine (`chart.divisional`, checked against Jagannatha Hora for all 29 reference births). Step 0.6.1.3
- * adds D5, D6, D8, D11 ("Additional charts").
+ * The divisional charts besides D1 and D9 (steps 0.6.1.1 to 0.6.1.3, D-167, D-172, D-176): calculated by
+ * the engine (`chart.divisional`, checked against Jagannatha Hora for all 29 reference births). With
+ * D5, D6, D8, D11 ("Additional charts", 0.6.1.3) every divisional chart is built.
  */
-export const VARGA_KINDS = ["d2", "d3", "d4", "d7", "d10", "d12", "d16", "d20", "d24", "d27", "d30", "d40", "d45", "d60"] as const;
+export const VARGA_KINDS = [
+  "d2", "d3", "d4", "d7", "d10", "d12", "d16", "d20", "d24", "d27", "d30", "d40", "d45", "d60",
+  "d5", "d6", "d8", "d11",
+] as const;
 export type VargaKind = (typeof VARGA_KINDS)[number];
 export type ChartKind = "d1" | "d9" | VargaKind;
 /** A chart the right-hand (second) chart can show: the Navamsa or one of the vargas. */
 export type SecondKind = Exclude<ChartKind, "d1">;
 
 /**
- * The second chart's dropdown (spec §6.3, §7.5): two native option groups in this order. A group with
- * no charts yet is not shown. The right chart always opens on the Navamsa (D-167 item 4).
+ * The second chart's dropdown (spec §6.3, §7.5): two native option groups in this order, 19 charts in
+ * all, ending with Rudramsa (D-11); no coming-soon line since 0.6.1.3 (D-176). A group with no charts is
+ * not shown. The right chart always opens on the Navamsa (D-167 item 4).
  */
 export const SECOND_CHART_GROUPS: readonly { id: "shodashavarga" | "additional"; kinds: readonly SecondKind[] }[] = [
   { id: "shodashavarga", kinds: ["d2", "d3", "d4", "d7", "d9", "d10", "d12", "d16", "d20", "d24", "d27", "d30", "d40", "d45", "d60"] },
-  { id: "additional", kinds: [] },
+  { id: "additional", kinds: ["d5", "d6", "d8", "d11"] },
 ];
 export const DEFAULT_SECOND: SecondKind = "d9";
 
