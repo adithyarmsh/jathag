@@ -63,3 +63,37 @@ export function boxRect(box: TapBox): { x: number; y: number; width: number; hei
   const y = Math.min(...ys);
   return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
 }
+
+// ---- The hover / focus lift on the chart's edge (step 0.5.5.1, D-164 item 7, spec §7.4)
+// A lifted box is scaled ×1.03 about its own centre (`.chart-box-lift`: transform-box fill-box, origin
+// centre) and outlined with a stroke that keeps its screen width (2 px, 3 px with keyboard focus). A box
+// on the chart's edge therefore reaches a little past the drawing; the drawing lets it paint there
+// (`.drawn-chart { overflow: visible }`) instead of cutting the outline off.
+
+/** The lift's scale (globals.css `@keyframes chart-box-lift`). */
+export const LIFT_SCALE = 1.03;
+/** The widest outline stroke in screen px (the focus ring, `.chart-box-lift[data-focus]`). */
+export const OUTLINE_STROKE_PX = 3;
+/** The most any lifted outline reaches past the drawing's edge, in screen px, at the largest chart (520 px): a North diamond (200 units wide, ×1.03 = 3 units each side) + half the 3 px focus stroke = 5.4 px. */
+export const OUTLINE_REACH_PX = 5.5;
+
+/** A lifted box's outer bounds in drawing units (the scaled box, before the stroke). */
+export function liftedRect(box: TapBox): { x: number; y: number; width: number; height: number } {
+  const r = boxRect(box);
+  const w = r.width * LIFT_SCALE;
+  const h = r.height * LIFT_SCALE;
+  return { x: r.x + (r.width - w) / 2, y: r.y + (r.height - h) / 2, width: w, height: h };
+}
+
+/** How far (screen px) a lifted box's outline, stroke included, reaches past each edge of a drawing `px` wide (≤ 0 = inside). */
+export function outlineReach(box: TapBox, px: number): { top: number; right: number; bottom: number; left: number } {
+  const r = liftedRect(box);
+  const unit = px / DRAWING;
+  const half = OUTLINE_STROKE_PX / 2;
+  return {
+    top: -r.y * unit + half,
+    right: (r.x + r.width - DRAWING) * unit + half,
+    bottom: (r.y + r.height - DRAWING) * unit + half,
+    left: -r.x * unit + half,
+  };
+}

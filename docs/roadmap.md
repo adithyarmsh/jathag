@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.34 · 2026-11-30 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 2.35 · 2026-12-01 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -50,7 +50,7 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started. Every step table be
 | **v0.2 First real chart** | On the live site: enter real birth details, see planet positions that match JHora | ✅ |
 | **v0.3 Timing engine** | Dashas (3 levels), transits, Sade Sati, approximate-time results (as plain lists on the live site) | ✅ |
 | **v0.4 Design system + app shell** | Approved design system and screen mockups; real header/footer/theme; full B2 home form; saved profiles | ✅ (0.4.1–0.4.7 done; 0.4.7 D-137) |
-| **v0.5 Chart screens** | Overview, beautiful D1/D9 charts (South + North), planets table and planet pages | 🔄 (0.5.1 D-141; 0.5.2 D-145, JHora D-152; 0.5.2.1 D-147; 0.5.2.2 D-149; 0.5.3 D-153; 0.5.4 D-156, live D-157; next 0.5.5, D-158) |
+| **v0.5 Chart screens** | Overview, beautiful D1/D9 charts (South + North), planets table and planet pages | 🔄 (0.5.1 D-141; 0.5.2 D-145, JHora D-152; 0.5.2.1 D-147; 0.5.2.2 D-149; 0.5.3 D-153; 0.5.4 D-156, live D-157; 0.5.5 D-163; next 0.5.5.1, D-164) |
 | **v0.6 Timing screens** | Timeline with "you are here", transits, Sade Sati card | ⏳ |
 | **v0.7 Interpretations** | ~600 approved readings, "i" pop-ups, Sources screen, life-area pages | ⏳ |
 | **v0.8 Approx. time, settings, downloads** | Certain/uncertain markers, settings, PNG/PDF downloads, report-an-issue | ⏳ |
@@ -145,7 +145,8 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.5.2.2 | CODE | Chart page and form polish (D-148): closing Advanced settings switches coordinate entry off; small sub-headings underlined in gold; South and North the same size with one caption line above (nothing jumps when switching); hover pop-ups close promptly; "All sign changes" one planet at a time, one line per sign | Live; founder checks | ✅ (#33, D-149) |
 | 0.5.3 | CODE | Planets table + planet detail pages (numbers; readings "Coming soon" until v0.7): ten pages incl. the Lagna, tapping planets in the chart, planet names in the table as links, and a planet list beside the chart on desktop that fills the empty space (D-151) | Merged | ✅ (#34, D-153) |
 | 0.5.4 | PROJECT → CODE | House cards (D-154): tapping a box of the chart opens a frosted card over the page, growing from that box, with the house, its sign and lord, planets in it and looking at it, life areas and when it is active; Navamsa boxes too (facts only); planet-page chips become a dropdown; "Rasi (D1)" / "Navamsa (D9)" in the South centre; contents labels; hover feedback on every clickable thing. Words and design approved in the Project first | Live; founder checks | ✅ (#35, D-156; live D-157) |
-| 0.5.5 | PROJECT → CODE | Planets inside house cards and a centred chart section (D-158): planet list and planet pages removed; "More about <planet>" openers in the house card; planet-table names open that planet's house card; one centred column (chart, switches, "How to read your chart" guide card with the merged index, "Compare charts" Coming soon, gold note, three tiles). Design approved in the Project first | Live; founder checks | ⏳ |
+| 0.5.5 | PROJECT → CODE | Planets inside house cards and a centred chart section (D-158): planet list and planet pages removed; "More about <planet>" openers in the house card; planet-table names open that planet's house card; one centred column (chart, switches, "How to read your chart" guide card with the merged index, "Compare charts" Coming soon, gold note, three tiles). Design approved in the Project first | Live; founder checks | ✅ (#36, D-163) |
+| 0.5.5.1 | PROJECT → CODE | Rasi and Navamsa side by side (D-164): on desktop D1 (main) and D9 ("read alongside") side by side at 440 px each, one chart with the Rasi / Navamsa switch on phones; short titles and one shared caption; a note under each chart; left-aligned section with the South / North switch centred under both; guide card with the Index first and one heading style; hover outline shown on all sides of every box; a rare shooting star behind everything. Design approved in the Project first | Live; founder checks | ⏳ |
 
 ## v0.6 — Timing screens
 

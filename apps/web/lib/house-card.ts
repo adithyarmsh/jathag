@@ -305,6 +305,8 @@ export function boxBodiesText(chart: Chart, kind: ChartKind, house: number, t: M
   const sign = houseSign(chart, kind, house);
   const bodies = chartSigns(chart, kind, t.chart)[sign - 1]!.bodies;
   const c = t.chartPage.chart;
-  if (!bodies.length) return fill(c.boxLabelEmpty, { house: ordinal(house, t), sign: signName(sign, t) });
-  return fill(c.boxLabel, { house: ordinal(house, t), sign: signName(sign, t), bodies: joinNames(bodies.map((b) => t.chart.bodies[b.code]), t) });
+  // D9 names start with "Navamsa", so the two charts' buttons can be told apart (step 0.5.5.1).
+  const [full, empty] = kind === "d9" ? [c.boxLabelD9, c.boxLabelEmptyD9] : [c.boxLabel, c.boxLabelEmpty];
+  if (!bodies.length) return fill(empty, { house: ordinal(house, t), sign: signName(sign, t) });
+  return fill(full, { house: ordinal(house, t), sign: signName(sign, t), bodies: joinNames(bodies.map((b) => t.chart.bodies[b.code]), t) });
 }

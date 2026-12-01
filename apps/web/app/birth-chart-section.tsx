@@ -1,28 +1,29 @@
 "use client";
 
 // "Birth chart", the first section of the chart page (step 0.5.1, design spec §6.3; drawn charts 0.5.2,
-// §7, D-143; polish 0.5.2.1, D-146; house cards 0.5.4, D-154). Since step 0.5.5 (D-158, D-161, D-162) ONE
-// centred column on every screen, in this order: eyebrow "BIRTH CHART", the h1 and the one-liner → the
-// caption line → the drawn chart (South or North Indian, Rasi D1 or Navamsa D9) → the hint ("Tap any box
-// …" on touch screens, "Click any box …" with a mouse; both are in the page, CSS shows the right one) →
-// two identical joined switches, stacked (Rasi (D1) | Navamsa (D9), then South | North) → a row with
-// "How to read your chart ›" (opens the guide card, app/guide-card.tsx) and "Compare charts" with a
-// "Coming soon" tag (not clickable, D-160) → the "what this is" notice for the chart shown → the three
-// fact tiles (always the D1 birth facts, D-143 item 6).
-// The column is as wide as the chart: 440 px on desktop (≥ 1024 px), at most 520 px below (never larger
-// than the 0.5.4 chart, D-161 item 1, D-162 a); centred in the content area.
-// Same space for every chart (D-148 item 3): one caption line ABOVE the drawing in both styles and both
-// chart types ("Rasi chart (D-1) · 14 Aug 1992, 6:45 AM · Chennai, …"); both captions (D1 and D9) sit in
-// the same grid cell with the other one invisible, so the caption takes the height of the taller one and
-// switching never moves the hint, the switches or anything below. Both drawings are 400 × 400 squares at
-// the full width of the column.
+// §7, D-143; house cards 0.5.4, D-154; one centred column 0.5.5, D-158). Since step 0.5.5.1 (D-164,
+// D-165) the section has two layouts, switched by CSS alone at 68rem = 1088 px (`.pair-only` /
+// `.single-only` in globals.css; the same markup on the server and in the browser):
+// - Wide screens (≥ 1088 px, where two 440 px charts fit beside the contents column): LEFT-ALIGNED,
+//   912 px wide. Eyebrow + h1 + one-liner → ONE shared caption "<date>, <time> · <place>" → Rasi (D1)
+//   on the left ("Rasi (D-1)" + "your main chart", the drawing, its gold note) and Navamsa (D9) on the
+//   right (a native select as its title, holding only "Navamsa (D-9)" and the disabled line "All other
+//   divisional charts are coming soon.", with "read alongside your main chart" beside it; the drawing;
+//   its gold note), 440 px each, 32 px apart → the hint centred under both → South | North, 440 px,
+//   centred → "How to read your chart ›" → "Compare charts" + "Coming soon" on its own line → the three
+//   fact tiles in one row across both charts. No Rasi | Navamsa switch.
+// - Narrower screens: one chart at a time, as in 0.5.5: caption → the shown chart's title → the chart →
+//   hint → Rasi (D1) | Navamsa (D9) → South | North → the shown chart's note → guide link → Compare
+//   charts → tiles. Both charts stay in the page, stacked in one grid cell with the other one invisible
+//   (visibility, not display: invisible things take no clicks, no focus and are not read out), and both
+//   notes likewise, so switching D1 / D9 or South / North never moves anything below (D-148, D-149).
+// Every box of both charts opens its house card (chart-boxes.tsx; D9 cards show the D9 facts only).
 // - The page always opens on D1; the D1 / D9 choice is not remembered (D-143 item 2).
 // - South / North is the ONE remembered style ("chartStyle"), the same as the form's Chart style
 //   cards (components/chart-style-store.ts, D-143 item 1).
-// - The planet list beside the chart (0.5.3) and the small "Index" button (0.5.2.1) are gone (D-158):
-//   the index is inside the guide card.
+// - The fact tiles are always the D1 birth facts (D-143 item 6).
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useId, useRef, useState } from "react";
 import type { ChartResponse } from "@jathag/api";
 import { fill } from "@/lib/chart-format";
 import { chartAriaLabel, chartCaption, chartCentreName, type ChartKind, type ChartStyleName } from "@/lib/drawn-chart";
@@ -40,6 +41,8 @@ import { ChartSection } from "./list-bits";
 import { NorthChart } from "./north-chart";
 import { SouthChart, type ActiveBox } from "./south-chart";
 
+const KINDS = ["d1", "d9"] as const;
+
 export interface ChartBirth {
   /** "14 Aug 1992, 6:45 AM" */
   dateTime: string;
@@ -48,9 +51,9 @@ export interface ChartBirth {
 }
 
 /**
- * The caption and the drawing for one style and chart type. Every combination has the same boxes: the
- * caption grid (both captions, one invisible) and a 400 × 400 square at the full column width, so the
- * block is the same height in all four (tested in chart-controls.test.ts).
+ * One drawing (South or North, D1 or D9): a 400 × 400 square at the full width of its column, so every
+ * combination takes the same space (tested in chart-block.test.ts). With `boxes`, every box opens its
+ * house card through the page's card host and the twelve hidden house buttons follow the drawing.
  */
 export function ChartDrawing({
   chart,
@@ -74,14 +77,6 @@ export function ChartDrawing({
   const onActive = useCallback((a: ActiveBox | null) => setActive((old) => (old?.house === a?.house && old?.focus === a?.focus ? old : a)), []);
   return (
     <>
-      {/* The caption (the drawing's aria-label says the same, so it is hidden from screen readers). */}
-      <div className="chart-caption" aria-hidden="true">
-        {(["d1", "d9"] as const).map((k) => (
-          <p key={k} className={k === kind ? undefined : "chart-caption-spare"}>
-            {chartCaption(k, birth, t.chart)}
-          </p>
-        ))}
-      </div>
       {style === "north" ? (
         <NorthChart chart={chart} kind={kind} label={label} t={t.chart} active={active} svgRef={svgRef} />
       ) : (
@@ -89,6 +84,38 @@ export function ChartDrawing({
       )}
       {boxes && <ChartBoxes svgRef={svgRef} chart={chart} kind={kind} style={style} t={t} onActive={onActive} />}
     </>
+  );
+}
+
+/** The title above one chart. D1: "Rasi (D-1)" + "your main chart". D9: on wide screens a native select
+ *  (only Navamsa, plus the disabled "coming soon" line, D-165) + "read alongside your main chart"; on
+ *  narrower screens the plain "Navamsa (D-9)". */
+function ChartColumnTitle({ kind, t }: { kind: ChartKind; t: Messages }) {
+  const n = t.chartPage.chart.titles;
+  const subId = useId();
+  if (kind === "d1") {
+    return (
+      <div className="chart-col-title">
+        <h2 className="chart-col-name">{n.d1}</h2>
+        <span className="chart-col-sub">{n.d1Sub}</span>
+      </div>
+    );
+  }
+  return (
+    <div className="chart-col-title">
+      <span className="select-wrap chart-second pair-only">
+        <select className="form-input form-select chart-second-select" aria-label={n.second} aria-describedby={subId} defaultValue="d9">
+          <option value="d9">{n.d9}</option>
+          <option value="soon" disabled>
+            {n.secondSoon}
+          </option>
+        </select>
+      </span>
+      <span id={subId} className="chart-col-sub pair-only">
+        {n.d9Sub}
+      </span>
+      <h2 className="chart-col-name single-only">{n.d9}</h2>
+    </div>
   );
 }
 
@@ -121,6 +148,13 @@ export function BirthChartSection({
     { key: "star", label: c.facts.star, value: moon.nakshatra, pada: moon.pada, info: c.info.star, align: "end" as const },
   ];
 
+  const noteFor = (k: ChartKind) =>
+    richText(k === "d1" ? c.rasiNotice : c.navamsaNotice, (part, key) => (
+      <strong key={key} className="font-semibold">
+        {part}
+      </strong>
+    ));
+
   const openGuide = useCallback(() => {
     host?.openGuide({
       source: () => {
@@ -133,8 +167,20 @@ export function BirthChartSection({
 
   return (
     <ChartSection id="chart" level={1} eyebrow={c.eyebrow} heading={heading} intro={fill(c.oneLiner, { place })} className="birth-chart">
-      <div className="birth-chart-drawing">
-        <ChartDrawing chart={chart} kind={kind} style={style} birth={birth} t={t} boxes />
+      {/* The caption (each drawing's aria-label says the same, so it is hidden from screen readers). */}
+      <p className="chart-caption" aria-hidden="true">
+        {chartCaption(birth, t.chart)}
+      </p>
+      <div className="chart-pair">
+        {KINDS.map((k) => (
+          <div key={k} className={k === kind ? "chart-col" : "chart-col chart-col-off"} data-chart={k}>
+            <ChartColumnTitle kind={k} t={t} />
+            <div className="birth-chart-drawing">
+              <ChartDrawing chart={chart} kind={k} style={style} birth={birth} t={t} boxes />
+            </div>
+            <Notice className="chart-note pair-only">{noteFor(k)}</Notice>
+          </div>
+        ))}
       </div>
       <p className="chart-hint">
         <span className="chart-hint-tap">{c.hintTap}</span>
@@ -149,7 +195,7 @@ export function BirthChartSection({
           ]}
           value={kind}
           onChange={setKind}
-          className="chart-switch"
+          className="chart-switch single-only"
         />
         <Toggle
           label={c.style.label}
@@ -161,6 +207,14 @@ export function BirthChartSection({
           onChange={setChartStyle}
           className="chart-switch"
         />
+      </div>
+      {/* Narrower screens: the shown chart's note; both share one grid cell, so switching moves nothing. */}
+      <div className="chart-notes single-only">
+        {KINDS.map((k) => (
+          <Notice key={k} className={k === kind ? "chart-note" : "chart-note chart-note-off"}>
+            {noteFor(k)}
+          </Notice>
+        ))}
       </div>
       <div className="chart-guide-row">
         <button ref={guideRef} type="button" className="advanced-toggle guide-link" aria-haspopup="dialog" onClick={openGuide}>
@@ -174,13 +228,6 @@ export function BirthChartSection({
           <Tag kind="soon">{t.pages.placeholder.comingSoon}</Tag>
         </p>
       </div>
-      <Notice className="birth-chart-notice text-[14px] leading-[22px]">
-        {richText(kind === "d1" ? c.rasiNotice : c.navamsaNotice, (part, key) => (
-          <strong key={key} className="font-semibold">
-            {part}
-          </strong>
-        ))}
-      </Notice>
       <ul className="fact-tiles">
         {facts.map((f) => (
           <li key={f.key} className="fact-tile">

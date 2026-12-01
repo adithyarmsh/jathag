@@ -7,7 +7,9 @@
 //   a box opens the card for that house (the South centre is no box).
 // - Keyboard and screen readers: the drawing stays ONE image (role="img", its full sentence). After it come
 //   twelve real buttons, one per house, in house order (the Lagna's house first, then 2nd … 12th), named
-//   "1st house, Leo: Lagna, Jupiter and Venus". They are visually hidden; the focused one is shown on the
+//   "1st house, Leo: Lagna, Jupiter and Venus" (D9: "Navamsa 1st house, …", in a group named "Houses of
+//   the Navamsa chart", so the two charts' buttons differ when both are shown, step 0.5.5.1). They are
+//   visually hidden; the focused one is shown on the
 //   drawing itself (its box lifted with the focus ring), and Enter / Space opens its card.
 // - The card itself, its history entry and closing are app/card-host.tsx's (step 0.5.5: the planet table
 //   opens the same cards). It grows from the box and shrinks back into the box of the house it shows at
@@ -116,7 +118,7 @@ export function ChartBoxes({
   }, [svgRef, chart, kind, style, openCard]);
 
   return (
-    <div ref={keysRef} className="chart-box-keys" role="group" aria-label={t.chartPage.chart.boxesLabel}>
+    <div ref={keysRef} className="chart-box-keys" role="group" aria-label={kind === "d9" ? t.chartPage.chart.boxesLabelD9 : t.chartPage.chart.boxesLabel}>
       {HOUSES.map((h) => (
         <button
           key={h}

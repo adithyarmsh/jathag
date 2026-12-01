@@ -13,6 +13,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getMessages } from "@/lib/i18n";
 import { THEME_COLOR, THEME_SCRIPT } from "@/lib/theme";
+import { ShootingStar } from "./shooting-star";
 import { StarField } from "./star-field";
 import "./globals.css";
 
@@ -91,6 +92,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col font-sans">
         {/* Random background stars, made in the browser after loading (D-117 item 4) */}
         <StarField />
+        {/* A rare, faint shooting star just above those stars, behind everything else (D-164 item 8) */}
+        <ShootingStar />
         {/* The app shell on every page (design spec §4) */}
         <SiteHeader t={{ header: messages.header, menu: messages.menu, footer: messages.footer }} />
         {/* On every page until the v1.0 launch (FR-HOME-05, D-060). Not sticky: it scrolls away (D-095). */}
