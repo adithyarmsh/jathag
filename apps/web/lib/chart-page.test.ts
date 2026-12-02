@@ -312,7 +312,9 @@ describe("R01 on the chart page: the same values as before", () => {
     expect(v).toContain("Setting · 29 Mar 2025");
     expect(v).toContain("Saturn touches Aries on 3 Jun 2027, steps back into Pisces on 20 Oct 2027, and enters Aries for good on 23 Feb 2028.");
     expect(v).toContain("Every Sade Sati, birth to 120 years: 5 periods");
-    expect(v).toContain("Running at birth");
+    // step 0.6.3.1: the periods are rows (years, dates, ages, status) that open the Sade Sati card
+    expect(v).toContain("running at birth · to age 5");
+    expect(v).toContain("Open this Sade Sati");
   });
 
   it("transits: ordinals, (R) never on Rahu/Ketu, the next three sign changes", () => {

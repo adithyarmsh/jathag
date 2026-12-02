@@ -341,7 +341,9 @@ describe("0.6.2.A: Right now cards open on their own, with a link up to the Maha
     // the link opens the Mahadasha card ON TOP (closing it returns to the Antardasha card)
     expect(host).toContain("openPeriod({ path: l.path.slice(0, 1), onTop: true, source: () => rectOf(el), focusBack: () => el })");
     // rows and the Antardasha list inside a card open on top, so their stack is unchanged
-    expect(host).toContain("onPeriod={(path, el) => openPeriod({ path, onTop: true, source: () => rectOf(el), focusBack: () => el })}");
+    // (step 0.6.3.1: one shared callback for every "on top" period link: the Antardasha rows, the Sade Sati card's dasha links)
+    expect(host).toContain("(path: number[], el: HTMLElement) => openPeriod({ path, onTop: true, source: () => rectOf(el), focusBack: () => el }),");
+    expect(host).toContain("onPeriod={periodOnTop}");
     expect(readFileSync(join(WEB, "app/dasha-list.tsx"), "utf8")).toContain("host?.openPeriod({ path: r.path, source: () => rectOf(el), focusBack: () => el });");
   });
 
@@ -435,9 +437,9 @@ describe("0.6.2.A: 'Before birth' instead of 'Done' for periods that ended befor
 describe("0.6.2.A: rows and summaries on phones and desktop", () => {
   const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
 
-  it("desktop: a fixed name column (18.5rem) and a fixed dates column (13rem), so dates and ages line up in all nine rows", () => {
+  it("desktop: a fixed name column (18.5rem) and a fixed dates column (14.375rem = 230 px since 0.6.3.1, D-187), so dates and ages line up in all nine rows", () => {
     expect(css).toMatch(/@media \(width >= 48rem\) \{\s*\.maha-row \{\s*grid-template-columns: 18\.5rem minmax\(0, 1fr\) 7rem;/);
-    expect(css).toMatch(/\.maha-when \{\s*display: grid;\s*grid-template-columns: 13rem minmax\(0, 1fr\);/);
+    expect(css).toMatch(/\.maha-when \{\s*display: grid;\s*grid-template-columns: 14\.375rem minmax\(0, 1fr\);/);
   });
 
   it("phones: the dates and ages 12 px (never below 12)", () => {

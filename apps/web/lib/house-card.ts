@@ -7,7 +7,8 @@
 // - D1: the house meaning and description, the sign and its lord, the planets in the house, the planets
 //   looking at it (graha drishti, D-012, inverted from chart.aspects), its life areas (Requirements §6.6,
 //   read from the lifeAreas links: every house's lord rules it, so each area of the house shows up there),
-//   "When this house is active" (D-155) and the "Coming soon" reading line.
+//   "When this house is active" (D-155), "In today's sky" (step 0.6.3.1: the planets whose sign today is
+//   this house's sign, lib/transit-card.ts) and the "Coming soon" reading line.
 // - D9 (facts only, D-154 item 3): houses counted from the Navamsa Lagna; the sign, its lord (the same lord
 //   table as the D1 houses: chart.houses holds every sign once) and where that lord sits in the D9, the
 //   planets in it, and the Navamsa note.
@@ -22,6 +23,7 @@ import { chartNumber, chartSigns, houseFromLagna, isVarga, signIn, signOfHouse, 
 import type { Messages } from "./i18n";
 import { GRAHA_ORDER, grahaName, LIFE_AREA_ORDER, signName, type DashaLevel, type GrahaCode, type LifeAreaId, type ListContext } from "./list-context";
 import { lookedAtBy, planetOpener, type OpenerView } from "./planet-opener";
+import { houseSky, type HouseSkyView } from "./transit-card";
 
 type Chart = ChartResponse["chart"];
 
@@ -206,6 +208,8 @@ export interface HouseCardView {
   looking: { lines: string[]; none: string | null } | null;
   lifeAreas: { area: LifeAreaId; name: string; note: string | null }[] | null;
   active: ActiveView | null;
+  /** D1 only (step 0.6.3.1, spec §7.4): the planets passing through this house today. */
+  sky: HouseSkyView | null;
   /** "A plain-language reading of …" (D1) */
   comingSoon: string | null;
   /** D9 and the vargas: "<Name> house meanings come with the readings in a later version of Jathag." */
@@ -271,6 +275,7 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
       looking: null,
       lifeAreas: null,
       active: null,
+      sky: null,
       comingSoon: null,
       navamsaNote: c.navamsaNote,
       chartNote: null,
@@ -286,6 +291,7 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
       looking: null,
       lifeAreas: null,
       active: null,
+      sky: null,
       comingSoon: null,
       navamsaNote: fill(c.vargaNote, { name }),
       chartNote: t.chartPage.chart.vargaNotices[kind],
@@ -314,6 +320,7 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
       note: area === "health" ? t.chartPage.lifeAreas.healthNote : null,
     })),
     active: houseActive(house, ctx),
+    sky: houseSky(ctx, house),
     comingSoon: fill(occupants.length ? c.meaning.planets : c.meaning.sign, { house: ordinal(house, t) }),
     navamsaNote: null,
     chartNote: null,

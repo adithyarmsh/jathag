@@ -23,6 +23,7 @@ import { periodYears, timeLeft } from "./chart-sections";
 import { dateOnBirthClock } from "./date-format";
 import { lifeAreaViews } from "./life-area-view";
 import { grahaName, signName, type DashaLevel, type DashaPeriod, type GrahaCode, type LifeAreaId, type ListContext } from "./list-context";
+import { periodSadeSati, signChangesToCome, type ChangeToCome, type PeriodSadeSatiView } from "./period-sky";
 import { periodProgress } from "./progress";
 
 const DAY_MS = 86_400_000;
@@ -337,6 +338,10 @@ export interface PeriodCardView {
   progress: PeriodProgressView | null;
   planet: PlanetInChartView;
   areas: AreasView;
+  /** "Sade Sati during this period" (step 0.6.3.1, lib/period-sky.ts); empty = no block. */
+  sadeSati: PeriodSadeSatiView[];
+  /** Antardasha cards only: the sign changes still to come in the period (D-187 D2 A); empty = no block. */
+  toCome: ChangeToCome[];
   /** "Its nine Antardashas (medium-term)" / "Its nine Pratyantardashas (short-term)" */
   listHeading: string;
   rows: SubRowView[];
@@ -362,6 +367,7 @@ export function periodCardView(ctx: ListContext, path: readonly number[]): Perio
   const b = basics(p, [...path], ctx);
   const planet = planetInChart(b.lord, ctx);
   const areas = periodAreas(b.lord, ctx);
+  const sadeSati = periodSadeSati(ctx, b.startUtc, b.endUtc);
   const clock = fill(ctx.t.lists.clockNote, { offset: ctx.offset });
   if (path.length === 1) {
     const status = mahaStatuses(ctx)[path[0]!]!;
@@ -377,6 +383,8 @@ export function periodCardView(ctx: ListContext, path: readonly number[]): Perio
       progress: progressOf(b, ctx),
       planet,
       areas,
+      sadeSati,
+      toCome: [],
       listHeading: c.antarHeading,
       rows: subRows(ctx, [path[0]!], maha.antardashas),
       clock,
@@ -395,6 +403,8 @@ export function periodCardView(ctx: ListContext, path: readonly number[]): Perio
     progress: progressOf(b, ctx),
     planet,
     areas,
+    sadeSati,
+    toCome: signChangesToCome(ctx, b.endUtc),
     listHeading: c.pratyHeading,
     rows: subRows(ctx, [...path], antar.pratyantardashas),
     clock,

@@ -132,14 +132,17 @@ describe("Its periods (test 2; R01 at 30 Nov 2026, dates on the clock at birth, 
 });
 
 describe("Sade Sati: Saturn only (test 3)", () => {
-  it("R01: setting phase, until 23 Feb 2028, a link to the section that closes the card first", () => {
+  it("R01: setting phase, until 23 Feb 2028, a button that opens the Sade Sati card on top (step 0.6.3.1)", () => {
     expect(planetOpener("Sa", r01ctx).sadeSati).toBe("Setting phase, until 23 Feb 2028");
     for (const g of GRAHA_ORDER.filter((x) => x !== "Sa")) expect(planetOpener(g, r01ctx).sadeSati).toBeNull();
     const html = renderToStaticMarkup(createElement(PlanetOpener, { opener: planetOpener("Sa", r01ctx), t: en, id: "o", open: true, onToggle: () => {}, onSadeSati: () => {} }));
-    expect(html).toContain('<a href="#sade-sati" class="house-card-link">Setting phase, until 23 Feb 2028 <span aria-hidden="true">→</span></a>');
+    expect(html).toContain('<button type="button" class="house-card-link text-left">Setting phase, until 23 Feb 2028 <span aria-hidden="true">→</span></button>');
     const host = readFileSync(join(import.meta.dirname, "../app/card-host.tsx"), "utf8");
-    // step 0.6.2: the house card can sit on period cards, so the link closes the whole stack first
-    expect(host).toContain('const toSadeSati = useCallback(() => closeAll(() => goToSection("sade-sati")), [closeAll]);');
+    // step 0.6.3.1 (spec §9.1): it opens the Sade Sati card of the period running now on top (no more
+    // closing the stack and jumping to the section)
+    expect(host).toContain("const index = result.transits.sadeSati.status.current?.index ?? result.transits.sadeSati.status.next?.index;");
+    expect(host).toContain("if (index !== undefined) sadeSatiOnTop(index, el);");
+    expect(host).not.toContain("goToSection");
   });
 });
 

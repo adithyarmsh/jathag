@@ -7,13 +7,17 @@
 // as an opener, drawn only when opened: a joined switch Saturn · Jupiter · Rahu/Ketu (Saturn first, not
 // remembered) and one line per sign for the chosen planet, its back-and-forth crossings merged into
 // that line (D-148 item 5; enters / moves back / enters again wording and dates as D-099). Sade Sati has its own section (sade-sati-section.tsx).
+// Since 0.6.3.1 (spec §6.8, D-186 Q2) every row of "Planets today" opens that planet's transit card
+// through the card host: the planet name is a real button (keyboard, screen readers), the whole row is the
+// pointer / touch target (hover motion 2, a chevron at the end).
 
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import { fill } from "@/lib/chart-format";
 import { houseOrdinal, nextSignChanges } from "@/lib/chart-sections";
-import type { ListContext } from "@/lib/list-context";
+import type { GrahaCode, ListContext } from "@/lib/list-context";
 import { positionRows, SIGN_CHANGE_CHOICES, signChangeLines, type SignChangeChoice } from "@/lib/transit-view";
 import { Toggle } from "@/components/toggle";
+import { rectOf, useCardHost } from "./card-host";
 import { ChartSection, Chevron, Sep } from "./list-bits";
 
 export function TransitList({
@@ -35,6 +39,14 @@ export function TransitList({
   const lines = allOpen ? signChangeLines(ctx, choice) : [];
   const caption = fill(ctx.t.lists.transits.positionsCaption, { date: ctx.date(ctx.result.transits.asOf) });
   const next = nextSignChanges(ctx);
+  const host = useCardHost();
+  const open = (planet: GrahaCode, el: HTMLElement) => host?.openTransit({ planet, source: () => rectOf(el), focusBack: () => el });
+  /** A click anywhere on the row opens the card, as its name button would (pointer and touch). */
+  const rowClick = (planet: GrahaCode) => (e: MouseEvent<HTMLTableRowElement>) => {
+    const button = e.currentTarget.querySelector<HTMLButtonElement>("button.transit-name");
+    if (!button || button.contains(e.target as Node)) return;
+    open(planet, button);
+  };
 
   return (
     <ChartSection id="transits" eyebrow={tr.eyebrow} heading={tr.heading} intro={tr.oneLiner}>
@@ -52,12 +64,22 @@ export function TransitList({
                   <th scope="col">{c.sign}</th>
                   <th scope="col">{tr.fromMoon}</th>
                   <th scope="col">{tr.fromLagna}</th>
+                  <td aria-hidden="true" className="transit-chevron-cell" />
                 </tr>
               </thead>
               <tbody>
                 {positionRows(ctx).map((r) => (
-                  <tr key={r.code}>
-                    <th scope="row">{r.name}</th>
+                  <tr key={r.code} className="transit-row" data-planet={r.code} onClick={rowClick(r.code)}>
+                    <th scope="row">
+                      <button
+                        type="button"
+                        className="transit-name"
+                        aria-label={fill(ctx.t.transitCard.rowLabel, { planet: r.name, sign: r.sign })}
+                        onClick={(e) => open(r.code, e.currentTarget)}
+                      >
+                        {r.name}
+                      </button>
+                    </th>
                     <td>
                       {r.sign}
                       {r.retrograde === ctx.t.chart.retrograde && (
@@ -71,6 +93,9 @@ export function TransitList({
                     </td>
                     <td className="tabular-nums">{houseOrdinal(Number(r.fromMoon), ctx)}</td>
                     <td className="tabular-nums">{houseOrdinal(Number(r.fromLagna), ctx)}</td>
+                    <td aria-hidden="true" className="transit-chevron-cell">
+                      <span className="transit-chevron">›</span>
+                    </td>
                   </tr>
                 ))}
               </tbody>

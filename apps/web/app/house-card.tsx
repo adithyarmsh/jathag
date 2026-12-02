@@ -10,9 +10,11 @@
 // - Every planet of a D1 card has a "More about <Planet>" opener (spec §3.9, closed by default) with its
 //   own facts (lib/planet-opener.ts). The lord link in "The sign here" switches the card in place to the
 //   lord's house with the lord's opener open and scrolled into view. D9 cards are facts only.
+// - D1 cards since 0.6.3.1 (spec §7.4): "In today's sky", one row per planet passing through the house
+//   today, each opening its transit card on top; Saturn's Sade Sati line opens the Sade Sati card on top.
 // All words come from en.json (houseCard); the content is lib/house-card.ts's view.
 
-import { useId, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Rect } from "@/lib/card-motion";
 import type { HouseCardView } from "@/lib/house-card";
 import type { Messages } from "@/lib/i18n";
@@ -38,6 +40,7 @@ export function HouseCard({
   onSelect,
   onLord,
   onSadeSati,
+  onTransit,
   onRequestClose,
   onClosed,
 }: {
@@ -58,7 +61,10 @@ export function HouseCard({
   nonce: number;
   onSelect: (house: number) => void;
   onLord: (house: number, planet: GrahaCode) => void;
-  onSadeSati: () => void;
+  /** Saturn's Sade Sati line: the Sade Sati card on top. */
+  onSadeSati: (el: HTMLElement) => void;
+  /** An "In today's sky" row: that planet's transit card on top. */
+  onTransit: (planet: GrahaCode, el: HTMLElement) => void;
   onRequestClose: () => void;
   onClosed: () => void;
 }) {
@@ -98,7 +104,7 @@ export function HouseCard({
         </button>
       </div>
       <div className="house-card-scroll relative">
-        <HouseCardBody key={`${view.kind}-${view.house}-${nonce}`} view={view} t={t} titleId={titleId} initialOpen={focusPlanet} onLord={onLord} onSadeSati={onSadeSati} />
+        <HouseCardBody key={`${view.kind}-${view.house}-${nonce}`} view={view} t={t} titleId={titleId} initialOpen={focusPlanet} onLord={onLord} onSadeSati={onSadeSati} onTransit={onTransit} />
       </div>
     </CardFrame>
   );
@@ -112,6 +118,7 @@ export function HouseCardBody({
   initialOpen = null,
   onLord,
   onSadeSati,
+  onTransit,
 }: {
   view: HouseCardView;
   t: Messages;
@@ -119,7 +126,8 @@ export function HouseCardBody({
   /** The planet whose opener is open (and scrolled into view) when this content appears. */
   initialOpen?: GrahaCode | null;
   onLord?: (house: number, planet: GrahaCode) => void;
-  onSadeSati?: () => void;
+  onSadeSati?: (el: HTMLElement) => void;
+  onTransit?: (planet: GrahaCode, el: HTMLElement) => void;
 }) {
   const c = t.houseCard;
   const [open, setOpen] = useState<ReadonlySet<GrahaCode>>(() => new Set(initialOpen ? [initialOpen] : []));
@@ -268,6 +276,39 @@ export function HouseCardBody({
         </section>
       )}
 
+      {view.sky && (
+        <section className="card-inner house-card-box house-card-sky mt-4" aria-labelledby={`${titleId}-sky`} data-sky="">
+          <h2 id={`${titleId}-sky`} className="sub-heading house-card-sub">
+            {c.sky.heading}
+          </h2>
+          {view.sky.none ? (
+            <p className="mt-3 text-[15px] leading-6">{view.sky.none}</p>
+          ) : (
+            <>
+              <p className="mt-3 text-[14px] leading-[22px] text-muted">{view.sky.intro}</p>
+              <ul className="period-rows mt-2">
+                {view.sky.rows.map((r) => (
+                  <li key={r.code}>
+                    <button
+                      type="button"
+                      className="period-row period-row-button"
+                      aria-label={r.label}
+                      data-sky-planet={r.code}
+                      onClick={(e) => onTransit?.(r.code, e.currentTarget)}
+                    >
+                      <span className="period-row-lord">{r.name}</span>
+                      <span className="period-row-dates tabular-nums">
+                        {r.note} <span aria-hidden="true">→</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
+
       {view.comingSoon && (
         <section className="house-card-soon mt-4" aria-labelledby={`${titleId}-meaning`}>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -302,7 +343,7 @@ export function PlanetOpener({
   id: string;
   open: boolean;
   onToggle: () => void;
-  onSadeSati?: () => void;
+  onSadeSati?: (el: HTMLElement) => void;
 }) {
   const l = t.houseCard.opener.labels;
   const fact = (key: string, label: string, value: ReactNode) => (
@@ -311,11 +352,6 @@ export function PlanetOpener({
       <dd className="opener-fact-value">{value}</dd>
     </div>
   );
-  const sadeSati = (e: ReactMouseEvent<HTMLAnchorElement>) => {
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !onSadeSati) return;
-    e.preventDefault();
-    onSadeSati();
-  };
   return (
     <div className="opener planet-opener mt-3">
       <button type="button" className="opener-button planet-opener-button" aria-expanded={open} aria-controls={id} onClick={onToggle}>
@@ -342,9 +378,9 @@ export function PlanetOpener({
             fact(
               "sade-sati",
               l.sadeSati,
-              <a href="#sade-sati" className="house-card-link" onClick={sadeSati}>
+              <button type="button" className="house-card-link text-left" onClick={(e) => onSadeSati?.(e.currentTarget)}>
                 {opener.sadeSati} <span aria-hidden="true">→</span>
-              </a>,
+              </button>,
             )}
         </dl>
       )}

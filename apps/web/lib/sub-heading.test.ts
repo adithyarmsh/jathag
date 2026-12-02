@@ -11,7 +11,20 @@ const css = read("app/globals.css");
 
 /** Where it is applied (the list in the PR report). */
 const PLACES: [file: string, element: RegExp][] = [
-  ["app/sade-sati-section.tsx", /<h4 id=\{`\$\{subId\}-dips`\} className="sub-list-label sub-heading mt-4">\s*\{t\.sadeSati\.crossingsHeading\}/], // "Saturn's sign changes in this period"
+  // Step 0.6.3.1 (spec §6.7, §9, §9.1, §9.2, §7.4): the Sade Sati rows' title (the in-place "Saturn's sign
+  // changes in this period" label went with the openers), the Sade Sati card's and the transit card's
+  // groups, the house card's "In today's sky" and the period cards' two new blocks
+  ["app/sade-sati-section.tsx", /<h3 id="sade-sati-all-title" className="sub-heading ss-rows-title mt-8">\s*\{card\.allTitle\}/], // "Every Sade Sati, birth to 120 years: 5 periods"
+  ["app/sade-sati-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.phasesHeading\}/], // "The three phases"
+  ["app/sade-sati-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.movesHeading\}/], // "Saturn's moves"
+  ["app/sade-sati-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.dashasHeading\}/], // "Dasha periods during this Sade Sati"
+  ["app/transit-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.whereHeading\}/], // "Where it passes for you"
+  ["app/transit-card.tsx", /<span className="sub-heading house-card-sub block">\{c\.sadeSatiHeading\}<\/span>/], // "Part of your Sade Sati"
+  ["app/transit-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.nextHeading\}/], // "Its next sign changes"
+  ["app/transit-card.tsx", /className="sub-heading house-card-sub">\s*\{view\.birthHeading\}/], // "Saturn in your birth chart"
+  ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.sky\.heading\}/], // "In today's sky"
+  ["app/period-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.sadeSati\.heading\}/], // "Sade Sati during this period"
+  ["app/period-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.toCome\.heading\}/], // "Sign changes still to come in this period"
   ["app/right-now.tsx", /<h3 className="type-label sub-heading">\{t\.lists\.rightNow\.comingUp\}<\/h3>/], // "Coming up" card
   ["app/transit-list.tsx", /<h3 className="type-label sub-heading">\{tr\.nextTitle\}<\/h3>/], // "Next sign changes" card
   // Step 0.5.4 (spec §7.4): the house card's four inner cards and its Now / Next labels

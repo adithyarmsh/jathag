@@ -55,6 +55,7 @@ export function PeriodCard({
   onPeriod,
   onHouse,
   onMaha,
+  onSadeSati,
   onRequestClose,
   onClosed,
 }: {
@@ -73,6 +74,8 @@ export function PeriodCard({
   onHouse: (house: number, planet: GrahaCode | null, el: HTMLElement) => void;
   /** An Antardasha card opened on its own (a Right now tier): "in the … Mahadasha" opens that card on top. */
   onMaha?: (el: HTMLElement) => void;
+  /** "Open the Sade Sati of …": that Sade Sati card on top. */
+  onSadeSati?: (index: number, el: HTMLElement) => void;
   onRequestClose: () => void;
   onClosed: () => void;
 }) {
@@ -98,7 +101,7 @@ export function PeriodCard({
         </button>
       </div>
       <div className="house-card-scroll relative">
-        <PeriodCardBody view={view} t={t} titleId={titleId} focus={focus} onPeriod={onPeriod} onHouse={onHouse} onMaha={onMaha} />
+        <PeriodCardBody view={view} t={t} titleId={titleId} focus={focus} onPeriod={onPeriod} onHouse={onHouse} onMaha={onMaha} onSadeSati={onSadeSati} />
       </div>
     </CardFrame>
   );
@@ -113,6 +116,7 @@ export function PeriodCardBody({
   onPeriod,
   onHouse,
   onMaha,
+  onSadeSati,
 }: {
   view: PeriodCardView;
   t: Messages;
@@ -121,6 +125,7 @@ export function PeriodCardBody({
   onPeriod?: (path: number[], el: HTMLElement) => void;
   onHouse?: (house: number, planet: GrahaCode | null, el: HTMLElement) => void;
   onMaha?: (el: HTMLElement) => void;
+  onSadeSati?: (index: number, el: HTMLElement) => void;
 }) {
   const c = t.periodCard;
   const listRef = useRef<HTMLOListElement>(null);
@@ -244,6 +249,40 @@ export function PeriodCardBody({
           )}
         </section>
       </div>
+
+      {view.sadeSati.length > 0 && (
+        <section className="card-inner house-card-box house-card-sky mt-4" aria-labelledby={`${titleId}-ss`} data-period-sade-sati="">
+          <h2 id={`${titleId}-ss`} className="sub-heading house-card-sub">
+            {c.sadeSati.heading}
+          </h2>
+          {view.sadeSati.map((ss) => (
+            <div key={ss.index} className="mt-3">
+              <p className="text-[15px] leading-6 tabular-nums">{ss.text}</p>
+              <button type="button" className="house-card-link period-house-link text-left" data-sade-sati={ss.index} onClick={(e) => onSadeSati?.(ss.index, e.currentTarget)}>
+                {ss.link} <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {view.toCome.length > 0 && (
+        <section className="card-inner house-card-box house-card-sky mt-4" aria-labelledby={`${titleId}-come`} data-to-come="">
+          <h2 id={`${titleId}-come`} className="sub-heading house-card-sub">
+            {c.toCome.heading}
+          </h2>
+          <ul className="mt-3 space-y-2 text-[15px] leading-6">
+            {view.toCome.map((r) => (
+              <li key={r.key} className="to-come-row">
+                <span className="to-come-date tabular-nums">{r.date}</span>
+                <span className="sr-only">, </span>
+                <span>{r.text}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[13px] leading-5 text-muted">{c.toCome.note}</p>
+        </section>
+      )}
 
       <section className="card-inner house-card-box mt-4" aria-labelledby={`${titleId}-list`}>
         <h2 id={`${titleId}-list`} className="sub-heading house-card-sub">

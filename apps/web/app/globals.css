@@ -409,12 +409,12 @@ body {
    instead (.footer-link, .clock-note-link). Tested in lib/hover-grow.test.ts. */
 .btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link { --grow: 1.02; }
 .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab { --grow: 1.03; }
-.contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row { --grow: 1.01; }
-:where(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row) {
+.contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row { --grow: 1.01; }
+:where(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row) {
   transition: scale 150ms var(--ease);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row):hover:not(:disabled, [aria-disabled="true"], [aria-checked="true"], .radio-card-off) {
+  :is(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row):hover:not(:disabled, [aria-disabled="true"], [aria-checked="true"], .radio-card-off) {
     scale: var(--grow);
   }
 }
@@ -2119,21 +2119,24 @@ body {
 @media (width < 48rem) {
   .maha-when { font-size: 12px; line-height: 18px; }
 }
-/* From 48rem one line. The name column has a fixed width, so the dates and ages start at the same place
-   in all nine rows (D-181): 18.5rem fits the longest name ("Mercury Mahadasha · 17 years", about 245 px)
-   with room to spare. The dates have their own fixed column too, so the ages line up as well. */
+/* From 48rem one line, four columns (0.6.3.1, D-187): name 18.5rem (296 px; fits the longest name,
+   "Mercury Mahadasha · 17 years", about 245 px) · dates 14.375rem (230 px; the longest range, "11 Oct 2011 –
+   11 Oct 2027" at 14 px, is about 185 px, so there is clear space before the ages) · ages · status 7rem,
+   16 px apart. The same columns for the Dasha rows and the Sade Sati rows, so every age starts on one
+   straight line in both lists (tested in lib/row-columns.test.ts). Phones: unchanged. */
 @media (width >= 48rem) {
   .maha-row {
     grid-template-columns: 18.5rem minmax(0, 1fr) 7rem;
     grid-template-areas:
       "name when status"
       "progress progress progress";
+    column-gap: 16px;
     padding: 11px 18px;
     align-items: center;
   }
   .maha-when {
     display: grid;
-    grid-template-columns: 13rem minmax(0, 1fr);
+    grid-template-columns: 14.375rem minmax(0, 1fr);
     column-gap: 16px;
   }
 }
@@ -2436,6 +2439,137 @@ body {
   .ss-phases { flex-direction: column; gap: 2px; }
   .ss-phases > li { flex: none !important; }
 }
+.ss-phases > span {
+  flex-basis: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (width < 40rem) {
+  .ss-phases > span { flex: none !important; }
+}
+
+/* ---- Sade Sati section since 0.6.3.1 (spec §6.7, D-186, D-187): the status card is one button (whole
+   card, hover motion 2) with "Open this Sade Sati ›" on its right; the running one accent-soft with an
+   accent edge. The rows use the Dasha rows' look and columns (.maha-row). */
+.ss-status {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  text-align: left;
+  color: var(--ink);
+  background-color: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition: scale 150ms var(--ease), border-color 150ms var(--ease);
+}
+.ss-status-current {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+}
+@media (hover: hover) {
+  .ss-status:hover { border-color: var(--accent); }
+}
+@media (min-width: 1024px) {
+  .ss-status { padding: 18px 22px; }
+}
+.ss-status-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 16px;
+  row-gap: 4px;
+}
+.ss-status-open {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+.ss-rows-title {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+}
+
+/* ---- Sade Sati card and transit card (spec §9.1, §9.2): phase blocks separated by a line; the
+   overlapping dasha rows with their Antardashas as small links; the Sade Sati card-link of a transit card;
+   the "still to come" rows (date column). Small links inside text change their underline (never grow). */
+.ss-phase-block {
+  padding: 10px 0 2px;
+  border-top: 1px solid var(--line);
+}
+.ss-phase-block:first-child { border-top: none; padding-top: 4px; }
+.ss-dashas > li + li { margin-top: 10px; }
+.ss-antars { padding: 0 2px; }
+.ss-antar-link {
+  display: inline-block;
+  min-height: 32px;
+  padding: 6px 0;
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms var(--ease);
+  cursor: pointer;
+}
+.ss-antar-now { color: var(--tier-2); }
+@media (hover: hover) {
+  .ss-antar-link:hover { text-decoration-color: var(--accent); }
+}
+.ss-card-link {
+  display: block;
+  width: 100%;
+  padding: 14px 16px;
+  text-align: left;
+  color: var(--ink);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: scale 150ms var(--ease), border-color 150ms var(--ease);
+}
+@media (hover: hover) {
+  .ss-card-link:hover { border-color: var(--accent); }
+}
+.house-card-sky { border-color: var(--accent); }
+.to-come-row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  column-gap: 12px;
+}
+.to-come-date { color: var(--muted); white-space: nowrap; }
+
+/* ---- "Planets today" rows (spec §6.8, 0.6.3.1): the name is a real button; the whole row is the target
+   (at least 44 px high), with hover motion 2 and a chevron at the end. */
+.transit-row {
+  cursor: pointer;
+  transition: scale 150ms var(--ease), background-color 150ms var(--ease);
+}
+@media (hover: hover) {
+  .transit-row:hover { background-color: var(--accent-soft); }
+}
+.data-table .transit-row th,
+.data-table .transit-row td {
+  vertical-align: middle;
+  height: 44px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.transit-name {
+  min-height: 32px;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.transit-chevron-cell { width: 1.5rem; padding-left: 0 !important; padding-right: 0 !important; text-align: right; }
+.transit-chevron { color: var(--muted); font-size: 18px; line-height: 1; }
 
 /* ---- Transits (spec §6.8): table (1.3 fr) beside the next sign changes (1 fr) on desktop */
 .transit-grid {
