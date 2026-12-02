@@ -1,6 +1,6 @@
 # JATHAG – REQUIREMENTS DOCUMENT (WEB v1)
 
-Version 1.22 · 2026-12-02 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
+Version 1.23 · 2026-12-02 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
 
 Each requirement is tagged with the milestone that delivers it (see §14). How to read priorities: **"Must"** = required for the v1 beta launch. **"Should"** = wanted in v1, can slip to v1.1 if it blocks launch. **"Later"** = explicitly not in v1.
 
@@ -229,7 +229,7 @@ Transits and Sade Sati are two sections of the chart page, not separate pages (D
 |---|---|---|
 | FR-TR-01 | Today's planetary positions and which house each is in from natal Moon and lagna. Each planet opens a transit card: its houses (links), retrograde, for Saturn, Jupiter and Rahu/Ketu since when and its next sign changes, Saturn's Sade Sati link, its birth house; the five fast planets today's facts only (D-186, L7 A). Design spec §9.2. | Must |
 | FR-TR-02 | Sade Sati status card (none / rising / peak / setting, with dates), and every Sade Sati from birth to 120 years as a row (dates, ages, status) opening a Sade Sati card: phases with their signs and houses, Saturn's moves, the dasha periods during it (D-186, D-187). Design spec §6.7, §9.1. | Must |
-| FR-TR-03 | Upcoming major sign changes (Saturn, Jupiter, Rahu/Ketu) with dates: the next three, then "All sign changes, next 10 years" one planet at a time (Saturn · Jupiter · Rahu/Ketu switch), one line per sign with its back-and-forth crossings merged (e.g. "Aries: enters 3 Jun 2027 · moves back 20 Oct 2027 · enters for good 23 Feb 2028") (D-148, D-149). | Must |
+| FR-TR-03 | Upcoming major sign changes (Saturn, Jupiter, Rahu/Ketu) with dates: the next three, then "All sign changes, next 10 years" one planet at a time (Saturn · Jupiter · Rahu/Ketu switch), one line per sign with its back-and-forth crossings merged (e.g. "Aries: enters 3 Jun 2027 · moves back 20 Oct 2027 · enters for good 23 Feb 2028") (D-148, D-149). **From 0.6.3.2 (D-191):** shown as "The next 10 years", three stacked strips (Saturn, Jupiter, Rahu/Ketu) with one block per sign, shaded where the planet still crosses back and forth, a Today marker, and a detail box for the chosen sign (your house, the dates, house from the Moon sign, length of stay, a link to the transit card for today's sign); the text lines stay for screen readers. Design spec §6.8. | Must |
 | FR-TR-04 | One-line basic meaning per transit. | Should |
 | FR-TR-05 | House cards (D1) show which planets pass through the house today, each opening its transit card (D-186). Design spec §7.4. | Must |
 

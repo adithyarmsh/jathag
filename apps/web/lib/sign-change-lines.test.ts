@@ -1,5 +1,7 @@
-// "All sign changes, next 10 years" made short (step 0.5.2.2, D-148 item 5): one planet at a time
-// (Saturn · Jupiter · Rahu/Ketu) and one line per sign, the back-and-forth crossings merged into it.
+// "All sign changes, next 10 years" made short (step 0.5.2.2, D-148 item 5): one line per sign, the
+// back-and-forth crossings merged into it. Since 0.6.3.2 (D-191) the opener and its Saturn · Jupiter ·
+// Rahu/Ketu switch are gone: the same lines are the sign strip's blocks and its screen-reader list
+// (sign-strip.test.ts).
 // Only the presentation changes: for R01 (a made-up reference birth) every date of the 0.5.2.1 list is
 // still there and none is added; the wording follows D-099 (Rahu/Ketu always "enters").
 import { createElement } from "react";
@@ -102,37 +104,31 @@ describe("merging the back-and-forth crossings of a sign", () => {
     expect(signChangeLines(c, "Sa").map((l) => plain(l.text))).toEqual(["Aries: moves back 20 Oct 2026 · enters for good 23 Feb 2027", "Taurus: enters 9 Aug 2029"]);
   });
 
-  it("no change in the window: the existing 'none' line", () => {
+  it("no change in the window: the strip has no block and its screen-reader list says so", () => {
     const res = fakeResponse(base);
     res.transits.signChanges.Ju = [];
-    const html = renderToStaticMarkup(createElement(TransitList, { ctx: listContext(res, en), initialAllOpen: true, initialChoice: "Ju" }));
+    const html = renderToStaticMarkup(createElement(TransitList, { ctx: listContext(res, en) }));
+    expect(html).not.toContain('data-block="Ju-');
     expect(text(html)).toContain(en.lists.transits.noSignChanges);
   });
 });
 
-describe("the opener: one joined switch, one planet at a time", () => {
-  const open = (choice: "Sa" | "Ju" | "nodes") => renderToStaticMarkup(createElement(TransitList, { ctx, initialAllOpen: true, initialChoice: choice }));
-
-  it("Saturn · Jupiter · Rahu/Ketu as a radiogroup in the chart switches' style; Saturn first by default", () => {
-    const html = renderToStaticMarkup(createElement(TransitList, { ctx, initialAllOpen: true }));
-    expect(html).toMatch(/<div role="radiogroup" aria-label="Planet" class="toggle chart-switch mt-3">/);
-    expect([...html.matchAll(/role="radio" aria-checked="(true|false)"[^>]*>([^<]+)</g)].map((m) => `${m[2]}:${m[1]}`)).toEqual(["Saturn:true", "Jupiter:false", "Rahu/Ketu:false"]);
-  });
-
-  it("only the chosen planet's lines are drawn", () => {
-    for (const c of SIGN_CHANGE_CHOICES) {
-      const html = open(c);
-      const items = [...html.matchAll(/<ol aria-label="[^"]*" class="airy-list sign-lines[^"]*">([\s\S]*?)<\/ol>/g)];
-      expect(items).toHaveLength(1);
-      const shown = [...items[0]![1]!.matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1]!.replace(/&#x27;/g, "'"));
-      expect(shown).toEqual(signChangeLines(ctx, c).map((l) => l.text));
-    }
-  });
-
-  it("closed: nothing drawn; the 'Next sign changes' card stays as it was (three rows)", () => {
+describe("the opener is gone (0.6.3.2): the lines live on as the strip's screen-reader list", () => {
+  it("no switch, no opener; every line of all three planets is in the hidden list, in order", () => {
     const html = renderToStaticMarkup(createElement(TransitList, { ctx }));
     expect(html).not.toContain('role="radiogroup"');
-    expect(html).not.toContain("sign-lines");
+    expect(html).not.toContain("opener-button");
+    const hidden = /<div class="sr-only" data-strip-lines="">([\s\S]*?)<\/div>/.exec(html)![1]!;
+    const lists = [...hidden.matchAll(/<ol aria-label="([^"]*)">([\s\S]*?)<\/ol>/g)];
+    expect(lists.map((m) => m[1])).toEqual(["Saturn", "Jupiter", "Rahu / Ketu"]);
+    lists.forEach((m, i) => {
+      const shown = [...m[2]!.matchAll(/<li>([^<]*)<\/li>/g)].map((x) => x[1]!.replace(/&#x27;/g, "'"));
+      expect(shown).toEqual(signChangeLines(ctx, SIGN_CHANGE_CHOICES[i]!).map((l) => l.text));
+    });
+  });
+
+  it("the 'Next sign changes' card stays as it was (three rows)", () => {
+    const html = renderToStaticMarkup(createElement(TransitList, { ctx }));
     expect([...html.matchAll(/<li class="dated-row">/g)]).toHaveLength(3);
   });
 });

@@ -27,6 +27,8 @@ const PLACES: [file: string, element: RegExp][] = [
   ["app/period-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.toCome\.heading\}/], // "Sign changes still to come in this period"
   ["app/right-now.tsx", /<h3 className="type-label sub-heading">\{t\.lists\.rightNow\.comingUp\}<\/h3>/], // "Coming up" card
   ["app/transit-list.tsx", /<h3 className="type-label sub-heading">\{tr\.nextTitle\}<\/h3>/], // "Next sign changes" card
+  // Step 0.6.3.2 (spec §6.8, D-191): the sign strip's block
+  ["app/sign-strip.tsx", /<h3 id="strip-title" className="type-label sub-heading">\s*\{s\.title\}/], // "The next 10 years"
   // Step 0.5.4 (spec §7.4): the house card's four inner cards and its Now / Next labels
   ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.sign\.heading\}/], // "The sign here"
   ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.planets\.heading\}/], // "Planets in this house"

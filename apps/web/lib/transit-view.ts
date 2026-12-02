@@ -106,6 +106,8 @@ export type SignEventKind = Crossing["kind"] | "enters-for-good";
 
 export interface SignLine {
   key: string;
+  /** The sign the line is about (Rahu/Ketu: the sign the line's first node moves into, Rahu's when both). */
+  sign: number;
   /** "Aries: enters 3 Jun 2027 · moves back 20 Oct 2027 · enters for good 23 Feb 2028" (each date's
    * spaces are non-breaking, so a wrapped line never splits a date) */
   text: string;
@@ -135,6 +137,7 @@ export function signChangeLines(ctx: ListContext, choice: SignChangeChoice): Sig
         const k = ke.splice(i, 1)[0]!;
         lines.push({
           key: `nodes-${r.utc}`,
+          sign: r.toSign,
           at: Date.parse(r.utc),
           text: fill(m.nodes, { rahu: signName(r.toSign, ctx.t), ketu: signName(k.toSign, ctx.t), date: keep(date) }),
           events: [
@@ -145,7 +148,7 @@ export function signChangeLines(ctx: ListContext, choice: SignChangeChoice): Sig
       } else lines.push(nodeLine(r, ctx));
     }
     for (const k of ke) lines.push(nodeLine(k, ctx));
-    return lines.sort((a, b) => a.at - b.at).map((l) => ({ key: l.key, text: l.text, events: l.events }));
+    return lines.sort((a, b) => a.at - b.at).map((l) => ({ key: l.key, sign: l.sign, text: l.text, events: l.events }));
   }
 
   return mergedSignLines(sc[choice], ctx, choice, false);
@@ -174,6 +177,7 @@ export function mergedSignLines(list: readonly Crossing[], ctx: ListContext, key
     if (last.kind === "enters-again" && (lastIsFinal || last.utc !== lastUtc)) last.kind = "enters-for-good";
     return {
       key: `${keyPrefix}-${g.events[0]!.utc}`,
+      sign: g.sign,
       text: fill(m.line, {
         sign: signName(g.sign, ctx.t),
         events: g.events.map((e) => fill(m.event[e.kind], { date: keep(e.date) })).join(m.joiner),
@@ -190,6 +194,7 @@ function nodeLine(c: Crossing, ctx: ListContext): SignLine & { at: number } {
   const date = ctx.date(c.utc);
   return {
     key: `nodes-${c.planet}-${c.utc}`,
+    sign: c.toSign,
     at: Date.parse(c.utc),
     text: fill(ctx.t.lists.transits.merged.nodeOne, { planet: grahaName(c.planet, ctx.t), sign: signName(c.toSign, ctx.t), date: keep(date) }),
     events: [{ planet: c.planet, utc: c.utc, date, kind: c.kind }],
