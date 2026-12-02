@@ -23,6 +23,7 @@ import { SiteFooter } from "../components/site-footer";
 import { HeaderBar, PhoneMenu } from "../components/site-header";
 import { PlanetTable } from "../app/planet-table";
 import { TransitList } from "../app/transit-list";
+import { SignStrip } from "../app/sign-strip";
 import { listContext } from "./list-context";
 import { clockChoiceView } from "./clock-choice";
 import Home from "../app/page";
@@ -234,28 +235,33 @@ describe("the house card (openers open) and the guide card stay within a 360 / 3
   });
 });
 
-// Step 0.5.2.2 (D-148 items 3 and 5): the caption above the chart and the open "All sign changes" list
-// with its Saturn · Jupiter · Rahu/Ketu switch. Measured in the browser at 360 and 390 px too (PR report).
-describe("the sign-change opener (open) and the chart caption stay within a 360 / 390 px screen (0.5.2.2)", () => {
-  const PHONE_CONTENT = 360 - 2 * 16;
+// Step 0.5.2.2 (D-148 item 3): the chart caption wraps. Step 0.6.3.2 (D-191): the "All sign changes"
+// opener and its switch are gone; "The next 10 years" sign strip takes its place (tests in
+// sign-strip.test.ts). Measured in the browser at 360 and 390 px too (PR report).
+describe("the sign strip and the chart caption stay within a 360 / 390 px screen (0.5.2.2, 0.6.3.2)", () => {
   const css = readFileSync(join(import.meta.dirname, "../app/globals.css"), "utf8");
   const res = calculateChartResponse(
     { date: "1992-08-14", time: "06:45", manual: { lat: 13.0878, lng: 80.2785, utcOffsetSeconds: 19800 } },
     { asOf: "2026-11-24T12:00:00Z" },
   );
   const ctx = listContext(res, en);
-  const screens: [string, string][] = (["Sa", "Ju", "nodes"] as const).map((c) => [
-    `All sign changes open on ${c}`,
-    renderToStaticMarkup(createElement(TransitList, { ctx, initialAllOpen: true, initialChoice: c })),
-  ]);
-  it.each(screens)("%s: no fixed or minimum width wider than a phone; no new scroll box", (_name, html) => {
-    const widths = [...html.matchAll(/(?<![\w-])(?:min-)?w-\[(\d+(?:\.\d+)?)(px|rem)\]/g)].map((m) => Number(m[1]) * (m[2] === "rem" ? 16 : 1));
-    for (const w of widths) expect(w).toBeLessThanOrEqual(PHONE_CONTENT);
-    expect(html.match(/overflow-x-auto/g)).toHaveLength(1); // only today's table
+  // A phone's content is 360 − 2 × 16 = 328 px wide; inside the strip card (14 px padding) the track is 298 px.
+  const screens: [string, string][] = [
+    ["360 px", renderToStaticMarkup(createElement(SignStrip, { ctx, initialWidth: 360 - 2 * 16 - 2 * 14 - 2 }))],
+    ["390 px", renderToStaticMarkup(createElement(SignStrip, { ctx, initialWidth: 390 - 2 * 16 - 2 * 14 - 2 }))],
+  ];
+  it.each(screens)("%s: no fixed or minimum width, no scroll box; every block inside its strip", (_name, html) => {
+    expect(html).not.toMatch(/(?<![\w-])(?:min-)?w-\[/);
+    expect(html).not.toMatch(SCROLL);
+    for (const m of html.matchAll(/style="left:min\(([\d.]+)%, calc\(100% - 8px\)\);width:max\(([\d.]+)%, 8px\)/g)) {
+      expect(Number(m[1]) + Number(m[2])).toBeLessThanOrEqual(100.0001);
+    }
+    expect(html.match(/class="strip-block/g)!.length).toBeGreaterThan(20);
   });
-  it("the switch takes the card's width (never more); long lines and the caption wrap", () => {
-    expect(screens[0]![1]).toContain('class="toggle chart-switch mt-3"');
-    expect(css).toMatch(/\.chart-switch \{\n  width: 100%;\n\}/);
+  it("the TransitList keeps one scroll box (today's table); the strip's only fixed width is the 110 px name column, gone on phones; the caption wraps", () => {
+    expect(renderToStaticMarkup(createElement(TransitList, { ctx })).match(/overflow-x-auto/g)).toHaveLength(1);
+    expect(/\n\.strip-row \{([^}]*)\}/.exec(css)![1]).toContain("grid-template-columns: 110px minmax(0, 1fr);");
+    expect(css).toMatch(/\n  \.strip-row \{ grid-template-columns: minmax\(0, 1fr\); row-gap: 6px; \}\n  \.strip-name-spacer \{ display: none; \}/);
     expect(css).not.toMatch(/\.(sign-lines|chart-caption)[^{]*\{[^}]*(white-space: nowrap|min-width)/);
   });
 });

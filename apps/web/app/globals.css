@@ -44,6 +44,8 @@
      gold than the deep text gold, so the stars read brighter (decoration only, never used for text). */
   --star-colour: #C49A3A;
   --star-strength: 0.6;
+  /* The sign strip's shaded start (0.6.3.2, spec §6.8): accent stripes at this strength */
+  --strip-shade: 22%;
 
   /* Spacing steps */
   --space-1: 4px;
@@ -92,6 +94,7 @@
     --shadow-card: none;
     --star-colour: var(--accent);
     --star-strength: 0.38;
+    --strip-shade: 30%;
     color-scheme: dark;
   }
 }
@@ -120,6 +123,7 @@
   --shadow-card: none;
   --star-colour: var(--accent);
   --star-strength: 0.38;
+  --strip-shade: 30%;
   color-scheme: dark;
 }
 
@@ -2583,6 +2587,148 @@ body {
     gap: 20px;
     align-items: start;
   }
+}
+
+/* ---- "The next 10 years" sign strip (0.6.3.2, spec §6.8, D-191) */
+.strip-card {
+  grid-column: 1 / -1;
+  padding: 18px 20px;
+}
+.strip-rows {
+  display: grid;
+  gap: 14px;
+}
+.strip-row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+}
+.strip-axis-row {
+  margin-bottom: -6px;
+}
+.strip-name {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.strip-axis {
+  position: relative;
+  height: 18px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.strip-today-label {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.strip-year {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  font-variant-numeric: tabular-nums;
+}
+.strip-track {
+  position: relative;
+  height: 38px;
+  border-radius: 8px;
+  background-color: var(--bg);
+}
+.strip-today {
+  position: absolute;
+  left: -1px;
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  border-radius: 1px;
+  background-color: var(--ink);
+  z-index: 60;
+  pointer-events: none;
+}
+.strip-block {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background-color: var(--card);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+}
+.strip-shade {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) var(--strip-shade), transparent) 0 3px, transparent 3px 7px);
+  pointer-events: none;
+}
+.strip-block-name {
+  position: relative;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.strip-block-on,
+.strip-block[aria-pressed="true"] {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .strip-block:hover {
+    background-color: var(--accent-soft);
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    color: var(--ink);
+  }
+}
+.strip-detail {
+  padding: 12px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background-color: var(--accent-soft);
+}
+.strip-detail-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 26px;
+}
+.strip-hint {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--muted);
+}
+.strip-swatch {
+  display: inline-block;
+  width: 22px;
+  height: 12px;
+  margin-right: 8px;
+  vertical-align: -2px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background-color: var(--card);
+  background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) var(--strip-shade), transparent) 0 3px, transparent 3px 7px);
+}
+@media (width < 40rem) {
+  .strip-card { padding: 14px; }
+  .strip-rows { gap: 12px; }
+  .strip-row { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+  .strip-name-spacer { display: none; }
+  .strip-track { height: 44px; }
+  .strip-block { font-size: 11px; }
 }
 
 /* ---------------------------------------------------------------- saved profiles (0.4.7, spec §11) */

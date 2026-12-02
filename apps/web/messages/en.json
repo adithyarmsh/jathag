@@ -412,7 +412,6 @@
         "retrograde": "Retrograde"
       },
       "signChangesTitle": "Sign changes",
-      "signChangesIntro": "Saturn, Jupiter, Rahu and Ketu: the latest sign change and every change in the next 10 years, including the moves back while a planet is retrograde.",
       "crossing": {
         "enters": "Enters {sign}",
         "moves-back": "Moves back into {sign}",
@@ -428,12 +427,6 @@
     "planetSummary": "{count} sign changes",
     "planetSummaryOne": "1 sign change",
     "planetSummaryNext": "{count} · next: {change} on {date}",
-    "choice": {
-      "label": "Planet",
-      "Sa": "Saturn",
-      "Ju": "Jupiter",
-      "nodes": "Rahu/Ketu"
-    },
     "merged": {
       "line": "{sign}: {events}",
       "event": {
@@ -702,7 +695,28 @@
       "fromLagna": "From Lagna",
       "nextTitle": "Next sign changes",
       "allTitle": "All sign changes, next 10 years",
-      "joiner": ", "
+      "joiner": ", ",
+      "strip": {
+        "title": "The next 10 years",
+        "today": "Today",
+        "names": { "Sa": "Saturn", "Ju": "Jupiter", "nodes": "Rahu / Ketu" },
+        "stripLabel": "{planet}, one block per sign",
+        "titleOne": "{planet} in {sign} · your {house} house",
+        "titleNodes": "Rahu in {rahu}, Ketu in {ketu} · your {rahuHouse} and {ketuHouse} houses",
+        "label": "{planet} in {sign}, your {house} house: {events}",
+        "labelNodes": "Rahu in {rahu}, Ketu in {ketu}, your {rahuHouse} and {ketuHouse} houses: {events}",
+        "eventJoiner": ", ",
+        "moon": "{house} from your Moon sign",
+        "moonNodes": "{rahu} and {ketu} from your Moon sign",
+        "stay": "{moon} · about {length} there",
+        "year": "1 year",
+        "years": "{n} years",
+        "month": "1 month",
+        "months": "{n} months",
+        "openCard": "Open {planet}'s card →",
+        "hintTap": "Shaded: still crossing back and forth. Tap a sign for its details.",
+        "hintClick": "Shaded: still crossing back and forth. Hover or tap a sign for its details."
+      }
     },
     "planets": {
       "eyebrow": "Planet positions",
