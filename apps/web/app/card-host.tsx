@@ -12,6 +12,11 @@
 //   card ON ITS OWN (no Mahadasha card beneath that the reader never opened), so closing it returns straight
 //   to the page; such an Antardasha card's "in the <Planet> Mahadasha" line is a link that opens that
 //   Mahadasha card on top.
+// - the Sade Sati status card and rows (app/sade-sati-section.tsx): the SADE SATI CARD (spec §9.1), and the
+//   "Planets today" rows (app/transit-list.tsx): the TRANSIT CARD (spec §9.2), step 0.6.3.1. Opened from
+//   the page they stand alone; opened from a link inside a card they go on top: a Sade Sati card's house
+//   links and dasha links, a transit card's house, "Also in" and Sade Sati links, a period card's "Open
+//   the Sade Sati of …", a D1 house card's "In today's sky" rows and Saturn's Sade Sati line.
 // Every card in the stack adds one history entry (same address, nothing in it but the card's depth), so
 // the browser's Back closes the top card only; ✕, Esc and a click outside go back that same one step
 // (so ✕ on an Antardasha card returns to its Mahadasha card). Only the top card takes keys and clicks;
@@ -19,7 +24,8 @@
 // place when the last card shrinks back; focus returns to where each card was opened (the box's button,
 // the table name, the link, the row, the tier). Switching the house in place (the dropdown, the lord
 // link) changes only that card's content: no new animation, no new history entry.
-// The Sade Sati link inside Saturn's opener closes the whole stack first, then scrolls to that section.
+// Saturn's Sade Sati line (in its "More about" opener) opens the Sade Sati card on top (0.6.3.1; before,
+// it closed the stack and scrolled to the section).
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -30,16 +36,19 @@ import { houseCardView } from "@/lib/house-card";
 import type { Messages } from "@/lib/i18n";
 import { listContext, type GrahaCode } from "@/lib/list-context";
 import { periodCardView } from "@/lib/period-view";
-import { goToSection } from "./contents-panel";
+import { sadeSatiCardView } from "@/lib/sade-sati-view";
+import { transitCardView } from "@/lib/transit-card";
 import { GuideCard } from "./guide-card";
 import { HouseCard } from "./house-card";
 import { PeriodCard } from "./period-card";
+import { SadeSatiCard } from "./sade-sati-card";
+import { TransitCard } from "./transit-card";
 
 /** The flag in a card's history entry: the number of cards open at that entry (1 = the first card). */
 export const CARD_STATE = "jathagHouseCard";
 
-/** Where a house card was opened from: a box of the drawing, a name in the planet table, a period card. */
-export type CardOrigin = "box" | "table" | "period";
+/** Where a house card was opened from: a box of the drawing, a name in the planet table, another card. */
+export type CardOrigin = "box" | "table" | "period" | "card";
 
 export interface OpenHouse {
   kind: ChartKind;
@@ -74,6 +83,19 @@ export interface OpenPeriod {
   focusBack: () => HTMLElement | null;
 }
 
+/** A Sade Sati card (its index in `transits.sadeSati.periods`) or a transit card (one planet), step 0.6.3.1. */
+export interface OpenSadeSati {
+  index: number;
+  source: () => Rect | null;
+  focusBack: () => HTMLElement | null;
+}
+
+export interface OpenTransit {
+  planet: GrahaCode;
+  source: () => Rect | null;
+  focusBack: () => HTMLElement | null;
+}
+
 type Layer = { id: number; top: number; closing: boolean } & (
   | ({ what: "house"; planet: GrahaCode | null; nonce: number } & Omit<OpenHouse, "planet">)
   | ({ what: "guide" } & OpenGuide)
@@ -86,6 +108,8 @@ type Layer = { id: number; top: number; closing: boolean } & (
       /** An Antardasha card opened on its own (a Right now tier): "in the … Mahadasha" is a link. */
       upLink: boolean;
     }
+  | ({ what: "sadeSati" } & OpenSadeSati)
+  | ({ what: "transit" } & OpenTransit)
 );
 
 type NewLayer = Layer extends infer L ? (L extends Layer ? Omit<L, "id" | "top" | "closing"> : never) : never;
@@ -97,6 +121,8 @@ interface CardHostValue {
   openHouse: (req: OpenHouse) => void;
   openGuide: (req: OpenGuide) => void;
   openPeriod: (req: OpenPeriod) => void;
+  openSadeSati: (req: OpenSadeSati) => void;
+  openTransit: (req: OpenTransit) => void;
   opened: OpenedHouse;
   /** True while any card is open. */
   busy: boolean;
@@ -130,7 +156,6 @@ export function CardHost({ result, t, children }: { result: ChartResponse; t: Me
   /** How many of the open cards have a history entry of their own. */
   const pushed = useRef(0);
   const nextId = useRef(1);
-  const afterClose = useRef<(() => void) | null>(null);
   /** The stack as last set (read by the callbacks without waiting for a render). */
   const layersRef = useRef<Layer[]>([]);
   const update = useCallback((f: (ls: Layer[]) => Layer[]) => {
@@ -186,6 +211,9 @@ export function CardHost({ result, t, children }: { result: ChartResponse; t: Me
     [push],
   );
 
+  const openSadeSati = useCallback((req: OpenSadeSati) => push([{ ...req, what: "sadeSati" }]), [push]);
+  const openTransit = useCallback((req: OpenTransit) => push([{ ...req, what: "transit" }]), [push]);
+
   // While open: the page behind does not scroll; Back (or our own step back) closes the top card(s).
   const isOpen = layers.length > 0;
   useEffect(() => {
@@ -213,31 +241,12 @@ export function CardHost({ result, t, children }: { result: ChartResponse; t: Me
     else update((all) => all.map((l, i) => (i === all.length - 1 ? { ...l, closing: true } : l)));
   }, [update]);
 
-  /** The whole stack (the Sade Sati link): every card goes, then `then` runs. */
-  const closeAll = useCallback(
-    (then: () => void) => {
-      afterClose.current = then;
-      if (pushed.current > 0) window.history.go(-pushed.current);
-      else update((ls) => ls.map((l) => ({ ...l, closing: true })));
-    },
-    [update],
-  );
-
   const closed = useCallback(
     (id: number) => {
       const was = layersRef.current.find((l) => l.id === id);
       update((ls) => ls.filter((l) => l.id !== id));
-      const left = layersRef.current.length;
       // After React has applied the removal (the card below is no longer inert).
       requestAnimationFrame(() => {
-        if (afterClose.current) {
-          if (left > 0) return;
-          const then = afterClose.current;
-          afterClose.current = null;
-          // After the page can scroll again (the lock is released when the last card is gone).
-          requestAnimationFrame(then);
-          return;
-        }
         if (!was) return;
         const back = was.what === "house" ? was.focusBack(was.house) : was.focusBack();
         back?.focus({ preventScroll: true });
@@ -251,7 +260,18 @@ export function CardHost({ result, t, children }: { result: ChartResponse; t: Me
     update((ls) => ls.map((l) => (l.id === id && l.what === "house" ? { ...l, house, planet, nonce: l.nonce + 1 } : l)));
   }, [update]);
 
-  const toSadeSati = useCallback(() => closeAll(() => goToSection("sade-sati")), [closeAll]);
+  /** From a link inside a card: the house card on top (with that planet's opener open, if any). */
+  const houseOnTop = useCallback(
+    (h: number, planet: GrahaCode | null, el: HTMLElement) =>
+      openHouse({ kind: "d1", house: h, planet, origin: "card", source: () => rectOf(el), focusBack: () => el }),
+    [openHouse],
+  );
+  const sadeSatiOnTop = useCallback((index: number, el: HTMLElement) => openSadeSati({ index, source: () => rectOf(el), focusBack: () => el }), [openSadeSati]);
+  const transitOnTop = useCallback((planet: GrahaCode, el: HTMLElement) => openTransit({ planet, source: () => rectOf(el), focusBack: () => el }), [openTransit]);
+  const periodOnTop = useCallback(
+    (path: number[], el: HTMLElement) => openPeriod({ path, onTop: true, source: () => rectOf(el), focusBack: () => el }),
+    [openPeriod],
+  );
 
   const house = layers.find((l) => l.what === "house" && !l.closing);
   const value = useMemo<CardHostValue>(
@@ -259,10 +279,12 @@ export function CardHost({ result, t, children }: { result: ChartResponse; t: Me
       openHouse,
       openGuide,
       openPeriod,
+      openSadeSati,
+      openTransit,
       opened: house?.what === "house" ? { kind: house.kind, house: house.house, origin: house.origin } : null,
       busy: layers.length > 0,
     }),
-    [openHouse, openGuide, openPeriod, house, layers.length],
+    [openHouse, openGuide, openPeriod, openSadeSati, openTransit, house, layers.length],
   );
 
   const topIndex = layers.length - 1;
@@ -292,11 +314,29 @@ export function CardHost({ result, t, children }: { result: ChartResponse; t: Me
               nonce={l.nonce}
               onSelect={(h) => switchHouse(l.id, h, null)}
               onLord={(h, planet) => switchHouse(l.id, h, planet)}
-              onSadeSati={toSadeSati}
+              onSadeSati={(el) => {
+                const index = result.transits.sadeSati.status.current?.index ?? result.transits.sadeSati.status.next?.index;
+                if (index !== undefined) sadeSatiOnTop(index, el);
+              }}
+              onTransit={transitOnTop}
             />
           );
         } else if (l.what === "guide") {
           card = <GuideCard {...common} source={l.source} />;
+        } else if (l.what === "sadeSati") {
+          const view = sadeSatiCardView(ctx, l.index);
+          if (view) card = <SadeSatiCard {...common} view={view} source={l.source} onHouse={(h, el) => houseOnTop(h, null, el)} onPeriod={periodOnTop} />;
+        } else if (l.what === "transit") {
+          card = (
+            <TransitCard
+              {...common}
+              view={transitCardView(ctx, l.planet)}
+              source={l.source}
+              onHouse={houseOnTop}
+              onTransit={transitOnTop}
+              onSadeSati={sadeSatiOnTop}
+            />
+          );
         } else {
           const view = periodCardView(ctx, l.path);
           if (view)
@@ -306,7 +346,8 @@ export function CardHost({ result, t, children }: { result: ChartResponse; t: Me
                 view={view}
                 source={l.source}
                 focus={l.focus}
-                onPeriod={(path, el) => openPeriod({ path, onTop: true, source: () => rectOf(el), focusBack: () => el })}
+                onPeriod={periodOnTop}
+                onSadeSati={sadeSatiOnTop}
                 onMaha={
                   l.upLink
                     ? (el) => openPeriod({ path: l.path.slice(0, 1), onTop: true, source: () => rectOf(el), focusBack: () => el })

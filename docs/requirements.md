@@ -1,6 +1,6 @@
 # JATHAG – REQUIREMENTS DOCUMENT (WEB v1)
 
-Version 1.21 · 2026-12-02 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
+Version 1.22 · 2026-12-02 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
 
 Each requirement is tagged with the milestone that delivers it (see §14). How to read priorities: **"Must"** = required for the v1 beta launch. **"Should"** = wanted in v1, can slip to v1.1 if it blocks launch. **"Later"** = explicitly not in v1.
 
@@ -218,7 +218,7 @@ Confirmed by the founder on 2026-11-20:
 | FR-TM-02 | Mahadasha → Antardashas → Pratyantardashas, each with exact dates, as frosted period cards: a Mahadasha card lists its nine Antardashas, each opening an Antardasha card that lists its nine Pratyantardashas; each card shows where the period's planet sits and what it rules, and the areas of life it touches by the D-104 rule with the reason (D-159). Design spec §6.5, §9. | Must |
 | FR-TM-03 | "Coming up" list: next transitions at each level with dates. | Must |
 | FR-TM-04 | Short/medium/long-term labels on levels (Pratyantar/Antar/Maha). | Must |
-| FR-TM-05 | Major transits and Sade Sati periods shown on the same timeline (toggleable layer). | Must |
+| FR-TM-05 | Sade Sati and transits in the timeline: Mahadasha and Antardasha cards show any Sade Sati overlapping the period (dates, phase, link to the Sade Sati card), and Antardasha cards list the Saturn, Jupiter and Rahu/Ketu sign changes still to come in the period; no tag on the rows and no toggle (D-186, D-187; replaces "on the same timeline (toggleable layer)", as no timeline strip exists since D-159). Design spec §9. | Must |
 | FR-TM-06 | Short interpretation for each Mahadasha (9) and basic one-liners for Antardashas. | Must |
 
 ### 6.8 Transits
@@ -227,10 +227,11 @@ Transits and Sade Sati are two sections of the chart page, not separate pages (D
 
 | ID | Requirement | Priority |
 |---|---|---|
-| FR-TR-01 | Today's planetary positions and which house each is in from natal Moon and lagna. | Must |
-| FR-TR-02 | Sade Sati status card (none / rising / peak / setting, with dates). | Must |
+| FR-TR-01 | Today's planetary positions and which house each is in from natal Moon and lagna. Each planet opens a transit card: its houses (links), retrograde, for Saturn, Jupiter and Rahu/Ketu since when and its next sign changes, Saturn's Sade Sati link, its birth house; the five fast planets today's facts only (D-186, L7 A). Design spec §9.2. | Must |
+| FR-TR-02 | Sade Sati status card (none / rising / peak / setting, with dates), and every Sade Sati from birth to 120 years as a row (dates, ages, status) opening a Sade Sati card: phases with their signs and houses, Saturn's moves, the dasha periods during it (D-186, D-187). Design spec §6.7, §9.1. | Must |
 | FR-TR-03 | Upcoming major sign changes (Saturn, Jupiter, Rahu/Ketu) with dates: the next three, then "All sign changes, next 10 years" one planet at a time (Saturn · Jupiter · Rahu/Ketu switch), one line per sign with its back-and-forth crossings merged (e.g. "Aries: enters 3 Jun 2027 · moves back 20 Oct 2027 · enters for good 23 Feb 2028") (D-148, D-149). | Must |
 | FR-TR-04 | One-line basic meaning per transit. | Should |
+| FR-TR-05 | House cards (D1) show which planets pass through the house today, each opening its transit card (D-186). Design spec §7.4. | Must |
 
 ### 6.8a Panchanga (v0.9)
 

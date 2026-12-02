@@ -148,7 +148,17 @@ export function signChangeLines(ctx: ListContext, choice: SignChangeChoice): Sig
     return lines.sort((a, b) => a.at - b.at).map((l) => ({ key: l.key, text: l.text, events: l.events }));
   }
 
-  const list = sc[choice];
+  return mergedSignLines(sc[choice], ctx, choice, false);
+}
+
+/**
+ * Saturn's or Jupiter's crossings, one line per sign (the grouping of "All sign changes", D-148 item 5).
+ * The last "enters again" of a sign reads "enters for good" once a later crossing shows it stayed; with
+ * `lastIsFinal` the very last one does too (a Sade Sati's last crossing is by definition its final exit,
+ * step 0.6.3.1).
+ */
+export function mergedSignLines(list: readonly Crossing[], ctx: ListContext, keyPrefix: string, lastIsFinal: boolean): SignLine[] {
+  const m = ctx.t.lists.transits.merged;
   const groups: { sign: number; events: SignLine["events"] }[] = [];
   for (const c of list) {
     const cur = groups[groups.length - 1];
@@ -161,9 +171,9 @@ export function signChangeLines(ctx: ListContext, choice: SignChangeChoice): Sig
   const lastUtc = list.at(-1)?.utc;
   return groups.map((g) => {
     const last = g.events.at(-1)!;
-    if (last.kind === "enters-again" && last.utc !== lastUtc) last.kind = "enters-for-good";
+    if (last.kind === "enters-again" && (lastIsFinal || last.utc !== lastUtc)) last.kind = "enters-for-good";
     return {
-      key: `${choice}-${g.events[0]!.utc}`,
+      key: `${keyPrefix}-${g.events[0]!.utc}`,
       text: fill(m.line, {
         sign: signName(g.sign, ctx.t),
         events: g.events.map((e) => fill(m.event[e.kind], { date: keep(e.date) })).join(m.joiner),
@@ -174,7 +184,7 @@ export function signChangeLines(ctx: ListContext, choice: SignChangeChoice): Sig
 }
 
 /** A date that never breaks across two lines ("5 Dec 2026" kept together in a wrapped line). */
-const keep = (date: string) => date.replace(/ /g, "\u00a0");
+export const keep = (date: string) => date.replace(/ /g, "\u00a0");
 
 function nodeLine(c: Crossing, ctx: ListContext): SignLine & { at: number } {
   const date = ctx.date(c.utc);
@@ -224,7 +234,7 @@ export function sadeSatiIntro(ctx: ListContext): string {
 }
 
 /** A Sade Sati date, or words when it lies outside the ephemeris data (null in the API). */
-function sadeDate(iso: string | null, edge: "before" | "after", ctx: ListContext): string {
+export function sadeDate(iso: string | null, edge: "before" | "after", ctx: ListContext): string {
   if (iso) return ctx.date(iso);
   return edge === "before" ? ctx.t.lists.sadeSati.beforeData : ctx.t.lists.sadeSati.afterData;
 }
@@ -234,7 +244,7 @@ function sadeDate(iso: string | null, edge: "before" | "after", ctx: ListContext
  * was already past it when the data begins (only for a period whose start is outside the data; those are
  * the first phases) or because the data ends first (the later phases).
  */
-function phaseEdge(period: SadeSatiPeriod, phase: SadeSatiPhase): "before" | "after" {
+export function phaseEdge(period: SadeSatiPeriod, phase: SadeSatiPhase): "before" | "after" {
   if (!period.startOutsideData) return "after";
   const i = SADE_SATI_PHASES.indexOf(phase);
   return SADE_SATI_PHASES.slice(0, i + 1).every((ph) => period.phases[ph].start === null) ? "before" : "after";
