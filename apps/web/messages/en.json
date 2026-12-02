@@ -11,13 +11,17 @@
     "navLabel": "Main",
     "links": { "newChart": "New chart", "profiles": "Saved profiles", "settings": "Settings", "about": "About", "faq": "FAQ" },
     "theme": {
-      "switch": "Switch between light and dark",
-      "toDark": "Switch to dark mode",
-      "toLight": "Switch to light mode",
       "label": "Theme",
       "light": "Light",
       "dark": "Dark",
       "system": "Match device"
+    },
+    "settingsMenu": {
+      "button": "Settings",
+      "label": "Settings",
+      "theme": "Theme",
+      "darkMode": "Dark mode",
+      "advanced": "Advanced settings"
     }
   },
   "menu": {
@@ -709,8 +713,8 @@
     }
   },
   "periodCard": {
-    "status": { "done": "Done", "now": "Now", "next": "Next", "later": "Later" },
-    "statusWords": { "done": "done", "now": "now", "next": "next", "later": "later" },
+    "status": { "beforeBirth": "Before birth", "done": "Done", "now": "Now", "next": "Next", "later": "Later" },
+    "statusWords": { "beforeBirth": "before birth", "done": "done", "now": "now", "next": "next", "later": "later" },
     "mahaTitle": "{planet} Mahadasha",
     "antarTitle": "{planet} Antardasha",
     "pratyTitle": "{planet} Pratyantardasha",
@@ -727,11 +731,13 @@
     "agesBeforeBirth": "began before birth · to age {to}",
     "agesEndedBeforeBirth": "before birth",
     "summary": "{dates} · {length} · {ages}",
+    "summaryRest": "{length} · {ages}",
     "rowLabel": "{name}, {start} to {end}, {status}",
     "rowLabelPercent": "{label}, {percent} percent",
     "subRowLabel": "{name}, {start} to {end}",
     "subRowLabelNow": "{label}, now",
     "subRowLabelDone": "{label}, done",
+    "subRowLabelBeforeBirth": "{label}, before birth",
     "inChart": "{planet} in your chart",
     "sits": "Sits in your {house} house ({sign})",
     "rulesOne": "Rules your {first}",
@@ -749,6 +755,7 @@
     "antarHintClick": "Click an Antardasha to open it with its nine short Pratyantardashas.",
     "pratyHeading": "Its nine Pratyantardashas (short-term)",
     "nowSuffix": " · now",
+    "beforeBirthSuffix": " · before birth",
     "meaningHeading": "What this period means",
     "meaningText": "A plain-language reading of this period comes in a later version of Jathag."
   },
@@ -925,6 +932,7 @@
   "profiles": {
     "defaultName": "My chart",
     "newChart": "New chart",
+    "newChartDialog": { "eyebrow": "New chart", "heading": "Your birth details", "close": "Close" },
     "notice": "Profiles are saved only in this browser. Clearing browser data removes them.",
     "listLabel": "Saved charts",
     "loading": "Reading your saved charts…",

@@ -84,7 +84,7 @@ describe("hover grow: one shared rule (D-140 item 3)", () => {
     expect(source("app/advanced-settings.tsx")).toMatch(/disabled aria-disabled="true" className="chip"/);
     expect(source("app/profiles/profile-list.tsx")).toMatch(/profile-btn/);
     // step 0.6.2: the Mahadasha rows, the Right now tiers and the Antardasha rows in the period card
-    expect(source("app/dasha-list.tsx")).toMatch(/className=\{`maha-row maha-row-\$\{r\.status\}`\}/);
+    expect(source("app/dasha-list.tsx")).toMatch(/className=\{`maha-row maha-row-\$\{r\.status\}/);
     expect(source("app/right-now.tsx")).toMatch(/className=\{`tier tier-button tier-/);
     expect(source("app/period-card.tsx")).toMatch(/className=\{`period-row period-row-button/);
     expect(source("app/birth-form.tsx")).toMatch(/className="sample-link"/);

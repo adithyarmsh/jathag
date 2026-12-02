@@ -8,8 +8,10 @@
 // - the "How to read your chart ›" link (app/birth-chart-section.tsx): the GUIDE CARD (spec §7.3);
 // - the Mahadasha rows (app/dasha-list.tsx) and the Right now tiers (app/right-now.tsx): the PERIOD CARDS
 //   (spec §9, step 0.6.2). A period card can open more cards ON TOP: an Antardasha card (from its list) and
-//   a house card (from "Sits in your …" / "Rules your …"). The Right now Antardasha and Pratyantardasha
-//   tiers open two at once: the Mahadasha card with its Antardasha card on top.
+//   a house card (from "Sits in your …" / "Rules your …"). Since 0.6.2.A (D-181) a Right now tier opens its
+//   card ON ITS OWN (no Mahadasha card beneath that the reader never opened), so closing it returns straight
+//   to the page; such an Antardasha card's "in the <Planet> Mahadasha" line is a link that opens that
+//   Mahadasha card on top.
 // Every card in the stack adds one history entry (same address, nothing in it but the card's depth), so
 // the browser's Back closes the top card only; ✕, Esc and a click outside go back that same one step
 // (so ✕ on an Antardasha card returns to its Mahadasha card). Only the top card takes keys and clicks;
@@ -59,7 +61,10 @@ export interface OpenGuide {
 export interface OpenPeriod {
   /** [m] = a Mahadasha card; [m, a] = the Mahadasha card with that Antardasha card on top of it. */
   path: readonly number[];
-  /** From inside a Mahadasha card: open only the Antardasha card on top (the Mahadasha card is already open). */
+  /**
+   * From inside a card (an Antardasha row, the "in the … Mahadasha" link). An Antardasha card opened NOT
+   * on top (a Right now tier) stands alone and links up to its Mahadasha card.
+   */
   onTop?: boolean;
   /** A Pratyantardasha ([m, a, p]) to scroll into view in the Antardasha card (the Right now short-term tier). */
   focus?: readonly number[] | null;
@@ -77,9 +82,9 @@ type Layer = { id: number; top: number; closing: boolean } & (
       path: readonly number[];
       focus: readonly number[] | null;
       source: () => Rect | null;
-      /** Where it shrinks back into (defaults to `source`). */
-      closeTo: (() => Rect | null) | null;
       focusBack: () => HTMLElement | null;
+      /** An Antardasha card opened on its own (a Right now tier): "in the … Mahadasha" is a link. */
+      upLink: boolean;
     }
 );
 
@@ -118,9 +123,6 @@ export function depthOf(state: unknown): number {
   const d = s[CARD_STATE];
   return typeof d === "number" ? d : 1;
 }
-
-/** The Antardasha row inside the open Mahadasha card (where an Antardasha card shrinks back and focus returns). */
-const antarRow = (path: readonly number[]) => document.querySelector<HTMLElement>(`.period-card [data-period="${path.join("-")}"]`);
 
 export function CardHost({ result, t, children }: { result: ChartResponse; t: Messages; children: ReactNode }) {
   const ctx = useMemo(() => listContext(result, t), [result, t]);
@@ -167,19 +169,18 @@ export function CardHost({ result, t, children }: { result: ChartResponse; t: Me
 
   const openPeriod = useCallback(
     (req: OpenPeriod) => {
-      const [m, a] = req.path;
-      if (m === undefined) return;
-      const focus = req.focus ?? null;
-      if (req.onTop || req.path.length === 1) {
-        push([{ what: "period", path: req.path, focus, source: req.source, closeTo: null, focusBack: req.focusBack }]);
-        return;
-      }
-      // From a Right now tier: the Mahadasha card and its Antardasha card on top, both growing from the tier.
-      // The Antardasha card shrinks back into its row in the Mahadasha card, and focus goes to that row.
-      const path = [m, a!];
+      if (req.path[0] === undefined) return;
+      // One card each time (D-181): from a row or a card it goes on top; from a Right now tier it stands
+      // alone, so ✕ / Esc / Back / outside click return straight to the page.
       push([
-        { what: "period", path: [m], focus: null, source: req.source, closeTo: null, focusBack: req.focusBack },
-        { what: "period", path, focus, source: req.source, closeTo: () => rectOf(antarRow(path)), focusBack: () => antarRow(path) },
+        {
+          what: "period",
+          path: req.path,
+          focus: req.focus ?? null,
+          source: req.source,
+          focusBack: req.focusBack,
+          upLink: req.path.length === 2 && !req.onTop,
+        },
       ]);
     },
     [push],
@@ -304,9 +305,13 @@ export function CardHost({ result, t, children }: { result: ChartResponse; t: Me
                 {...common}
                 view={view}
                 source={l.source}
-                closeTo={l.closeTo}
                 focus={l.focus}
                 onPeriod={(path, el) => openPeriod({ path, onTop: true, source: () => rectOf(el), focusBack: () => el })}
+                onMaha={
+                  l.upLink
+                    ? (el) => openPeriod({ path: l.path.slice(0, 1), onTop: true, source: () => rectOf(el), focusBack: () => el })
+                    : undefined
+                }
                 onHouse={(h, planet, el) =>
                   openHouse({ kind: "d1", house: h, planet, origin: "period", source: () => rectOf(el), focusBack: () => el })
                 }

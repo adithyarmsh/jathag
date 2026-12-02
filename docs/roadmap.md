@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.40 · 2026-12-01 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 2.41 · 2026-12-02 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -156,7 +156,8 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.6.1.1.A | PROJECT → CODE | Chart polish (D-170): right-chart dropdown and South centre text about 15% smaller; note boxes with the title on its own line and equal heights left and right; phone toggle with the ▾ inside its second half (tap the ▾ or double-tap the half to open the list) | Live; founder checks | ✅ (#39, D-171; live D-173) |
 | 0.6.1.2 | PROJECT → CODE | Divisional charts, part 2: D16, D20, D24, D27, D30, D40, D45, D60 (engine, API, JHora tests, dropdown, cards, notes with the birth-time line) | Every JHora reference test matches; live | ✅ (#40, D-174; live D-175) |
 | 0.6.1.3 | PROJECT → CODE | Additional charts: D5, D6, D8, D11 (engine, API, JHora tests, dropdown group "Additional charts", cards, notes); the "coming soon" line goes | Every JHora reference test matches; live | ✅ (#41, D-177; live D-178) |
-| 0.6.2 | PROJECT → CODE | Dasha timeline inside the chart page's Dasha periods section (D-159, design D-161; was 0.6.1): no separate page, no whole-life strip, no comparison bars; full-width Mahadasha rows with dates, ages and status (finished ones dulled, current gold with progress); frosted period cards (areas of life touched, Antardasha cards with Pratyantardashas) | Matches JHora for today | ⏳ |
+| 0.6.2 | PROJECT → CODE | Dasha timeline inside the chart page's Dasha periods section (D-159, design D-161; was 0.6.1): no separate page, no whole-life strip, no comparison bars; full-width Mahadasha rows with dates, ages and status (finished ones dulled, current gold with progress); frosted period cards (areas of life touched, Antardasha cards with Pratyantardashas) | Matches JHora for today | ✅ (#42, D-180; live D-181, JHora D-182) |
+| 0.6.2.A | PROJECT → CODE | Dasha, settings and profiles polish (D-181): cards opened from Right now close straight to the page (with a link up to the Mahadasha); dates and ages in their own column on desktop; two-line card summary and smaller dates on phones; Done rows fainter (AA kept); "Before birth" label; settings as a small top-right menu (light/dark toggle in the style of yoloadithya.com + Advanced settings link; default Light; theme button out of the header on all widths); profile cards open the chart from their upper part, red Delete accent, "Keep it" emphasised, outside click cancels, "New chart" on the profiles page opens the form in a pop-up | Live, founder checks | ⏳ |
 | 0.6.3 | PROJECT → CODE | Transits and Sade Sati (was 0.6.2): scope and design first; transit layer on the timeline (FR-TM-05), the visual sign timeline idea | Merged | ⏳ |
 
 ## v0.7 — Interpretations (Track C; writing can start after v0.2)

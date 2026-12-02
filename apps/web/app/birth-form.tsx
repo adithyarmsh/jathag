@@ -115,6 +115,7 @@ const EMPTY_START: FormStart = { values: EMPTY_FORM, repeatedTime: null };
 /** The home page's form: after a successful calculation it opens the chart page (D-138). */
 export function BirthForm({ t }: { t: Messages }) {
   const router = useRouter();
+  const openChart = useOpenChart();
 
   // 0.4.7 links to the home form ("?profile=<id>", "?edit=<id>") now belong to the chart page.
   useEffect(() => {
@@ -127,13 +128,22 @@ export function BirthForm({ t }: { t: Messages }) {
       t={t}
       start={EMPTY_START}
       editing={null}
-      onDone={(done) => {
-        leaveHandoff({ id: done.id, name: done.name, birth: done.birth, result: done.result });
-        router.push(chartHref(done.id));
-      }}
+      onDone={openChart}
     />
   );
 }
+
+/** After "See my chart" on a new chart (home page, the Saved profiles pop-up): hand the result on and open it. */
+export function useOpenChart() {
+  const router = useRouter();
+  return (done: FormDone) => {
+    leaveHandoff({ id: done.id, name: done.name, birth: done.birth, result: done.result });
+    router.push(chartHref(done.id));
+  };
+}
+
+/** A new, empty form (home page and the Saved profiles pop-up). */
+export const NEW_FORM_START: FormStart = EMPTY_START;
 
 /**
  * The form card itself. `editing`: the profile the edit panel updates (D-136 item 3), with a Cancel
@@ -145,12 +155,15 @@ export function BirthFormCard({
   editing,
   onDone,
   onCancel,
+  bare = false,
 }: {
   t: Messages;
   start: FormStart;
   editing: { id: string; name: string } | null;
   onDone: (done: FormDone) => void;
   onCancel?: () => void;
+  /** Inside a pop-up (the Saved profiles "New chart", D-181): no card of its own around the form. */
+  bare?: boolean;
 }) {
   const f = t.form;
   const a = f.advanced;
@@ -476,7 +489,7 @@ export function BirthFormCard({
 
   return (
     <>
-      <section className={editing ? "birth-form" : "birth-form card-outer p-4 sm:p-6 lg:p-7"}>
+      <section className={editing || bare ? "birth-form" : "birth-form card-outer p-4 sm:p-6 lg:p-7"}>
         {/* No visible heading (D-134 item 1); this one names the form for screen readers. */}
         <h2 id={ids.title} className="sr-only">
           {f.srTitle}

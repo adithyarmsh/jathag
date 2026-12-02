@@ -5,9 +5,9 @@
  * The colour, spacing, radius and shadow values below are copied from docs/design/tokens.json with the
  * same names; apps/web/lib/tokens.test.ts fails if the two ever drift apart.
  *
- * Theme (FR-UI-02): light values on :root; dark values when the device is dark (unless switched to
- * light) and when switched to dark. The two dark blocks must stay identical. "Match device" removes
- * data-theme from <html> (lib/theme.ts).
+ * Theme (FR-UI-02, D-181): light values on :root (the default); dark values when switched to dark, and
+ * when "Match device" was chosen (data-theme="system") on a dark device. The two dark blocks must stay
+ * identical. Light removes data-theme from <html> (lib/theme.ts).
  */
 
 :root {
@@ -30,6 +30,11 @@
   --error: #A3341F;
   --soon-text: #9A3324;
   --soon-bg: #FBEEEA;
+  --danger: #9A3324;
+
+  /* Done Dasha rows (D-181): the whole row at this strength; the faintest that keeps its dates at AA
+     (4.5:1) against the page background and its own box (lib/done-row.test.ts) */
+  --done-opacity: 0.89;
 
   /* Depth: the card shadow is for light mode only */
   --shadow-card: 0 1px 2px rgba(35,31,26,0.05), 0 8px 24px rgba(35,31,26,0.06);
@@ -63,7 +68,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root[data-theme="system"] {
     --bg: #0F1322;
     --card: #171C30;
     --raised: #1E2440;
@@ -82,6 +87,8 @@
     --error: #F1A08C;
     --soon-text: #F0A596;
     --soon-bg: #3A2024;
+    --danger: #F0A596;
+    --done-opacity: 0.8;
     --shadow-card: none;
     --star-colour: var(--accent);
     --star-strength: 0.38;
@@ -108,6 +115,8 @@
   --error: #F1A08C;
   --soon-text: #F0A596;
   --soon-bg: #3A2024;
+  --danger: #F0A596;
+  --done-opacity: 0.8;
   --shadow-card: none;
   --star-colour: var(--accent);
   --star-strength: 0.38;
@@ -131,6 +140,7 @@
   --color-error: var(--error);
   --color-soon-text: var(--soon-text);
   --color-soon-bg: var(--soon-bg);
+  --color-danger: var(--danger);
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-fraunces), Georgia, serif;
 }
@@ -352,10 +362,6 @@ body {
   background-color: var(--card);
   border-color: var(--field-border);
   color: var(--ink);
-}
-.btn-destructive {
-  background-color: var(--ink);
-  color: var(--bg);
 }
 .btn:disabled,
 .btn[aria-disabled="true"] {
@@ -596,15 +602,6 @@ body {
     border-color: var(--accent);
   }
 }
-/* The theme button shows a moon in light mode and a sun in dark mode, drawn by CSS so it is right
-   before any script runs. */
-.theme-icon-sun { display: none; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-icon-sun { display: block; }
-  :root:not([data-theme="light"]) .theme-icon-moon { display: none; }
-}
-:root[data-theme="dark"] .theme-icon-sun { display: block; }
-:root[data-theme="dark"] .theme-icon-moon { display: none; }
 
 /* Phone menu: full screen under the header (60 px), its own scroll, solid */
 .site-menu {
@@ -2116,16 +2113,140 @@ body {
   line-height: 20px;
   color: var(--muted);
 }
+/* 0.6.2.A (D-181): Done (and Before birth) rows: the whole row at --done-opacity (0.89 light, 0.8 dark:
+   the faintest that keeps the dates at AA, lib/done-row.test.ts). Phones: dates and ages 12 px. */
+.maha-row-done { opacity: var(--done-opacity); }
+@media (width < 48rem) {
+  .maha-when { font-size: 12px; line-height: 18px; }
+}
+/* From 48rem one line. The name column has a fixed width, so the dates and ages start at the same place
+   in all nine rows (D-181): 18.5rem fits the longest name ("Mercury Mahadasha · 17 years", about 245 px)
+   with room to spare. The dates have their own fixed column too, so the ages line up as well. */
 @media (width >= 48rem) {
   .maha-row {
-    grid-template-columns: minmax(15rem, 1fr) minmax(0, 1.6fr) 4.5rem;
+    grid-template-columns: 18.5rem minmax(0, 1fr) 7rem;
     grid-template-areas:
       "name when status"
       "progress progress progress";
     padding: 11px 18px;
     align-items: center;
   }
-  .maha-when { column-gap: 16px; }
+  .maha-when {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    column-gap: 16px;
+  }
+}
+
+/* ---- Settings menu (step 0.6.2.A, D-181, spec §4): a small popover right under the Settings button at the
+   top right (card, radius 12, 1 px line, shadow-pop, 240 px), growing from the button (reduced motion: a
+   fade). The light/dark switch: a pill with a sun and a moon; a round gold knob slides to the chosen side
+   (motion 3, 240 ms) carrying that side's icon (the look of the toggle on yoloadithya.com, D-181 Q4). */
+.settings-menu-wrap { position: relative; }
+.settings-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  width: 240px;
+  padding: 8px;
+  background-color: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pop);
+  transform-origin: calc(100% - 22px) 0;
+  animation: settings-grow 200ms var(--ease);
+}
+@keyframes settings-grow {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes settings-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.settings-menu-row {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 8px;
+  font-size: 15px;
+  line-height: 22px;
+}
+.settings-menu-line {
+  margin: 6px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.settings-menu-link {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--accent-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms var(--ease);
+}
+@media (hover: hover) {
+  .settings-menu-link:hover { text-decoration-color: var(--accent); }
+}
+.theme-switch {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 64px;
+  height: 34px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--raised);
+  cursor: pointer;
+  transition: background-color 240ms var(--ease);
+}
+.theme-switch-icon {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  color: var(--muted);
+}
+.theme-switch-sun { left: 8px; }
+.theme-switch-moon { right: 8px; }
+.theme-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 1px 2px rgba(15, 19, 34, 0.2);
+  transition: transform 240ms var(--ease);
+}
+.theme-switch[data-on] .theme-switch-knob { transform: translateX(30px); }
+@media (hover: hover) {
+  .theme-switch:hover { border-color: var(--accent); }
+}
+.theme-switch-knob-icon { grid-area: 1 / 1; width: 15px; height: 15px; }
+.theme-switch-knob-moon { display: none; }
+.theme-switch[data-on] .theme-switch-knob-moon { display: block; }
+.theme-switch[data-on] .theme-switch-knob-sun { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .settings-menu { animation-name: settings-fade; }
+  .theme-switch, .theme-switch-knob { transition: none; }
 }
 
 /* ---- Right now tiers as buttons (spec §6.4, step 0.6.2): the tier keeps its look; the whole tier is the
@@ -2170,6 +2291,26 @@ body {
 .period-house-link {
   min-height: 44px;
   padding: 10px 0;
+}
+.period-up-link {
+  font-weight: 500;
+}
+.period-row-before { font-weight: 400; }
+.period-summary-text { font-size: 15px; line-height: 24px; }
+.period-rule-arrow { display: none; }
+/* Phones (D-181): the summary on two lines (dates; length · ages), one step smaller (14 px); "Rules your"
+   on a line of its own, then each house link a 44 px row of its own with its own arrow (no "and"), so the
+   targets never push wrapped lines apart. */
+@media (width < 48rem) {
+  .period-summary-text { font-size: 14px; line-height: 22px; }
+  .period-summary-dates,
+  .period-summary-rest { display: block; }
+  .period-summary-sep { display: none; }
+  .period-rules > span { display: block; }
+  .period-rules .period-rules-join,
+  .period-rules .period-rules-arrow { display: none; }
+  .period-rules .period-house-link { display: block; }
+  .period-rule-arrow { display: inline; }
 }
 .period-rows {
   display: flex;
@@ -2332,6 +2473,22 @@ body {
   min-height: 44px;
   padding: 0 12px;
   font-size: 14px;
+}
+/* 0.6.2.A (D-181): the card's upper part opens the chart (pointer cursor; the card's own hover outline).
+   Delete (on the card and in the check): on hover and keyboard focus a 2 px edge and text in `danger`
+   (a 1 px inset shadow adds the second pixel, so nothing moves). */
+.profile-card-open { cursor: pointer; }
+.profile-delete:focus-visible {
+  border-color: var(--danger);
+  box-shadow: inset 0 0 0 1px var(--danger);
+  color: var(--danger);
+}
+@media (hover: hover) {
+  .btn-quiet.profile-delete:hover:not(:disabled) {
+    border-color: var(--danger);
+    box-shadow: inset 0 0 0 1px var(--danger);
+    color: var(--danger);
+  }
 }
 /* The delete check inside the card */
 .profile-confirm {

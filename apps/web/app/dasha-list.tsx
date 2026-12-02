@@ -36,7 +36,7 @@ export function DashaList({ ctx }: { ctx: ListContext }) {
           <li key={r.key}>
             <button
               type="button"
-              className={`maha-row maha-row-${r.status}`}
+              className={`maha-row maha-row-${r.status}${r.status === "beforeBirth" ? " maha-row-done" : ""}`}
               aria-label={r.label}
               data-period={r.key}
               data-status={r.status}

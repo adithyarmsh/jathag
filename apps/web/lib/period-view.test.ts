@@ -21,6 +21,7 @@ import { fakeResponse } from "./list-fixtures";
 import { ageOn, mahaRows, periodAreas, periodCardView, tierRequest } from "./period-view";
 
 const WEB = join(import.meta.dirname, "..");
+type Birth = { id: string; date: string; time: string; utc_offset: number; lat: number; lng: number };
 const text = (html: string) =>
   html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
@@ -79,10 +80,10 @@ describe("the nine Mahadasha rows (spec §6.5, FR-TM-01)", () => {
     expect(html).toContain('aria-label="Mars Mahadasha, 11 Oct 1986 to 10 Oct 1993, done"');
   });
 
-  it("Done rows use the muted token (AA in both themes, tested in shell-contrast/tier tests), never a lighter grey", () => {
+  it("Done rows use the muted token, and since 0.6.2.A the whole row at --done-opacity (AA kept: done-row.test.ts)", () => {
     const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
     expect(css).toMatch(/\.maha-row-done \.maha-title,\n\.maha-row-done \.maha-dates \{\n  color: var\(--muted\);\n\}/);
-    expect(css).not.toMatch(/\.maha-row-done[^{]*\{[^}]*opacity/);
+    expect(css).toContain(".maha-row-done { opacity: var(--done-opacity); }");
     expect(css).toMatch(/\.maha-row-now \{\n  background-color: var\(--accent-soft\);\n  border-color: var\(--accent\);\n\}/);
     expect(css).toMatch(/\.maha-row-now \.maha-status \{ color: var\(--accent-text\); \}/);
   });
@@ -106,6 +107,8 @@ describe("the Mahadasha card (spec §9, FR-TM-02): R01's Jupiter Mahadasha", () 
   const v = periodCardView(ctx, [2])!;
   const html = renderToStaticMarkup(createElement(PeriodCardBody, { view: v, t: en, titleId: "p", onPeriod: () => {}, onHouse: () => {} }));
   const words = text(html);
+  // What is read out: without the arrows that are only drawn (aria-hidden; the phone-only ones are hidden by CSS too).
+  const spoken = text(html.replace(/<span aria-hidden="true"[^>]*>[^<]*<\/span>/g, ""));
 
   it("eyebrow, title, the summary with the bar", () => {
     expect(v.eyebrow).toBe("Long-term · Mahadasha · Now");
@@ -118,7 +121,9 @@ describe("the Mahadasha card (spec §9, FR-TM-02): R01's Jupiter Mahadasha", () 
   it("Jupiter in your chart: its nature, sits in the 1st (Leo), rules the 5th (Sagittarius) and 8th (Pisces), each a house link", () => {
     expect(words).toContain("Jupiter in your chart Growth and wisdom: teachers, faith, good counsel and generosity.");
     expect(words).toContain("Sits in your 1st house (Leo) →");
-    expect(words).toContain("Rules your 5th (Sagittarius) and 8th (Pisces) →");
+    expect(spoken).toContain("Rules your 5th (Sagittarius) and 8th (Pisces)");
+    expect(html).toMatch(/<span class="period-rules-lead">Rules your <\/span>/);
+    expect(html).toMatch(/<span class="period-rules-join"> and <\/span>/);
     expect(html).toMatch(/class="house-card-link period-house-link text-left" data-house="1">Sits in your 1st house \(Leo\)/);
     expect([...html.matchAll(/class="house-card-link period-house-link text-left" aria-label="([^"]+)" data-house="(\d+)"/g)].map((m) => `${m[2]} ${m[1]}`)).toEqual([
       "5 5th house (Sagittarius)",
@@ -218,7 +223,6 @@ describe("life areas: none, and Ketu (by occupation only)", () => {
 });
 
 describe("every date in the cards is the API's own (all 29 reference births, 9 × 9 × 9)", () => {
-  type Birth = { id: string; date: string; time: string; utc_offset: number; lat: number; lng: number };
   const births: Birth[] = loadBirths();
   it.each(births.map((b) => [b.id, b] as const))("%s", (_id, b) => {
     const r = calculateChartResponse(
@@ -293,7 +297,8 @@ describe("the card stack (app/card-host.tsx): Back / ✕ / Esc / outside click g
   it("Back closes the cards above the entry's depth; ✕, Esc and a click outside are a Back step", () => {
     expect(host).toContain("update((ls) => ls.map((l, i) => (i >= depth && !l.closing ? { ...l, closing: true } : l)));");
     expect(host).toContain("if (pushed.current >= ls.length) window.history.back();");
-    expect(frame).toContain("onPointerDown={(e) => (e.preventDefault(), active && onRequestClose())}");
+    expect(frame).toContain("onPointerDown={(e) => (e.preventDefault(), active && closeOnOutside && onRequestClose())}");
+    expect(frame).toContain("closeOnOutside = true,"); // every card closes on an outside click unless it says not to
   });
   it("only the top card takes keys; the cards under it are inert and stacked below it", () => {
     expect(frame).toContain("if (!active) return;");
@@ -304,7 +309,7 @@ describe("the card stack (app/card-host.tsx): Back / ✕ / Esc / outside click g
     expect(host).toContain('openHouse({ kind: "d1", house: h, planet, origin: "period", source: () => rectOf(el), focusBack: () => el })');
     const card = readFileSync(join(WEB, "app/period-card.tsx"), "utf8");
     expect(card).toMatch(/p\.sits,\n\s+p\.code,\n\s+<>\n\s+\{p\.sitsText\}/); // "Sits in your …" passes the planet
-    expect(card).toContain('first: houseLink(p.rules[0]!, null, p.rules[0]!.text, "r1")'); // "Rules your …" opens without one
+    expect(card).toContain('first: houseLink(p.rules[0]!, null, ruleText(p.rules[0]!.text), "r1")'); // "Rules your …" opens without one
   });
   it("the address never changes: no URL in any pushState, nothing about the period in it", () => {
     expect(host).not.toMatch(/pushState\([^)]*,\s*"",\s*["'`]/);
@@ -321,5 +326,138 @@ describe("words (en.json periodCard)", () => {
     expect(c.pratyHeading).toBe("Its nine Pratyantardashas (short-term)");
     expect(c.meaningText).toBe("A plain-language reading of this period comes in a later version of Jathag.");
     expect(c.healthNote).toBe("General wellness only, not medical advice.");
+  });
+});
+
+// ---------------------------------------------------------------- step 0.6.2.A (D-181)
+
+describe("0.6.2.A: Right now cards open on their own, with a link up to the Mahadasha", () => {
+  const host = readFileSync(join(WEB, "app/card-host.tsx"), "utf8");
+
+  it("every request pushes ONE card (one history entry); an Antardasha card not opened on top links up", () => {
+    // no more two-card push from a tier: the Mahadasha card is never put underneath unasked
+    expect(host).not.toMatch(/push\(\[\s*\{[^\]]*\},\s*\{/);
+    expect(host).toContain("upLink: req.path.length === 2 && !req.onTop,");
+    // the link opens the Mahadasha card ON TOP (closing it returns to the Antardasha card)
+    expect(host).toContain("openPeriod({ path: l.path.slice(0, 1), onTop: true, source: () => rectOf(el), focusBack: () => el })");
+    // rows and the Antardasha list inside a card open on top, so their stack is unchanged
+    expect(host).toContain("onPeriod={(path, el) => openPeriod({ path, onTop: true, source: () => rectOf(el), focusBack: () => el })}");
+    expect(readFileSync(join(WEB, "app/dasha-list.tsx"), "utf8")).toContain("host?.openPeriod({ path: r.path, source: () => rectOf(el), focusBack: () => el });");
+  });
+
+  it("the Right now tiers ask for the card alone (focus goes back to the tier)", () => {
+    const rn = readFileSync(join(WEB, "app/right-now.tsx"), "utf8");
+    expect(rn).toContain("host?.openPeriod({ ...req, source: () => rectOf(el), focusBack: () => el });");
+    expect(rn).not.toContain("onTop");
+  });
+
+  const antar = periodCardView(ctx, [2, 8])!;
+  it("the Antardasha card from a tier: 'in the Jupiter Mahadasha' is a link (a button) …", () => {
+    const html = renderToStaticMarkup(createElement(PeriodCardBody, { view: antar, t: en, titleId: "a", onMaha: () => {} }));
+    expect(html).toMatch(/<p[^>]*data-in-maha=""><button type="button" class="house-card-link period-up-link text-left">in the Jupiter Mahadasha <span aria-hidden="true">→<\/span><\/button><\/p>/);
+  });
+
+  it("… and from the rows (no onMaha) it stays plain text", () => {
+    const html = renderToStaticMarkup(createElement(PeriodCardBody, { view: antar, t: en, titleId: "a" }));
+    expect(html).toMatch(/<p[^>]*data-in-maha="">in the Jupiter Mahadasha<\/p>/);
+    expect(html).not.toContain("period-up-link");
+  });
+
+  it("the short-term tier: the Antardasha card with the current Pratyantardasha highlighted and in view", () => {
+    const r = tierRequest("pratyantardasha", res.dashas.current.pratyantardasha!.path);
+    const html = renderToStaticMarkup(createElement(PeriodCardBody, { view: periodCardView(ctx, r.path)!, t: en, titleId: "a", focus: r.focus }));
+    expect(html.match(/period-row-current tier-3/g)).toHaveLength(1);
+    expect(html).toMatch(new RegExp(`period-row-current tier-3[^"]*" data-period="${r.focus!.join("-")}"`));
+  });
+});
+
+describe("0.6.2.A: 'Before birth' instead of 'Done' for periods that ended before birth", () => {
+  const mars = periodCardView(ctx, [0])!; // R01's first Mahadasha began in 1986, birth 1992
+
+  it("Antardasha rows (R01, Mars Mahadasha): named 'before birth', shown with ' · before birth', never 'done'", () => {
+    const before = mars.rows.filter((r) => r.endedBeforeBirth);
+    expect(before.length).toBeGreaterThan(0);
+    for (const r of before) {
+      expect(r.label.endsWith(", before birth")).toBe(true);
+      expect(r.label).not.toContain("done");
+    }
+    // the ones after birth that are over are still Done
+    expect(mars.rows.filter((r) => !r.endedBeforeBirth && r.done).every((r) => r.label.endsWith(", done"))).toBe(true);
+    const html = renderToStaticMarkup(createElement(PeriodCardBody, { view: mars, t: en, titleId: "m", onPeriod: () => {} }));
+    expect(html.match(/<span class="period-row-before"> · before birth<\/span>/g)).toHaveLength(before.length);
+    // the look stays the Done look
+    for (const r of before) expect(html).toMatch(new RegExp(`period-row-done" aria-label="[^"]*" data-period="${r.key}"`));
+  });
+
+  it("Pratyantardasha rows: 'before birth' for the screen reader instead of 'done'", () => {
+    const first = periodCardView(ctx, [0, 0])!;
+    const before = first.rows.filter((r) => r.endedBeforeBirth);
+    expect(before.length).toBe(9); // Mars–Mars ended long before 1992
+    const html = renderToStaticMarkup(createElement(PeriodCardBody, { view: first, t: en, titleId: "x" }));
+    expect(html.match(/<span class="period-row-before"> · before birth<\/span>/g)).toHaveLength(9);
+    expect(html).not.toMatch(/sr-only">, done/);
+  });
+
+  it("every reference birth: a period is 'before birth' exactly when the API says it ended before birth", () => {
+    const all: Birth[] = loadBirths();
+    expect(all).toHaveLength(29);
+    for (const b of all) {
+      const r = calculateChartResponse(
+        { date: b.date, time: b.time, manual: { lat: b.lat, lng: b.lng, utcOffsetSeconds: Math.round(b.utc_offset * 3600) } },
+        { asOf: AS_OF },
+      );
+      const c = listContext(r, en);
+      for (const [m, maha] of r.dashas.vimshottari.mahadashas.entries()) {
+        const card = periodCardView(c, [m])!;
+        card.rows.forEach((row, a) => {
+          expect(row.endedBeforeBirth).toBe(maha.antardashas[a]!.endedBeforeBirth);
+          expect(row.label.endsWith(", before birth")).toBe(maha.antardashas[a]!.endedBeforeBirth && !row.current);
+        });
+      }
+    }
+  });
+
+  it("a Mahadasha row that ended before birth (if any) says Before birth, with the Done look", () => {
+    const copy = structuredClone(res) as ChartResponse;
+    copy.dashas.vimshottari.mahadashas[0]!.endedBeforeBirth = true;
+    const c = listContext(copy, en);
+    const rows = mahaRows(c);
+    expect(rows[0]!.status).toBe("beforeBirth");
+    expect(rows[0]!.statusText).toBe("Before birth");
+    expect(rows[0]!.label).toBe("Mars Mahadasha, 11 Oct 1986 to 10 Oct 1993, before birth");
+    const html = renderToStaticMarkup(createElement(DashaList, { ctx: c }));
+    expect(html).toContain('class="maha-row maha-row-beforeBirth maha-row-done"');
+    // the real ones: none of R01's Mahadashas ended before birth, so no row says it
+    expect(mahaRows(ctx).some((r) => r.status === "beforeBirth")).toBe(false);
+  });
+});
+
+describe("0.6.2.A: rows and summaries on phones and desktop", () => {
+  const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
+
+  it("desktop: a fixed name column (18.5rem) and a fixed dates column (13rem), so dates and ages line up in all nine rows", () => {
+    expect(css).toMatch(/@media \(width >= 48rem\) \{\s*\.maha-row \{\s*grid-template-columns: 18\.5rem minmax\(0, 1fr\) 7rem;/);
+    expect(css).toMatch(/\.maha-when \{\s*display: grid;\s*grid-template-columns: 13rem minmax\(0, 1fr\);/);
+  });
+
+  it("phones: the dates and ages 12 px (never below 12)", () => {
+    expect(css).toMatch(/@media \(width < 48rem\) \{\s*\.maha-when \{ font-size: 12px; line-height: 18px; \}/);
+  });
+
+  it("card summary: two parts (dates; length · ages), two lines and 14 px on phones", () => {
+    const v = periodCardView(ctx, [2])!;
+    expect(v.summaryDates).toBe("11 Oct 2011 – 11 Oct 2027");
+    expect(v.summaryRest).toBe("16 years · age 19 to 35");
+    expect(`${v.summaryDates} · ${v.summaryRest}`).toBe(v.summary);
+    const html = renderToStaticMarkup(createElement(PeriodCardBody, { view: v, t: en, titleId: "p" }));
+    expect(html).toContain(
+      '<p class="period-summary-text tabular-nums"><span class="period-summary-dates">11 Oct 2011 – 11 Oct 2027</span><span class="period-summary-sep"> · </span><span class="period-summary-rest">16 years · age 19 to 35</span></p>',
+    );
+    expect(css).toMatch(/\.period-summary-text \{ font-size: 14px; line-height: 22px; \}\s*\.period-summary-dates,\s*\.period-summary-rest \{ display: block; \}\s*\.period-summary-sep \{ display: none; \}/);
+  });
+
+  it("phones: 'Rules your' on its own line, each house link its own 44 px row (no 'and'), so nothing pushes lines apart", () => {
+    expect(css).toMatch(/\.period-rules > span \{ display: block; \}\s*\.period-rules \.period-rules-join,\s*\.period-rules \.period-rules-arrow \{ display: none; \}\s*\.period-rules \.period-house-link \{ display: block; \}/);
+    expect(css).toMatch(/\.period-house-link \{\s*min-height: 44px;/);
   });
 });

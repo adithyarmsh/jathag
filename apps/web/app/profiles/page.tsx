@@ -1,13 +1,14 @@
 // "Your charts" (step 0.4.7, design spec §11, the Profiles board, D-136). Drawn on the server: eyebrow,
-// h1, "New chart" (right of the title from 640 px, under it on phones) and the FR-PROF-03 notice. The
+// h1, "New chart" (right of the title from 640 px, under it on phones; since 0.6.2.A it opens the birth
+// form in a pop-up, new-chart.tsx) and the FR-PROF-03 notice. The
 // saved profiles themselves live only in this browser, so the list fills in there (profile-list.tsx).
 // Content width 928 px as on the board (three 300 px cards in a row on desktop).
 // The page keeps its own title and description (en.json pages.profiles); the site stays noindex.
 
 import type { Metadata } from "next";
-import { ButtonLink } from "@/components/button";
 import { Notice } from "@/components/notice";
 import { getMessages } from "@/lib/i18n";
+import { NewChartButton } from "./new-chart";
 import { ProfileList } from "./profile-list";
 
 const NEW_CHART_ID = "profiles-new-chart";
@@ -27,9 +28,8 @@ export default function ProfilesPage() {
           <p className="type-label">{p.eyebrow}</p>
           <h1 className="type-h1 mt-1">{p.heading}</h1>
         </div>
-        <ButtonLink href="/" id={NEW_CHART_ID}>
-          {t.profiles.newChart}
-        </ButtonLink>
+        {/* Opens the birth form in a pop-up (D-181); the header's "New chart" still goes home */}
+        <NewChartButton t={t} id={NEW_CHART_ID} />
       </div>
       <Notice>
         <p>{t.profiles.notice}</p>

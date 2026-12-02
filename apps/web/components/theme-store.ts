@@ -1,8 +1,8 @@
 "use client";
 
 // The theme choice in the browser (lib/theme.ts has the rules). Setting a choice updates <html>,
-// stores it under "theme" and tells every theme control on the page, so the header button and the
-// phone menu's toggle always agree.
+// stores it under "theme" and tells every theme control on the page, so the settings menu's toggle and
+// the Settings page's choices always agree.
 
 import { useSyncExternalStore } from "react";
 import { choiceFromStorage, dataThemeFor, THEME_KEY, type ThemeChoice } from "@/lib/theme";
@@ -19,11 +19,12 @@ function storedChoice(): ThemeChoice {
   }
 }
 
-/** The theme on screen: the explicit choice, or the device's. */
+/** The theme on screen: Light, Dark, or the device's under Match device. */
 function shownTheme(): "light" | "dark" {
   const set = document.documentElement.dataset.theme;
-  if (set === "light" || set === "dark") return set;
-  return window.matchMedia(DARK).matches ? "dark" : "light";
+  if (set === "dark") return "dark";
+  if (set === "system") return window.matchMedia(DARK).matches ? "dark" : "light";
+  return "light";
 }
 
 function subscribe(onChange: () => void) {

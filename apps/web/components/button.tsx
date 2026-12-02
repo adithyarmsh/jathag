@@ -1,11 +1,12 @@
-// Button (design spec §3.1): primary (gold fill), quiet (card fill, field-border edge) and the
-// destructive confirm (ink fill, profile delete only). Disabled = 50 % and no hover grow.
+// Button (design spec §3.1): primary (gold fill) and quiet (card fill, field-border edge). The ink-filled
+// destructive confirm went in 0.6.2.A (D-181: "Keep it" is the filled choice, Delete quiet with a red
+// accent). Disabled = 50 % and no hover grow.
 // `main` makes it the 50 px main action of a screen ("See my chart").
 
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-export type ButtonVariant = "primary" | "quiet" | "destructive";
+export type ButtonVariant = "primary" | "quiet";
 
 export function buttonClass(variant: ButtonVariant = "primary", main = false, extra = "") {
   return ["btn", `btn-${variant}`, main ? "btn-main" : "", extra].filter(Boolean).join(" ");
