@@ -12,7 +12,7 @@ import {
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getMessages } from "@/lib/i18n";
-import { THEME_COLOR, THEME_SCRIPT } from "@/lib/theme";
+import { THEME_SCRIPT } from "@/lib/theme";
 import { ShootingStar } from "./shooting-star";
 import { StarField } from "./star-field";
 import "./globals.css";
@@ -70,12 +70,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: THEME_COLOR.dark },
-    { media: "(prefers-color-scheme: light)", color: THEME_COLOR.light },
-  ],
-};
+// No themeColor here: the address-bar colour follows Jathag's own theme, not the device (D-183), so
+// THEME_SCRIPT makes the theme-color metas before the page paints and the theme store updates them.
+export const viewport: Viewport = {};
 
 const fontVars = [fraunces, frauncesItalic, inter, devanagari, bengali, telugu, tamil, kannada, malayalam]
   .map((f) => f.variable)
@@ -85,7 +82,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${fontVars} h-full antialiased`} suppressHydrationWarning>
       <head>
-        {/* Runs before the page paints so a chosen theme never flashes the wrong colours (lib/theme.ts).
+        {/* Runs before the page paints so a chosen theme never flashes the wrong colours, in the page or
+            the address bar (lib/theme.ts).
             The choice is kept only in this browser (localStorage), never sent anywhere. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
