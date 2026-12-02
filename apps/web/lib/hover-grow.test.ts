@@ -37,7 +37,7 @@ describe("hover grow: one shared rule (D-140 item 3)", () => {
   it("buttons ×1.02; chips, toggle options, icon buttons, the i, contents dashes and button ×1.03; big rows and cards ×1.01", () => {
     for (const c of ["btn", "profile-btn", "nav-link", "sample-link", "advanced-toggle", "brand-link"]) expect(BUTTONS).toContain(c);
     for (const c of ["chip", "toggle-option", "icon-button", "info-button", "clock-note-button", "contents-dashes", "contents-fab"]) expect(SMALL).toContain(c);
-    for (const c of ["contents-item", "option-card", "radio-card", "check-row", "opener-button", "sub-row-opener", "jump-row", "menu-row"]) expect(BIG).toContain(c);
+    for (const c of ["contents-item", "option-card", "radio-card", "check-row", "opener-button", "maha-row", "tier-button", "period-row-button", "jump-row", "menu-row"]) expect(BIG).toContain(c);
     // step 0.5.5: the planet list rows and the Index button are gone with their components (D-158); the
     // guide link is an "advanced-toggle" (×1.02); "Compare charts" (Coming soon) is not clickable and never grows
     for (const gone of ["planet-row", "tap-row", "index-button", "compare-soon"]) expect(ALL).not.toContain(gone);
@@ -83,7 +83,10 @@ describe("hover grow: one shared rule (D-140 item 3)", () => {
     expect(source("app/advanced-settings.tsx")).toMatch(/className="radio-card radio-card-off/);
     expect(source("app/advanced-settings.tsx")).toMatch(/disabled aria-disabled="true" className="chip"/);
     expect(source("app/profiles/profile-list.tsx")).toMatch(/profile-btn/);
-    expect(source("app/dasha-list.tsx")).toMatch(/opener-button maha-row/);
+    // step 0.6.2: the Mahadasha rows, the Right now tiers and the Antardasha rows in the period card
+    expect(source("app/dasha-list.tsx")).toMatch(/className=\{`maha-row maha-row-\$\{r\.status\}`\}/);
+    expect(source("app/right-now.tsx")).toMatch(/className=\{`tier tier-button tier-/);
+    expect(source("app/period-card.tsx")).toMatch(/className=\{`period-row period-row-button/);
     expect(source("app/birth-form.tsx")).toMatch(/className="sample-link"/);
     const info = renderToStaticMarkup(createElement(InfoPopup, { label: "What is the Lagna?", title: "t", body: "b" }));
     expect(info).toMatch(/class="info-button"/);

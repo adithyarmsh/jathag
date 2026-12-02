@@ -365,17 +365,11 @@
     "asOf": "As of {date}",
     "clockNote": "Dates are shown on the clock used at birth ({offset} for this chart).",
     "clockPointer": "Dates use the clock at birth ({offset}).",
-    "youAreHere": "You are here",
     "beganBeforeBirth": "Began before birth",
     "levels": {
       "mahadasha": "Mahadasha",
       "antardasha": "Antardasha",
       "pratyantardasha": "Pratyantardasha"
-    },
-    "levelsPlural": {
-      "mahadasha": "Mahadashas",
-      "antardasha": "Antardashas",
-      "pratyantardasha": "Pratyantardashas"
     },
     "terms": {
       "mahadasha": "long-term",
@@ -387,8 +381,6 @@
     "tierLabel": "{term} · {level}",
     "progressText": "About {percent}% through",
     "progressLabel": "How far through the {level}",
-    "subListLabel": "{levels} ({term}) in the {lord} {level}",
-    "opensLabel": "Show the {levels} in the {lord} {level}",
     "rightNow": {
       "title": "Right now",
       "running": "Running now",
@@ -641,11 +633,9 @@
     "dashas": {
       "eyebrow": "Dasha periods",
       "heading": "Your life in nine chapters",
-      "oneLiner": "The Vimshottari cycle: 120 years of planetary periods, starting from the Moon's birth star. Bar length shows how long each chapter lasts.",
-      "length": "{n} yrs",
-      "beganOn": "Began before birth, on {date}",
-      "nowSuffix": " · now",
-      "antarNote": "Each one holds nine short-term periods, the Pratyantardashas. Open one to see them."
+      "oneLinerTap": "The Vimshottari cycle: 120 years of planetary periods, starting from the Moon's birth star. Tap a period to open it.",
+      "oneLinerClick": "The Vimshottari cycle: 120 years of planetary periods, starting from the Moon's birth star. Click a period to open it.",
+      "listLabel": "The nine Mahadashas (long-term), in order"
     },
     "lifeAreas": {
       "eyebrow": "Life areas",
@@ -717,6 +707,50 @@
       "nakshatraPada": "Nakshatra · pada",
       "combustMark": " · combust"
     }
+  },
+  "periodCard": {
+    "status": { "done": "Done", "now": "Now", "next": "Next", "later": "Later" },
+    "statusWords": { "done": "done", "now": "now", "next": "next", "later": "later" },
+    "mahaTitle": "{planet} Mahadasha",
+    "antarTitle": "{planet} Antardasha",
+    "pratyTitle": "{planet} Pratyantardasha",
+    "eyebrowMaha": "Long-term · Mahadasha · {status}",
+    "eyebrowAntar": "Medium-term · Antardasha",
+    "inMaha": "in the {planet} Mahadasha",
+    "close": "Close",
+    "years": "{n} years",
+    "month": "{n} month",
+    "months": "{n} months",
+    "yearsMonth": "{y} years {m} month",
+    "yearsMonths": "{y} years {m} months",
+    "ages": "age {from} to {to}",
+    "agesBeforeBirth": "began before birth · to age {to}",
+    "agesEndedBeforeBirth": "before birth",
+    "summary": "{dates} · {length} · {ages}",
+    "rowLabel": "{name}, {start} to {end}, {status}",
+    "rowLabelPercent": "{label}, {percent} percent",
+    "subRowLabel": "{name}, {start} to {end}",
+    "subRowLabelNow": "{label}, now",
+    "subRowLabelDone": "{label}, done",
+    "inChart": "{planet} in your chart",
+    "sits": "Sits in your {house} house ({sign})",
+    "rulesOne": "Rules your {first}",
+    "rulesTwo": "Rules your {first} and {second}",
+    "houseSign": "{house} ({sign})",
+    "houseLinkLabel": "{house} house ({sign})",
+    "areasHeading": "Areas of life this period touches",
+    "becauseSitsRules": "Because {planet} sits in your {house} house and rules your {houses}.",
+    "becauseSits": "Because {planet} sits in your {house} house.",
+    "becauseRules": "Because {planet} rules your {houses}.",
+    "healthNote": "General wellness only, not medical advice.",
+    "noArea": "No life area is linked to {planet} by its houses.",
+    "antarHeading": "Its nine Antardashas (medium-term)",
+    "antarHintTap": "Tap an Antardasha to open it with its nine short Pratyantardashas.",
+    "antarHintClick": "Click an Antardasha to open it with its nine short Pratyantardashas.",
+    "pratyHeading": "Its nine Pratyantardashas (short-term)",
+    "nowSuffix": " · now",
+    "meaningHeading": "What this period means",
+    "meaningText": "A plain-language reading of this period comes in a later version of Jathag."
   },
   "houseCard": {
     "eyebrow": "House",

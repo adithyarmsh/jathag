@@ -436,9 +436,10 @@ describe("step 0.5.5: the lord link, \"sits right here\" and the 1st house's Lag
 
   it("the card host switches the house in place: the same entry, a new key for the openers", () => {
     const host = readFileSync(join(import.meta.dirname, "../app/card-host.tsx"), "utf8");
-    expect(host).toContain("onLord={(house, planet) => switchHouse(house, planet)}");
-    expect(host).toMatch(/const switchHouse = useCallback\(\(house: number, planet: GrahaCode \| null\) => \{\n    setOpened\(\(o\) => \(o\?\.what === "house" \? \{ \.\.\.o, house, planet, nonce: o\.nonce \+ 1 \} : o\)\);/);
-    // one pushState per opening, none on a switch
+    // step 0.6.2: cards stack, so the switch names the card (its layer id)
+    expect(host).toContain("onLord={(h, planet) => switchHouse(l.id, h, planet)}");
+    expect(host).toMatch(/const switchHouse = useCallback\(\(id: number, house: number, planet: GrahaCode \| null\) => \{\n    update\(\(ls\) => ls\.map\(\(l\) => \(l\.id === id && l\.what === "house" \? \{ \.\.\.l, house, planet, nonce: l\.nonce \+ 1 \} : l\)\)\);/);
+    // one pushState per card opened (in push), none on a switch
     expect(host.match(/pushState/g)).toHaveLength(1);
     const card = readFileSync(join(import.meta.dirname, "../app/house-card.tsx"), "utf8");
     expect(card).toContain("key={`${view.kind}-${view.house}-${nonce}`}");

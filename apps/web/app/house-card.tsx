@@ -31,6 +31,8 @@ export function HouseCard({
   top,
   closing,
   source,
+  layer,
+  active,
   focusPlanet,
   nonce,
   onSelect,
@@ -47,6 +49,9 @@ export function HouseCard({
   closing: boolean;
   /** Where it was opened from, on the screen right now (it grows from it and shrinks back into it). */
   source: () => Rect | null;
+  /** Its place in the stack of open cards, and whether it is the top one (app/card-frame.tsx). */
+  layer?: number;
+  active?: boolean;
   /** The planet whose opener is open when this content appears. */
   focusPlanet: GrahaCode | null;
   /** A new number = new content (dropdown or lord link): the openers start again. */
@@ -67,6 +72,8 @@ export function HouseCard({
       top={top}
       closing={closing}
       source={source}
+      layer={layer}
+      active={active}
       onRequestClose={onRequestClose}
       onClosed={onClosed}
       data={{ "data-kind": view.kind, "data-house": view.house }}

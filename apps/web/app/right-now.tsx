@@ -5,12 +5,15 @@
 // left-border rules. Beside it (desktop) or under it (phones): Coming up, then link rows that jump to the
 // Sade Sati and Life areas sections. A birth after the calculation moment, or after the 120-year cycle,
 // keeps its plain line (D-113, D-114). Facts only; every date on the clock at birth (D-098).
+// From 0.6.2 (spec §6.4, §9) each tier is a button that opens the period card of that period.
 
 import { fill } from "@/lib/chart-format";
 import { rightNowView } from "@/lib/chart-sections";
-import type { ListContext } from "@/lib/list-context";
+import { tierRequest } from "@/lib/period-view";
+import type { DashaLevel, ListContext } from "@/lib/list-context";
+import { rectOf, useCardHost } from "./card-host";
 import { JumpLink } from "./contents-panel";
-import { ChartSection, Marker, ProgressBar } from "./list-bits";
+import { ChartSection, Marker } from "./list-bits";
 
 const LEVEL_NUMBER = { mahadasha: 1, antardasha: 2, pratyantardasha: 3 } as const;
 
@@ -18,6 +21,14 @@ export function RightNow({ ctx }: { ctx: ListContext }) {
   const t = ctx.t;
   const r = t.chartPage.rightNow;
   const v = rightNowView(ctx);
+  const host = useCardHost();
+  // A tier opens the same period card as the Dasha periods rows (spec §6.4, §9), growing from the tier:
+  // long-term = the Mahadasha card; medium-term = its Antardasha card on top of the Mahadasha card;
+  // short-term = that Antardasha card with the current Pratyantardasha scrolled into view.
+  const openTier = (level: DashaLevel, path: number[], el: HTMLElement) => {
+    const req = tierRequest(level, path);
+    host?.openPeriod({ ...req, source: () => rectOf(el), focusBack: () => el });
+  };
   return (
     <ChartSection
       id="right-now"
@@ -38,27 +49,32 @@ export function RightNow({ ctx }: { ctx: ListContext }) {
             <h3 className="sr-only">{t.lists.rightNow.running}</h3>
             <ul className="tiers">
               {v.tiers.map((tier) => (
-                <li key={tier.level} className={`tier tier-${LEVEL_NUMBER[tier.level]}`}>
-                  <p className="tier-label">{tier.label}</p>
-                  <p className="tier-main">
-                    <span className="tier-lord">{tier.lord}</span>
-                    <span className="tier-left tabular-nums">{tier.left}</span>
-                  </p>
-                  <ProgressBar
-                    fraction={tier.fraction}
-                    level={LEVEL_NUMBER[tier.level]}
-                    label={fill(t.lists.progressLabel, { level: t.lists.levels[tier.level] })}
-                    valueText={tier.left}
-                  />
-                  <p className="tier-dates tabular-nums">
-                    {tier.dates}
-                    {tier.beganBeforeBirth && (
-                      <>
-                        {" "}
-                        <Marker>{t.lists.beganBeforeBirth}</Marker>
-                      </>
-                    )}
-                  </p>
+                <li key={tier.level}>
+                  <button
+                    type="button"
+                    className={`tier tier-button tier-${LEVEL_NUMBER[tier.level]}`}
+                    aria-label={tier.buttonLabel}
+                    data-tier={tier.level}
+                    onClick={(e) => openTier(tier.level, tier.path, e.currentTarget)}
+                  >
+                    <span className="tier-label">{tier.label}</span>
+                    <span className="tier-main">
+                      <span className="tier-lord">{tier.lord}</span>
+                      <span className="tier-left tabular-nums">{tier.left}</span>
+                    </span>
+                    <span aria-hidden="true" className={`bar bar-${LEVEL_NUMBER[tier.level]}`}>
+                      <span className="bar-fill" style={{ width: `${tier.fraction * 100}%` }} />
+                    </span>
+                    <span className="tier-dates tabular-nums">
+                      {tier.dates}
+                      {tier.beganBeforeBirth && (
+                        <>
+                          {" "}
+                          <Marker>{t.lists.beganBeforeBirth}</Marker>
+                        </>
+                      )}
+                    </span>
+                  </button>
                 </li>
               ))}
             </ul>
