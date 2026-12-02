@@ -153,6 +153,7 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started · ⛔ blocked · �
 
 | Date | Step | PR | What happened |
 |---|---|---|---|
+| 2026-12-02 | 0.6.2 | #42 | Approved by the founder after the Project's review (D-180). D-180 committed unchanged. Squash-merged; live. |
 | 2026-12-02 | 0.6.2 | #42 | Dasha timeline built (D-159, D-161, D-179): nine Mahadasha rows with dates, ages and Done / Now / Next / Later; Mahadasha and Antardasha period cards (planet in your chart with links to house cards, areas of life with the reason, nine Antardashas / Pratyantardashas, Coming soon); Right now tiers open the same cards; cards stack and Back / ✕ / Esc / a click outside go back one card. 0.6.1.3 marked ✅ (D-178). D-178/D-179 and roadmap v2.40 committed unchanged. 3,123 passed + 1 skipped. In review. |
 | 2026-12-01 | 0.6.1.3 | #41 | Approved by the founder (D-177). Removed the empty skipped "not built yet" reference-test group (3,056 passed + 1 skipped). D-177 committed unchanged. Squash-merged; live. |
 | 2026-12-01 | 0.6.1.3 | #41 | Additional charts built (D-176): D5, D6, D8, D11 calculated by the engine (version 0.9.0) and sent by the chart API, every sign matching JHora for all 29 reference births; the right chart's dropdown now lists all 19 charts, the four new ones in an "Additional charts" group, and the coming-soon line is gone; each new chart with its drawing, gold note and facts-only house cards. 0.6.1.2 marked done (D-175). Three Project docs committed unchanged. In review. |
