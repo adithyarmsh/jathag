@@ -57,8 +57,10 @@ describe("/profiles: the server-rendered page", () => {
     expect(text(/class="type-label">([\s\S]*?)<\/p>/.exec(html)![1]!)).toBe("Saved profiles");
     expect(text(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)![1]!)).toBe("Your charts");
     expect(html).toContain("Profiles are saved only in this browser. Clearing browser data removes them.");
+    // Since 0.6.2.A (D-181) a button that opens the birth form in a pop-up (no longer a link home).
     const newChart = controls(html).find((c) => c.name === "New chart")!;
-    expect(newChart.attrs).toContain('href="/"');
+    expect(newChart.tag).toBe("button");
+    expect(newChart.attrs).toContain('aria-haspopup="dialog"');
     expect(newChart.attrs).toContain('id="profiles-new-chart"');
     expect(newChart.attrs).toContain("btn-primary");
     const meta = generateMetadata();
@@ -115,7 +117,7 @@ describe("the delete check inside the card", () => {
   const onDelete = vi.fn();
   const html = renderToStaticMarkup(board("c", { onKeep, onDelete }));
 
-  it("role=alertdialog with the question and the sentence; Keep it (quiet) first, then Delete (ink fill)", () => {
+  it("role=alertdialog with the question and the sentence; Keep it (filled) first, then Delete (quiet, danger accent; D-181)", () => {
     const dialog = /<div role="alertdialog"[^>]*>([\s\S]*?)<\/div><\/div>/.exec(html)!;
     expect(dialog[0]).toContain(`aria-labelledby="${profileIds.question("c")}"`);
     expect(dialog[0]).toContain(`aria-describedby="${profileIds.text("c")}"`);
@@ -123,8 +125,9 @@ describe("the delete check inside the card", () => {
     const c = controls(dialog[0]);
     expect(c.map((x) => x.name)).toEqual(["Keep it", "Delete"]);
     expect(c[0]!.attrs).toContain(`id="${profileIds.keep("c")}"`); // focus starts here (profile-list.tsx)
-    expect(c[0]!.attrs).toContain("btn-quiet");
-    expect(c[1]!.attrs).toContain("btn-destructive");
+    expect(c[0]!.attrs).toContain("btn-primary");
+    expect(c[1]!.attrs).toContain("btn-quiet");
+    expect(c[1]!.attrs).toContain("profile-delete");
     // the card's own buttons are replaced by the check; the other cards keep theirs
     expect(html).not.toContain('aria-label="Delete My chart"');
     expect(html).toContain('aria-label="Delete Meera"');
@@ -140,7 +143,7 @@ describe("the delete check inside the card", () => {
     (dialog.props.onKeyDown as (e: typeof ev) => void)({ ...ev, key: "Tab" });
     expect(onKeep).toHaveBeenCalledTimes(1);
     const buttons = all.filter((e) => e.type === "button" && typeof e.props.onClick === "function");
-    const del = buttons.find((b) => b.props.children === "Delete" && String(b.props.className).includes("btn-destructive"))!;
+    const del = buttons.find((b) => b.props["data-confirm-delete"] === "")!;
     (del.props.onClick as () => void)();
     expect(onDelete).toHaveBeenCalledWith("c");
   });
@@ -215,5 +218,65 @@ describe("/profiles stays within a 360 / 390 px screen", () => {
     const css = readFileSync(join(import.meta.dirname, "../app/globals.css"), "utf8");
     expect(/\n\.profile-grid \{([^}]*)\}/.exec(css)![1]).toContain("repeat(auto-fill, minmax(min(300px, 100%), 1fr))");
     expect(/\n\.profile-btn \{([^}]*)\}/.exec(css)![1]).toContain("min-width: 0");
+  });
+});
+
+// Step 0.6.2.A (D-181, spec §11): the card's upper part opens the chart, Delete's red accent, the check's
+// outside-click cancel and the New chart pop-up. Real clicks, focus and the pop-up were checked in the
+// browser (PR report); here the wiring and the CSS.
+describe("0.6.2.A: friendlier profile cards", () => {
+  const css = readFileSync(join(import.meta.dirname, "../app/globals.css"), "utf8");
+  const source = (f: string) => readFileSync(join(import.meta.dirname, "..", f), "utf8");
+
+  it("the upper part (name, date · time, place) opens the chart like Open, with no extra tab stop", () => {
+    const all = elements(board(null));
+    const areas = all.filter((e) => e.props["data-open-area"] === "");
+    expect(areas).toHaveLength(3);
+    for (const a of areas) {
+      expect(typeof a.props.onClick).toBe("function");
+      expect(a.props.tabIndex).toBeUndefined();
+      expect(a.props.role).toBeUndefined();
+      expect(String(a.props.className)).toContain("profile-card-open");
+    }
+    // it holds the name, the date · time and the place, never a button
+    const html = renderToStaticMarkup(board(null));
+    const first = /<div class="profile-card-open"[^>]*>([\s\S]*?)<\/div>/.exec(html)![1]!;
+    expect(text(first)).toBe("Meera 14 Aug 1992 · 6:45 AM Chennai, Tamil Nadu, India");
+    expect(first).not.toMatch(/<(a|button)\b/);
+    expect(/\n\.profile-card-open \{([^}]*)\}/.exec(css)![1]).toContain("cursor: pointer");
+    // the chart opens the same way as Open: the id-only link
+    expect(source("app/profiles/profile-list.tsx")).toMatch(/window\.location\.assign\(profileHref\("open", id\)\)/);
+  });
+
+  it("Delete (card and check) has the danger accent on hover and keyboard focus: 2 px edge and text", () => {
+    const html = renderToStaticMarkup(board("m"));
+    const dels = controls(html).filter((c) => c.name.startsWith("Delete"));
+    expect(dels.length).toBe(3); // Delete in the check + the two other cards
+    for (const d of dels) expect(d.attrs).toContain("profile-delete");
+    const focus = /\n\.profile-delete:focus-visible \{([^}]*)\}/.exec(css)![1]!;
+    const hover = /\.btn-quiet\.profile-delete:hover:not\(:disabled\) \{([^}]*)\}/.exec(css)![1]!;
+    for (const rule of [focus, hover]) {
+      expect(rule).toContain("border-color: var(--danger)");
+      expect(rule).toContain("box-shadow: inset 0 0 0 1px var(--danger)"); // the second pixel of the 2 px edge
+      expect(rule).toContain("color: var(--danger)");
+    }
+  });
+
+  it("a click or tap outside the check cancels it, focus back on that card's Delete", () => {
+    const src = source("app/profiles/profile-list.tsx");
+    expect(src).toMatch(/addEventListener\("click", onPointer, true\)/);
+    expect(src).toMatch(/if \(check\?\.contains\(e\.target as Node\)\) return;\s*setConfirmId\(null\);\s*focusNext\.current = profileIds\.remove\(confirmId\);/);
+  });
+
+  it("New chart opens the home page's form in the house-card frame; ✕ / Esc close it, an outside click does not", () => {
+    const src = source("app/profiles/new-chart.tsx");
+    expect(src).toContain('className="house-card guide-card new-chart-card"');
+    expect(src).toContain("closeOnOutside={false}");
+    expect(src).toMatch(/<BirthFormCard t=\{t\} start=\{NEW_FORM_START\} editing=\{null\} bare onDone=\{openChart\} \/>/);
+    // the same hand-off as the home page (saved profile + result, then the chart page)
+    expect(source("app/birth-form.tsx")).toMatch(/export function BirthForm[\s\S]*onDone=\{openChart\}/);
+    expect(source("app/card-frame.tsx")).toMatch(/active && closeOnOutside && onRequestClose\(\)/);
+    // the header's New chart still goes home
+    expect(source("lib/shell.ts")).toContain('newChart: "/"');
   });
 });

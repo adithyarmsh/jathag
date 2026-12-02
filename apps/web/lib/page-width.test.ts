@@ -259,3 +259,30 @@ describe("the sign-change opener (open) and the chart caption stay within a 360 
     expect(css).not.toMatch(/\.(sign-lines|chart-caption)[^{]*\{[^}]*(white-space: nowrap|min-width)/);
   });
 });
+
+// Step 0.6.2.A (D-181): the settings menu (open), the period cards' new phone layout and the New chart
+// pop-up's form. Measured in the browser at 360 and 390 px too (PR report).
+describe("the settings menu and the New chart pop-up stay within a 360 / 390 px screen (0.6.2.A)", () => {
+  const WEB = join(import.meta.dirname, "..");
+  const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
+
+  it("the open settings menu: 240 px, anchored to the right edge of its button (16 px in from a phone's edge)", async () => {
+    const { SettingsMenu } = await import("../components/settings-menu");
+    const html = renderToStaticMarkup(createElement(SettingsMenu, { t: en.header, defaultOpen: true }));
+    expect(html).toContain('class="settings-menu"');
+    expect(html).not.toMatch(SCROLL);
+    const rule = /\n\.settings-menu \{([^}]*)\}/.exec(css)![1]!;
+    expect(rule).toContain("width: 240px;");
+    expect(rule).toContain("right: 0;");
+    // the button sits at the right of the header (16 px padding), so the menu ends there: 240 ≤ 360 − 16
+    expect(240).toBeLessThanOrEqual(360 - 16);
+  });
+
+  it("the New chart pop-up is a house card (8 px from each phone edge, scrolling inside), the form without a card of its own", async () => {
+    const src = readFileSync(join(WEB, "app/profiles/new-chart.tsx"), "utf8");
+    expect(src).toContain('className="house-card guide-card new-chart-card"');
+    expect(src).toContain('<div className="house-card-scroll relative">');
+    expect(/\n\.house-card \{([^}]*)\}/.exec(css)![1]).toMatch(/left: 8px;\n  right: 8px;/);
+    expect(readFileSync(join(WEB, "app/birth-form.tsx"), "utf8")).toContain('editing || bare ? "birth-form" : "birth-form card-outer');
+  });
+});

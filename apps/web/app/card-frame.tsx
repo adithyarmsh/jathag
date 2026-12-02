@@ -17,7 +17,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { FADE_MS, GROW_MS, growTransform, type Rect } from "@/lib/card-motion";
 import { trapFocusIndex } from "@/lib/shell";
 
-const FOCUSABLE = 'a[href], button:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -32,6 +32,7 @@ export function CardFrame({
   active = true,
   onRequestClose,
   onClosed,
+  closeOnOutside = true,
   data,
   children,
 }: {
@@ -52,6 +53,8 @@ export function CardFrame({
   active?: boolean;
   onRequestClose: () => void;
   onClosed: () => void;
+  /** False: a click outside does nothing (the New chart form, so typed details are not lost, D-181). */
+  closeOnOutside?: boolean;
   /** data-* attributes for tests and styling. */
   data?: Record<`data-${string}`, string | number>;
   children: ReactNode;
@@ -125,6 +128,8 @@ export function CardFrame({
     if (!active) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        // Already handled inside the card (e.g. the place list of the New chart form closing): not a close.
+        if (e.defaultPrevented) return;
         e.preventDefault();
         onRequestClose();
         return;
@@ -149,7 +154,7 @@ export function CardFrame({
         className="house-card-backdrop"
         aria-hidden="true"
         style={{ zIndex: 60 + layer * 2 }}
-        onPointerDown={(e) => (e.preventDefault(), active && onRequestClose())}
+        onPointerDown={(e) => (e.preventDefault(), active && closeOnOutside && onRequestClose())}
       />
       <div
         ref={cardRef}

@@ -24,7 +24,8 @@ function block(selector: string, from = 0): string {
   return css.slice(open + 1, css.indexOf("}", open));
 }
 const light = block(":root");
-const darkDevice = block(':root:not([data-theme="light"])', css.indexOf("@media (prefers-color-scheme: dark)"));
+// Match device (D-181): the device's dark values apply only under data-theme="system".
+const darkDevice = block(':root[data-theme="system"]', css.indexOf("@media (prefers-color-scheme: dark)"));
 const darkSwitch = block(':root[data-theme="dark"]');
 
 function value(body: string, name: string): string | undefined {
@@ -33,8 +34,8 @@ function value(body: string, name: string): string | undefined {
 const norm = (v: string | undefined) => v?.replace(/\s+/g, "").toLowerCase();
 
 describe("design tokens: tokens.json ↔ globals.css", () => {
-  it("reads the token file (18 colours)", () => {
-    expect(tokens.color.tokens).toHaveLength(18);
+  it("reads the token file (19 colours: danger added in 0.6.2.A, D-181)", () => {
+    expect(tokens.color.tokens).toHaveLength(19);
   });
 
   it.each(tokens.color.tokens.map((t) => [t.name, t] as const))("colour %s in light and both dark blocks", (_n, t) => {

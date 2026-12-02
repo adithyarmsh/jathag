@@ -8,6 +8,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { HeaderBar, PhoneMenu, type ShellText } from "../components/site-header";
+import { SettingsMenu, ThemeSwitch } from "../components/settings-menu";
 import { SiteFooter } from "../components/site-footer";
 import { PlaceholderPage, placeholderMetadata, type PlaceholderKey } from "../components/placeholder-page";
 import NotFound, { metadata as notFoundMetadata } from "../app/not-found";
@@ -54,13 +55,15 @@ describe("header (one line)", () => {
       ["Saved profiles", "/profiles"],
       ["About", "/about"],
       ["FAQ", "/faq"],
-      ["Settings", "/settings"],
     ]);
+    // Settings is a button after the nav that opens the settings menu (D-181), not a link.
+    expect(controls(nav).some((c) => c.name === "Settings")).toBe(false);
     expect(nav).not.toMatch(/Learn/);
   });
 
   it.each(["newChart", "profiles", "settings", "about", "faq"] as const)("current page %s has aria-current, the others not", (p) => {
-    for (const html of [bar(p), menu(p)]) {
+    // The header's Settings opens a menu since 0.6.2.A (D-181), so only the phone menu marks the Settings page.
+    for (const html of p === "settings" ? [menu(p)] : [bar(p), menu(p)]) {
       const current = controls(html).filter((c) => c.attr("aria-current") === "page");
       expect(current.length).toBe(1);
       expect(current[0]!.attr("href")).toBe(SHELL_HREF[p]);
@@ -80,12 +83,55 @@ describe("header (one line)", () => {
     expect(open.name).toBe("Close menu");
   });
 
-  it("two theme buttons (desktop round, phone plain), each with a name, moon and sun drawn by CSS", () => {
-    const themes = controls(bar(null)).filter((c) => c.tag === "button" && c.attr("aria-controls") === undefined);
-    expect(themes).toHaveLength(2);
-    for (const b of themes) expect(b.name).toBe(en.header.theme.switch); // before the browser knows the theme
-    expect(bar(null)).toContain("theme-icon-moon");
-    expect(bar(null)).toContain("theme-icon-sun");
+  it("no theme button any more; two Settings buttons (desktop round, phone plain) open the settings menu (D-181)", () => {
+    const html = bar(null);
+    expect(html).not.toContain("theme-icon");
+    const buttons = controls(html).filter((c) => c.tag === "button");
+    const settings = buttons.filter((b) => b.attr("data-settings-button") === "");
+    expect(settings).toHaveLength(2);
+    for (const b of settings) {
+      expect(b.name).toBe("Settings");
+      expect(b.attr("aria-expanded")).toBe("false");
+      expect(b.attr("aria-controls")).toBeTruthy();
+    }
+    expect(settings[0]!.attr("class")).toContain("icon-button-round");
+    expect(settings[1]!.attr("class")).not.toContain("icon-button-round");
+    // phones: only the Settings button and the menu button beside the wordmark
+    expect(buttons.map((b) => b.name)).toEqual(["Settings", "Settings", "Open menu"]);
+  });
+
+  it("the open settings menu: Theme row with the Dark mode switch, a hairline, then Advanced settings › (the Settings page)", () => {
+    const html = renderToStaticMarkup(createElement(SettingsMenu, { t: en.header, defaultOpen: true }));
+    const button = controls(html)[0]!;
+    expect(button.attr("aria-expanded")).toBe("true");
+    const panel = /<div id="([^"]+)" role="dialog" aria-label="Settings" class="settings-menu"[^>]*>([\s\S]*)<\/div><\/div>$/.exec(html)!;
+    expect(button.attr("aria-controls")).toBe(panel[1]);
+    const inside = controls(panel[2]!);
+    expect(inside.map((c) => [c.tag, c.name])).toEqual([
+      ["button", "Dark mode"],
+      ["a", "Advanced settings ›"],
+    ]);
+    expect(inside[0]!.attr("role")).toBe("switch");
+    expect(inside[0]!.attr("aria-checked")).toBe("false"); // light before the browser is read (the default)
+    expect(inside[1]!.attr("href")).toBe("/settings");
+    expect(panel[2]).toMatch(/Theme<\/span>[\s\S]*<hr class="settings-menu-line"\/>[\s\S]*Advanced settings/);
+    const menuRule = rule(".settings-menu");
+    expect(menuRule).toContain("width: 240px");
+    expect(menuRule).toContain("border-radius: var(--radius-md)");
+    expect(menuRule).toContain("border: 1px solid var(--line)");
+    expect(menuRule).toContain("box-shadow: var(--shadow-pop)");
+    expect(menuRule).toContain("right: 0");
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.settings-menu \{ animation-name: settings-fade; \}/);
+  });
+
+  it("the switch: a sun and a moon, a knob that slides 240 ms to the chosen side, at least 24 px high", () => {
+    const html = renderToStaticMarkup(createElement(ThemeSwitch, { label: "Dark mode" }));
+    expect(html).toContain("theme-switch-sun");
+    expect(html).toContain("theme-switch-moon");
+    expect(html).toContain("theme-switch-knob");
+    expect(rule(".theme-switch-knob")).toContain("transition: transform 240ms var(--ease)");
+    expect(css).toContain(".theme-switch[data-on] .theme-switch-knob { transform: translateX(30px); }");
+    expect(Number(/height: (\d+)px/.exec(rule(".theme-switch"))![1])).toBeGreaterThanOrEqual(24);
   });
 });
 
@@ -99,10 +145,10 @@ describe("phone menu", () => {
     expect(rows[1]!.text).toBe("Saved profilesKept in this browser");
   });
 
-  it("theme toggle Light / Dark / Match device as a radio group", () => {
-    expect(html).toMatch(/role="radiogroup" aria-label="Theme"/);
-    const radios = [...html.matchAll(/role="radio"[^>]*>([^<]*)</g)].map((m) => m[1]);
-    expect(radios).toEqual(["Light", "Dark", "Match device"]);
+  it("no theme row any more (D-181: the theme is in the settings menu); Settings still goes to the page", () => {
+    expect(html).not.toContain('role="radiogroup"');
+    expect(html).not.toContain("Match device");
+    expect(controls(html).find((c) => c.attr("href") === "/settings")!.text).toContain("Settings");
   });
 
   it("bottom links and the AGPL line", () => {
@@ -240,5 +286,18 @@ describe("shell rules", () => {
     expect(trapFocusIndex(-1, 5, false)).toBe(0); // focus outside: pulled back in
     expect(trapFocusIndex(-1, 5, true)).toBe(4);
     expect(trapFocusIndex(-1, 0, false)).toBeNull();
+  });
+});
+
+// D-181 (spec §12): the Settings page keeps all three theme choices; "Match device" is stored as its own
+// choice (lib/theme.ts, tested in theme.test.ts).
+describe("Settings page: the theme choice", () => {
+  it("Light / Dark / Match device as a radio group, under the page's card", async () => {
+    const { default: SettingsPage } = await import("../app/settings/page");
+    const html = renderToStaticMarkup(createElement(SettingsPage));
+    expect(html).toMatch(/How Jathag looks and calculates[\s\S]*data-theme-choice=""/);
+    expect(html).toMatch(/role="radiogroup" aria-label="Theme"/);
+    const radios = [...html.matchAll(/role="radio"[^>]*>([^<]*)</g)].map((m) => m[1]);
+    expect(radios).toEqual(["Light", "Dark", "Match device"]);
   });
 });

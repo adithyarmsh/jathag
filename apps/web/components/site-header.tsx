@@ -2,8 +2,10 @@
 
 // Header (design spec §4, FR-UI-03, FR-UI-07): one line, sticky, on every page. Wordmark + "Beta"
 // linked to the home page. Desktop (≥ 1024 px): New chart · Saved profiles · About · FAQ (current page
-// underlined, aria-current), a round Settings button and a round theme button. Phones and tablets: the
-// theme button and a menu button that opens the full-screen phone menu under the header.
+// underlined, aria-current) and a round Settings button. Phones and tablets: the Settings button and a
+// menu button that opens the full-screen phone menu under the header. Since 0.6.2.A (D-181) the Settings
+// button opens the small settings menu (components/settings-menu.tsx: the light/dark switch and
+// "Advanced settings ›"); there is no theme button any more and the phone menu has no theme row.
 //
 // While the menu is open: focus moves into it and stays inside the header + menu (Tab wraps), Esc and
 // Close shut it and give focus back to the menu button, and the page behind does not scroll.
@@ -14,11 +16,9 @@ import { useCallback, useEffect, useRef, useState, type Ref } from "react";
 import type { Messages } from "@/lib/i18n";
 import { currentPage, DESKTOP_LINKS, FOOTER_HREF, MENU_FOOT_LINKS, MENU_ROWS, SHELL_HREF, trapFocusIndex, type ShellPage } from "@/lib/shell";
 import { profilesMenuSub } from "@/lib/profiles-view";
-import { CloseIcon, MenuIcon, SettingsIcon } from "./icons";
+import { CloseIcon, MenuIcon } from "./icons";
 import { useProfileCount } from "./profiles-store";
-import { ThemeButton } from "./theme-button";
-import { setThemeChoice, useThemeChoice } from "./theme-store";
-import { Toggle } from "./toggle";
+import { SettingsMenu } from "./settings-menu";
 
 export interface ShellText {
   header: Messages["header"];
@@ -86,7 +86,14 @@ export function SiteHeader({ t }: { t: ShellText }) {
 
   return (
     <header ref={headerRef} className="site-header sticky top-0 z-40 border-b border-line">
-      <HeaderBar t={t} current={current} open={open} buttonRef={buttonRef} onMenu={() => (open ? close(true) : setOpen(true))} />
+      <HeaderBar
+        t={t}
+        current={current}
+        open={open}
+        buttonRef={buttonRef}
+        onMenu={() => (open ? close(true) : setOpen(true))}
+        onSettings={() => close(false)}
+      />
       {open && <PhoneMenu t={t} current={current} onNavigate={() => close(false)} />}
     </header>
   );
@@ -98,12 +105,15 @@ export function HeaderBar({
   current,
   open,
   onMenu,
+  onSettings,
   buttonRef,
 }: {
   t: ShellText;
   current: ShellPage | null;
   open: boolean;
   onMenu?: () => void;
+  /** The settings menu opened (the phone menu closes). */
+  onSettings?: () => void;
   buttonRef?: Ref<HTMLButtonElement>;
 }) {
   const h = t.header;
@@ -115,25 +125,21 @@ export function HeaderBar({
         <span className="sr-only"> {h.homeLabel}</span>
       </Link>
 
-      <nav aria-label={h.navLabel} className="hidden items-center gap-1 lg:flex">
+      <div className="hidden items-center lg:flex">
+      <nav aria-label={h.navLabel} className="flex items-center gap-1">
         {DESKTOP_LINKS.map((p) => (
           <Link key={p} href={SHELL_HREF[p]} aria-current={current === p ? "page" : undefined} className="nav-link">
             {h.links[p]}
           </Link>
         ))}
-        <Link
-          href={SHELL_HREF.settings}
-          aria-label={h.links.settings}
-          aria-current={current === "settings" ? "page" : undefined}
-          className="icon-button icon-button-round ml-2"
-        >
-          <SettingsIcon />
-        </Link>
-        <ThemeButton t={h.theme} round />
       </nav>
+      <div className="ml-3">
+        <SettingsMenu t={h} round />
+      </div>
+      </div>
 
       <div className="flex items-center gap-1 lg:hidden">
-        <ThemeButton t={h.theme} />
+        <SettingsMenu t={h} onOpen={onSettings} />
         <button
           ref={buttonRef}
           type="button"
@@ -165,10 +171,8 @@ export function PhoneMenu({
   onNavigate?: () => void;
   profileCount?: number | null;
 }) {
-  const choice = useThemeChoice();
   const storedCount = useProfileCount();
   const count = profileCount === undefined ? storedCount : profileCount;
-  const th = t.header.theme;
   return (
     <div id={MENU_ID} className="site-menu lg:hidden">
       <nav aria-label={t.menu.label} className="flex flex-col gap-1 p-4">
@@ -179,22 +183,6 @@ export function PhoneMenu({
           </Link>
         ))}
       </nav>
-
-      <div className="mx-4 mt-2 flex flex-col gap-2.5 border-t border-line pt-5">
-        <span aria-hidden="true" className="field-label">
-          {th.label}
-        </span>
-        <Toggle
-          label={th.label}
-          value={choice}
-          onChange={setThemeChoice}
-          options={[
-            { value: "light", label: th.light },
-            { value: "dark", label: th.dark },
-            { value: "system", label: th.system },
-          ]}
-        />
-      </div>
 
       <div className="type-small mt-auto flex flex-col gap-2 px-4 pt-8 pb-7 text-muted">
         <nav aria-label={t.menu.moreLabel}>

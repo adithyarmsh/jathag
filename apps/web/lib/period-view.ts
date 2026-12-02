@@ -14,7 +14,8 @@
 //   reached on 1 Mar in other years).
 // - Before birth (D-113, D-096 item 4): the first Mahadasha keeps its true start and full length and its
 //   ages read "began before birth · to age <n>"; Antardashas and Pratyantardashas that ended before birth
-//   are shown with their true dates and marked Done, never hidden (0.6.2 handoff).
+//   are shown with their true dates, never hidden (0.6.2 handoff), and since 0.6.2.A (D-181) say "Before
+//   birth" instead of "Done" (status word and screen-reader name; the look stays the Done look).
 
 import type { ChartResponse } from "@jathag/api";
 import { fill } from "./chart-format";
@@ -26,7 +27,7 @@ import { periodProgress } from "./progress";
 
 const DAY_MS = 86_400_000;
 
-export type PeriodStatus = "done" | "now" | "next" | "later";
+export type PeriodStatus = "beforeBirth" | "done" | "now" | "next" | "later";
 
 /** How far through a running period the calculation moment is, in the Right now wording. */
 export interface PeriodProgressView {
@@ -151,7 +152,7 @@ function progressOf(p: PeriodBasics, ctx: ListContext): PeriodProgressView | nul
 
 // ---------------------------------------------------------------- Mahadasha rows (spec §6.5)
 
-/** Done / Now / Next / Later for the nine Mahadashas (see the file header). */
+/** Before birth / Done / Now / Next / Later for the nine Mahadashas (see the file header). */
 export function mahaStatuses(ctx: ListContext): PeriodStatus[] {
   const { dashas } = ctx.result;
   const asOf = Date.parse(dashas.asOf);
@@ -160,6 +161,7 @@ export function mahaStatuses(ctx: ListContext): PeriodStatus[] {
   const nextIndex = cur !== undefined ? cur + 1 : list.findIndex((m) => Date.parse(m.start) > asOf);
   return list.map((m, i) => {
     if (i === cur) return "now";
+    if (m.endedBeforeBirth) return "beforeBirth";
     if (Date.parse(m.end) <= asOf) return "done";
     return i === nextIndex ? "next" : "later";
   });
@@ -167,7 +169,7 @@ export function mahaStatuses(ctx: ListContext): PeriodStatus[] {
 
 export interface MahaRowView extends PeriodBasics {
   status: PeriodStatus;
-  /** "Done" / "Now" / "Next" / "Later" */
+  /** "Before birth" / "Done" / "Now" / "Next" / "Later" */
   statusText: string;
   /** "16 years" */
   length: string;
@@ -311,6 +313,7 @@ function subRows(ctx: ListContext, parent: number[], list: readonly DashaPeriod[
     const name = fill(b.level === "antardasha" ? c.antarTitle : c.pratyTitle, { planet: b.lordName });
     let label = fill(c.subRowLabel, { name, start: b.start, end: b.end });
     if (b.current) label = fill(c.subRowLabelNow, { label });
+    else if (b.endedBeforeBirth) label = fill(c.subRowLabelBeforeBirth, { label });
     else if (b.done) label = fill(c.subRowLabelDone, { label });
     return { ...b, label, left: b.current && b.level === "pratyantardasha" ? timeLeft(ctx.result.dashas.asOf, b.endUtc, ctx.t) : null };
   });
@@ -328,6 +331,9 @@ export interface PeriodCardView {
   inMaha: string | null;
   /** "11 Oct 2011 – 11 Oct 2027 · 16 years · age 19 to 35" */
   summary: string;
+  /** Its two parts (phones show them on two lines, D-181): "11 Oct 2011 – 11 Oct 2027" and "16 years · age 19 to 35". */
+  summaryDates: string;
+  summaryRest: string;
   progress: PeriodProgressView | null;
   planet: PlanetInChartView;
   areas: AreasView;
@@ -336,6 +342,16 @@ export interface PeriodCardView {
   rows: SubRowView[];
   /** "Dates are shown on the clock used at birth (UTC+5:30 for this chart)." */
   clock: string;
+}
+
+function summaryParts(b: PeriodBasics, length: string, ctx: ListContext) {
+  const c = ctx.t.periodCard;
+  const ages = agesText(b, ctx);
+  return {
+    summary: fill(c.summary, { dates: b.range, length, ages }),
+    summaryDates: b.range,
+    summaryRest: fill(c.summaryRest, { length, ages }),
+  };
 }
 
 /** The Mahadasha card ([m]) or the Antardasha card ([m, a]); null for any other path. */
@@ -357,7 +373,7 @@ export function periodCardView(ctx: ListContext, path: readonly number[]): Perio
       eyebrow: fill(c.eyebrowMaha, { status: c.status[status] }),
       title: fill(c.mahaTitle, { planet: b.lordName }),
       inMaha: null,
-      summary: fill(c.summary, { dates: b.range, length: mahaLength(b, ctx), ages: agesText(b, ctx) }),
+      ...summaryParts(b, mahaLength(b, ctx), ctx),
       progress: progressOf(b, ctx),
       planet,
       areas,
@@ -375,7 +391,7 @@ export function periodCardView(ctx: ListContext, path: readonly number[]): Perio
     eyebrow: c.eyebrowAntar,
     title: fill(c.antarTitle, { planet: b.lordName }),
     inMaha: fill(c.inMaha, { planet: grahaName(maha.lord, ctx.t) }),
-    summary: fill(c.summary, { dates: b.range, length: antarLength(b, ctx), ages: agesText(b, ctx) }),
+    ...summaryParts(b, antarLength(b, ctx), ctx),
     progress: progressOf(b, ctx),
     planet,
     areas,
@@ -389,8 +405,8 @@ export function periodCardView(ctx: ListContext, path: readonly number[]): Perio
 
 /**
  * What a Right now tier opens (spec §6.4, §9): the Mahadasha tier its Mahadasha card ([m]); the Antardasha
- * tier its Antardasha card over its Mahadasha card ([m, a]); the Pratyantardasha tier that same Antardasha
- * card with the current Pratyantardasha ([m, a, p]) scrolled into view.
+ * tier its Antardasha card ([m, a]), on its own since 0.6.2.A (D-181); the Pratyantardasha tier that same
+ * Antardasha card with the current Pratyantardasha ([m, a, p]) highlighted and scrolled into view.
  */
 export function tierRequest(level: DashaLevel, path: readonly number[]): { path: number[]; focus: number[] | null } {
   if (level === "mahadasha") return { path: path.slice(0, 1), focus: null };

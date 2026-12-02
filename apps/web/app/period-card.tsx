@@ -25,11 +25,21 @@ import { Tag } from "@/components/tag";
 import { CardFrame, scrollIntoCard } from "./card-frame";
 import { ProgressBar } from "./list-bits";
 
-/** Puts nodes into a template's {placeholders}: "Rules your {first} and {second}". */
+/**
+ * Puts nodes into a template's {placeholders}: "Rules your {first} and {second}". The words between them
+ * are spans too: on phones the first ("Rules your") is a line of its own, each link a row of its own and
+ * the joining "and" is hidden, so a link's 44 px target never pushes the lines apart (D-181).
+ */
 function withNodes(template: string, nodes: Record<string, ReactNode>): ReactNode[] {
   return template.split(/(\{\w+\})/).map((part, i) => {
     const m = /^\{(\w+)\}$/.exec(part);
-    return m && m[1]! in nodes ? <span key={i}>{nodes[m[1]!]}</span> : part;
+    if (m && m[1]! in nodes) return <span key={i}>{nodes[m[1]!]}</span>;
+    if (!part) return null;
+    return (
+      <span key={i} className={i === 0 ? "period-rules-lead" : "period-rules-join"}>
+        {part}
+      </span>
+    );
   });
 }
 
@@ -41,10 +51,10 @@ export function PeriodCard({
   layer,
   active,
   source,
-  closeTo,
   focus,
   onPeriod,
   onHouse,
+  onMaha,
   onRequestClose,
   onClosed,
 }: {
@@ -55,13 +65,14 @@ export function PeriodCard({
   layer: number;
   active: boolean;
   source: () => Rect | null;
-  closeTo: (() => Rect | null) | null;
   /** A Pratyantardasha to scroll into view when the card opens. */
   focus: readonly number[] | null;
   /** An Antardasha row was chosen (Mahadasha card). */
   onPeriod: (path: number[], el: HTMLElement) => void;
   /** "Sits in your …" (with the planet's opener open there) or "Rules your …" (no opener). */
   onHouse: (house: number, planet: GrahaCode | null, el: HTMLElement) => void;
+  /** An Antardasha card opened on its own (a Right now tier): "in the … Mahadasha" opens that card on top. */
+  onMaha?: (el: HTMLElement) => void;
   onRequestClose: () => void;
   onClosed: () => void;
 }) {
@@ -74,7 +85,6 @@ export function PeriodCard({
       top={top}
       closing={closing}
       source={source}
-      closeTo={closeTo}
       layer={layer}
       active={active}
       onRequestClose={onRequestClose}
@@ -88,7 +98,7 @@ export function PeriodCard({
         </button>
       </div>
       <div className="house-card-scroll relative">
-        <PeriodCardBody view={view} t={t} titleId={titleId} focus={focus} onPeriod={onPeriod} onHouse={onHouse} />
+        <PeriodCardBody view={view} t={t} titleId={titleId} focus={focus} onPeriod={onPeriod} onHouse={onHouse} onMaha={onMaha} />
       </div>
     </CardFrame>
   );
@@ -102,6 +112,7 @@ export function PeriodCardBody({
   focus = null,
   onPeriod,
   onHouse,
+  onMaha,
 }: {
   view: PeriodCardView;
   t: Messages;
@@ -109,6 +120,7 @@ export function PeriodCardBody({
   focus?: readonly number[] | null;
   onPeriod?: (path: number[], el: HTMLElement) => void;
   onHouse?: (house: number, planet: GrahaCode | null, el: HTMLElement) => void;
+  onMaha?: (el: HTMLElement) => void;
 }) {
   const c = t.periodCard;
   const listRef = useRef<HTMLOListElement>(null);
@@ -141,15 +153,39 @@ export function PeriodCardBody({
       <span key={key}>{text}</span>
     );
 
+  // On phones each "Rules your" link is a row of its own with its own arrow.
+  const ruleText = (text: string) => (
+    <>
+      {text}
+      <span aria-hidden="true" className="period-rule-arrow">
+        {" "}→
+      </span>
+    </>
+  );
+
   return (
     <>
       <h1 id={titleId} className="type-h1 house-card-title">
         {view.title}
       </h1>
-      {view.inMaha && <p className="mt-1 text-[15px] leading-6 text-muted">{view.inMaha}</p>}
+      {view.inMaha && (
+        <p className="mt-1 text-[15px] leading-6 text-muted" data-in-maha="">
+          {onMaha ? (
+            <button type="button" className="house-card-link period-up-link text-left" onClick={(e) => onMaha(e.currentTarget)}>
+              {view.inMaha} <span aria-hidden="true">→</span>
+            </button>
+          ) : (
+            view.inMaha
+          )}
+        </p>
+      )}
 
       <div className={view.progress ? "period-summary period-summary-current mt-4" : "period-summary mt-4"} data-summary="">
-        <p className="text-[15px] leading-6 tabular-nums">{view.summary}</p>
+        <p className="period-summary-text tabular-nums">
+          <span className="period-summary-dates">{view.summaryDates}</span>
+          <span className="period-summary-sep"> · </span>
+          <span className="period-summary-rest">{view.summaryRest}</span>
+        </p>
         {view.progress && (
           <div className={`tier ${isMaha ? "tier-1" : "tier-2"} mt-2`}>
             <ProgressBar
@@ -181,13 +217,13 @@ export function PeriodCardBody({
             )}
           </p>
           {p.rules.length > 0 && (
-            <p className="mt-2 text-[15px] leading-6" data-rules="">
+            <p className="period-rules mt-2 text-[15px] leading-6" data-rules="">
               {withNodes(p.rules.length === 1 ? c.rulesOne : c.rulesTwo, {
-                first: houseLink(p.rules[0]!, null, p.rules[0]!.text, "r1"),
-                second: p.rules[1] ? houseLink(p.rules[1], null, p.rules[1].text, "r2") : null,
-              })}{" "}
-              <span aria-hidden="true" className="text-accent-text">
-                →
+                first: houseLink(p.rules[0]!, null, ruleText(p.rules[0]!.text), "r1"),
+                second: p.rules[1] ? houseLink(p.rules[1], null, ruleText(p.rules[1].text), "r2") : null,
+              })}
+              <span aria-hidden="true" className="period-rules-arrow text-accent-text">
+                {" "}→
               </span>
             </p>
           )}
@@ -228,6 +264,7 @@ export function PeriodCardBody({
                     <span className="period-row-lord">
                       {r.lordName}
                       {r.current && <span className="period-row-now">{c.nowSuffix}</span>}
+                      {r.endedBeforeBirth && <span className="period-row-before">{c.beforeBirthSuffix}</span>}
                     </span>
                     <span className="period-row-dates tabular-nums">{r.range}</span>
                     <span aria-hidden="true" className="period-row-arrow">
@@ -253,7 +290,11 @@ export function PeriodCardBody({
                 <span className="period-row-lord">
                   {r.lordName}
                   {r.current && <span className="period-row-now">{c.nowSuffix}</span>}
-                  {r.done && <span className="sr-only">, {c.statusWords.done}</span>}
+                  {r.endedBeforeBirth ? (
+                    <span className="period-row-before">{c.beforeBirthSuffix}</span>
+                  ) : (
+                    r.done && <span className="sr-only">, {c.statusWords.done}</span>
+                  )}
                 </span>
                 <span className="period-row-dates tabular-nums">
                   {r.range}

@@ -4,6 +4,7 @@
 // (/profiles was filled in 0.4.7).
 
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { getMessages, richText } from "@/lib/i18n";
 import { ButtonLink } from "./button";
 import { Card } from "./card";
@@ -17,7 +18,8 @@ export function placeholderMetadata(key: PlaceholderKey): Metadata {
   return { title: p.title, description: p.description, openGraph: { title: p.title, description: p.description } };
 }
 
-export function PlaceholderPage({ page }: { page: PlaceholderKey }) {
+/** `children`: anything that already works on that page, shown under the card (Settings: the theme, D-181). */
+export function PlaceholderPage({ page, children }: { page: PlaceholderKey; children?: ReactNode }) {
   const t = getMessages().pages;
   const p = t[page];
   return (
@@ -37,6 +39,7 @@ export function PlaceholderPage({ page }: { page: PlaceholderKey }) {
           {t.placeholder.back}
         </ButtonLink>
       </Card>
+      {children}
     </main>
   );
 }

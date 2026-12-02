@@ -9,8 +9,12 @@
 // Delete asks inside the card (role="alertdialog"): focus starts on "Keep it", Esc = Keep it (focus
 // back on that card's Delete), and after deleting focus moves to the next card (or the one before),
 // or to the "New chart" button when none is left.
+// Since 0.6.2.A (D-181): a click or tap on a card's upper part (name, date · time, place) opens the chart
+// like Open (no extra tab stop: keyboard users use Open); Delete has the red `danger` accent on hover and
+// focus; in the check "Keep it" is the filled button and Delete the plain one with the same accent; a
+// click or tap anywhere outside the check cancels it like Esc.
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { fill } from "@/lib/chart-format";
 import type { Messages } from "@/lib/i18n";
 import { profileHref } from "@/lib/profile-link";
@@ -49,6 +53,13 @@ export function ProfilesEmpty({ t }: { t: ProfilesText }) {
   );
 }
 
+/** A click on a card's upper part: the chart opens, as with Open (not when text is being selected). */
+function openFromCard(e: MouseEvent<HTMLElement>, id: string) {
+  if (window.getSelection()?.toString()) return;
+  if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(profileHref("open", id), "_blank", "noopener");
+  else window.location.assign(profileHref("open", id));
+}
+
 /** The cards (exported for the render tests: no storage needed). */
 export function ProfilesBoard({
   t,
@@ -71,7 +82,8 @@ export function ProfilesBoard({
       {cards.map((c) => (
         <li key={c.id}>
           <article aria-labelledby={profileIds.name(c.id)} className="card-outer profile-card">
-            <div>
+            {/* The upper part opens the chart like Open (a full page load, as the link); not a tab stop. */}
+            <div className="profile-card-open" data-open-area="" onClick={(e) => openFromCard(e, c.id)}>
               <h2 id={profileIds.name(c.id)} className="font-display text-[22px] leading-7 break-words">
                 {c.name}
               </h2>
@@ -102,10 +114,10 @@ export function ProfilesBoard({
                   <span id={profileIds.text(c.id)}>{t.confirm.text}</span>
                 </p>
                 <div className="flex gap-2">
-                  <Button id={profileIds.keep(c.id)} variant="quiet" className="profile-btn" onClick={() => onKeep(c.id)}>
+                  <Button id={profileIds.keep(c.id)} variant="primary" className="profile-btn" onClick={() => onKeep(c.id)}>
                     {t.confirm.keep}
                   </Button>
-                  <Button variant="destructive" className="profile-btn" onClick={() => onDelete(c.id)}>
+                  <Button variant="quiet" className="profile-btn profile-delete" data-confirm-delete="" onClick={() => onDelete(c.id)}>
                     {t.confirm.delete}
                   </Button>
                 </div>
@@ -128,7 +140,7 @@ export function ProfilesBoard({
                   id={profileIds.remove(c.id)}
                   variant="quiet"
                   aria-label={fill(t.deleteLabel, { name: c.name })}
-                  className="profile-btn"
+                  className="profile-btn profile-delete"
                   onClick={() => onAskDelete(c.id)}
                 >
                   {t.delete}
@@ -149,6 +161,20 @@ export function ProfileList({ t, messages, newChartId }: { t: ProfilesText; mess
   const [announce, setAnnounce] = useState("");
   /** Where focus goes after the next render (an element id). */
   const focusNext = useRef<string | null>(null);
+
+  // The delete check: a click or tap anywhere outside it cancels it (D-181), focus back on that Delete.
+  // On the click itself (not the pointer going down), so the browser has already moved focus by then.
+  useEffect(() => {
+    if (!confirmId) return;
+    const onPointer = (e: Event) => {
+      const check = document.querySelector(`[aria-labelledby="${profileIds.question(confirmId)}"]`);
+      if (check?.contains(e.target as Node)) return;
+      setConfirmId(null);
+      focusNext.current = profileIds.remove(confirmId);
+    };
+    document.addEventListener("click", onPointer, true);
+    return () => document.removeEventListener("click", onPointer, true);
+  }, [confirmId]);
 
   useEffect(() => {
     const target = focusNext.current;
