@@ -39,7 +39,7 @@ export interface TransitCardView {
   retrograde: string | null;
   /** Saturn, Jupiter, Rahu, Ketu: "In Pisces since 29 Mar 2025" and "Moves into Aries on 3 Jun 2027". */
   summary: { since: string | null; moves: string } | null;
-  /** Saturn with a running Sade Sati: "Setting phase, until 23 Feb 2028" (opens that Sade Sati card). */
+  /** Saturn with a running Sade Sati: "Setting phase, until 23 Feb 2028" (the whole Sade Sati's end; opens its card). */
   sadeSati: { index: number; text: string } | null;
   house: number;
   /** "Your 8th house (Pisces), counted from your Lagna" */
@@ -86,15 +86,16 @@ export function transitCardView(ctx: ListContext, g: GrahaCode): TransitCardView
     next = { lines, note: fill(c.nextNote, { planet: name }) };
   }
 
+  // One end date per Sade Sati everywhere (the status card, Right now, Saturn's opener): the end of the
+  // whole Sade Sati, not of the current phase.
   const ss = transits.sadeSati.status;
-  const phaseEnd = ss.current && ss.phase !== "none" ? ss.current.phases[ss.phase].end : null;
   const sadeSati =
     g === "Sa" && ss.current && ss.phase !== "none"
       ? {
           index: ss.current.index,
           text: fill(t.houseCard.opener.sadeSati, {
             status: t.lists.sadeSati.status[ss.phase],
-            date: phaseEnd ? ctx.date(phaseEnd) : t.lists.sadeSati.afterData,
+            date: ss.current.end ? ctx.date(ss.current.end) : t.lists.sadeSati.afterData,
           }),
         }
       : null;

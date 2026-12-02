@@ -14,6 +14,7 @@ import { HouseCardBody } from "../app/house-card";
 import { TransitCardBody } from "../app/transit-card";
 import { TransitList } from "../app/transit-list";
 import { houseCardView } from "./house-card";
+import { planetOpener } from "./planet-opener";
 import { GRAHA_ORDER, listContext } from "./list-context";
 import { houseSky, transitCardView } from "./transit-card";
 
@@ -49,6 +50,20 @@ describe("transit cards (test 4, spec §9.2)", () => {
     expect(v.birthHouse).toBe(6);
     expect(v.fastNote).toBeNull();
     expect(v.clock).toBe("Dates are shown on the clock used at birth (UTC+5:30 for this chart).");
+  });
+
+  it("'Part of your Sade Sati' shows the end of the whole Sade Sati, not of the phase (rising and peak phases)", () => {
+    // R01 on 1 Jan 2021: rising phase (ends 29 Apr 2022); on 1 Jun 2023: peak phase (ends 29 Mar 2025);
+    // the Sade Sati itself ends on 23 Feb 2028, the date the status card, Right now and the opener show.
+    const rising = r01("2021-01-01T12:00:00Z");
+    expect(rising.result.transits.sadeSati.status.phase).toBe("rising");
+    expect(rising.date(rising.result.transits.sadeSati.status.current!.phases.rising.end!)).toBe("29 Apr 2022");
+    expect(transitCardView(rising, "Sa").sadeSati).toEqual({ index: 1, text: "Rising phase, until 23 Feb 2028" });
+    const peak = r01("2023-06-01T12:00:00Z");
+    expect(peak.result.transits.sadeSati.status.phase).toBe("peak");
+    expect(peak.date(peak.result.transits.sadeSati.status.current!.phases.peak.end!)).toBe("29 Mar 2025");
+    expect(transitCardView(peak, "Sa").sadeSati).toEqual({ index: 1, text: "Peak phase, until 23 Feb 2028" });
+    expect(planetOpener("Sa", peak).sadeSati).toBe("Peak phase, until 23 Feb 2028");
   });
 
   it("Jupiter in Leo: moves back into Cancer on 25 Jan 2027; its next lines start with the sign it is in", () => {
