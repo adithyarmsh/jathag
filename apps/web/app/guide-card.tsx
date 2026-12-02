@@ -23,6 +23,8 @@ export function GuideCard({
   top,
   closing,
   source,
+  layer,
+  active,
   onRequestClose,
   onClosed,
 }: {
@@ -30,12 +32,15 @@ export function GuideCard({
   top: number;
   closing: boolean;
   source: () => Rect | null;
+  /** Its place in the stack of open cards, and whether it is the top one (app/card-frame.tsx). */
+  layer?: number;
+  active?: boolean;
   onRequestClose: () => void;
   onClosed: () => void;
 }) {
   const titleId = useId();
   return (
-    <CardFrame className="house-card guide-card" labelledBy={titleId} top={top} closing={closing} source={source} onRequestClose={onRequestClose} onClosed={onClosed}>
+    <CardFrame className="house-card guide-card" labelledBy={titleId} top={top} closing={closing} source={source} layer={layer} active={active} onRequestClose={onRequestClose} onClosed={onClosed}>
       <div className="house-card-top guide-card-top">
         <div className="min-w-0 flex-1">
           <p className="house-card-eyebrow type-label">{t.guide.eyebrow}</p>

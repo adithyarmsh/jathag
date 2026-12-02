@@ -4,8 +4,7 @@
 // Pure functions, tested in chart-sections.test.ts.
 
 import { fill } from "./chart-format";
-import { dashaNow, mahadashaRows, type PeriodRow } from "./dasha-view";
-import { dateOnBirthClock } from "./date-format";
+import { dashaNow } from "./dasha-view";
 import {
   GRAHA_ORDER,
   grahaName,
@@ -43,12 +42,15 @@ export function periodYears(startUtc: string, endUtc: string): number {
   return Math.round((Date.parse(endUtc) - Date.parse(startUtc)) / YEAR_MS);
 }
 
-const yearOf = (utc: string, ctx: ListContext) => dateOnBirthClock(utc, ctx.result.clock.utcOffsetSeconds).year;
 
 // ---------------------------------------------------------------- Right now
 
 export interface TierView {
   level: DashaLevel;
+  /** The period's place in the timeline ([m], [m, a], [m, a, p]): the period card it opens (step 0.6.2). */
+  path: number[];
+  /** "Jupiter Mahadasha, 11 Oct 2011 to 11 Oct 2027, now, 95 percent": the tier button's name. */
+  buttonLabel: string;
   /** "Long-term · Mahadasha" */
   label: string;
   lord: string;
@@ -92,8 +94,16 @@ export function rightNowView(ctx: ListContext): RightNowView {
   const tiers: TierView[] = now.current.map((c) => {
     const fraction = c.progress?.fraction ?? 0;
     const percent = c.progress?.percent ?? 0;
+    const pc = t.periodCard;
+    const name = fill(c.level === "mahadasha" ? pc.mahaTitle : c.level === "antardasha" ? pc.antarTitle : pc.pratyTitle, { planet: c.row.lordName });
+    const buttonLabel = fill(pc.rowLabelPercent, {
+      label: fill(pc.rowLabel, { name, start: c.row.start, end: c.row.end, status: pc.statusWords.now }),
+      percent,
+    });
     return {
       level: c.level,
+      path: c.row.path,
+      buttonLabel,
       label: c.tierLabel,
       lord: c.row.lordName,
       dates: c.row.range,
@@ -153,33 +163,7 @@ export function activeAreas(ctx: ListContext): LifeAreaId[] {
   return LIFE_AREA_ORDER.filter((area) => lords.some((g) => ctx.result.lifeAreas[g].some((l) => l.area === area)));
 }
 
-// ---------------------------------------------------------------- Dasha periods (spec §6.5)
-
-export interface MahaRowView {
-  row: PeriodRow;
-  /** "2011 – 2027" */
-  years: string;
-  /** "16 yrs" */
-  length: string;
-  /** years / 20, for the bar */
-  barFraction: number;
-  /** "You are here" / "Began before birth, on 11 Oct 1986" / "" */
-  note: string;
-}
-
-export function mahaRowViews(ctx: ListContext): MahaRowView[] {
-  const d = ctx.t.chartPage.dashas;
-  return mahadashaRows(ctx).map((row) => {
-    const n = periodYears(row.startUtc, row.endUtc);
-    return {
-      row,
-      years: fill(ctx.t.lists.dateRange, { start: yearOf(row.startUtc, ctx), end: yearOf(row.endUtc, ctx) }),
-      length: fill(d.length, { n }),
-      barFraction: Math.min(1, n / 20),
-      note: row.current ? ctx.t.lists.youAreHere : row.beganBeforeBirth ? fill(d.beganOn, { date: row.start }) : "",
-    };
-  });
-}
+// The Dasha periods rows and period cards (spec §6.5, §9) are lib/period-view.ts's (step 0.6.2).
 
 // ---------------------------------------------------------------- Life areas (spec §6.6)
 

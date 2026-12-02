@@ -138,7 +138,8 @@ describe("Sade Sati: Saturn only (test 3)", () => {
     const html = renderToStaticMarkup(createElement(PlanetOpener, { opener: planetOpener("Sa", r01ctx), t: en, id: "o", open: true, onToggle: () => {}, onSadeSati: () => {} }));
     expect(html).toContain('<a href="#sade-sati" class="house-card-link">Setting phase, until 23 Feb 2028 <span aria-hidden="true">→</span></a>');
     const host = readFileSync(join(import.meta.dirname, "../app/card-host.tsx"), "utf8");
-    expect(host).toMatch(/const toSadeSati = useCallback\(\(\) => \{\n    afterClose\.current = \(\) => goToSection\("sade-sati"\);\n    requestClose\(\);/);
+    // step 0.6.2: the house card can sit on period cards, so the link closes the whole stack first
+    expect(host).toContain('const toSadeSati = useCallback(() => closeAll(() => goToSection("sade-sati")), [closeAll]);');
   });
 });
 

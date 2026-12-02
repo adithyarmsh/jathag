@@ -12,7 +12,6 @@ const css = read("app/globals.css");
 /** Where it is applied (the list in the PR report). */
 const PLACES: [file: string, element: RegExp][] = [
   ["app/sade-sati-section.tsx", /<h4 id=\{`\$\{subId\}-dips`\} className="sub-list-label sub-heading mt-4">\s*\{t\.sadeSati\.crossingsHeading\}/], // "Saturn's sign changes in this period"
-  ["app/dasha-list.tsx", /<p id=\{`\$\{subId\}-label`\} className="sub-list-label sub-heading">\s*\{subLabel\("antardasha"/], // "Antardashas of …" inside a Mahadasha
   ["app/right-now.tsx", /<h3 className="type-label sub-heading">\{t\.lists\.rightNow\.comingUp\}<\/h3>/], // "Coming up" card
   ["app/transit-list.tsx", /<h3 className="type-label sub-heading">\{tr\.nextTitle\}<\/h3>/], // "Next sign changes" card
   // Step 0.5.4 (spec §7.4): the house card's four inner cards and its Now / Next labels
@@ -27,6 +26,11 @@ const PLACES: [file: string, element: RegExp][] = [
   // label. The 0.5.3 planet list and planet pages are gone.
   ["app/guide-card.tsx", /<h2 id=\{`\$\{titleId\}-\$\{p\.key\}`\} className="sub-heading guide-sub">\s*\{p\.heading\}/], // "Signs", "Planets", "The boxes" … "The switches"
   ["app/house-card.tsx", /<span className="planet-opener-label sub-heading">\{opener\.label\}<\/span>/], // "More about Saturn"
+  // Step 0.6.2 (spec §9): the period cards' three groups (the 0.5.1 "Antardashas of …" label went with the
+  // in-place Antardasha grid)
+  ["app/period-card.tsx", /className="sub-heading house-card-sub">\s*\{p\.heading\}/], // "Jupiter in your chart"
+  ["app/period-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.areasHeading\}/], // "Areas of life this period touches"
+  ["app/period-card.tsx", /className="sub-heading house-card-sub">\s*\{view\.listHeading\}/], // "Its nine Antardashas (medium-term)"
 ];
 
 describe("the gold underline on small sub-headings (D-148 item 2)", () => {

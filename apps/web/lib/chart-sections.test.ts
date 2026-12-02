@@ -3,7 +3,8 @@
 // in chart-page.test.ts; all 29 reference births go through the 0.3.7 builders in tests/reference.
 import { describe, expect, it } from "vitest";
 import en from "../messages/en.json";
-import { mahaRowViews, nextSignChanges, periodYears, rightNowView, sadeSatiCard, timeLeft } from "./chart-sections";
+import { nextSignChanges, periodYears, rightNowView, sadeSatiCard, timeLeft } from "./chart-sections";
+import { mahaRows } from "./period-view";
 import { fakeResponse } from "./list-fixtures";
 import { listContext } from "./list-context";
 
@@ -35,7 +36,11 @@ describe("a birth after the calculation moment (D-113)", () => {
     expect(v.tiers).toEqual([]);
     expect(v.lifeAreasLink).toBeNull();
     expect(v.comingUp.length).toBeGreaterThan(0);
-    expect(mahaRowViews(ctx).every((m) => !m.row.current)).toBe(true);
+    // step 0.6.2: the nine rows, none Now; the first one still to come is Next
+    const rows = mahaRows(ctx);
+    expect(rows).toHaveLength(9);
+    expect(rows.every((m) => !m.current && !m.progress)).toBe(true);
+    expect(rows.filter((m) => m.status === "next")).toHaveLength(1);
   });
   it("Sade Sati: none now, said calmly, with what comes next", () => {
     const c = sadeSatiCard(ctx);

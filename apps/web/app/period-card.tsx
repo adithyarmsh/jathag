@@ -1,0 +1,281 @@
+"use client";
+
+// The period cards (step 0.6.2, design spec §9, D-159, D-161, D-179; FR-TM-02): the Mahadasha card and the
+// Antardasha card, in the house card's frosted frame (app/card-frame.tsx: grows from the row or tier it was
+// opened from, ✕ / Esc / Back / outside click, focus trapped and returned). Opening, stacking and the
+// history entries are app/card-host.tsx's; the content is lib/period-view.ts's view (only the chart
+// response: the API's dasha dates, the engine's houses and life-area links).
+// - Mahadasha card: eyebrow "LONG-TERM · MAHADASHA · <STATUS>", the title, the summary (dates · length ·
+//   ages; the current one with its bar and time left), "<Planet> in your chart" (nature, "Sits in your …"
+//   and "Rules your …", each opening that house card on top), "Areas of life this period touches" (D-104
+//   with the reason; Health's wellness line), its nine Antardashas as buttons (each opens an Antardasha
+//   card on top), "What this period means" Coming soon, the clock note.
+// - Antardasha card: the same for the Antardasha lord, "in the <Planet> Mahadasha", and its nine
+//   Pratyantardashas as a plain list (not tappable, D-179 Q4), the current one marked with the days left.
+// No interpretation text beyond the Coming soon box (readings are v0.7). All words from en.json periodCard.
+
+import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
+import type { Rect } from "@/lib/card-motion";
+import { fill } from "@/lib/chart-format";
+import type { Messages } from "@/lib/i18n";
+import type { GrahaCode } from "@/lib/list-context";
+import type { HouseLinkView, PeriodCardView } from "@/lib/period-view";
+import { CloseIcon } from "@/components/icons";
+import { Tag } from "@/components/tag";
+import { CardFrame, scrollIntoCard } from "./card-frame";
+import { ProgressBar } from "./list-bits";
+
+/** Puts nodes into a template's {placeholders}: "Rules your {first} and {second}". */
+function withNodes(template: string, nodes: Record<string, ReactNode>): ReactNode[] {
+  return template.split(/(\{\w+\})/).map((part, i) => {
+    const m = /^\{(\w+)\}$/.exec(part);
+    return m && m[1]! in nodes ? <span key={i}>{nodes[m[1]!]}</span> : part;
+  });
+}
+
+export function PeriodCard({
+  view,
+  t,
+  top,
+  closing,
+  layer,
+  active,
+  source,
+  closeTo,
+  focus,
+  onPeriod,
+  onHouse,
+  onRequestClose,
+  onClosed,
+}: {
+  view: PeriodCardView;
+  t: Messages;
+  top: number;
+  closing: boolean;
+  layer: number;
+  active: boolean;
+  source: () => Rect | null;
+  closeTo: (() => Rect | null) | null;
+  /** A Pratyantardasha to scroll into view when the card opens. */
+  focus: readonly number[] | null;
+  /** An Antardasha row was chosen (Mahadasha card). */
+  onPeriod: (path: number[], el: HTMLElement) => void;
+  /** "Sits in your …" (with the planet's opener open there) or "Rules your …" (no opener). */
+  onHouse: (house: number, planet: GrahaCode | null, el: HTMLElement) => void;
+  onRequestClose: () => void;
+  onClosed: () => void;
+}) {
+  const titleId = useId();
+  const c = t.periodCard;
+  return (
+    <CardFrame
+      className="house-card period-card"
+      labelledBy={titleId}
+      top={top}
+      closing={closing}
+      source={source}
+      closeTo={closeTo}
+      layer={layer}
+      active={active}
+      onRequestClose={onRequestClose}
+      onClosed={onClosed}
+      data={{ "data-period-card": view.path.join("-"), "data-level": view.level }}
+    >
+      <div className="house-card-top">
+        <p className="house-card-eyebrow period-card-eyebrow type-label min-w-0 flex-1">{view.eyebrow}</p>
+        <button type="button" className="icon-button house-card-close" aria-label={c.close} onClick={onRequestClose}>
+          <CloseIcon />
+        </button>
+      </div>
+      <div className="house-card-scroll relative">
+        <PeriodCardBody view={view} t={t} titleId={titleId} focus={focus} onPeriod={onPeriod} onHouse={onHouse} />
+      </div>
+    </CardFrame>
+  );
+}
+
+/** The card's content (exported for the render tests). */
+export function PeriodCardBody({
+  view,
+  t,
+  titleId,
+  focus = null,
+  onPeriod,
+  onHouse,
+}: {
+  view: PeriodCardView;
+  t: Messages;
+  titleId: string;
+  focus?: readonly number[] | null;
+  onPeriod?: (path: number[], el: HTMLElement) => void;
+  onHouse?: (house: number, planet: GrahaCode | null, el: HTMLElement) => void;
+}) {
+  const c = t.periodCard;
+  const listRef = useRef<HTMLOListElement>(null);
+  const isMaha = view.level === "mahadasha";
+  const p = view.planet;
+
+  // Opened from the Right now short-term tier: the current Pratyantardasha is scrolled into view.
+  useLayoutEffect(() => {
+    if (!focus) return;
+    const li = listRef.current?.querySelector<HTMLElement>(`[data-period="${focus.join("-")}"]`);
+    if (li) scrollIntoCard(li);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the card appears
+  }, []);
+
+  // The "Rules your …" links show "5th (Sagittarius)", so they are named "5th house (Sagittarius)"; the
+  // "Sits in your …" link reads its own sentence.
+  const houseLink = (h: HouseLinkView, planet: GrahaCode | null, text: ReactNode, key: string, named = true) =>
+    onHouse ? (
+      <button
+        key={key}
+        type="button"
+        className="house-card-link period-house-link text-left"
+        aria-label={named ? h.label : undefined}
+        data-house={h.house}
+        onClick={(e) => onHouse(h.house, planet, e.currentTarget)}
+      >
+        {text}
+      </button>
+    ) : (
+      <span key={key}>{text}</span>
+    );
+
+  return (
+    <>
+      <h1 id={titleId} className="type-h1 house-card-title">
+        {view.title}
+      </h1>
+      {view.inMaha && <p className="mt-1 text-[15px] leading-6 text-muted">{view.inMaha}</p>}
+
+      <div className={view.progress ? "period-summary period-summary-current mt-4" : "period-summary mt-4"} data-summary="">
+        <p className="text-[15px] leading-6 tabular-nums">{view.summary}</p>
+        {view.progress && (
+          <div className={`tier ${isMaha ? "tier-1" : "tier-2"} mt-2`}>
+            <ProgressBar
+              fraction={view.progress.fraction}
+              level={isMaha ? 1 : 2}
+              label={fill(t.lists.progressLabel, { level: t.lists.levels[view.level] })}
+              valueText={view.progress.text}
+            />
+            <p className="mt-1.5 text-[13px] leading-5 text-muted tabular-nums">{view.progress.text}</p>
+          </div>
+        )}
+      </div>
+
+      <div className="house-card-grid mt-4">
+        <section className="card-inner house-card-box" aria-labelledby={`${titleId}-planet`} data-planet-box={p.code}>
+          <h2 id={`${titleId}-planet`} className="sub-heading house-card-sub">
+            {p.heading}
+          </h2>
+          <p className="mt-3 text-[15px] leading-6 text-muted">{p.nature}</p>
+          <p className="mt-3 text-[15px] leading-6" data-sits="">
+            {houseLink(
+              p.sits,
+              p.code,
+              <>
+                {p.sitsText} <span aria-hidden="true">→</span>
+              </>,
+              "sits",
+              false,
+            )}
+          </p>
+          {p.rules.length > 0 && (
+            <p className="mt-2 text-[15px] leading-6" data-rules="">
+              {withNodes(p.rules.length === 1 ? c.rulesOne : c.rulesTwo, {
+                first: houseLink(p.rules[0]!, null, p.rules[0]!.text, "r1"),
+                second: p.rules[1] ? houseLink(p.rules[1], null, p.rules[1].text, "r2") : null,
+              })}{" "}
+              <span aria-hidden="true" className="text-accent-text">
+                →
+              </span>
+            </p>
+          )}
+        </section>
+
+        <section className="card-inner house-card-box" aria-labelledby={`${titleId}-areas`} data-areas="">
+          <h2 id={`${titleId}-areas`} className="sub-heading house-card-sub">
+            {c.areasHeading}
+          </h2>
+          {view.areas.none ? (
+            <p className="mt-3 text-[15px] leading-6">{view.areas.none}</p>
+          ) : (
+            <>
+              <p className="mt-3 text-[15px] leading-6 font-semibold">{view.areas.list}</p>
+              <p className="mt-2 text-[14px] leading-[22px] text-muted">{view.areas.reason}</p>
+              {view.areas.healthNote && <p className="mt-2 text-[13px] leading-5 text-muted italic">{view.areas.healthNote}</p>}
+            </>
+          )}
+        </section>
+      </div>
+
+      <section className="card-inner house-card-box mt-4" aria-labelledby={`${titleId}-list`}>
+        <h2 id={`${titleId}-list`} className="sub-heading house-card-sub">
+          {view.listHeading}
+        </h2>
+        {isMaha ? (
+          <>
+            <ul className="period-rows mt-3">
+              {view.rows.map((r) => (
+                <li key={r.key}>
+                  <button
+                    type="button"
+                    className={`period-row period-row-button${r.current ? " period-row-current tier-2" : ""}${r.done ? " period-row-done" : ""}`}
+                    aria-label={r.label}
+                    data-period={r.key}
+                    onClick={(e) => onPeriod?.(r.path, e.currentTarget)}
+                  >
+                    <span className="period-row-lord">
+                      {r.lordName}
+                      {r.current && <span className="period-row-now">{c.nowSuffix}</span>}
+                    </span>
+                    <span className="period-row-dates tabular-nums">{r.range}</span>
+                    <span aria-hidden="true" className="period-row-arrow">
+                      ›
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-[13px] leading-5 text-muted">
+              <span className="chart-hint-tap">{c.antarHintTap}</span>
+              <span className="chart-hint-click">{c.antarHintClick}</span>
+            </p>
+          </>
+        ) : (
+          <ol ref={listRef} className="period-rows mt-3">
+            {view.rows.map((r) => (
+              <li
+                key={r.key}
+                className={`period-row${r.current ? " period-row-current tier-3" : ""}${r.done ? " period-row-done" : ""}`}
+                data-period={r.key}
+              >
+                <span className="period-row-lord">
+                  {r.lordName}
+                  {r.current && <span className="period-row-now">{c.nowSuffix}</span>}
+                  {r.done && <span className="sr-only">, {c.statusWords.done}</span>}
+                </span>
+                <span className="period-row-dates tabular-nums">
+                  {r.range}
+                  {r.left && <span className="period-row-left"> · {r.left}</span>}
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
+      <section className="house-card-soon mt-4" aria-labelledby={`${titleId}-meaning`}>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h2 id={`${titleId}-meaning`} className="type-h3">
+            {c.meaningHeading}
+          </h2>
+          <Tag kind="soon">{t.pages.placeholder.comingSoon}</Tag>
+        </div>
+        <p className="mt-2 text-[15px] leading-6">{c.meaningText}</p>
+      </section>
+
+      <p className="mt-4 text-[13px] leading-5 text-muted">{view.clock}</p>
+    </>
+  );
+}

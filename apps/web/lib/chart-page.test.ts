@@ -14,6 +14,7 @@ import { BirthFormCard } from "../app/birth-form";
 import { DesktopContents, PhoneContents } from "../app/contents-panel";
 import { DashaList } from "../app/dasha-list";
 import { LifeAreaList } from "../app/life-area-list";
+import { PeriodCardBody } from "../app/period-card";
 import { PlanetTable } from "../app/planet-table";
 import { RightNow } from "../app/right-now";
 import { SadeSatiSection } from "../app/sade-sati-section";
@@ -33,11 +34,11 @@ import {
   SAMPLE_BIRTH,
   SAMPLE_HREF,
 } from "./chart-page";
-import { mahaRowViews } from "./chart-sections";
 import { clockChoiceView } from "./clock-choice";
 import { activeIndex, readingLine, SECTIONS, sectionFromHash } from "./contents";
 import { birthFromForm, formDate, formFromBirth, requestFromForm } from "./form-values";
 import { listContext } from "./list-context";
+import { periodCardView } from "./period-view";
 import type { BirthInputs, Profile } from "./profiles";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {}, replace: () => {} }), usePathname: () => "/chart" }));
@@ -276,27 +277,22 @@ describe("R01 on the chart page: the same values as before", () => {
     expect(css).not.toMatch(/border-left:\s*\d+px solid var\(--tier/);
   });
 
-  it("dasha periods: nine chapters from Mars (began before birth), Jupiter is You are here", () => {
+  it("dasha periods (step 0.6.2): nine row buttons from Mars (began before birth), Jupiter Now with the only bar", () => {
     const v = text(sections.dashas);
     expect(v).toContain("Your life in nine chapters");
-    const rows = [...sections.dashas.matchAll(/<span class="maha-lord">([^<]+)<\/span>/g)].map((m) => m[1]);
-    expect(rows).toEqual(["Mars", "Rahu", "Jupiter", "Saturn", "Mercury", "Ketu", "Venus", "Sun", "Moon"]);
-    expect(v).toContain("Mars , 1986 – 1993");
-    expect(v).toContain("Began before birth, on 11 Oct 1986");
-    expect(v).toMatch(/Jupiter , 2011 – 2027 .*16 yrs , You are here/);
-  });
-
-  it("D-140 item 4: under the Antardashas of an opened Mahadasha, one line names the Pratyantardashas", () => {
-    const note = "Each one holds nine short-term periods, the Pratyantardashas. Open one to see them.";
-    expect(en.chartPage.dashas.antarNote).toBe(note);
-    expect(text(sections.dashas)).not.toContain(note); // nothing opened: no line
-    const jupiter = mahaRowViews(ctx).find((m) => m.row.current)!.row;
-    const opened = renderToStaticMarkup(createElement(DashaList, { ctx, initiallyOpen: [jupiter.key] }));
-    const v = text(opened);
-    expect(v).toContain(`Antardashas (medium-term) in the Jupiter Mahadasha ${note}`);
-    expect(opened.match(/class="sub-list-note"/g)).toHaveLength(1);
-    // the Antardashas really open to their Pratyantardashas on this page, so "Open one" is true
-    expect(opened).toMatch(/<button[^>]*class="sub-row sub-row-opener[^"]*"[^>]*aria-expanded="false"/);
+    expect(v).toContain("Tap a period to open it.");
+    expect(v).toContain("Click a period to open it."); // one shows by CSS (pointer or touch)
+    const rows = [...sections.dashas.matchAll(/<span class="maha-title">([^<]+)<\/span>/g)].map((m) => m[1]);
+    expect(rows).toEqual(["Mars", "Rahu", "Jupiter", "Saturn", "Mercury", "Ketu", "Venus", "Sun", "Moon"].map((p) => `${p} Mahadasha`));
+    expect(v).toContain("Mars Mahadasha · 7 years 11 Oct 1986 – 10 Oct 1993 began before birth · to age 1 Done");
+    expect(v).toContain("Rahu Mahadasha · 18 years 10 Oct 1993 – 11 Oct 2011 age 1 to 19 Done");
+    expect(v).toMatch(/Jupiter Mahadasha · 16 years 11 Oct 2011 – 11 Oct 2027 age 19 to 35 Now 95% through · about 10 months left/);
+    expect(v).toContain("Saturn Mahadasha · 19 years 11 Oct 2027 – 11 Oct 2046 age 35 to 54 Next");
+    expect(v).toContain("Moon Mahadasha · 10 years");
+    expect([...sections.dashas.matchAll(/data-status="(\w+)"/g)].map((m) => m[1])).toEqual(["done", "done", "now", "next", "later", "later", "later", "later", "later"]);
+    expect(sections.dashas.match(/class="bar /g)).toHaveLength(1); // only the current row has a bar
+    expect(sections.dashas).toContain('aria-label="Jupiter Mahadasha, 11 Oct 2011 to 11 Oct 2027, now, 95 percent"');
+    expect(sections.dashas).not.toMatch(/aria-expanded|antar-grid|sub-row/); // no in-place opening any more
   });
 
   it("life areas: reasons in words, Active now, the wellness line", () => {
@@ -511,7 +507,7 @@ describe("touch targets: every control on the page is at least 44 px", () => {
   const size = (cls: string, prop: "min-height" | "height" | "width") => Number(new RegExp(`\\n\\.${cls} \\{[^}]*\\n  ${prop}: (\\d+)px`).exec(css)?.[1] ?? 0);
   it.each([
     ["contents-dashes", "min-height"], ["contents-dashes", "width"], ["contents-item", "min-height"], ["contents-fab", "height"], ["contents-fab", "width"],
-    ["info-button", "height"], ["info-button", "width"], ["opener-button", "min-height"], ["sub-row", "min-height"],
+    ["info-button", "height"], ["info-button", "width"], ["opener-button", "min-height"], ["maha-row", "min-height"], ["period-row", "min-height"], ["tier-button", "min-height"],
     ["jump-row", "min-height"], ["sample-link", "min-height"], ["btn", "min-height"],
   ] as const)(".%s %s", (cls, prop) => {
     expect(size(cls, prop)).toBeGreaterThanOrEqual(44);
@@ -523,7 +519,10 @@ describe("touch targets: every control on the page is at least 44 px", () => {
 describe("/chart stays within a 360 px screen", () => {
   const PHONE_CONTENT = 360 - 2 * 16;
   const edit = renderToStaticMarkup(createElement(BirthFormCard, { t: en, start: formFromBirth(R01, "Meera"), editing: { id: "p", name: "Meera" }, onDone: () => {}, onCancel: () => {} }));
-  const screens = [...Object.entries(sections), ["edit panel", edit], ["contents (phone, open)", renderToStaticMarkup(createElement(PhoneContents, { t: en.chartPage.contents, active: "chart", initiallyOpen: true }))]];
+  const screens = [...Object.entries(sections), ["edit panel", edit], ["contents (phone, open)", renderToStaticMarkup(createElement(PhoneContents, { t: en.chartPage.contents, active: "chart", initiallyOpen: true }))],
+    // step 0.6.2: the Mahadasha and Antardasha cards
+    ["Mahadasha card", renderToStaticMarkup(createElement(PeriodCardBody, { view: periodCardView(ctx, [2])!, t: en, titleId: "p" }))],
+    ["Antardasha card", renderToStaticMarkup(createElement(PeriodCardBody, { view: periodCardView(ctx, [2, 8])!, t: en, titleId: "p" }))]];
   it.each(screens)("%s: no fixed or minimum width wider than a phone", (_n, html) => {
     const widths = [...html.matchAll(/(?<![\w-])(?:min-)?w-\[(\d+(?:\.\d+)?)(px|rem)\](?![^"]*lg:min-w-0)/g)].map((m) => Number(m[1]) * (m[2] === "rem" ? 16 : 1));
     const inline = [...html.matchAll(/style="[^"]*(?<![\w-])(?:min-)?width:\s*(\d+)px/g)].map((m) => Number(m[1]));

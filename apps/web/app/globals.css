@@ -403,12 +403,12 @@ body {
    instead (.footer-link, .clock-note-link). Tested in lib/hover-grow.test.ts. */
 .btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link { --grow: 1.02; }
 .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab { --grow: 1.03; }
-.contents-item, .option-card, .radio-card, .check-row, .opener-button, .sub-row-opener, .jump-row, .menu-row { --grow: 1.01; }
-:where(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .sub-row-opener, .jump-row, .menu-row) {
+.contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row { --grow: 1.01; }
+:where(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row) {
   transition: scale 150ms var(--ease);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .sub-row-opener, .jump-row, .menu-row):hover:not(:disabled, [aria-disabled="true"], [aria-checked="true"], .radio-card-off) {
+  :is(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row):hover:not(:disabled, [aria-disabled="true"], [aria-checked="true"], .radio-card-off) {
     scale: var(--grow);
   }
 }
@@ -1992,7 +1992,6 @@ body {
   text-transform: uppercase;
   color: var(--muted);
 }
-/* D-140 item 4: one line naming the third level under the Antardashas' label */
 /* Small sub-headings inside cards and panels (D-148 item 2): a short accent-gold line under the text, a
    little space below it; decoration only (not a link look: no text underline, nothing to click). One
    shared style for both themes. Never on section eyebrows or field labels (tested in sub-heading.test.ts). */
@@ -2004,12 +2003,6 @@ body {
   margin-top: 5px;
   border-radius: 1px;
   background: var(--accent);
-}
-.sub-list-label + .sub-list-note {
-  margin: -2px 0 8px;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--muted);
 }
 .airy-list {
   line-height: 1.6;
@@ -2040,106 +2033,183 @@ body {
   color: var(--accent-text);
 }
 
-/* ---- Dasha periods (spec §6.5): phone = name + years, bar under; desktop = name · years · bar · length */
+/* ---- Dasha periods (spec §6.5, step 0.6.2): nine full-width row buttons, 10 px apart, radius 10, 1 px line,
+   min height 52. Phones two lines (name + status, then dates + ages); from 48rem one line (name · dates and
+   ages · status). Done rows muted (never a lighter grey); the current row accent-soft with an accent border,
+   "Now" in accent-text and the only bar (8 px gold) with the time left. Hover: the shared grow + accent border. */
+.maha-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 .maha-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 16px;
+  width: 100%;
+  min-height: 52px;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
-    "lord length chev"
-    "years years chev"
-    "bar bar chev"
-    "note note chev";
+    "name status"
+    "when when"
+    "progress progress";
   column-gap: 12px;
-  row-gap: 4px;
-  align-items: center;
+  row-gap: 2px;
+  align-items: baseline;
+  padding: 10px 12px;
+  background-color: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: scale 150ms var(--ease), border-color 150ms var(--ease);
 }
-.maha-lord { grid-area: lord; font-weight: 600; font-size: 16px; }
-.maha-years { grid-area: years; font-size: 14px; color: var(--muted); }
-.maha-length { grid-area: length; font-size: 14px; color: var(--muted); text-align: right; }
-.maha-bar {
-  grid-area: bar;
+@media (hover: hover) {
+  .maha-row:hover { border-color: var(--accent); }
+}
+.maha-name { grid-area: name; min-width: 0; }
+.maha-title { font-family: var(--font-display); font-weight: 400; font-size: 19px; line-height: 26px; }
+.maha-length { font-size: 14px; color: var(--muted); white-space: nowrap; }
+.maha-when {
+  grid-area: when;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.maha-dates { white-space: nowrap; }
+.maha-ages { color: var(--muted); }
+.maha-status {
+  grid-area: status;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: right;
+}
+.maha-row-done .maha-title,
+.maha-row-done .maha-dates {
+  color: var(--muted);
+}
+.maha-row-next .maha-status { color: var(--ink); }
+.maha-row-now {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+}
+.maha-row-now .maha-status { color: var(--accent-text); }
+.maha-progress {
+  grid-area: progress;
   display: block;
-  height: 5px;
-  margin-top: 2px;
-  border-radius: var(--radius-pill);
-  background-color: var(--line);
-  overflow: hidden;
+  margin-top: 8px;
 }
-.maha-bar-fill {
+.maha-progress .bar {
   display: block;
-  height: 100%;
-  border-radius: var(--radius-pill);
-  background-color: var(--field-border);
+  height: 8px;
 }
-.maha-bar-current { background-color: var(--tier-1); }
-.maha-note { grid-area: note; font-size: 12px; line-height: 18px; color: var(--muted); }
-.maha-note-current { font-weight: 600; color: var(--accent-text); }
-.maha-row .list-chevron { grid-area: chev; }
-@media (width >= 64rem) {
+.maha-progress .bar-fill { display: block; }
+.maha-progress-text {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+@media (width >= 48rem) {
   .maha-row {
-    grid-template-columns: 9rem 8rem minmax(0, 1fr) 4.5rem 16px;
+    grid-template-columns: minmax(15rem, 1fr) minmax(0, 1.6fr) 4.5rem;
     grid-template-areas:
-      "lord years bar length chev"
-      "note note note note chev";
+      "name when status"
+      "progress progress progress";
+    padding: 11px 18px;
+    align-items: center;
   }
-  .maha-row:not(:has(.maha-note)) { grid-template-areas: "lord years bar length chev"; }
-  .maha-bar { height: 6px; margin-top: 0; }
+  .maha-when { column-gap: 16px; }
 }
-.antar-grid {
-  display: grid;
-  gap: 2px;
+
+/* ---- Right now tiers as buttons (spec §6.4, step 0.6.2): the tier keeps its look; the whole tier is the
+   target, a soft accent edge on hover. */
+.tier-button {
+  display: block;
+  min-height: 44px;
+  margin: -8px;
+  width: calc(100% + 16px);
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: scale 150ms var(--ease), border-color 150ms var(--ease);
 }
-@media (width >= 64rem) {
-  .antar-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: 8px;
-    align-items: start;
-  }
+@media (hover: hover) {
+  .tier-button:hover { border-color: var(--accent); }
 }
-.sub-row {
+.tier-button > span { display: block; }
+.tier-button .tier-main { display: flex; }
+.tier-button .bar { margin-top: 8px; }
+.tier-button .bar-fill { display: block; }
+
+/* ---- Period cards (spec §9, step 0.6.2): the house card's frame; the summary block (accent-soft with an
+   accent edge when current); the Antardasha buttons and Pratyantardasha rows (44 px, planet 15 px 500,
+   dates 13 px; done muted; the current one accent-soft with a 1 px tier-2 / tier-3 edge and "· now"). */
+.period-card-eyebrow {
+  padding-top: 10px;
+}
+.period-summary {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background-color: var(--card);
+}
+.period-summary-current {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+}
+.period-house-link {
+  min-height: 44px;
+  padding: 10px 0;
+}
+.period-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.period-row {
   display: flex;
   width: 100%;
   min-height: 44px;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  font-size: 14px;
-  color: var(--muted);
-  text-align: left;
-}
-.sub-row-opener {
-  cursor: pointer;
-}
-@media (hover: hover) {
-  .sub-row-opener:hover { background-color: var(--raised); }
-}
-.sub-row-current {
-  background-color: var(--card);
-  color: var(--tier-2);
-  font-weight: 600;
-}
-.sub-row-3.sub-row-current { color: var(--tier-3); }
-.sub-row-text {
-  display: flex;
-  flex: 1;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 10px;
-  min-width: 0;
-}
-.sub-row-lord {
+  column-gap: 12px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   color: var(--ink);
-  font-weight: 600;
+  text-align: left;
 }
-.sub-row-current .sub-row-lord { color: inherit; }
-.sub-row-opener[aria-expanded="true"] {
-  background-color: var(--raised);
+.period-row-button {
+  border-color: var(--line);
+  cursor: pointer;
+  transition: scale 150ms var(--ease), border-color 150ms var(--ease);
 }
-.antar-grid .opener-body {
-  margin: 4px 0 8px 10px;
+@media (hover: hover) {
+  .period-row-button:hover { border-color: var(--accent); }
 }
+.period-row-lord { font-size: 15px; line-height: 22px; font-weight: 500; }
+.period-row-now { font-weight: 600; }
+.period-row-dates { font-size: 13px; line-height: 20px; color: var(--muted); }
+.period-row-arrow { margin-left: auto; color: var(--muted); }
+.period-row-button .period-row-dates { margin-left: auto; }
+.period-row-button .period-row-arrow { margin-left: 0; }
+.period-row-done .period-row-lord { color: var(--muted); }
+.period-row-current {
+  background-color: var(--accent-soft);
+  border-color: var(--tier);
+}
+.period-row-current .period-row-dates { color: var(--ink); }
 
 /* ---- Life areas (spec §6.6): phones = one card with ten rows; desktop = two columns of tiles */
 .life-area-grid {

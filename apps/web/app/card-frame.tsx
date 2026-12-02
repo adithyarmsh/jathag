@@ -8,7 +8,10 @@
 //   with reduced motion it fades in and out in 150 ms.
 // - role="dialog", aria-modal, labelled by the card's title; focus moves into it, Tab stays inside, Esc
 //   asks to close. A click or tap outside (on the invisible backdrop) asks to close too.
-// Opening, closing, the history entry and where focus goes back are app/card-host.tsx's.
+// - Cards stack (step 0.6.2: a period card, an Antardasha card on it, a house card on that): each layer
+//   sits above the one below (`layer`), and only the top one (`active`) takes keys; the ones under it are
+//   inert (no clicks, no focus, hidden from screen readers) until they are on top again.
+// Opening, closing, the history entries and where focus goes back are app/card-host.tsx's.
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { FADE_MS, GROW_MS, growTransform, type Rect } from "@/lib/card-motion";
@@ -24,6 +27,9 @@ export function CardFrame({
   top,
   closing,
   source,
+  closeTo = null,
+  layer = 0,
+  active = true,
   onRequestClose,
   onClosed,
   data,
@@ -38,6 +44,12 @@ export function CardFrame({
   closing: boolean;
   /** The element it was opened from, on the screen right now (it grows from it and shrinks back into it). */
   source: () => Rect | null;
+  /** Where it shrinks back into on close, when that is not where it grew from. */
+  closeTo?: (() => Rect | null) | null;
+  /** Its place in the stack of open cards (0 = the first). */
+  layer?: number;
+  /** True for the top card of the stack: it takes keys; the others are inert. */
+  active?: boolean;
   onRequestClose: () => void;
   onClosed: () => void;
   /** data-* attributes for tests and styling. */
@@ -73,13 +85,20 @@ export function CardFrame({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the card first appears
   }, []);
 
+  // The latest callbacks, so a re-render while closing does not restart the closing animation.
+  const latest = useRef({ source, closeTo, onClosed });
+  useEffect(() => {
+    latest.current = { source, closeTo, onClosed };
+  });
+
   // Closing: back into the source (or a fade), then the card is removed.
   useEffect(() => {
     if (!closing) return;
+    const { source, closeTo, onClosed } = latest.current;
     const card = cardRef.current;
     const inner = innerRef.current;
     if (!card || !inner) return onClosed();
-    const from = source();
+    const from = (closeTo ?? source)();
     let ms: number;
     if (reducedMotion() || !from) {
       ms = FADE_MS;
@@ -99,10 +118,11 @@ export function CardFrame({
     }
     const timer = window.setTimeout(onClosed, ms + 20);
     return () => window.clearTimeout(timer);
-  }, [closing, onClosed, source]);
+  }, [closing]);
 
-  // Esc closes; Tab stays inside the card.
+  // Esc closes; Tab stays inside the card (the top card only).
   useEffect(() => {
+    if (!active) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -121,12 +141,27 @@ export function CardFrame({
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [onRequestClose]);
+  }, [onRequestClose, active]);
 
   return (
     <>
-      <div className="house-card-backdrop" aria-hidden="true" onPointerDown={(e) => (e.preventDefault(), onRequestClose())} />
-      <div ref={cardRef} role="dialog" aria-modal="true" aria-labelledby={labelledBy} tabIndex={-1} className={className} style={{ top }} {...data}>
+      <div
+        className="house-card-backdrop"
+        aria-hidden="true"
+        style={{ zIndex: 60 + layer * 2 }}
+        onPointerDown={(e) => (e.preventDefault(), active && onRequestClose())}
+      />
+      <div
+        ref={cardRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={labelledBy}
+        tabIndex={-1}
+        className={className}
+        style={{ top, zIndex: 61 + layer * 2 }}
+        inert={!active}
+        {...data}
+      >
         <div ref={innerRef} className="house-card-inner">
           {children}
         </div>
