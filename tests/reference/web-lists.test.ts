@@ -87,7 +87,7 @@ describe('lists on the site for every reference birth (fixed asOf)', () => {
 
     // Life areas: every lord's links are shown under each of its areas
     const views = lifeAreaViews(ctx);
-    expect(views).toHaveLength(10);
+    expect(views).toHaveLength(12);
     for (const g of GRAHAS) {
       expect(activatesText(g, ctx)).toMatch(/^Activates: /);
       for (const link of res.lifeAreas[g]) {

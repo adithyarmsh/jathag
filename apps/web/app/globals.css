@@ -411,14 +411,14 @@ body {
    `scale` property (transform only: nothing around it moves) so it never fights a control's own
    transform. Links inside running text never grow (the line would jump); they change their underline
    instead (.footer-link, .clock-note-link). Tested in lib/hover-grow.test.ts. */
-.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link { --grow: 1.02; }
-.chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab { --grow: 1.03; }
-.contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row { --grow: 1.01; }
-:where(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row) {
+.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .life-area-toggle { --grow: 1.02; }
+.chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .area-chip { --grow: 1.03; }
+.contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row, .life-area-tile { --grow: 1.01; }
+:where(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .life-area-toggle, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .area-chip, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row, .life-area-tile) {
   transition: scale 150ms var(--ease);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row):hover:not(:disabled, [aria-disabled="true"], [aria-checked="true"], .radio-card-off) {
+  :is(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .life-area-toggle, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .area-chip, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row, .life-area-tile):hover:not(:disabled, [aria-disabled="true"], [aria-checked="true"], .radio-card-off) {
     scale: var(--grow);
   }
 }
@@ -2359,34 +2359,187 @@ body {
 }
 .period-row-current .period-row-dates { color: var(--ink); }
 
-/* ---- Life areas (spec §6.6): phones = one card with ten rows; desktop = two columns of tiles */
-.life-area-grid {
+/* ---- Life areas (spec §6.6, 0.6.3.3, D-194): one tile per house. A card button: number circle + heading +
+   a muted "›". Active = the circle filled accent with on-accent text + "ACTIVE NOW"; the tile's own fill and
+   border never change with it (only hover / focus add the accent border, motion 2). From 48rem the grid
+   (two columns, four from 64rem = 4 × 3); phones the list with the "lid" opener (life-area-list.tsx). */
+.life-area-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  min-height: 52px;
+  padding: 8px 12px;
   background-color: var(--card);
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  border-radius: 10px;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: scale 150ms var(--ease), border-color 150ms var(--ease);
 }
-.life-area {
-  padding: 14px 16px;
+@media (hover: hover) {
+  .life-area-tile:hover { border-color: var(--accent); }
 }
-.life-area + .life-area {
-  border-top: 1px solid var(--line);
+.life-area-number {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--font-display), serif;
+  font-size: 15px;
+  line-height: 1;
 }
-@media (width >= 64rem) {
+.life-area-on .life-area-number {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.life-area-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.life-area-name {
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 500;
+}
+.life-area-active {
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.life-area-chevron {
+  flex: none;
+  color: var(--muted);
+  font-size: 16px;
+}
+.life-area-grid { display: none; }
+.life-area-count {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--accent-text);
+  margin-bottom: 10px;
+}
+.life-area-none { margin-bottom: 12px; }
+/* The "lid": every row is in the list; a hidden one is a 0fr grid row (no height), transparent and squashed
+   to 0.7 vertically, without the 8 px gap above it. Opening animates all four, so the shown rows slide apart
+   while the others grow open between them; closing reverses it. */
+.life-area-lid {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: 0;
+  opacity: 0;
+  transform: scaleY(0.7);
+  transform-origin: center;
+  transition:
+    grid-template-rows 340ms var(--ease),
+    margin-top 340ms var(--ease),
+    transform 340ms var(--ease),
+    opacity 260ms ease;
+}
+.life-area-lid-shown {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: none;
+}
+.life-area-lid-shown ~ .life-area-lid-shown { margin-top: 8px; }
+/* The clipping box reaches 4 px past the row (padding, cancelled by a negative margin), so the hover grow,
+   its accent border and the focus ring are never cut off. */
+.life-area-lid-inner {
+  min-height: 0;
+  overflow: hidden;
+  padding: 4px;
+  margin: -4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .life-area-lid { transition: none; }
+}
+.life-area-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: scale 150ms var(--ease), border-color 150ms var(--ease);
+}
+.life-area-toggle span { white-space: pre; }
+@media (hover: hover) {
+  .life-area-toggle:hover { border-color: var(--accent); }
+}
+@media (width < 48rem) {
+  .section-intro:has(.life-area-intro) { display: none; }
+}
+@media (width >= 48rem) {
+  .life-area-phone { display: none; }
   .life-area-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    background: none;
-    border: none;
-    box-shadow: none;
+    gap: 10px;
   }
-  .life-area {
-    background-color: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
+  .life-area-tile {
+    min-height: 68px;
+    padding: 10px 14px;
   }
-  .life-area + .life-area { border-top: 1px solid var(--line); }
+  .life-area-number {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+  .life-area-name { font-size: 14px; }
+}
+@media (width >= 64rem) {
+  .life-area-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ---- Period cards: "Areas of life this period touches" as chips (spec §9, 0.6.3.3, D-194 A6 A): one pill
+   per linked house, "<nth> · <Short>", the ordinal 600 accent-text; each opens that house card on top. */
+.area-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.area-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background-color: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+  transition: scale 150ms var(--ease), border-color 150ms var(--ease);
+}
+.area-chip-house {
+  font-weight: 600;
+  color: var(--accent-text);
+}
+@media (hover: hover) {
+  .area-chip:hover { border-color: var(--accent); }
 }
 
 /* ---- Sade Sati status bar (spec §6.7): three parts by real duration, 3 px gaps, a "Today" marker */

@@ -1,4 +1,4 @@
-// Life-area windows (step 0.3.4, D-028, D-104): hand-made checks of the rule and the period helper.
+// Life-area windows (step 0.3.4, D-028, D-104; twelve one-house areas since 0.6.3.3, D-194): hand-made checks of the rule and the period helper.
 // The check on all 29 reference births is in tests/reference/life-areas.test.ts.
 import { describe, expect, it } from 'vitest';
 import {
@@ -26,15 +26,23 @@ const signs = (over: Partial<Signs> = {}): Signs => ({ Su: 1, Mo: 1, Ma: 1, Me: 
 const areasOf = (links: LifeAreaLinks, g: GrahaCode) => links[g].map((l) => l.area);
 const linkOf = (links: LifeAreaLinks, g: GrahaCode, a: LifeAreaId) => links[g].find((l) => l.area === a);
 
-describe('the life-area table (Requirements §6.6)', () => {
-  it('has the ten areas with their houses, and every house belongs to at least one area', () => {
-    expect(LIFE_AREAS).toEqual(['self', 'money', 'communication', 'home', 'learning', 'health', 'relationships', 'career', 'luck', 'spirituality']);
+/** The one area of each house (Requirements §6.6 v1.24, D-194), written out by hand. */
+const AREA_OF_HOUSE: Record<number, LifeAreaId> = {
+  1: 'self', 2: 'wealth', 3: 'communication', 4: 'home', 5: 'education', 6: 'health',
+  7: 'relationships', 8: 'transformation', 9: 'fortune', 10: 'career', 11: 'gains', 12: 'solitude',
+};
+
+describe('the life-area table (Requirements §6.6 v1.24, D-194)', () => {
+  it('has twelve areas in house order, exactly one house each', () => {
+    expect(LIFE_AREAS).toEqual([
+      'self', 'wealth', 'communication', 'home', 'education', 'health',
+      'relationships', 'transformation', 'fortune', 'career', 'gains', 'solitude',
+    ]);
     expect(LIFE_AREA_HOUSES).toEqual({
-      self: [1], money: [2, 11], communication: [3], home: [4], learning: [5], health: [1, 6],
-      relationships: [7], career: [6, 10], luck: [9], spirituality: [8, 12],
+      self: [1], wealth: [2], communication: [3], home: [4], education: [5], health: [6],
+      relationships: [7], transformation: [8], fortune: [9], career: [10], gains: [11], solitude: [12],
     });
-    const covered = new Set(Object.values(LIFE_AREA_HOUSES).flat());
-    expect([...covered].sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    LIFE_AREAS.forEach((a, i) => expect(LIFE_AREA_HOUSES[a]).toEqual([i + 1]));
   });
 
   it('sign lords are the standard Parashari ones; Rahu and Ketu rule nothing', () => {
@@ -44,89 +52,55 @@ describe('the life-area table (Requirements §6.6)', () => {
   });
 });
 
-describe('the rule (rules or occupies one of the area houses)', () => {
-  it('a planet that rules and sits in the same house: one flag, two reasons', () => {
-    // Aries Lagna, Mars in Aries: rules + occupies house 1 (Self, Health), also rules Scorpio = house 8.
+describe('the rule (rules or occupies the area house)', () => {
+  it('a planet that rules and sits in the same house: one area, two reasons', () => {
+    // Aries Lagna, Mars in Aries: rules + occupies house 1 (Self), also rules Scorpio = house 8.
     const l = lifeAreaLinks({ lagnaSign: 1, signs: signs({ Ma: 1 }) });
     expect(l.Ma).toEqual([
       { area: 'self', reasons: [{ kind: 'rules', house: 1, sign: 1 }, { kind: 'occupies', house: 1 }] },
-      { area: 'health', reasons: [{ kind: 'rules', house: 1, sign: 1 }, { kind: 'occupies', house: 1 }] },
-      { area: 'spirituality', reasons: [{ kind: 'rules', house: 8, sign: 8 }] },
+      { area: 'transformation', reasons: [{ kind: 'rules', house: 8, sign: 8 }] },
     ]);
   });
 
-  it('a dual-sign lord flags the areas of both houses it rules', () => {
-    // Aries Lagna, Venus in Cancer: rules Taurus (2, Money) and Libra (7, Relationships), sits in 4 (Home).
+  it('a planet ruling two signs links two areas (plus the one it sits in)', () => {
+    // Aries Lagna, Venus in Cancer: rules Taurus (2, Wealth) and Libra (7, Relationships), sits in 4 (Home).
     const l = lifeAreaLinks({ lagnaSign: 1, signs: signs({ Ve: 4 }) });
     expect(l.Ve).toEqual([
-      { area: 'money', reasons: [{ kind: 'rules', house: 2, sign: 2 }] },
+      { area: 'wealth', reasons: [{ kind: 'rules', house: 2, sign: 2 }] },
       { area: 'home', reasons: [{ kind: 'occupies', house: 4 }] },
       { area: 'relationships', reasons: [{ kind: 'rules', house: 7, sign: 7 }] },
     ]);
-  });
-
-  it('one area reached through two houses lists both reasons, houses ascending', () => {
-    // Taurus Lagna, Jupiter in Cancer: rules Sagittarius (8) and Pisces (11), sits in 3.
-    // Spirituality (12, 8) gets house 8; Money (2, 11) gets 11; Communication gets 3.
-    const l = lifeAreaLinks({ lagnaSign: 2, signs: signs({ Ju: 4 }) });
-    expect(l.Ju).toEqual([
-      { area: 'money', reasons: [{ kind: 'rules', house: 11, sign: 12 }] },
-      { area: 'communication', reasons: [{ kind: 'occupies', house: 3 }] },
-      { area: 'spirituality', reasons: [{ kind: 'rules', house: 8, sign: 9 }] },
-    ]);
-    // Leo Lagna, Saturn in Pisces (8): rules Capricorn (6) and Aquarius (7).
-    const s = lifeAreaLinks({ lagnaSign: 5, signs: signs({ Sa: 12 }) });
-    expect(linkOf(s, 'Sa', 'spirituality')).toEqual({ area: 'spirituality', reasons: [{ kind: 'occupies', house: 8 }] });
-    // Money via both its houses: Aries Lagna, Venus rules 2 and sits in Aquarius (11).
-    const v = lifeAreaLinks({ lagnaSign: 1, signs: signs({ Ve: 11 }) });
-    expect(linkOf(v, 'Ve', 'money')).toEqual({ area: 'money', reasons: [{ kind: 'rules', house: 2, sign: 2 }, { kind: 'occupies', house: 11 }] });
-  });
-
-  it('house 6 flags both Health and Career', () => {
+    // Leo Lagna, Jupiter in Leo: rules Sagittarius (5) and Pisces (8), sits in 1.
+    const j = lifeAreaLinks({ lagnaSign: 5, signs: signs({ Ju: 5 }) });
+    expect(areasOf(j, 'Ju')).toEqual(['self', 'education', 'transformation']);
     // Aries Lagna, Mercury in Virgo: rules Gemini (3) and Virgo (6), sits in 6.
-    const l = lifeAreaLinks({ lagnaSign: 1, signs: signs({ Me: 6 }) });
-    const six = [{ kind: 'rules', house: 6, sign: 6 }, { kind: 'occupies', house: 6 }];
-    expect(l.Me).toEqual([
+    const m = lifeAreaLinks({ lagnaSign: 1, signs: signs({ Me: 6 }) });
+    expect(m.Me).toEqual([
       { area: 'communication', reasons: [{ kind: 'rules', house: 3, sign: 3 }] },
-      { area: 'health', reasons: six },
-      { area: 'career', reasons: six },
+      { area: 'health', reasons: [{ kind: 'rules', house: 6, sign: 6 }, { kind: 'occupies', house: 6 }] },
     ]);
   });
 
-  it('house 1 flags Self and Health; the Lagna lord always does', () => {
-    // Aries Lagna, Saturn in Aries: sits in 1, rules Capricorn (10) and Aquarius (11).
-    const l = lifeAreaLinks({ lagnaSign: 1, signs: signs({ Sa: 1 }) });
-    expect(l.Sa).toEqual([
-      { area: 'self', reasons: [{ kind: 'occupies', house: 1 }] },
-      { area: 'money', reasons: [{ kind: 'rules', house: 11, sign: 11 }] },
-      { area: 'health', reasons: [{ kind: 'occupies', house: 1 }] },
-      { area: 'career', reasons: [{ kind: 'rules', house: 10, sign: 10 }] },
-    ]);
-    // Mars is the Aries Lagna lord: Self and Health wherever it sits.
-    for (let s = 1; s <= 12; s++) {
-      const m = lifeAreaLinks({ lagnaSign: 1, signs: signs({ Ma: s }) });
-      expect(linkOf(m, 'Ma', 'self')?.reasons[0]).toEqual({ kind: 'rules', house: 1, sign: 1 });
-      expect(linkOf(m, 'Ma', 'health')?.reasons[0]).toEqual({ kind: 'rules', house: 1, sign: 1 });
-    }
+  it('each house links one area only: house 6 is Health alone, house 1 is Self alone', () => {
+    const l = lifeAreaLinks({ lagnaSign: 1, signs: signs({ Sa: 1, Ra: 6, Ke: 12 }) });
+    expect(areasOf(l, 'Sa')).toEqual(['self', 'career', 'gains']);
+    expect(areasOf(l, 'Ra')).toEqual(['health']);
+    expect(areasOf(l, 'Ke')).toEqual(['solitude']);
   });
 
-  it('Rahu and Ketu are flagged by occupation only, never as a sign lord', () => {
+  it('Rahu and Ketu are linked by occupation only, never as a sign lord', () => {
     // Aries Lagna, Rahu in Leo (5), Ketu in Aquarius (11).
     const l = lifeAreaLinks({ lagnaSign: 1, signs: signs({ Ra: 5, Ke: 11 }) });
-    expect(l.Ra).toEqual([{ area: 'learning', reasons: [{ kind: 'occupies', house: 5 }] }]);
-    expect(l.Ke).toEqual([{ area: 'money', reasons: [{ kind: 'occupies', house: 11 }] }]);
-    // Rahu in house 6 (Virgo): Health and Career, and still only by occupation.
-    const r6 = lifeAreaLinks({ lagnaSign: 1, signs: signs({ Ra: 6, Ke: 12 }) });
-    expect(areasOf(r6, 'Ra')).toEqual(['health', 'career']);
-    expect(areasOf(r6, 'Ke')).toEqual(['spirituality']);
-    // Over every Lagna and every sign: exactly one reason, "occupies" (no lordship of the sign they sit in).
+    expect(l.Ra).toEqual([{ area: 'education', reasons: [{ kind: 'occupies', house: 5 }] }]);
+    expect(l.Ke).toEqual([{ area: 'gains', reasons: [{ kind: 'occupies', house: 11 }] }]);
+    // Over every Lagna and every sign: exactly one area, by "occupies", the house they sit in.
     for (let lagna = 1; lagna <= 12; lagna++) {
       for (let s = 1; s <= 12; s++) {
-        const x = lifeAreaLinks({ lagnaSign: lagna, signs: signs({ Ra: s, Ke: ((s + 5) % 12) + 1 }) });
-        for (const g of ['Ra', 'Ke'] as const) {
-          const reasons = x[g].flatMap((a) => a.reasons);
-          expect(reasons.every((r) => r.kind === 'occupies')).toBe(true);
-          expect(new Set(reasons.map((r) => r.house)).size).toBe(1);
+        const ke = ((s + 5) % 12) + 1;
+        const x = lifeAreaLinks({ lagnaSign: lagna, signs: signs({ Ra: s, Ke: ke }) });
+        for (const [g, sign] of [['Ra', s], ['Ke', ke]] as const) {
+          const house = ((sign - lagna + 12) % 12) + 1;
+          expect(x[g]).toEqual([{ area: AREA_OF_HOUSE[house], reasons: [{ kind: 'occupies', house }] }]);
         }
       }
     }
@@ -137,25 +111,46 @@ describe('the rule (rules or occupies one of the area houses)', () => {
     const l = lifeAreaLinks({ lagnaSign: 1, signs: signs({ Su: 1, Mo: 4 }) });
     expect(l.Su).toEqual([
       { area: 'self', reasons: [{ kind: 'occupies', house: 1 }] },
-      { area: 'learning', reasons: [{ kind: 'rules', house: 5, sign: 5 }] },
-      { area: 'health', reasons: [{ kind: 'occupies', house: 1 }] },
+      { area: 'education', reasons: [{ kind: 'rules', house: 5, sign: 5 }] },
     ]);
     expect(l.Mo).toEqual([{ area: 'home', reasons: [{ kind: 'rules', house: 4, sign: 4 }, { kind: 'occupies', house: 4 }] }]);
   });
 
-  it('no karaka flags: Venus is not linked to Relationships unless it rules or sits in house 7', () => {
+  it('no karaka links: Venus is not linked to Relationships unless it rules or sits in house 7', () => {
     // Gemini Lagna, Venus in Taurus: rules Taurus (12) and Libra (5), sits in 12.
     const l = lifeAreaLinks({ lagnaSign: 3, signs: signs({ Ve: 2 }) });
-    expect(areasOf(l, 'Ve')).toEqual(['learning', 'spirituality']);
-    // Capricorn Lagna, Jupiter (karaka of Money, Learning, Luck) in Gemini (6): rules 3 and 12.
+    expect(areasOf(l, 'Ve')).toEqual(['education', 'solitude']);
+    // Capricorn Lagna, Jupiter in Gemini (6): rules Pisces (3) and Sagittarius (12).
     const j = lifeAreaLinks({ lagnaSign: 10, signs: signs({ Ju: 3 }) });
-    expect(areasOf(j, 'Ju')).toEqual(['communication', 'health', 'career', 'spirituality']);
+    expect(areasOf(j, 'Ju')).toEqual(['communication', 'health', 'solitude']);
+  });
+
+  it('for every Lagna and placement, an area\'s links are exactly its house lord and its occupants', () => {
+    // Spread the grahas over different signs for each Lagna, so occupants vary.
+    for (let lagna = 1; lagna <= 12; lagna++) {
+      for (let shift = 0; shift < 12; shift++) {
+        const sg = Object.fromEntries(GRAHAS.map((g, i) => [g, ((i * 5 + shift) % 12) + 1])) as Signs;
+        const l = lifeAreaLinks({ lagnaSign: lagna, signs: sg });
+        for (let house = 1; house <= 12; house++) {
+          const sign = ((lagna - 1 + house - 1) % 12) + 1;
+          const lord = GRAHAS.find((g) => signsRuledBy(g).includes(sign as never));
+          const occupants = GRAHAS.filter((g) => sg[g] === sign);
+          const expected = new Set<GrahaCode>([lord!, ...occupants]);
+          const linked = GRAHAS.filter((g) => l[g].some((a) => a.area === AREA_OF_HOUSE[house]));
+          expect(new Set(linked), `Lagna ${lagna}, house ${house}`).toEqual(expected);
+          for (const g of linked) {
+            const reasons = l[g].find((a) => a.area === AREA_OF_HOUSE[house])!.reasons;
+            expect(reasons.every((r) => r.house === house)).toBe(true);
+          }
+        }
+      }
+    }
   });
 
   it('a graha with no matching house has an empty list, never a missing key', () => {
     const l = lifeAreaLinks({ lagnaSign: 1, signs: signs() });
     expect(Object.keys(l)).toEqual([...GRAHAS]);
-    // Every graha always rules or occupies something, and every house is in some area, so none is empty.
+    // Every graha sits somewhere, and every house is an area, so none is empty.
     for (const g of GRAHAS) expect(l[g].length).toBeGreaterThan(0);
   });
 
@@ -196,9 +191,11 @@ describe('lordship → house numbering for every Lagna sign', () => {
       const reason = l[rulers[0]].flatMap((a) => a.reasons).find((r) => r.kind === 'rules' && r.house === house);
       expect(reason).toEqual({ kind: 'rules', house, sign });
     }
-    // The Lagna lord is in Self and Health with "rules house 1".
-    expect(linkOf(l, lords[0] as GrahaCode, 'self')?.reasons).toContainEqual({ kind: 'rules', house: 1, sign: lagna });
-    expect(linkOf(l, lords[0] as GrahaCode, 'health')?.reasons).toContainEqual({ kind: 'rules', house: 1, sign: lagna });
+    // The lord of each house is linked to that house's area with "rules <house>".
+    for (let house = 1; house <= 12; house++) {
+      const sign = ((lagna - 1 + house - 1) % 12) + 1;
+      expect(linkOf(l, lords[house - 1] as GrahaCode, AREA_OF_HOUSE[house])?.reasons).toContainEqual({ kind: 'rules', house, sign });
+    }
   });
 });
 

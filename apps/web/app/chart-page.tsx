@@ -12,7 +12,7 @@
 //    /api/chart with the same body the form builds (lib/chart-page.ts requestFromBirth). State B while
 //    waiting, state C ("We couldn't reach the calculator" + Try again) when it fails.
 // 3. The page: details bar (name, details, coordinates on desktop, "Edit details"; the sample has "Make
-//    your own chart" instead), the edit panel (the SAME form component as the home page, filled with the
+//    your own chart" instead, which opens the Saved profiles "New chart" pop-up since 0.6.3.3, D-188), the edit panel (the SAME form component as the home page, filled with the
 //    profile, D-138 Q4 B), the contents panel and the seven sections in the D-129 order with star dividers.
 //    Edit: a successful "Update chart" has already saved the same profile; the page shows the new result,
 //    closes the panel and goes back to the top of the chart. Cancel closes it unchanged.
@@ -50,8 +50,8 @@ import { formFromBirth } from "@/lib/form-values";
 import type { Messages } from "@/lib/i18n";
 import { listContext } from "@/lib/list-context";
 import type { BirthInputs } from "@/lib/profiles";
-import { Button, ButtonLink } from "@/components/button";
-import { takeHandoff, updateHandoff } from "@/components/chart-handoff";
+import { Button } from "@/components/button";
+import { leaveHandoff, takeHandoff, updateHandoff } from "@/components/chart-handoff";
 import { Divider } from "@/components/divider";
 import { nearestForProfile } from "@/components/nearest-place";
 import { findProfile, markOpened } from "@/components/profiles-store";
@@ -66,6 +66,7 @@ import { PlanetTable } from "./planet-table";
 import { GapStars } from "./gap-stars";
 import { RightNow } from "./right-now";
 import { SadeSatiSection } from "./sade-sati-section";
+import { NewChartButton } from "./profiles/new-chart";
 import { TransitList } from "./transit-list";
 
 interface Shown {
@@ -113,8 +114,10 @@ export function ChartPage({ t }: { t: Messages }) {
     }
   }
 
-  // Which birth, once the page is in the browser (storage and the address only exist there).
-  useEffect(() => {
+  // Which birth, once the page is in the browser (storage and the address only exist there), and again
+  // whenever the address changes without leaving the page: the sample's "Make your own chart" pop-up
+  // (step 0.6.3.3, D-188) moves this page to the new profile in place, and Back / Forward move between them.
+  function loadFromAddress() {
     const search = window.location.search;
     if (loadedFor.current === search) return;
     loadedFor.current = search;
@@ -133,16 +136,32 @@ export function ChartPage({ t }: { t: Messages }) {
       window.history.replaceState(window.history.state, "", chartHref(source.id) + window.location.hash);
       loadedFor.current = window.location.search;
     }
-    /* eslint-disable react-hooks/set-state-in-effect -- read from the address and storage, which only exist in the browser */
     setShown(next);
     setEditOpen(source.kind === "profile" && source.edit);
-    /* eslint-enable react-hooks/set-state-in-effect */
     if (result) {
       latest.current++;
       setStatus({ kind: "ready", result });
     } else void calculate(next.birth);
+  }
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read from the address and storage, which only exist in the browser
+    loadFromAddress();
+    // Back / Forward between two addresses of this page (a card's own history entries keep the address,
+    // so they are ignored by the check at the top of loadFromAddress).
+    const onPop = () => loadFromAddress();
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per address (re-run when a kept page is shown again)
   }, []);
+
+  /** The sample's pop-up: the new chart opens here, with the form's result (no second request). */
+  const openOwnChart = (done: FormDone) => {
+    leaveHandoff({ id: done.id, name: done.name, birth: done.birth, result: done.result });
+    window.history.pushState(null, "", chartHref(done.id));
+    loadFromAddress();
+    window.scrollTo(0, 0);
+  };
 
   const owner = shown ? chartOwner(shown.source, shown.name, t.profiles.defaultName) : null;
 
@@ -267,7 +286,7 @@ export function ChartPage({ t }: { t: Messages }) {
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">
               {shown.source.kind === "sample" ? (
-                <ButtonLink href="/">{p.details.makeOwn}</ButtonLink>
+                <NewChartButton t={t} label={p.details.makeOwn} onDone={openOwnChart} />
               ) : (
                 <Button
                   variant="quiet"

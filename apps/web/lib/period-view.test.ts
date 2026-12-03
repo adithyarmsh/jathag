@@ -131,10 +131,22 @@ describe("the Mahadasha card (spec §9, FR-TM-02): R01's Jupiter Mahadasha", () 
     ]);
   });
 
-  it("areas of life with the reason and the wellness line (D-104, through life-area-view)", () => {
-    expect(words).toContain(
-      "Areas of life this period touches Personality & self · Learning, creativity & children · Health & wellness · Spirituality, rest & letting go Because Jupiter sits in your 1st house and rules your 5th and 8th. General wellness only, not medical advice.",
-    );
+  it("areas of life as chips, one per linked house in house order, then the reason (D-104, step 0.6.3.3)", () => {
+    expect(words).toContain("Areas of life this period touches 1st · Self 5th · Education 8th · Transformation Because Jupiter sits in your 1st house and rules your 5th and 8th.");
+    expect(v.areas.chips.map((c) => c.label)).toEqual(["1st · Self", "5th · Education", "8th · Transformation"]);
+    expect([...html.matchAll(/<button type="button" class="area-chip" data-area-chip="(\d+)"><span><span class="area-chip-house">(\w+)<\/span> · (\w+)<\/span><\/button>/g)].map((m) => `${m[1]} ${m[2]} ${m[3]}`)).toEqual([
+      "1 1st Self",
+      "5 5th Education",
+      "8 8th Transformation",
+    ]);
+    expect(words).not.toContain("General wellness only"); // the 6th is not among them
+  });
+
+  it("each chip opens that house card on top (the card's onHouse, which the card host turns into a house card on top)", () => {
+    const card = readFileSync(join(import.meta.dirname, "../app/period-card.tsx"), "utf8");
+    expect(card).toMatch(/className="area-chip"[\s\S]*?onClick=\{\(e\) => onHouse\?\.\(ch\.house, null, e\.currentTarget\)\}/);
+    const host = readFileSync(join(import.meta.dirname, "../app/card-host.tsx"), "utf8");
+    expect(host).toMatch(/onHouse=\{\(h, planet, el\) =>\s*openHouse\(\{ kind: "d1", house: h, planet, origin: "period"/);
   });
 
   it("its nine Antardashas: buttons, done ones marked, Rahu · now", () => {
@@ -176,7 +188,8 @@ describe("the Antardasha card: R01's Rahu Antardasha in the Jupiter Mahadasha", 
   it("Rahu: sits in the 5th, no Rules line; one area, no wellness line", () => {
     expect(words).toContain("Sits in your 5th house (Sagittarius) →");
     expect(html).not.toContain("data-rules");
-    expect(words).toContain("Learning, creativity & children Because Rahu sits in your 5th house.");
+    expect(words).toContain("Areas of life this period touches 5th · Education Because Rahu sits in your 5th house.");
+    expect(v.areas.chips.map((c) => c.house)).toEqual([5]); // by occupation only (D-104)
     expect(words).not.toContain("General wellness only");
   });
 
@@ -210,11 +223,18 @@ describe("life areas: none, and Ketu (by occupation only)", () => {
     const fake = structuredClone(res) as ChartResponse;
     fake.lifeAreas.Ju = [];
     const a = periodAreas("Ju", listContext(fake, en));
-    expect(a.none).toBe("No life area is linked to Jupiter by its houses.");
+    expect(a.none).toBe("No house is linked to Jupiter.");
+    expect(a.chips).toEqual([]);
     expect(a.reason).toBeNull();
     expect(a.healthNote).toBeNull();
   });
-  it("Ketu: no Rules line in its Mahadasha card", () => {
+  it("Saturn (rules and sits in the 6th, rules the 7th): chips 6th · Health and 7th · Relationships, with the wellness line", () => {
+    const sa = periodAreas("Sa", ctx);
+    expect(sa.chips.map((c) => c.label)).toEqual(["6th · Health", "7th · Relationships"]);
+    expect(sa.healthNote).toBe("General wellness only, not medical advice.");
+  });
+  it("Ketu: no Rules line in its Mahadasha card; one chip, by occupation", () => {
+    expect(periodAreas("Ke", ctx).chips.map((c) => c.label)).toEqual(["11th · Gains"]);
     const ke = periodCardView(ctx, [5])!;
     expect(ke.title).toBe("Ketu Mahadasha");
     expect(ke.planet.rules).toEqual([]);

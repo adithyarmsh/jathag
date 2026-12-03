@@ -26,19 +26,27 @@ export const LEVELS: readonly DashaLevel[] = ["mahadasha", "antardasha", "pratya
 /** The 9 grahas in the engine's order (tests check this equals the engine's GRAHAS). */
 export const GRAHA_ORDER: readonly GrahaCode[] = ["Su", "Mo", "Ma", "Me", "Ju", "Ve", "Sa", "Ra", "Ke"];
 
-/** The 10 life areas in the engine's LIFE_AREAS order (tests check this equals the engine's list). */
+/**
+ * The 12 life areas in the engine's LIFE_AREAS order: one per house, house n = index n − 1 (step 0.6.3.3,
+ * D-194; tests check this equals the engine's list).
+ */
 export const LIFE_AREA_ORDER: readonly LifeAreaId[] = [
   "self",
-  "money",
+  "wealth",
   "communication",
   "home",
-  "learning",
+  "education",
   "health",
   "relationships",
+  "transformation",
+  "fortune",
   "career",
-  "luck",
-  "spirituality",
+  "gains",
+  "solitude",
 ];
+
+/** The house (1–12) of a life area: one area per house since step 0.6.3.3 (D-194). */
+export const lifeAreaHouse = (area: LifeAreaId): number => LIFE_AREA_ORDER.indexOf(area) + 1;
 
 export const SADE_SATI_PHASES: readonly SadeSatiPhase[] = ["rising", "peak", "setting"];
 

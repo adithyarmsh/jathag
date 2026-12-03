@@ -22,7 +22,7 @@ import { fill } from "./chart-format";
 import { periodYears, timeLeft } from "./chart-sections";
 import { dateOnBirthClock } from "./date-format";
 import { lifeAreaViews } from "./life-area-view";
-import { grahaName, signName, type DashaLevel, type DashaPeriod, type GrahaCode, type LifeAreaId, type ListContext } from "./list-context";
+import { grahaName, lifeAreaHouse, signName, type DashaLevel, type DashaPeriod, type GrahaCode, type LifeAreaId, type ListContext } from "./list-context";
 import { periodSadeSati, signChangesToCome, type ChangeToCome, type PeriodSadeSatiView } from "./period-sky";
 import { periodProgress } from "./progress";
 
@@ -253,13 +253,16 @@ export function planetInChart(lord: GrahaCode, ctx: ListContext): PlanetInChartV
 export interface AreasView {
   /** The life areas linked to the planet (D-104), in the engine's order. */
   areas: { area: LifeAreaId; name: string }[];
-  /** "Personality & self · Health & wellness · …" */
-  list: string;
+  /**
+   * One chip per linked house, house order (spec §9, 0.6.3.3, D-194 A6 A): "1st" + "Self"; each opens that
+   * house card on top. `label` = the chip's visible words, "1st · Self".
+   */
+  chips: { area: LifeAreaId; house: number; ordinal: string; name: string; label: string }[];
   /** "Because Jupiter sits in your 1st house and rules your 5th and 8th." (null when none) */
   reason: string | null;
   /** The wellness line when Health is among them (FR-LA-04). */
   healthNote: string | null;
-  /** "No life area is linked to Jupiter by its houses." when none */
+  /** "No house is linked to Jupiter." when none */
   none: string | null;
 }
 
@@ -281,7 +284,7 @@ export function periodAreas(lord: GrahaCode, ctx: ListContext): AreasView {
   const areas = lifeAreaViews(ctx)
     .filter((a) => a.planets.some((p) => p.code === lord))
     .map((a) => ({ area: a.area, name: a.name }));
-  if (!areas.length) return { areas, list: "", reason: null, healthNote: null, none: fill(c.noArea, { planet: name }) };
+  if (!areas.length) return { areas, chips: [], reason: null, healthNote: null, none: fill(c.noArea, { planet: name }) };
   const reasons = ctx.result.lifeAreas[lord].flatMap((l) => l.reasons);
   const sits = reasons.find((r) => r.kind === "occupies")?.house;
   const rules = [...new Set(reasons.filter((r) => r.kind === "rules").map((r) => r.house))].sort((a, b) => a - b);
@@ -291,7 +294,11 @@ export function periodAreas(lord: GrahaCode, ctx: ListContext): AreasView {
   else reason = fill(c.becauseRules, { planet: name, houses: joinOrdinals(rules, ctx) });
   return {
     areas,
-    list: areas.map((a) => a.name).join(ctx.t.chartPage.lifeAreas.separator),
+    chips: areas.map((a) => {
+      const house = lifeAreaHouse(a.area);
+      const short = ctx.t.lists.lifeAreas.short[a.area];
+      return { area: a.area, house, ordinal: ordinal(house, ctx), name: short, label: fill(c.areaChip, { house: ordinal(house, ctx), name: short }) };
+    }),
     reason,
     healthNote: areas.some((a) => a.area === "health") ? c.healthNote : null,
     none: null,

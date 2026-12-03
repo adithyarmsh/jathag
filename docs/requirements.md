@@ -1,6 +1,6 @@
 # JATHAG – REQUIREMENTS DOCUMENT (WEB v1)
 
-Version 1.23 · 2026-12-02 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
+Version 1.24 · 2026-12-03 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
 
 Each requirement is tagged with the milestone that delivers it (see §14). How to read priorities: **"Must"** = required for the v1 beta launch. **"Should"** = wanted in v1, can slip to v1.1 if it blocks launch. **"Later"** = explicitly not in v1.
 
@@ -188,27 +188,29 @@ All calculations use Swiss Ephemeris (AGPL). The engine is a standalone TypeScri
 
 ### 6.6 Life areas
 
-Confirmed by the founder on 2026-11-20:
+**One life area per house (D-186 item 9, D-194, 2026-12-03; replaces the ten areas confirmed on 2026-11-20).** The rule is unchanged (D-028, D-104: a planet is linked when it rules or sits in the area's house; Rahu/Ketu by occupation only). Natural significators (karakas) are left to the readings (0.7.5).
 
-| Life area | Main houses | Natural significator (karaka) |
-|---|---|---|
-| Personality & self | 1 | Sun |
-| Money & family | 2, 11 | Jupiter |
-| Communication, courage & siblings | 3 | Mars |
-| Home, mother & inner peace | 4 | Moon |
-| Learning, creativity & children | 5 | Jupiter |
-| Health & wellness (general wellness only + disclaimer) | 1, 6 | Sun |
-| Relationships & marriage | 7 | Venus |
-| Career & work | 10, 6 | Saturn / Sun |
-| Luck, beliefs & mentors | 9 | Jupiter |
-| Spirituality, rest & letting go | 12, 8 | Ketu / Saturn |
+| House | Life area | Short name | ID |
+|---|---|---|---|
+| 1 | Identity, personality & self | Self | `self` |
+| 2 | Wealth, family & speech | Wealth | `wealth` |
+| 3 | Communication, courage & siblings | Communication | `communication` |
+| 4 | Home, mother, property & inner peace | Home | `home` |
+| 5 | Intelligence, education, creativity & children | Education | `education` |
+| 6 | Health, service, debts & competition (general wellness only + disclaimer) | Health | `health` |
+| 7 | Marriage, relationships & partnerships | Relationships | `relationships` |
+| 8 | Transformation, shared resources & the hidden | Transformation | `transformation` |
+| 9 | Fortune, dharma, higher learning & mentors | Fortune | `fortune` |
+| 10 | Career, profession & public reputation | Career | `career` |
+| 11 | Income, gains, networks & aspirations | Gains | `gains` |
+| 12 | Foreign lands, expenditure, solitude & liberation | Solitude | `solitude` |
 
 | ID | Requirement | Priority |
 |---|---|---|
-| FR-LA-01 | List of life areas, each opening a page. | Must |
+| FR-LA-01 | List of the twelve life areas (one per house), each opening its house card; desktop 4 × 3 tiles, phones the active ones first with "Show all 12 areas" (D-194). Whether separate life-area pages remain is decided in 0.7.5. | Must |
 | FR-LA-02 | Each page assembles basic blocks: house sign, house lord and where it sits, planets in the house, aspects on the house, karaka condition — each block with an "i" button. | Must |
 | FR-LA-03 | Life-area timing windows (FR-TIME-07) shown on each page under "Periods that touch this area": the Mahadashas and the Antardashas inside them whose planet is linked, in the dasha level colours (gold long-term, teal medium-term; levels also told apart by label and bar height); how far ahead the list goes is decided in 0.7.5 (D-130). | Must |
-| FR-LA-04 | Health page carries the wellness disclaimer at the top and avoids medical claims. | Must |
+| FR-LA-04 | The Health area (6th house) carries the wellness disclaimer in its house card (and any later page) and avoids medical claims (D-194). | Must |
 
 ### 6.7 Timing
 
