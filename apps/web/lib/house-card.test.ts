@@ -89,12 +89,14 @@ describe("all 29 reference births, all 12 houses, D1 and D9 (test 1)", () => {
         if (kind === "d1") expect(occupants).toEqual(chart.houses[house - 1]!.occupants);
         // and the drawing shows exactly those (plus "La" in the Lagna's house)
         expect(chartSigns(chart, kind, en.chart)[s - 1]!.bodies.map((x) => x.code).filter((c) => c !== "La")).toEqual(occupants);
-        expect(v.title).toBe(kind === "d1" ? `${ord(house)} house · ${sign(s)}` : `Navamsa ${ord(house)} house · ${sign(s)}`);
+        // step 0.6.3.3.1 (D-197 Q3 A): the D1 title is the area (below); the Navamsa title is unchanged
+        if (kind === "d9") expect(v.title).toBe(`Navamsa ${ord(house)} house · ${sign(s)}`);
         expect(v.signLine).toBe(en.houseCard.signLines[s - 1]);
         if (kind === "d9") {
           expect(v.looking).toBeNull();
           expect([v.area, v.healthNote]).toEqual([null, null]);
-          expect(v.eyebrow).toBe("Navamsa house");
+          expect(v.selectLabel).toBe("Navamsa house");
+          expect(v.dialogLabel).toBe(v.title);
           expect(v.active).toBeNull();
           expect(v.meaning).toBeNull();
           expect(v.navamsaNote).toBe(en.houseCard.navamsaNote);
@@ -111,12 +113,14 @@ describe("all 29 reference births, all 12 houses, D1 and D9 (test 1)", () => {
         expect(v.looking!.none).toBe(lookers.length ? null : "No planet looks at this house.");
         // the same list the engine's aspects give, inverted
         expect(lookers).toEqual(GRAHA_ORDER.filter((g) => chart.aspects[g].houses.includes(house)));
-        // life area (step 0.6.3.3, D-194): the one area of this house (the engine's table) in the eyebrow;
-        // the 6th alone with the wellness line (FR-LA-04)
+        // life area (step 0.6.3.3, D-194): the one area of this house (the engine's table), the card's title
+        // since 0.6.3.3.1 (D-197 Q3 A), and in the dialog's name; the 6th alone with the wellness line (FR-LA-04)
         const area = LIFE_AREA_ORDER.find((a) => LIFE_AREA_HOUSES[a].includes(house))!;
         expect(LIFE_AREA_ORDER.filter((a) => LIFE_AREA_HOUSES[a].includes(house))).toEqual([area]);
         expect(v.area).toBe(area);
-        expect(v.eyebrow).toBe(`House · ${en.lists.lifeAreas.names[area]}`);
+        expect(v.title).toBe(en.lists.lifeAreas.names[area]);
+        expect(v.dialogLabel).toBe(`${ord(house)} house, ${sign(s)}: ${en.lists.lifeAreas.names[area]}`);
+        expect(v.selectLabel).toBe("House");
         expect(v.healthNote).toBe(house === 6 ? "General wellness only, not medical advice." : null);
         expect(v.meaning).toBe(en.houseCard.meanings[house - 1]);
         expect(v.description).toBe(en.houseCard.descriptions[house - 1]);
@@ -294,7 +298,7 @@ describe("the card's content (R01 7th house, D1, and a D9 card)", () => {
     const html = renderToStaticMarkup(createElement(HouseCardBody, { view: houseCardView("d1", 7, r01ctx), t: en, titleId: "h", onLord: () => {} }));
     const words = text(html);
     const order = [
-      "7th house · Aquarius",
+      "Marriage, relationships &amp; partnerships",
       en.houseCard.meanings[6]!,
       en.houseCard.descriptions[6]!,
       "The sign here",
@@ -324,27 +328,30 @@ describe("the card's content (R01 7th house, D1, and a D9 card)", () => {
       expect(i, w).toBeGreaterThan(at);
       at = i;
     }
-    expect(html).toContain('<h1 id="h" class="type-h1 house-card-title">7th house · Aquarius</h1>');
+    expect(html).toContain('<h1 id="h" class="type-h2 house-card-title">Marriage, relationships &amp; partnerships</h1>');
+    expect(html).not.toContain("7th house · Aquarius");
     expect(html).not.toMatch(/\/planet\/|<a /);
     // the lord link is a button (it switches the card in place); the opener is closed by default
     expect(html).toContain('<button type="button" class="house-card-link text-left">Its lord Saturn sits in your 6th house (Capricorn) <span aria-hidden="true">→</span></button>');
     expect(html).toMatch(/<button type="button" class="opener-button planet-opener-button" aria-expanded="false" aria-controls="h-Mo"><span class="planet-opener-label sub-heading">More about Moon<\/span>/);
     expect(html).not.toContain('id="h-Mo"');
     expect(html).toMatch(/class="tier tier-1 house-card-tier"/);
-    // step 0.6.3.3 (D-194): no "Life areas" block (the area is the eyebrow), no wellness line on the 7th
+    // step 0.6.3.3 (D-194): no "Life areas" block (the area is the title), no wellness line on the 7th
     expect(words).not.toContain("Life areas");
     expect(html).not.toContain("data-health-note");
   });
 
-  it("the 6th house card carries the wellness line under its description (FR-LA-04, L5 A); the eyebrow names the area", () => {
+  it("the 6th house card carries the wellness line under its description (FR-LA-04, L5 A); the title is the area", () => {
     const v = houseCardView("d1", 6, r01ctx);
-    expect(v.eyebrow).toBe("House · Health, service, debts & competition");
-    expect(houseCardView("d1", 5, r01ctx).eyebrow).toBe("House · Intelligence, education, creativity & children");
+    expect(v.title).toBe("Health, service, debts & competition");
+    expect(houseCardView("d1", 5, r01ctx).title).toBe("Intelligence, education, creativity & children");
+    expect(houseCardView("d1", 5, r01ctx).dialogLabel).toBe("5th house, Sagittarius: Intelligence, education, creativity & children");
     const words = text(renderToStaticMarkup(createElement(HouseCardBody, { view: v, t: en, titleId: "h" })));
-    expect(words).toContain(`${en.houseCard.descriptions[5]} General wellness only, not medical advice. The sign here`);
-    // the eyebrow (the dropdown's label) is drawn in capitals by the label style
-    expect(readFileSync(join(import.meta.dirname, "../app/house-card.tsx"), "utf8")).toContain('className="house-card-eyebrow house-card-eyebrow-accent type-label"');
-    expect(readFileSync(join(import.meta.dirname, "../app/globals.css"), "utf8")).toMatch(/\n\.type-label \{[^}]*text-transform: uppercase/);
+    expect(words).toContain(`Health, service, debts &amp; competition ${en.houseCard.meanings[5]} ${en.houseCard.descriptions[5]} General wellness only, not medical advice. The sign here`);
+    // no eyebrow (step 0.6.3.3.1): the dropdown is named for screen readers instead
+    const src = readFileSync(join(import.meta.dirname, "../app/house-card.tsx"), "utf8");
+    expect(src).not.toContain("house-card-eyebrow");
+    expect(src).toContain("aria-label={view.selectLabel}");
   });
 
   it("D9: facts only (no meaning lines, aspects, life areas or timing) and the Navamsa note", () => {
@@ -429,41 +436,19 @@ describe("the frosted surface (spec §7.4): ~90% card colour + blur, solid witho
   });
 });
 
-describe("0.6.3.3 fix round: the gold eyebrow (Q1 A) and no lone half-width inner card on desktop (Q2 A)", () => {
+describe("0.6.3.3 fix round: no lone half-width inner card on desktop (Q2 A)", () => {
   const css = readFileSync(join(import.meta.dirname, "../app/globals.css"), "utf8");
   const source = readFileSync(join(import.meta.dirname, "../app/house-card.tsx"), "utf8");
-  const colour = (n: string, theme: "light" | "dark") => tokens.color.tokens.find((x) => x.name === n)!.value[theme];
-  const ch = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16);
-  const mix = (top: string, bottom: string, a: number) =>
-    `#${[1, 3, 5].map((i) => Math.round(a * ch(top, i) + (1 - a) * ch(bottom, i)).toString(16).padStart(2, "0")).join("")}`;
 
-  it("the house cards' eyebrow (D1, Navamsa and the vargas: one label in house-card.tsx) is accent-text, after the muted base rule", () => {
-    expect(source.match(/className="house-card-eyebrow[^"]*"/g)).toEqual(['className="house-card-eyebrow house-card-eyebrow-accent type-label"']);
-    // the period, transit and Sade Sati cards match (founder's follow-up); the guide and New chart pop-ups stay muted
-    for (const f of ["period-card.tsx", "transit-card.tsx", "sade-sati-card.tsx"]) {
-      expect(readFileSync(join(import.meta.dirname, "../app", f), "utf8").match(/className="house-card-eyebrow[^"]*"/g), f).toEqual([
-        'className="house-card-eyebrow house-card-eyebrow-accent period-card-eyebrow type-label min-w-0 flex-1"',
-      ]);
+  // The gold eyebrows of this fix round are gone since 0.6.3.3.1 (D-197): their tests now live in
+  // card-head.test.ts (no eyebrow on the four detail cards, the status chip's contrast).
+  it("no detail card has an eyebrow any more; the guide and New chart pop-ups keep their muted one", () => {
+    for (const f of ["house-card.tsx", "period-card.tsx", "transit-card.tsx", "sade-sati-card.tsx"]) {
+      expect(readFileSync(join(import.meta.dirname, "../app", f), "utf8"), f).not.toContain("house-card-eyebrow");
     }
-    for (const f of ["guide-card.tsx", "profiles/new-chart.tsx"]) {
-      expect(readFileSync(join(import.meta.dirname, "../app", f), "utf8"), f).not.toContain("house-card-eyebrow-accent");
-    }
-    const base = css.indexOf("\n.house-card-eyebrow {");
-    const gold = css.indexOf("\n.house-card-eyebrow.house-card-eyebrow-accent {\n  color: var(--accent-text);\n}");
-    expect(base).toBeGreaterThan(0);
-    expect(gold).toBeGreaterThan(base);
-  });
-
-  it.each(["light", "dark"] as const)("%s: the gold eyebrow is AA (≥ 4.5:1) on the frosted card over any page colour", (theme) => {
-    const card = colour("card", theme);
-    const behind = ["bg", "card", "raised", "ink", "muted", "line", "field-border", "accent", "accent-soft", "tier-2", "tier-3", "soon-bg"].map((n) => colour(n, theme));
-    const ratios = behind.map((b) => contrast(colour("accent-text", theme), mix(card, b, 0.9)));
-    const worst = Math.min(...ratios);
-    const solid = contrast(colour("accent-text", theme), card);
-    // reported in the PR
-    console.log(`gold eyebrow (${theme}): solid card ${solid.toFixed(2)}, frosted worst ${worst.toFixed(2)}`);
-    expect(worst).toBeGreaterThanOrEqual(4.5);
-    expect(solid).toBeGreaterThanOrEqual(4.5);
+    expect(css).not.toContain("house-card-eyebrow-accent");
+    expect(css).toContain("\n.house-card-eyebrow {\n  display: block;\n  color: var(--muted);\n}");
+    expect(source).toContain("house-card-title");
   });
 
   it("desktop: an inner card alone in its row spans both columns (D1 has three: Looking at this house spans); phones keep one column", () => {

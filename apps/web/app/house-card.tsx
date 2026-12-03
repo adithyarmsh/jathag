@@ -4,8 +4,10 @@
 // a frosted dialog over the chart page that explains one house. Its frame, growth from the tapped box (or
 // the planet table's name) and closing are app/card-frame.tsx's; opening, the history entry and switching
 // houses are app/card-host.tsx's. This file draws the card's content.
-// - Top row: the eyebrow ("HOUSE" / "NAVAMSA HOUSE") as the label of a native house dropdown (spec §3.4;
-//   switching changes the content in place, no new animation) and the 44 px ✕.
+// - Top row, fixed while the card scrolls (step 0.6.3.3.1, D-197 Q3 A, D-198): a native house dropdown
+//   (spec §3.4; switching changes the content in place, no new animation; named "House" / "Navamsa house"
+//   for screen readers, no eyebrow) and the 44 px ✕. The D1 title is the house's life area; the dialog is
+//   named "<nth> house, <Sign>: <area>". Navamsa and the vargas keep "Navamsa 5th house · Sagittarius".
 // - D2 … D12 cards (step 0.6.1.1, spec §7.5): facts only like the D9, with the chart's gold note under the title.
 // - Every planet of a D1 card has a "More about <Planet>" opener (spec §3.9, closed by default) with its
 //   own facts (lib/planet-opener.ts). The lord link in "The sign here" switches the card in place to the
@@ -75,6 +77,7 @@ export function HouseCard({
     <CardFrame
       className="house-card"
       labelledBy={titleId}
+      label={view.dialogLabel}
       top={top}
       closing={closing}
       source={source}
@@ -83,14 +86,16 @@ export function HouseCard({
       onRequestClose={onRequestClose}
       onClosed={onClosed}
       data={{ "data-kind": view.kind, "data-house": view.house }}
-    >
-      <div className="house-card-top">
-        <div className="min-w-0 flex-1">
-          <label htmlFor={selectId} className="house-card-eyebrow house-card-eyebrow-accent type-label">
-            {view.eyebrow}
-          </label>
-          <span className="select-wrap mt-1 max-w-[260px]">
-            <select id={selectId} value={view.house} onChange={(e) => onSelect(Number(e.target.value))} className="form-input form-select house-select">
+      head={
+        <>
+          <span className="select-wrap house-select-wrap min-w-0 flex-1">
+            <select
+              id={selectId}
+              aria-label={view.selectLabel}
+              value={view.house}
+              onChange={(e) => onSelect(Number(e.target.value))}
+              className="form-input form-select house-select"
+            >
               {view.options.map((o) => (
                 <option key={o.house} value={o.house}>
                   {o.label}
@@ -98,14 +103,13 @@ export function HouseCard({
               ))}
             </select>
           </span>
-        </div>
-        <button type="button" className="icon-button house-card-close" aria-label={c.close} onClick={onRequestClose}>
-          <CloseIcon />
-        </button>
-      </div>
-      <div className="house-card-scroll relative">
-        <HouseCardBody key={`${view.kind}-${view.house}-${nonce}`} view={view} t={t} titleId={titleId} initialOpen={focusPlanet} onLord={onLord} onSadeSati={onSadeSati} onTransit={onTransit} />
-      </div>
+          <button type="button" className="icon-button house-card-close" aria-label={c.close} onClick={onRequestClose}>
+            <CloseIcon />
+          </button>
+        </>
+      }
+    >
+      <HouseCardBody key={`${view.kind}-${view.house}-${nonce}`} view={view} t={t} titleId={titleId} initialOpen={focusPlanet} onLord={onLord} onSadeSati={onSadeSati} onTransit={onTransit} />
     </CardFrame>
   );
 }
@@ -151,7 +155,7 @@ export function HouseCardBody({
 
   return (
     <>
-      <h1 id={titleId} className="type-h1 house-card-title">
+      <h1 id={titleId} className={view.kind === "d1" ? "type-h2 house-card-title" : "type-h1 house-card-title"}>
         {view.title}
       </h1>
       {view.chartNote && (

@@ -5,7 +5,7 @@
 //
 // - Row status: Now (the API's current period), Next (the API's next one), Done (ended at or before the
 //   calculation moment), Later (the rest). A card of a period that began before birth and is not running
-//   says "Running at birth" in its eyebrow.
+//   says "Running at birth" in its status chip.
 // - Ages: the same birthday rule as the Dasha rows (lib/period-view.ts, D-098 clock); a period running at
 //   birth reads "running at birth · to age <n>".
 // - Saturn's moves: the period's own crossings, one line per sign in the "All sign changes" wording
@@ -163,10 +163,12 @@ export interface DashaDuringView extends DashaLinkView {
 export interface SadeSatiCardView {
   index: number;
   status: SadeSatiStatus;
-  /** "Sade Sati · Now" (shown in capitals) */
-  eyebrow: string;
+  /** The status chip beside the title (step 0.6.3.3.1, D-197): "Now" / "Running at birth" (drawn in capitals). */
+  chip: string;
   /** "Sade Sati 2020 – 2028" */
   title: string;
+  /** The dialog's full name: "Sade Sati 2020 – 2028, now". */
+  dialogLabel: string;
   summaryDates: string;
   /** "about 8 years · age 27 to 35" */
   summaryRest: string;
@@ -226,7 +228,7 @@ export function sadeSatiCardView(ctx: ListContext, index: number): SadeSatiCardV
   const row = sadeSatiRow(index, ctx);
   const running = row.status === "now";
   const currentPhase = running && ss.status.phase !== "none" ? ss.status.phase : null;
-  const eyebrowStatus = running ? "now" : p.startedBeforeBirth ? "atBirth" : row.status;
+  const chipStatus = running ? "now" : p.startedBeforeBirth ? "atBirth" : row.status;
   const bar = phaseBar(p, currentPhase, ctx.result.transits.asOf);
   const phases = SADE_SATI_PHASES.map((phase): PhaseBlockView => {
     const sign = ss.signs[phase];
@@ -248,8 +250,9 @@ export function sadeSatiCardView(ctx: ListContext, index: number): SadeSatiCardV
   return {
     index,
     status: row.status,
-    eyebrow: fill(c.eyebrow, { status: c.eyebrowStatus[eyebrowStatus] }),
+    chip: c.status[chipStatus],
     title: fill(c.title, { years: row.years }),
+    dialogLabel: fill(ctx.t.periodCard.dialogLabel, { title: fill(c.title, { years: row.years }), status: c.statusWords[chipStatus] }),
     summaryDates: row.range,
     summaryRest: row.length ? fill(ctx.t.periodCard.summaryRest, { length: row.length, ages: row.ages }) : row.ages,
     progress: row.progress,

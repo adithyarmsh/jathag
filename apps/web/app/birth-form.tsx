@@ -2,13 +2,13 @@
 
 // The full birth form (step 0.4.6, design spec §5.2, D-134), grown out of the 0.2.13 / 0.2.15 form.
 // Face of the card: Name · Date of birth (+ the old-clock "i" when it applies) · Time of birth ·
-// Place of birth · Chart style · the "Advanced settings" link · "See my chart" · the privacy line.
+// Place of birth · Chart style · the "Advanced settings" link · "Generate my chart" · the privacy line.
 // No visible heading (a hidden one names the form). Advanced settings opens inside the card
 // (advanced-settings.tsx): coordinates · "Which clock?" (only when it applies) · birth-time
 // certainty (two choices switched off) · seconds.
 //
 // One component, two places (step 0.5.1, D-138 Q4 B): the home page (BirthForm) and the "Edit details"
-// panel of the chart page (BirthFormCard in edit mode, filled with a profile). "See my chart" sends the
+// panel of the chart page (BirthFormCard in edit mode, filled with a profile). "Generate my chart" sends the
 // details to POST /api/chart (lib/chart-request.ts); the NAME is never sent to the server. On success the
 // inputs are kept as a saved profile (D-136; components/profiles-store.ts, never the results) and the
 // chart style under localStorage "chartStyle" (FR-IN-10), then `onDone` gets the result:
@@ -18,7 +18,7 @@
 //
 // Old links "/?profile=<id>" and "/?edit=<id>" (0.4.7) are sent on to /chart (replace, so Back does not loop).
 //
-// Checks show as the user goes (once the date is complete or a field is left), and "See my chart"
+// Checks show as the user goes (once the date is complete or a field is left), and "Generate my chart"
 // never calculates while something is wrong: it moves focus to the first field to fix instead,
 // opening Advanced settings when that field is inside it.
 
@@ -93,7 +93,7 @@ const useDesktop = () =>
     () => false,
   );
 
-/** What a successful "See my chart" hands on (the profile is already saved). */
+/** What a successful "Generate my chart" hands on (the profile is already saved). */
 export interface FormDone {
   /** The saved profile (D-136): new, updated, or the one being edited. */
   id: string;
@@ -133,7 +133,7 @@ export function BirthForm({ t }: { t: Messages }) {
   );
 }
 
-/** After "See my chart" on a new chart (home page, the Saved profiles pop-up): hand the result on and open it. */
+/** After "Generate my chart" on a new chart (home page, the Saved profiles pop-up): hand the result on and open it. */
 export function useOpenChart() {
   const router = useRouter();
   return (done: FormDone) => {
@@ -146,6 +146,18 @@ export function useOpenChart() {
 export const NEW_FORM_START: FormStart = EMPTY_START;
 
 /**
+ * What a visitor has typed into a pop-up form so far (step 0.6.3.3.1, D-197 Q1 A): every field, the
+ * Advanced settings, the chart-format pick and the place box's text. Held ONLY in the open page's memory by
+ * the pop-up (app/profiles/new-chart.tsx), never stored or sent anywhere.
+ */
+export interface FormDraft {
+  values: FormValues;
+  advancedOpen: boolean;
+  styleChoice: ChartStyle | null;
+  placeText: string;
+}
+
+/**
  * The form card itself. `editing`: the profile the edit panel updates (D-136 item 3), with a Cancel
  * button and "Update chart"; null on the home page (with the "See a sample chart" link).
  */
@@ -156,6 +168,8 @@ export function BirthFormCard({
   onDone,
   onCancel,
   bare = false,
+  draft = null,
+  onDraft,
 }: {
   t: Messages;
   start: FormStart;
@@ -164,6 +178,10 @@ export function BirthFormCard({
   onCancel?: () => void;
   /** Inside a pop-up (the Saved profiles "New chart", D-181): no card of its own around the form. */
   bare?: boolean;
+  /** The pop-up's kept details (step 0.6.3.3.1): the form starts from them instead of `start`. */
+  draft?: FormDraft | null;
+  /** Called with everything typed, on every change (the pop-up keeps it in memory). */
+  onDraft?: (draft: FormDraft) => void;
 }) {
   const f = t.form;
   const a = f.advanced;
@@ -198,7 +216,7 @@ export function BirthFormCard({
     clockPrefix: `${id}-clock-opt`,
     seconds: `${id}-seconds`,
   };
-  const init = start.values;
+  const init = draft?.values ?? start.values;
 
   const desktop = useDesktop();
   // The remembered style (lib/chart-style.ts via components/chart-style-store.ts): the same one the
@@ -215,11 +233,11 @@ export function BirthFormCard({
   const [period, setPeriod] = useState<Period | null>(init.period);
   const [place, setPlace] = useState<PlaceSuggestion | null>(init.place);
   /** The user's own pick; null = the remembered one (South the first time). */
-  const [styleChoice, setStyleChoice] = useState<ChartStyle | null>(null);
+  const [styleChoice, setStyleChoice] = useState<ChartStyle | null>(draft?.styleChoice ?? null);
   const chartStyle = styleChoice ?? storedStyle;
   // Advanced settings: open from the start when the details were typed as coordinates (editing such a
   // chart, D-148 item 1), so coordinate entry is visible where it is switched on.
-  const [advancedOpen, setAdvancedOpen] = useState(init.manualOn);
+  const [advancedOpen, setAdvancedOpen] = useState(draft?.advancedOpen ?? init.manualOn);
   const [manualOn, setManualOn] = useState(init.manualOn);
   const [coordFormat, setCoordFormat] = useState<CoordFormat>(init.coordFormat);
   const [dms, setDms] = useState<DmsValues>(init.dms);
@@ -232,13 +250,29 @@ export function BirthFormCard({
   const [ambiguous, setAmbiguous] = useState(false);
   /** Messages from the API (by field). */
   const [serverErrors, setServerErrors] = useState<Errors>({});
-  /** Which groups may show their live check (left once with something in them, or after "See my chart"). */
+  /** Which groups may show their live check (left once with something in them, or after "Generate my chart"). */
   const [shown, setShown] = useState<Record<Group, boolean>>({ date: false, time: false, place: false, lat: false, lng: false });
   const [submitting, setSubmitting] = useState(false);
   /** State C: the request did not reach the server (or no answer came back). */
   const [unreachable, setUnreachable] = useState(false);
   /** The repeated-time choice of the last attempt, for "Try again". */
   const lastRepeated = useRef<RepeatedTime | null>(start.repeatedTime);
+  /** The place box's text (kept by a pop-up with the rest, even before a place is chosen). */
+  const [placeText, setPlaceText] = useState(draft?.placeText ?? init.place?.label ?? "");
+
+  // A pop-up keeps what was typed (step 0.6.3.3.1): every change is handed to it.
+  const onDraftRef = useRef(onDraft);
+  useEffect(() => {
+    onDraftRef.current = onDraft;
+  });
+  useEffect(() => {
+    onDraftRef.current?.({
+      values: { name, day, month, year, hour, minute, second, period, secondsOn, place, manualOn, coordFormat, dms, lat, lng, clockChoice },
+      advancedOpen,
+      styleChoice,
+      placeText,
+    });
+  }, [name, day, month, year, hour, minute, second, period, secondsOn, place, manualOn, coordFormat, dms, lat, lng, clockChoice, advancedOpen, styleChoice, placeText]);
 
   const fullDate = birthDate(day, month, year);
   const date = fullDate && isUsableDate(fullDate) ? fullDate : null;
@@ -690,6 +724,8 @@ export function BirthFormCard({
               searchError={t.errors.search}
               inputId={ids.place}
               place={place}
+              initialText={placeText}
+              onText={setPlaceText}
               offset={offset}
               onChange={(p) => {
                 setPlace(p);
@@ -714,7 +750,7 @@ export function BirthFormCard({
           <ChartStyleChoice t={f.chartStyle} name={`${id}-style`} value={chartStyle} onChange={setStyleChoice} />
 
           <div>
-            {/* "Advanced settings": a small text link directly above "See my chart" (D-134 item 3) */}
+            {/* "Advanced settings": a small text link directly above "Generate my chart" (D-134 item 3) */}
             <button
               id={ids.advancedToggle}
               type="button"
@@ -777,7 +813,7 @@ export function BirthFormCard({
               type="submit"
               disabled={submitting}
               aria-describedby={serverErrors.form ? ids.formError : undefined}
-              className={buttonClass("primary", true, "btn-busy w-full")}
+              className={buttonClass("primary", true, editing ? "btn-busy w-full" : "btn-busy btn-generate w-full")}
             >
               {editing ? f.editing.submit : f.submit}
             </button>

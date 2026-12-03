@@ -42,19 +42,20 @@ describe("the face of the form", () => {
     expect(html.match(/<form [^>]*>/)![0]).toContain(`aria-labelledby="${h2[0]![1]}"`);
   });
 
-  it("only Name, Date, Time, Place (two hints), Chart style, the Advanced link, See my chart and the privacy line, in that order", () => {
+  it("only Name, Date, Time, Place (two hints), Birth chart format, the Advanced link, Generate my chart and the privacy line, in that order", () => {
     const words = [
       "Name", "Date of birth", "Time of birth", "As written on the birth record. 12 AM = midnight · 12 PM = noon.",
-      "Place of birth", "Type your town or city, e.g. Hyderabad.",
+      "Place of birth", "Enter the city or town where you were born.",
       "To narrow it down, add the state or country after a comma: Hyderabad, Telangana.",
-      "Chart style", "South Indian", "North Indian", "Advanced settings",
+      "Birth chart format", "South Indian", "North Indian", "Advanced settings",
     ];
     const v = visibleText(face);
     const at = order(v, words);
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     const after = visibleText(html.slice(html.indexOf('type="submit"')));
-    expect(after.indexOf("See my chart")).toBeLessThan(after.indexOf(en.form.privacy));
+    expect(after.indexOf("Generate my chart")).toBeGreaterThanOrEqual(0);
+    expect(after.indexOf("Generate my chart")).toBeLessThan(after.indexOf(en.form.privacy));
     // Not on the face any more (D-134)
     for (const gone of ["optional", "Not sure of the exact time?", "Which clock was the time written on?", "Which chart style"]) {
       expect(v).not.toContain(gone);
@@ -153,7 +154,7 @@ describe("Advanced settings", () => {
 describe("chart style cards", () => {
   it("a radio group with South and North; the stored choice is selected", () => {
     const html = renderToStaticMarkup(createElement(ChartStyleChoice, { t: en.form.chartStyle, name: "s", value: "north", onChange: noop }));
-    expect(html).toContain("<legend class=\"form-label\">Chart style</legend>");
+    expect(html).toContain("<legend class=\"form-label\">Birth chart format</legend>");
     expect(inputs(html, 'value="north"', 'checked=""')).toHaveLength(1);
     expect(inputs(html, 'value="south"', 'checked=""')).toHaveLength(0);
   });

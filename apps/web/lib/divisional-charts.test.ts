@@ -121,8 +121,9 @@ describe("house cards from every box of each new chart: facts only (test 5)", ()
         const sign = ((la - 1 + h - 1) % 12) + 1;
         const lord = SIGN_LORD[sign - 1]!;
         const lordHouse = ((signIn(chart, lord, k) - la + 12) % 12) + 1;
-        expect(v.eyebrow).toBe(`${name} house`);
+        expect(v.selectLabel).toBe(`${name} house`);
         expect(v.title).toBe(`${name} ${ord(h)} house · ${signName(sign)}`);
+        expect(v.dialogLabel).toBe(v.title);
         expect(v.chartNote).toBe(en.chartPage.chart.vargaNotices[k]);
         expect(v.signLine).toBe(en.houseCard.signLines[sign - 1]);
         expect(v.lordText).toBe(`Its lord ${en.chart.bodies[lord]} sits in your ${name} ${ord(lordHouse)} house (${signName(signIn(chart, lord, k))})`);
@@ -381,7 +382,7 @@ describe("the words, exactly (test 6)", () => {
       d5: "Panchamsa", d6: "Shashthamsa", d8: "Ashtamsa", d11: "Rudramsa",
     });
     expect([en.chart.drawing.titleVarga, en.chart.drawing.centreVarga]).toEqual(["{name} (D-{n})", "{name} (D{n})"]);
-    expect([en.houseCard.eyebrowVarga, en.houseCard.titleVarga, en.houseCard.sign.lordVarga, en.houseCard.vargaNote]).toEqual([
+    expect([en.houseCard.selectVarga, en.houseCard.titleVarga, en.houseCard.sign.lordVarga, en.houseCard.vargaNote]).toEqual([
       "{name} house",
       "{name} {house} house · {sign}",
       "Its lord {planet} sits in your {name} {house} house ({sign})",

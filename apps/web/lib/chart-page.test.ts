@@ -209,14 +209,14 @@ describe("edit in place: the home page's form, re-used (D-138 Q4 B)", () => {
     expect(html).toContain('value="Chennai, Tamil Nadu, India"');
     expect(text(html)).toContain("Update chart");
     expect(text(html)).toContain("Cancel");
-    expect(text(html)).not.toContain("See my chart");
+    expect(text(html)).not.toContain("Generate my chart");
     expect(text(html)).not.toContain(en.form.sampleLink);
     expect(html).not.toContain("card-outer"); // the panel is the card
   });
 
-  it("the home form keeps See my chart and gains the sample link (to /chart?sample)", () => {
+  it("the home form keeps Generate my chart and gains the sample link (to /chart?sample)", () => {
     const home = renderToStaticMarkup(createElement(Home));
-    expect(text(home)).toContain("See my chart See a sample chart");
+    expect(text(home)).toContain("Generate my chart Explore a sample chart");
     expect(home).toContain('href="/chart?sample"');
     expect(text(home)).not.toContain("Update chart");
   });

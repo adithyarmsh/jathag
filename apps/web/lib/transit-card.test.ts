@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { calculateChartResponse } from "@jathag/api";
 import en from "../messages/en.json";
 import { HouseCardBody } from "../app/house-card";
-import { TransitCardBody } from "../app/transit-card";
+import { TransitCardBody, TransitCardHead } from "../app/transit-card";
 import { TransitList } from "../app/transit-list";
 import { houseCardView } from "./house-card";
 import { planetOpener } from "./planet-opener";
@@ -29,7 +29,7 @@ const nb = (s: string) => s.replace(/ /g, " ");
 describe("transit cards (test 4, spec §9.2)", () => {
   it("Saturn in Pisces: since 29 Mar 2025, moves 3 Jun 2027, (R) as in the response, Sade Sati link, birth house", () => {
     const v = transitCardView(ctx, "Sa");
-    expect(v.eyebrow).toBe("Today's sky · 2 Dec 2026");
+    expect(v.onDate).toBe("On 2 Dec 2026");
     expect(v.title).toBe("Saturn in Pisces");
     expect(ctx.result.transits.positions.Sa.retrograde).toBe(true);
     expect(v.retrograde).toBe("(R) Seems to move backwards in the sky right now.");
@@ -112,7 +112,9 @@ describe("transit cards (test 4, spec §9.2)", () => {
   it("no sign-change date for Sun, Moon, Mars, Mercury or Venus, on any card", () => {
     for (const g of ["Su", "Mo", "Ma", "Me", "Ve"] as const) {
       const html = renderToStaticMarkup(createElement(TransitCardBody, { view: transitCardView(ctx, g), t: en, titleId: "t" }));
-      expect(text(html), g).not.toMatch(/\d{4}/);
+      // the only date is the "On <date>" first line (the calculation moment, step 0.6.3.3.1)
+      expect(html, g).toMatch(/^<p class="[^"]*" data-on-date="">On 2 Dec 2026<\/p>/);
+      expect(text(html.replace(/^<p[^>]*data-on-date[^>]*>[^<]*<\/p>/, "")), g).not.toMatch(/\d{4}/);
     }
   });
 
@@ -128,17 +130,20 @@ describe("transit cards (test 4, spec §9.2)", () => {
         onTransit: () => {},
       }),
     );
-    expect(html).toContain('<h1 id="t" class="type-h1 house-card-title">Saturn in Pisces</h1>');
+    expect(html).not.toContain("<h1");
+    expect(text(html).startsWith("On 2 Dec 2026 (R) Seems to move backwards in the sky right now. In Pisces since 29 Mar 2025")).toBe(true);
+    // the fixed row: the title alone (no chip on transit cards)
+    expect(renderToStaticMarkup(createElement(TransitCardHead, { view: transitCardView(ctx, "Sa"), titleId: "t" }))).toBe('<h1 id="t" class="card-head-title">Saturn in Pisces</h1>');
     expect(html.match(/data-house="(\d+)"/g)).toEqual(['data-house="8"', 'data-house="6"']);
     expect(html).toContain('<button type="button" class="ss-card-link mt-4" data-sade-sati="1">');
     expect(text(html)).toContain("Part of your Sade Sati Setting phase, until 23 Feb 2028 →");
     expect(text(html)).toContain("What this transit means Coming soon");
   });
 
-  it("every planet has a card; the eyebrow date is the calculation moment on the birth clock", () => {
+  it("every planet has a card; its \"On <date>\" line is the calculation moment on the birth clock", () => {
     for (const g of GRAHA_ORDER) {
       const v = transitCardView(ctx, g);
-      expect(v.eyebrow).toBe("Today's sky · 2 Dec 2026");
+      expect(v.onDate).toBe("On 2 Dec 2026");
       expect(v.title.startsWith(en.chart.bodies[g])).toBe(true);
     }
   });
@@ -234,6 +239,7 @@ describe("the card stack (test 6): new kinds in the card host", () => {
       const src = readFileSync(join(WEB, f), "utf8");
       expect(src, f).toContain("<CardFrame");
       expect(src, f).toContain("labelledBy={titleId}");
+      expect(src, f).toContain("head={");
       expect(src, f).toContain('className="icon-button house-card-close"');
     }
   });

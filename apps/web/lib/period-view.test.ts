@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 import { calculateChartResponse, type ChartResponse } from "@jathag/api";
 import en from "../messages/en.json";
 import { DashaList } from "../app/dasha-list";
-import { PeriodCardBody } from "../app/period-card";
+import { PeriodCardBody, PeriodCardHead } from "../app/period-card";
 import { RightNow } from "../app/right-now";
 import { depthOf } from "../app/card-host";
 import { loadBirths } from "../../../tests/reference/scripts/parse.mjs";
@@ -110,9 +110,12 @@ describe("the Mahadasha card (spec §9, FR-TM-02): R01's Jupiter Mahadasha", () 
   // What is read out: without the arrows that are only drawn (aria-hidden; the phone-only ones are hidden by CSS too).
   const spoken = text(html.replace(/<span aria-hidden="true"[^>]*>[^<]*<\/span>/g, ""));
 
-  it("eyebrow, title, the summary with the bar", () => {
-    expect(v.eyebrow).toBe("Long-term · Mahadasha · Now");
-    expect(html).toContain('<h1 id="p" class="type-h1 house-card-title">Jupiter Mahadasha</h1>');
+  it("the fixed row's title and NOW chip (no eyebrow, step 0.6.3.3.1), the summary with the bar", () => {
+    expect([v.status, v.chip, v.dialogLabel]).toEqual(["now", "Now", "Jupiter Mahadasha, now"]);
+    const head = renderToStaticMarkup(createElement(PeriodCardHead, { view: v, titleId: "p" }));
+    expect(head).toBe('<h1 id="p" class="card-head-title">Jupiter Mahadasha</h1><span class="status-chip" data-status-chip="">Now</span>');
+    expect(html).not.toContain("<h1");
+    expect(words).not.toMatch(/long-term|medium-term|short-term/i);
     expect(v.summary).toBe("11 Oct 2011 – 11 Oct 2027 · 16 years · age 19 to 35");
     expect(words).toContain("95% through · about 10 months left");
     expect(html).toContain("period-summary period-summary-current");
@@ -162,12 +165,12 @@ describe("the Mahadasha card (spec §9, FR-TM-02): R01's Jupiter Mahadasha", () 
     expect(words.endsWith("Dates are shown on the clock used at birth (UTC+5:30 for this chart).")).toBe(true);
   });
 
-  it("Done and Later Mahadasha cards: the status in the eyebrow, no bar", () => {
+  it("Done and Later Mahadasha cards: the status in the chip, no bar", () => {
     const done = periodCardView(ctx, [1])!;
     const later = periodCardView(ctx, [6])!;
-    expect(done.eyebrow).toBe("Long-term · Mahadasha · Done");
-    expect(later.eyebrow).toBe("Long-term · Mahadasha · Later");
-    expect(periodCardView(ctx, [3])!.eyebrow).toBe("Long-term · Mahadasha · Next");
+    expect([done.chip, done.dialogLabel]).toEqual(["Done", "Rahu Mahadasha, done"]);
+    expect(later.chip).toBe("Later");
+    expect(periodCardView(ctx, [3])!.chip).toBe("Next");
     expect(done.progress).toBeNull();
     expect(later.progress).toBeNull();
     expect(later.rows.some((r) => r.done || r.current)).toBe(false);
@@ -180,9 +183,11 @@ describe("the Antardasha card: R01's Rahu Antardasha in the Jupiter Mahadasha", 
   const html = renderToStaticMarkup(createElement(PeriodCardBody, { view: v, t: en, titleId: "p", onPeriod: () => {}, onHouse: () => {} }));
   const words = text(html);
 
-  it("eyebrow, title, 'in the Jupiter Mahadasha', length in years and months, ages, the bar", () => {
-    expect(v.eyebrow).toBe("Medium-term · Antardasha");
-    expect(words).toContain("Rahu Antardasha in the Jupiter Mahadasha 17 May 2025 – 11 Oct 2027 · 2 years 5 months · age 32 to 35 64% through · about 10 months left");
+  it("chip, 'in the Jupiter Mahadasha' first under the fixed row, length in years and months, ages, the bar", () => {
+    expect([v.status, v.chip, v.title, v.dialogLabel]).toEqual(["now", "Now", "Rahu Antardasha", "Rahu Antardasha, now"]);
+    expect(words.startsWith("in the Jupiter Mahadasha")).toBe(true);
+    expect(words).not.toMatch(/long-term|medium-term|short-term/i);
+    expect(words).toContain("in the Jupiter Mahadasha 17 May 2025 – 11 Oct 2027 · 2 years 5 months · age 32 to 35 64% through · about 10 months left");
   });
 
   it("Rahu: sits in the 5th, no Rules line; one area, no wellness line", () => {
@@ -342,8 +347,9 @@ describe("words (en.json periodCard)", () => {
     expect(en.chartPage.dashas.oneLinerTap).toBe("The Vimshottari cycle: 120 years of planetary periods, starting from the Moon's birth star. Tap a period to open it.");
     expect(en.chartPage.dashas.oneLinerClick).toBe("The Vimshottari cycle: 120 years of planetary periods, starting from the Moon's birth star. Click a period to open it.");
     expect(c.areasHeading).toBe("Areas of life this period touches");
-    expect(c.antarHeading).toBe("Its nine Antardashas (medium-term)");
-    expect(c.pratyHeading).toBe("Its nine Pratyantardashas (short-term)");
+    // step 0.6.3.3.1 (D-197): long-term / medium-term / short-term leave the cards
+    expect(c.antarHeading).toBe("Its nine Antardashas");
+    expect(c.pratyHeading).toBe("Its nine Pratyantardashas");
     expect(c.meaningText).toBe("A plain-language reading of this period comes in a later version of Jathag.");
     expect(c.healthNote).toBe("General wellness only, not medical advice.");
   });

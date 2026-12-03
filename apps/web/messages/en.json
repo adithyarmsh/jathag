@@ -9,7 +9,7 @@
     "beta": "Beta",
     "homeLabel": "(home page)",
     "navLabel": "Main",
-    "links": { "newChart": "New chart", "profiles": "Saved profiles", "settings": "Settings", "about": "About", "faq": "FAQ" },
+    "links": { "newChart": "New chart", "profiles": "Saved charts", "settings": "Settings", "about": "About", "faq": "FAQ" },
     "theme": {
       "label": "Theme",
       "light": "Light",
@@ -31,7 +31,7 @@
     "subs": {
       "newChart": "Your birth details",
       "profiles": "Kept in this browser",
-      "settings": "Chart style, advanced options",
+      "settings": "Chart format, advanced options",
       "about": "What Jathag is",
       "faq": "Common questions"
     },
@@ -42,8 +42,9 @@
   "hero": {
     "nativeWordsLabel": "“Birth chart” in Indian languages",
     "title": "Know your chart, [not just your sign].",
-    "intro": "Jathag turns your birth details into an [accurate Vedic birth chart], and soon explains it in [short, honest, modern language].",
-    "featuresLabel": "What you'll get",
+    "intro": "Traditional calculations, presented with [modern clarity]. Enter your birth details and get an [accurate Vedic birth chart] in seconds.",
+    "featuresLabel": "What you'll discover",
+    "featuresIntro": "No complicated terminology. No dramatic predictions. Just a clear look at what your chart shows.",
     "features": [
       {
         "title": "An accurate chart",
@@ -90,7 +91,7 @@
     },
     "place": {
       "label": "Place of birth",
-      "hintAbove": "Type your town or city, e.g. Hyderabad.",
+      "hintAbove": "Enter the city or town where you were born.",
       "hintBelow": "To narrow it down, add the state or country after a comma: Hyderabad, Telangana.",
       "searching": "Searching…",
       "noResults": "No places found. Try another spelling or a nearby town.",
@@ -102,7 +103,7 @@
       "setAside": "Not used: the coordinates in Advanced settings are used instead."
     },
     "chartStyle": {
-      "label": "Chart style",
+      "label": "Birth chart format",
       "south": "South Indian",
       "north": "North Indian"
     },
@@ -174,15 +175,15 @@
       "summaryEarlier": "the first time",
       "summaryLater": "the second time"
     },
-    "submit": "See my chart",
-    "sampleLink": "See a sample chart",
+    "submit": "Generate my chart",
+    "sampleLink": "Explore a sample chart",
     "calculating": { "title": "Calculating your chart…", "text": "Usually a second or two." },
     "unreachable": {
       "title": "We couldn't reach the calculator",
       "text": "Your connection may have dropped for a moment. Your details are still in the form, so nothing is lost.",
       "retry": "Try again"
     },
-    "privacy": "Your details are only used to calculate your chart. Nothing is stored on our servers."
+    "privacy": "Your privacy matters. Your birth details are used for chart calculations and aren't saved on our servers."
   },
   "missing": {
     "date": "Please enter your date of birth: day, month and year.",
@@ -579,7 +580,7 @@
         "secondArrow": "Choose the second chart"
       },
       "types": { "label": "Chart type", "d1": "Rasi (D1)", "d9": "Navamsa (D9)" },
-      "style": { "label": "Chart style", "south": "South", "north": "North" },
+      "style": { "label": "Chart format", "south": "South", "north": "North" },
       "hintTap": "Tap any box to open that house.",
       "hintClick": "Click any box to open that house.",
       "guideLink": "How to read your chart",
@@ -749,8 +750,7 @@
     "mahaTitle": "{planet} Mahadasha",
     "antarTitle": "{planet} Antardasha",
     "pratyTitle": "{planet} Pratyantardasha",
-    "eyebrowMaha": "Long-term · Mahadasha · {status}",
-    "eyebrowAntar": "Medium-term · Antardasha",
+    "dialogLabel": "{title}, {status}",
     "inMaha": "in the {planet} Mahadasha",
     "close": "Close",
     "years": "{n} years",
@@ -782,10 +782,10 @@
     "healthNote": "General wellness only, not medical advice.",
     "noArea": "No house is linked to {planet}.",
     "areaChip": "{house} · {name}",
-    "antarHeading": "Its nine Antardashas (medium-term)",
+    "antarHeading": "Its nine Antardashas",
     "antarHintTap": "Tap an Antardasha to open it with its nine short Pratyantardashas.",
     "antarHintClick": "Click an Antardasha to open it with its nine short Pratyantardashas.",
-    "pratyHeading": "Its nine Pratyantardashas (short-term)",
+    "pratyHeading": "Its nine Pratyantardashas",
     "nowSuffix": " · now",
     "beforeBirthSuffix": " · before birth",
     "meaningHeading": "What this period means",
@@ -808,8 +808,8 @@
     }
   },
   "sadeSatiCard": {
-    "eyebrow": "Sade Sati · {status}",
-    "eyebrowStatus": { "now": "Now", "done": "Done", "next": "Next", "later": "Later", "atBirth": "Running at birth" },
+    "status": { "now": "Now", "done": "Done", "next": "Next", "later": "Later", "atBirth": "Running at birth" },
+    "statusWords": { "now": "now", "done": "done", "next": "next", "later": "later", "atBirth": "running at birth" },
     "title": "Sade Sati {years}",
     "rowLabel": "Sade Sati {years}, {status}",
     "to": " to ",
@@ -842,7 +842,7 @@
     "meaningText": "A plain-language reading of this Sade Sati comes in a later version of Jathag."
   },
   "transitCard": {
-    "eyebrow": "Today's sky · {date}",
+    "onDate": "On {date}",
     "title": "{planet} in {sign}",
     "close": "Close",
     "retrograde": "(R) Seems to move backwards in the sky right now.",
@@ -865,13 +865,12 @@
     "rowLabel": "{planet} in {sign} today, open"
   },
   "houseCard": {
-    "eyebrow": "House",
-    "eyebrowArea": "House · {area}",
-    "eyebrowNavamsa": "Navamsa house",
-    "eyebrowVarga": "{name} house",
+    "select": "House",
+    "selectNavamsa": "Navamsa house",
+    "selectVarga": "{name} house",
     "option": "{house} · {sign}",
     "close": "Close",
-    "title": "{house} house · {sign}",
+    "dialogName": "{house} house, {sign}: {area}",
     "titleNavamsa": "Navamsa {house} house · {sign}",
     "titleVarga": "{name} {house} house · {sign}",
     "meanings": [
@@ -1072,7 +1071,7 @@
   "footer": {
     "label": "Footer",
     "links": {
-      "about": "About",
+      "about": "About Jathag",
       "faq": "FAQ",
       "disclaimer": "Disclaimer",
       "privacy": "Privacy",
@@ -1088,14 +1087,14 @@
   "pages": {
     "placeholder": { "text": "This page is on its way.", "comingSoon": "Coming soon", "back": "Back to the home page" },
     "profiles": {
-      "title": "Saved profiles · Jathag",
+      "title": "Saved charts · Jathag",
       "description": "Your saved birth charts, kept only in this browser. Open, edit or delete them.",
-      "eyebrow": "Saved profiles",
+      "eyebrow": "Saved charts",
       "heading": "Your charts"
     },
     "settings": {
       "title": "Settings · Jathag",
-      "description": "Chart style, theme and calculation settings for Jathag. This page is on its way.",
+      "description": "Chart format, theme and calculation settings for Jathag. This page is on its way.",
       "eyebrow": "Settings",
       "heading": "How Jathag looks and calculates"
     },

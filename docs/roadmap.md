@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.47 · 2026-12-03 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 2.49 · 2026-12-03 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -51,7 +51,7 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started. Every step table be
 | **v0.3 Timing engine** | Dashas (3 levels), transits, Sade Sati, approximate-time results (as plain lists on the live site) | ✅ |
 | **v0.4 Design system + app shell** | Approved design system and screen mockups; real header/footer/theme; full B2 home form; saved profiles | ✅ (0.4.1–0.4.7 done; 0.4.7 D-137) |
 | **v0.5 Chart screens** | Overview, beautiful D1/D9 charts (South + North), planets table and planet pages | ✅ (0.5.1 D-141; 0.5.2 D-145, JHora D-152; 0.5.2.1 D-147; 0.5.2.2 D-149; 0.5.3 D-153; 0.5.4 D-156, live D-157; 0.5.5 D-163; 0.5.5.1 D-166, live D-167) |
-| **v0.6 Divisional charts + timing screens** | All divisional charts beside the Rasi (D-167); dasha rows and period cards; transits and Sade Sati | ⏳ |
+| **v0.6 Divisional charts + timing screens** | All divisional charts beside the Rasi (D-167); dasha rows and period cards; transits and Sade Sati |✅ (live D-196) |
 | **v0.7 Interpretations** | ~600 approved readings, "i" pop-ups, Sources screen, life-area pages | ⏳ |
 | **v0.8 Approx. time, settings, downloads** | Certain/uncertain markers, settings, PNG/PDF downloads, report-an-issue | ⏳ |
 | **v0.9 Panchanga + legal** | Panchanga card; privacy, disclaimer, about, credits pages | 🔄 (0.9.1 ✅, pulled forward) |
@@ -160,7 +160,8 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.6.2.A | PROJECT → CODE | Dasha, settings and profiles polish (D-181): cards opened from Right now close straight to the page (with a link up to the Mahadasha); dates and ages in their own column on desktop; two-line card summary and smaller dates on phones; Done rows fainter (AA kept); "Before birth" label; settings as a small top-right menu (light/dark toggle in the style of yoloadithya.com + Advanced settings link; default Light; theme button out of the header on all widths); profile cards open the chart from their upper part, red Delete accent, "Keep it" emphasised, outside click cancels, "New chart" on the profiles page opens the form in a pop-up | Live, founder checks | ✅ (#43, D-184; live D-185) |
 | 0.6.3.1 | PROJECT → CODE | Transit and Sade Sati cards (D-186): Sade Sati period rows and status card open Sade Sati cards; today's planets open transit cards; "In today's sky" in house cards; Sade Sati inside period cards, no tag on the rows (the transit layer, FR-TM-05, D-187); dates and ages in aligned columns. Design approved in the Project first | Live; founder checks | ✅ (#44, D-189; live D-190) |
 | 0.6.3.2 | PROJECT → CODE | Sign strip (D-186): Saturn, Jupiter and Rahu/Ketu sign changes over the next 10 years as a horizontal strip, one segment per sign, Today marker | Live; founder checks | ✅ (#45, D-192; live D-193) |
-| 0.6.3.3 | PROJECT → CODE | Life areas by house (D-186): twelve areas, one per house, each tile opening its house card; engine area list and tests; new house meanings and descriptions approved first; also "Make your own chart" on the sample chart opens the birth form in a pop-up (D-188) | Tests pass; live; founder checks | ⏳ |
+| 0.6.3.3 | PROJECT → CODE | Life areas by house (D-186): twelve areas, one per house, each tile opening its house card; engine area list and tests; new house meanings and descriptions approved first; also "Make your own chart" on the sample chart opens the birth form in a pop-up (D-188) | Tests pass; live; founder checks | ✅ (#46, D-195; live D-196) |
+| 0.6.3.3.1 | PROJECT → CODE | Card headers, pop-up and home-page wording (D-197): fixed top row on period, Sade Sati, transit and house cards (status chip, no eyebrow line; house-card title = the life area); pop-ups close on an outside click and keep typed details on that page; "Saved charts", "About Jathag", new hero and "What you'll discover" lines, place hint, "Birth chart format", "Generate my chart", "Explore a sample chart", privacy line. Two phone boards approved first | Live; founder checks | ⏳ |
 
 ## v0.7 — Interpretations (Track C; writing can start after v0.2)
 

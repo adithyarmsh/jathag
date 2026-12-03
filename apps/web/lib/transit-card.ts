@@ -31,8 +31,8 @@ export interface PlanetLink {
 
 export interface TransitCardView {
   code: GrahaCode;
-  /** "Today's sky · 2 Dec 2026" (shown in capitals) */
-  eyebrow: string;
+  /** The first line under the fixed title row (step 0.6.3.3.1, D-197): "On 2 Dec 2026", the calculation moment. */
+  onDate: string;
   /** "Saturn in Pisces" */
   title: string;
   /** "(R) Seems to move backwards in the sky right now." (never Rahu or Ketu) */
@@ -104,7 +104,7 @@ export function transitCardView(ctx: ListContext, g: GrahaCode): TransitCardView
   const birthSign = signName(chart.houses[birth.house - 1]!.sign, t);
   return {
     code: g,
-    eyebrow: fill(c.eyebrow, { date: ctx.date(transits.asOf) }),
+    onDate: fill(c.onDate, { date: ctx.date(transits.asOf) }),
     title: fill(c.title, { planet: name, sign }),
     retrograde: !isNode(g) && pos.retrograde ? c.retrograde : null,
     summary,

@@ -4,7 +4,9 @@
 // period card's frosted frame. Opened from a "Planets today" row (app/transit-list.tsx) or an "In today's
 // sky" row of a house card; opening and stacking are app/card-host.tsx's; the content is
 // lib/transit-card.ts's view (only the chart response).
-// - Eyebrow "TODAY'S SKY · <DATE>", h1 "<Planet> in <Sign>", "(R) …" when retrograde (never Rahu/Ketu).
+// - A fixed top row (step 0.6.3.3.1, D-197, D-198): h1 "<Planet> in <Sign>" and ✕, no chip, no eyebrow;
+//   the first line under it "On <date>" (the calculation moment, birth clock), then "(R) …" when
+//   retrograde (never Rahu/Ketu).
 // - Saturn, Jupiter, Rahu, Ketu: "In <Sign> since <date>" / "Moves into <Sign> on <date>", their next sign
 //   changes, and (Saturn with a running Sade Sati) a link to that Sade Sati card.
 // - "Where it passes for you": its house from the Lagna (opens that house card on top), its sign from the
@@ -66,17 +68,26 @@ export function TransitCard({
       onRequestClose={onRequestClose}
       onClosed={onClosed}
       data={{ "data-transit-card": view.code }}
+      head={
+        <>
+          <TransitCardHead view={view} titleId={titleId} />
+          <button type="button" className="icon-button house-card-close" aria-label={t.transitCard.close} onClick={onRequestClose}>
+            <CloseIcon />
+          </button>
+        </>
+      }
     >
-      <div className="house-card-top">
-        <p className="house-card-eyebrow house-card-eyebrow-accent period-card-eyebrow type-label min-w-0 flex-1">{view.eyebrow}</p>
-        <button type="button" className="icon-button house-card-close" aria-label={t.transitCard.close} onClick={onRequestClose}>
-          <CloseIcon />
-        </button>
-      </div>
-      <div className="house-card-scroll relative">
-        <TransitCardBody view={view} t={t} titleId={titleId} {...actions} />
-      </div>
+      <TransitCardBody view={view} t={t} titleId={titleId} {...actions} />
     </CardFrame>
+  );
+}
+
+/** The fixed row's title (exported for the render tests; the ✕ follows it). Transit cards have no chip. */
+export function TransitCardHead({ view, titleId }: { view: TransitCardView; titleId: string }) {
+  return (
+    <h1 id={titleId} className="card-head-title">
+      {view.title}
+    </h1>
   );
 }
 
@@ -85,9 +96,9 @@ export function TransitCardBody({ view, t, titleId, onHouse, onTransit, onSadeSa
   const c = t.transitCard;
   return (
     <>
-      <h1 id={titleId} className="type-h1 house-card-title">
-        {view.title}
-      </h1>
+      <p className="text-[14px] leading-[22px] text-muted tabular-nums" data-on-date="">
+        {view.onDate}
+      </p>
       {view.retrograde && (
         <p className="mt-1 text-[14px] leading-[22px] text-muted" data-retrograde="">
           {view.retrograde}
