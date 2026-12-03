@@ -4,7 +4,8 @@
 // period card's frosted frame (app/card-frame.tsx: grows from the row or link it was opened from, ✕ / Esc /
 // Back / outside click, focus trapped and returned). Opening and stacking are app/card-host.tsx's; the
 // content is lib/sade-sati-view.ts's view (only the chart response).
-// - Eyebrow "SADE SATI · <NOW / DONE / NEXT / LATER / RUNNING AT BIRTH>", h1 "Sade Sati <years>".
+// - A fixed top row (step 0.6.3.3.1, D-197, D-198): h1 "Sade Sati <years>", the status chip (NOW / DONE /
+//   NEXT / LATER / RUNNING AT BIRTH) and ✕; no eyebrow.
 // - Summary (dates; about <n> years · ages; bar and time left when running).
 // - "The three phases": the three-part bar (decoration; its facts are in words for screen readers) with a
 //   "Today" marker only when running; one block per phase with its sign and the D1 house it falls in (a
@@ -22,6 +23,7 @@ import type { PhaseBarView, SadeSatiCardView } from "@/lib/sade-sati-view";
 import { CloseIcon } from "@/components/icons";
 import { Tag } from "@/components/tag";
 import { CardFrame } from "./card-frame";
+import { PeriodCardHead } from "./period-card";
 import { ProgressBar } from "./list-bits";
 
 /** The three-part bar with the "Today" marker (decoration only: hidden from screen readers). */
@@ -72,6 +74,7 @@ export function SadeSatiCard({
     <CardFrame
       className="house-card period-card"
       labelledBy={titleId}
+      label={view.dialogLabel}
       top={top}
       closing={closing}
       source={source}
@@ -80,16 +83,16 @@ export function SadeSatiCard({
       onRequestClose={onRequestClose}
       onClosed={onClosed}
       data={{ "data-sade-sati-card": view.index }}
+      head={
+        <>
+          <PeriodCardHead view={view} titleId={titleId} />
+          <button type="button" className="icon-button house-card-close" aria-label={t.sadeSatiCard.close} onClick={onRequestClose}>
+            <CloseIcon />
+          </button>
+        </>
+      }
     >
-      <div className="house-card-top">
-        <p className="house-card-eyebrow house-card-eyebrow-accent period-card-eyebrow type-label min-w-0 flex-1">{view.eyebrow}</p>
-        <button type="button" className="icon-button house-card-close" aria-label={t.sadeSatiCard.close} onClick={onRequestClose}>
-          <CloseIcon />
-        </button>
-      </div>
-      <div className="house-card-scroll relative">
-        <SadeSatiCardBody view={view} t={t} titleId={titleId} onHouse={onHouse} onPeriod={onPeriod} />
-      </div>
+      <SadeSatiCardBody view={view} t={t} titleId={titleId} onHouse={onHouse} onPeriod={onPeriod} />
     </CardFrame>
   );
 }
@@ -111,11 +114,7 @@ export function SadeSatiCardBody({
   const c = t.sadeSatiCard;
   return (
     <>
-      <h1 id={titleId} className="type-h1 house-card-title">
-        {view.title}
-      </h1>
-
-      <div className={view.progress ? "period-summary period-summary-current mt-4" : "period-summary mt-4"} data-summary="">
+      <div className={view.progress ? "period-summary period-summary-current" : "period-summary"} data-summary="">
         <p className="period-summary-text tabular-nums">
           <span className="period-summary-dates">{view.summaryDates}</span>
           <span className="period-summary-sep"> · </span>

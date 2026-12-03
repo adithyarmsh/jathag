@@ -1,6 +1,6 @@
 # JATHAG – REQUIREMENTS DOCUMENT (WEB v1)
 
-Version 1.24 · 2026-12-03 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
+Version 1.25 · 2026-12-03 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
 
 Each requirement is tagged with the milestone that delivers it (see §14). How to read priorities: **"Must"** = required for the v1 beta launch. **"Should"** = wanted in v1, can slip to v1.1 if it blocks launch. **"Later"** = explicitly not in v1.
 
@@ -140,6 +140,7 @@ All calculations use Swiss Ephemeris (AGPL). The engine is a standalone TypeScri
 | FR-UI-13 | **One-line "what this is"** under each section heading and for each chart type and Panchanga part: knowledge first, wit second (D-125). | Must |
 | FR-UI-14 | **Section divider:** a hairline with one small gold four-point star between sections, fading in once (D-126, D-127). | Must |
 | FR-UI-15 | **About page and FAQ page** (own pages; About linked from the footer and the menu; FAQ answers collapsible, each question linkable) (D-125). | Must (v0.9) |
+| FR-UI-16 | **Fixed card headers (D-197, D-198):** every frosted detail card (house, period, Sade Sati, transit) keeps its top row fixed while its content scrolls; period, Sade Sati and transit cards show the status as a chip beside the title and no eyebrow line; the house card's row is its house dropdown and its title is the life area. Pop-ups with the birth form close on an outside click and keep what was typed while the visitor stays on that page. Design spec §5.3, §7.4, §9, §11. | Must |
 
 ### 6.2 Home page (B2 design, one screen, no onboarding screens)
 
@@ -147,7 +148,7 @@ All calculations use Swiss Ephemeris (AGPL). The engine is a standalone TypeScri
 |---|---|---|
 | FR-HOME-01 | One screen, layout per design "B2 — Split screen" (Decisions D-048): desktop = left hero card + right form card. **Phone order (D-064):** short intro (Indian-language words + tagline) → the birth form → the "What you'll get" cards below the form. (The Coming Soon page, which has no form, shows the hero first.) | Must |
 | FR-HOME-02 | Left hero: Indian-language words for "birth chart" (Hindi, Bengali, Telugu, Tamil, Kannada, Malayalam), the tagline "Know your chart, not just your sign.", a one-sentence intro, and three "What you'll get" items (An accurate chart · Your life timeline · Plain-language explanations), without decorative numbers (D-067). | Must |
-| FR-HOME-03 | Right card: the birth form (FR-IN-01…10) without a heading (D-134), a small "Advanced settings" link directly above the "See my chart" button (it opens inside the card), and the privacy line "Your details are only used to calculate your chart. Nothing is stored on our servers." under the button (D-092; kept until accounts, then reworded, O-008, D-134). | Must |
+| FR-HOME-03 | Right card: the birth form (FR-IN-01…10) without a heading (D-134), a small "Advanced settings" link directly above the "See my chart" button (it opens inside the card), and the privacy line "Your details are only used to calculate your chart. Nothing is stored on our servers." under the button (D-092; kept until accounts, then reworded, O-008, D-134). **Wording from 0.6.3.3.1 (D-197; design spec §5.3):** button "Generate my chart", link "Explore a sample chart", privacy line "Your privacy matters. Your birth details are used for chart calculations and aren't saved on our servers.", label "Birth chart format", place hint "Enter the city or town where you were born.", hero and "What you'll discover" lines; header "Saved charts", footer "About Jathag". | Must |
 | FR-HOME-04 | No separate welcome or chart-style screens (supersedes the earlier onboarding requirements). | Must |
 | FR-HOME-05 | Progress goes live as each step is merged (Decisions D-060). Until the real form exists (v0.2), the right-hand card shows "Coming soon". Until the v1.0 launch: whole site `noindex` + `robots.txt` disallow; from v0.2 a visible "Beta — work in progress" notice on every page. | Must |
 

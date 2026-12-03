@@ -4,16 +4,20 @@
 // birth form in a pop-up, the house card's frame (app/card-frame.tsx: grows from the button, phones as the
 // house card, desktop centred and at most 640 px like the guide card, content scrolling inside). The SAME
 // form as the home page (BirthFormCard); "See my chart" saves the profile and opens the chart exactly as
-// from the home page. ✕ and Esc close it; a click outside does NOT, so typed details are not lost by
-// accident. The header's "New chart" still goes to the home page. Focus returns to the button on close.
+// from the home page. ✕, Esc and (since 0.6.3.3.1, D-197 Q1 A) a click outside close it; what was typed
+// is kept while the visitor stays on this page (reopening shows it, Advanced settings included), held only
+// in this button's memory (lib/form-draft.ts, one keeper per mounted button: never the browser's storage,
+// cookies, the address or the server), so it is gone after leaving or reloading the page, and cleared by a successful
+// submit. The header's "New chart" still goes to the home page. Focus returns to the button on close.
 // Since step 0.6.3.3 (D-188, spec §6.1) the sample chart's "Make your own chart" is this same button with
 // its own label (`label`), opening the same pop-up on /chart?sample.
 
 import { useEffect, useId, useRef, useState } from "react";
 import { CloseIcon } from "@/components/icons";
 import { buttonClass } from "@/components/button";
+import { draftKeeper } from "@/lib/form-draft";
 import type { Messages } from "@/lib/i18n";
-import { BirthFormCard, NEW_FORM_START, useOpenChart, type FormDone } from "../birth-form";
+import { BirthFormCard, NEW_FORM_START, useOpenChart, type FormDone, type FormDraft } from "../birth-form";
 import { CardFrame } from "../card-frame";
 import { rectOf } from "../card-host";
 
@@ -28,6 +32,8 @@ export function NewChartButton({ t, id, label, onDone }: { t: Messages; id?: str
   const buttonRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const n = t.profiles.newChartDialog;
+  // What was typed, kept only while this page is open (D-197 Q1 A; lib/form-draft.ts).
+  const [draft] = useState(() => draftKeeper<FormDraft>());
 
   // While open, the page behind does not scroll.
   const isOpen = state !== null;
@@ -61,7 +67,6 @@ export function NewChartButton({ t, id, label, onDone }: { t: Messages; id?: str
           top={state.top}
           closing={state.closing}
           source={() => rectOf(buttonRef.current)}
-          closeOnOutside={false}
           onRequestClose={close}
           onClosed={() => {
             setState(null);
@@ -81,7 +86,13 @@ export function NewChartButton({ t, id, label, onDone }: { t: Messages; id?: str
             </button>
           </div>
           <div className="house-card-scroll relative">
-            <NewChartForm t={t} onDone={onDone} />
+            <NewChartForm
+              t={t}
+              draft={draft.get()}
+              onDraft={draft.set}
+              onSaved={draft.clear}
+              onDone={onDone}
+            />
           </div>
         </CardFrame>
       )}
@@ -90,7 +101,33 @@ export function NewChartButton({ t, id, label, onDone }: { t: Messages; id?: str
 }
 
 /** The home page's form inside the pop-up (the router is needed only once it is open). */
-function NewChartForm({ t, onDone }: { t: Messages; onDone?: (done: FormDone) => void }) {
+function NewChartForm({
+  t,
+  draft,
+  onDraft,
+  onSaved,
+  onDone,
+}: {
+  t: Messages;
+  draft: FormDraft | null;
+  onDraft: (draft: FormDraft) => void;
+  /** A successful submit: the kept details are cleared. */
+  onSaved: () => void;
+  onDone?: (done: FormDone) => void;
+}) {
   const openChart = useOpenChart();
-  return <BirthFormCard t={t} start={NEW_FORM_START} editing={null} bare onDone={onDone ?? openChart} />;
+  return (
+    <BirthFormCard
+      t={t}
+      start={NEW_FORM_START}
+      editing={null}
+      bare
+      draft={draft}
+      onDraft={onDraft}
+      onDone={(done) => {
+        onSaved();
+        (onDone ?? openChart)(done);
+      }}
+    />
+  );
 }

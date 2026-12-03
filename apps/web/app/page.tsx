@@ -39,6 +39,9 @@ function Features({ t }: { t: Messages }) {
         <h2 id="features-title" className="type-label">
           {t.hero.featuresLabel}
         </h2>
+        <p className="mt-2 max-w-[520px] text-[15px] leading-6 text-pretty text-muted" data-features-intro="">
+          {t.hero.featuresIntro}
+        </p>
         {/* Inner cards on phones: plain border, no hover highlight (D-066), no numbers (D-067) */}
         <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3 lg:max-w-[520px] lg:grid-cols-1 lg:gap-[22px]">
           {t.hero.features.map((f) => (

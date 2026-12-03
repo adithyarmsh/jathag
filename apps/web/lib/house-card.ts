@@ -4,8 +4,9 @@
 // worked out here; every sign, lord, aspect and life-area link is the engine's. Pure functions, tested in
 // house-card.test.ts (all 29 reference births, all 12 houses, D1 and D9).
 //
-// - D1: the eyebrow "House · <the house's life area>" (one area per house since 0.6.3.3, D-194), the house
-//   meaning and description (the 6th with the wellness line), the sign and its lord, the planets in the
+// - D1: the title is the house's life area (one area per house since 0.6.3.3, D-194; the title since
+//   0.6.3.3.1, D-197 Q3 A: no eyebrow, no "<nth> house · <Sign>" title; the dialog is named
+//   "<nth> house, <Sign>: <area>"), the house meaning and description (the 6th with the wellness line), the sign and its lord, the planets in the
 //   house, the planets looking at it (graha drishti, D-012, inverted from chart.aspects),
 //   "When this house is active" (D-155), "In today's sky" (step 0.6.3.1: the planets whose sign today is
 //   this house's sign, lib/transit-card.ts) and the "Coming soon" reading line.
@@ -179,10 +180,12 @@ export interface HouseCardView {
   kind: ChartKind;
   house: number;
   sign: number;
-  /** "House" / "Navamsa house" */
-  eyebrow: string;
-  /** "7th house · Aquarius" / "Navamsa 7th house · Aquarius" */
+  /** The house dropdown's name for screen readers: "House" / "Navamsa house" / "Dasamsa house". */
+  selectLabel: string;
+  /** D1: the life area ("Intelligence, education, creativity & children"); D9: "Navamsa 7th house · Aquarius". */
   title: string;
+  /** The dialog's full name: "5th house, Sagittarius: Intelligence, …" (D1) / the title (D9, vargas). */
+  dialogLabel: string;
   options: { house: number; label: string }[];
   /** D1: the one-line meaning and the 2–3 sentence description. */
   meaning: string | null;
@@ -199,7 +202,7 @@ export interface HouseCardView {
   planets: CardPlanet[];
   /** D1 only. */
   looking: { lines: string[]; none: string | null } | null;
-  /** D1: the house's life area (one per house, D-194), named in the eyebrow; null for D9 and the vargas. */
+  /** D1: the house's life area (one per house, D-194), the card's title; null for D9 and the vargas. */
   area: LifeAreaId | null;
   /** D1 6th house: "General wellness only, not medical advice." (FR-LA-04), else null. */
   healthNote: string | null;
@@ -264,8 +267,9 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
   if (kind === "d9") {
     return {
       ...base,
-      eyebrow: c.eyebrowNavamsa,
+      selectLabel: c.selectNavamsa,
       title: fill(c.titleNavamsa, { house: ordinal(house, t), sign: signName(sign, t) }),
+      dialogLabel: fill(c.titleNavamsa, { house: ordinal(house, t), sign: signName(sign, t) }),
       meaning: null,
       description: null,
       looking: null,
@@ -281,8 +285,9 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
   if (isVarga(kind)) {
     return {
       ...base,
-      eyebrow: fill(c.eyebrowVarga, { name }),
+      selectLabel: fill(c.selectVarga, { name }),
       title: fill(c.titleVarga, { name, house: ordinal(house, t), sign: signName(sign, t) }),
+      dialogLabel: fill(c.titleVarga, { name, house: ordinal(house, t), sign: signName(sign, t) }),
       meaning: null,
       description: null,
       looking: null,
@@ -306,8 +311,9 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
 
   return {
     ...base,
-    eyebrow: fill(c.eyebrowArea, { area: t.lists.lifeAreas.names[LIFE_AREA_ORDER[house - 1]!] }),
-    title: fill(c.title, { house: ordinal(house, t), sign: signName(sign, t) }),
+    selectLabel: c.select,
+    title: t.lists.lifeAreas.names[LIFE_AREA_ORDER[house - 1]!],
+    dialogLabel: fill(c.dialogName, { house: ordinal(house, t), sign: signName(sign, t), area: t.lists.lifeAreas.names[LIFE_AREA_ORDER[house - 1]!] }),
     lagnaLine: house === 1 ? lagnaLine(chart, t) : null,
     meaning: c.meanings[house - 1]!,
     description: c.descriptions[house - 1]!,

@@ -54,7 +54,7 @@ describe("/profiles: the server-rendered page", () => {
   const html = renderToStaticMarkup(createElement(ProfilesPage));
 
   it("eyebrow, h1, New chart, the exact FR-PROF-03 notice, own title and description", () => {
-    expect(text(/class="type-label">([\s\S]*?)<\/p>/.exec(html)![1]!)).toBe("Saved profiles");
+    expect(text(/class="type-label">([\s\S]*?)<\/p>/.exec(html)![1]!)).toBe("Saved charts");
     expect(text(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)![1]!)).toBe("Your charts");
     expect(html).toContain("Profiles are saved only in this browser. Clearing browser data removes them.");
     // Since 0.6.2.A (D-181) a button that opens the birth form in a pop-up (no longer a link home).
@@ -182,18 +182,18 @@ describe("every control has a name and is at least 44 px high", () => {
   });
 });
 
-describe("phone menu: the Saved profiles sub-line counts the profiles", () => {
+describe("phone menu: the Saved charts sub-line counts the profiles", () => {
   const t = { header: en.header, menu: en.menu, footer: en.footer };
   const sub = (profileCount: number | null | undefined) => {
     const html = renderToStaticMarkup(createElement(PhoneMenu, { t, current: null, profileCount }));
     return text(/href="\/profiles"[^>]*>([\s\S]*?)<\/a>/.exec(html)![1]!);
   };
   it.each([
-    [0, "Saved profiles Kept in this browser"],
-    [1, "Saved profiles 1 in this browser"],
-    [3, "Saved profiles 3 in this browser"],
-    [null, "Saved profiles Kept in this browser"],
-    [undefined, "Saved profiles Kept in this browser"], // the server render: storage not read
+    [0, "Saved charts Kept in this browser"],
+    [1, "Saved charts 1 in this browser"],
+    [3, "Saved charts 3 in this browser"],
+    [null, "Saved charts Kept in this browser"],
+    [undefined, "Saved charts Kept in this browser"], // the server render: storage not read
   ])("%s profiles", (count, line) => {
     expect(sub(count)).toBe(line);
   });
@@ -268,11 +268,11 @@ describe("0.6.2.A: friendlier profile cards", () => {
     expect(src).toMatch(/if \(check\?\.contains\(e\.target as Node\)\) return;\s*setConfirmId\(null\);\s*focusNext\.current = profileIds\.remove\(confirmId\);/);
   });
 
-  it("New chart opens the home page's form in the house-card frame; ✕ / Esc close it, an outside click does not", () => {
+  it("New chart opens the home page's form in the house-card frame; ✕ / Esc / an outside click close it (0.6.3.3.1)", () => {
     const src = source("app/profiles/new-chart.tsx");
     expect(src).toContain('className="house-card guide-card new-chart-card"');
-    expect(src).toContain("closeOnOutside={false}");
-    expect(src).toMatch(/<BirthFormCard t=\{t\} start=\{NEW_FORM_START\} editing=\{null\} bare onDone=\{onDone \?\? openChart\} \/>/);
+    expect(src).not.toContain("closeOnOutside");
+    expect(src).toMatch(/<BirthFormCard\s+t=\{t\}\s+start=\{NEW_FORM_START\}\s+editing=\{null\}\s+bare/);
     // the same hand-off as the home page (saved profile + result, then the chart page)
     expect(source("app/birth-form.tsx")).toMatch(/export function BirthForm[\s\S]*onDone=\{openChart\}/);
     expect(source("app/card-frame.tsx")).toMatch(/active && closeOnOutside && onRequestClose\(\)/);

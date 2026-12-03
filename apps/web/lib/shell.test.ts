@@ -52,7 +52,7 @@ describe("header (one line)", () => {
     const links = controls(nav).filter((c) => c.tag === "a");
     expect(links.map((l) => [l.name, l.attr("href")])).toEqual([
       ["New chart", "/"],
-      ["Saved profiles", "/profiles"],
+      ["Saved charts", "/profiles"],
       ["About", "/about"],
       ["FAQ", "/faq"],
     ]);
@@ -138,11 +138,11 @@ describe("header (one line)", () => {
 describe("phone menu", () => {
   const html = menu("about");
 
-  it("rows: New chart · Saved profiles · Settings · About · FAQ, each with its sub-line", () => {
+  it("rows: New chart · Saved charts · Settings · About · FAQ, each with its sub-line", () => {
     const rows = controls(/<nav aria-label="Menu"[\s\S]*?<\/nav>/.exec(html)![0]);
     expect(rows.map((r) => r.attr("href"))).toEqual(MENU_ROWS.map((p) => SHELL_HREF[p]));
     expect(rows[0]!.text).toBe("New chartYour birth details");
-    expect(rows[1]!.text).toBe("Saved profilesKept in this browser");
+    expect(rows[1]!.text).toBe("Saved chartsKept in this browser");
   });
 
   it("no theme row any more (D-181: the theme is in the settings menu); Settings still goes to the page", () => {

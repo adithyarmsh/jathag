@@ -34,6 +34,8 @@ export function PlaceSearch({
   errorId,
   disabled = false,
   onEnterCoordinates,
+  initialText,
+  onText,
 }: {
   t: Messages["form"]["place"];
   searchError: string;
@@ -52,6 +54,10 @@ export function PlaceSearch({
   disabled?: boolean;
   /** "Enter coordinates yourself" under "No places found" (state D). */
   onEnterCoordinates: () => void;
+  /** The text to start with (a pop-up's kept details, step 0.6.3.3.1); default: the place's label. */
+  initialText?: string;
+  /** Called with the box's text whenever it changes. */
+  onText?: (text: string) => void;
 }) {
   const id = useId();
   const listId = `${id}-list`;
@@ -60,7 +66,14 @@ export function PlaceSearch({
   const asideId = `${id}-aside`;
   const chosenId = `${id}-chosen`;
 
-  const [text, setText] = useState(place?.label ?? ""); // a saved profile comes with its place (0.4.7)
+  const [text, setText] = useState(initialText ?? place?.label ?? ""); // a saved profile comes with its place (0.4.7)
+  const onTextRef = useRef(onText);
+  useEffect(() => {
+    onTextRef.current = onText;
+  });
+  useEffect(() => {
+    onTextRef.current?.(text);
+  }, [text]);
   const [results, setResults] = useState<PlaceSearchResult[]>([]);
   const [status, setStatus] = useState<Status>("idle");
   const [open, setOpen] = useState(false);

@@ -6,7 +6,8 @@
 // read through lib/life-area-view.ts). Display arithmetic only (ages, lengths, how far through); no period
 // is recalculated here. Pure functions, tested in period-view.test.ts.
 //
-// - Status of a Mahadasha: Done (ended at or before the calculation moment), Now (the API's current one),
+// - Status of a Mahadasha (and, since 0.6.3.3.1, of an Antardasha among all the Antardashas in order, for
+//   the Antardasha card's chip): Before birth, Done (ended at or before the calculation moment), Now (the API's current one),
 //   Next (only the one right after the current; with no current period, the first one still to come),
 //   Later (the rest).
 // - Ages: whole years on the birth-place calendar (the clock offset at birth, D-098): the person's age on
@@ -152,6 +153,25 @@ function progressOf(p: PeriodBasics, ctx: ListContext): PeriodProgressView | nul
 }
 
 // ---------------------------------------------------------------- Mahadasha rows (spec §6.5)
+
+/**
+ * The status chip of an Antardasha card (step 0.6.3.3.1, D-197): Before birth / Done / Now / Next / Later,
+ * Next being the Antardasha right after the current one (into the next Mahadasha when it is the last).
+ */
+export function antarStatus(ctx: ListContext, path: readonly number[]): PeriodStatus {
+  const { dashas } = ctx.result;
+  const asOf = Date.parse(dashas.asOf);
+  const flat = dashas.vimshottari.mahadashas.flatMap((m, mi) => m.antardashas.map((a, ai) => ({ a, mi, ai })));
+  const at = flat.findIndex((x) => x.mi === path[0] && x.ai === path[1]);
+  const cur = dashas.current.antardasha?.path;
+  const curAt = cur ? flat.findIndex((x) => x.mi === cur[0] && x.ai === cur[1]) : -1;
+  const nextAt = curAt >= 0 ? curAt + 1 : flat.findIndex((x) => Date.parse(x.a.start) > asOf);
+  const a = flat[at]!.a;
+  if (at === curAt) return "now";
+  if (a.endedBeforeBirth) return "beforeBirth";
+  if (Date.parse(a.end) <= asOf) return "done";
+  return at === nextAt ? "next" : "later";
+}
 
 /** Before birth / Done / Now / Next / Later for the nine Mahadashas (see the file header). */
 export function mahaStatuses(ctx: ListContext): PeriodStatus[] {
@@ -331,10 +351,13 @@ export interface PeriodCardView {
   level: Extract<DashaLevel, "mahadasha" | "antardasha">;
   path: number[];
   period: PeriodBasics;
-  /** "Long-term · Mahadasha · Now" / "Medium-term · Antardasha" */
-  eyebrow: string;
+  /** The status chip beside the title (step 0.6.3.3.1, D-197): "Now" (drawn in capitals). */
+  status: PeriodStatus;
+  chip: string;
   /** "Jupiter Mahadasha" */
   title: string;
+  /** The dialog's full name: "Jupiter Mahadasha, now". */
+  dialogLabel: string;
   /** "in the Jupiter Mahadasha" (Antardasha cards) */
   inMaha: string | null;
   /** "11 Oct 2011 – 11 Oct 2027 · 16 years · age 19 to 35" */
@@ -349,7 +372,7 @@ export interface PeriodCardView {
   sadeSati: PeriodSadeSatiView[];
   /** Antardasha cards only: the sign changes still to come in the period (D-187 D2 A); empty = no block. */
   toCome: ChangeToCome[];
-  /** "Its nine Antardashas (medium-term)" / "Its nine Pratyantardashas (short-term)" */
+  /** "Its nine Antardashas" / "Its nine Pratyantardashas" */
   listHeading: string;
   rows: SubRowView[];
   /** "Dates are shown on the clock used at birth (UTC+5:30 for this chart)." */
@@ -379,12 +402,15 @@ export function periodCardView(ctx: ListContext, path: readonly number[]): Perio
   if (path.length === 1) {
     const status = mahaStatuses(ctx)[path[0]!]!;
     const maha = ctx.result.dashas.vimshottari.mahadashas[path[0]!]!;
+    const title = fill(c.mahaTitle, { planet: b.lordName });
     return {
       level: "mahadasha",
       path: [...path],
       period: b,
-      eyebrow: fill(c.eyebrowMaha, { status: c.status[status] }),
-      title: fill(c.mahaTitle, { planet: b.lordName }),
+      status,
+      chip: c.status[status],
+      title,
+      dialogLabel: fill(c.dialogLabel, { title, status: c.statusWords[status] }),
       inMaha: null,
       ...summaryParts(b, mahaLength(b, ctx), ctx),
       progress: progressOf(b, ctx),
@@ -399,12 +425,16 @@ export function periodCardView(ctx: ListContext, path: readonly number[]): Perio
   }
   const maha = ctx.result.dashas.vimshottari.mahadashas[path[0]!]!;
   const antar = maha.antardashas[path[1]!]!;
+  const status = antarStatus(ctx, path);
+  const title = fill(c.antarTitle, { planet: b.lordName });
   return {
     level: "antardasha",
     path: [...path],
     period: b,
-    eyebrow: c.eyebrowAntar,
-    title: fill(c.antarTitle, { planet: b.lordName }),
+    status,
+    chip: c.status[status],
+    title,
+    dialogLabel: fill(c.dialogLabel, { title, status: c.statusWords[status] }),
     inMaha: fill(c.inMaha, { planet: grahaName(maha.lord, ctx.t) }),
     ...summaryParts(b, antarLength(b, ctx), ctx),
     progress: progressOf(b, ctx),

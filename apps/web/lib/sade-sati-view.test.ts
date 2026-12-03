@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { calculateChartResponse } from "@jathag/api";
 import en from "../messages/en.json";
-import { PeriodCardBody } from "../app/period-card";
+import { PeriodCardBody, PeriodCardHead } from "../app/period-card";
 import { SadeSatiCardBody } from "../app/sade-sati-card";
 import { SadeSatiSection } from "../app/sade-sati-section";
 import { listContext } from "./list-context";
@@ -67,8 +67,8 @@ describe("Sade Sati rows (test 1, spec §6.7)", () => {
 
 describe("the Sade Sati card (test 2, spec §9.1)", () => {
   const v = sadeSatiCardView(ctx, 1)!;
-  it("eyebrow, title, summary with the bar", () => {
-    expect(v.eyebrow).toBe("Sade Sati · Now");
+  it("title and NOW chip in the fixed row (no eyebrow, step 0.6.3.3.1), summary with the bar", () => {
+    expect([v.chip, v.dialogLabel]).toEqual(["Now", "Sade Sati 2020 – 2028, now"]);
     expect(v.title).toBe("Sade Sati 2020 – 2028");
     expect(v.summaryDates).toBe("24 Jan 2020 – 23 Feb 2028");
     expect(v.summaryRest).toBe("about 8 years · age 27 to 35");
@@ -117,7 +117,10 @@ describe("the Sade Sati card (test 2, spec §9.1)", () => {
 
   it("the rendered card: house links, dasha buttons, the bar hidden from screen readers with its facts in words, Coming soon, clock note", () => {
     const html = renderToStaticMarkup(createElement(SadeSatiCardBody, { view: v, t: en, titleId: "s", onHouse: () => {}, onPeriod: () => {} }));
-    expect(html).toContain('<h1 id="s" class="type-h1 house-card-title">Sade Sati 2020 – 2028</h1>');
+    expect(html).not.toContain("<h1");
+    expect(renderToStaticMarkup(createElement(PeriodCardHead, { view: v, titleId: "s" }))).toBe(
+      '<h1 id="s" class="card-head-title">Sade Sati 2020 – 2028</h1><span class="status-chip" data-status-chip="">Now</span>',
+    );
     expect(html.match(/data-house="(\d+)"/g)).toEqual(['data-house="6"', 'data-house="7"', 'data-house="8"']);
     expect(html).toContain('<span class="ss-bar-wrap block" aria-hidden="true" data-phase-bar="">');
     expect(html).toContain('<p class="sr-only">Rising from 24 Jan 2020; Peak from 29 Apr 2022; Setting from 29 Mar 2025, running now.</p>');
@@ -129,20 +132,20 @@ describe("the Sade Sati card (test 2, spec §9.1)", () => {
 
   it("a period running at birth (today in 2026: Done, 'Running at birth'); the same period while it runs (1993: Now)", () => {
     const first = sadeSatiCardView(ctx, 0)!;
-    expect(first.eyebrow).toBe("Sade Sati · Running at birth");
+    expect([first.chip, first.dialogLabel]).toEqual(["Running at birth", "Sade Sati 1990 – 1998, running at birth"]);
     expect(first.summaryRest).toBe("about 8 years · running at birth · to age 5");
     expect(first.bar.today).toBeNull();
     expect(first.phases.every((p) => !p.current)).toBe(true);
     expect(first.progress).toBeNull();
     const young = sadeSatiCardView(r01("1993-01-01T00:00:00Z"), 0)!;
-    expect(young.eyebrow).toBe("Sade Sati · Now");
+    expect(young.chip).toBe("Now");
     expect(young.phases.map((p) => p.current)).toEqual([true, false, false]);
     expect(young.dashas.map((m) => m.name)).toEqual(["Mars Mahadasha", "Rahu Mahadasha"]);
   });
 
   it("'None now': the next period's card says Next, no bar, no Today marker", () => {
     const next = sadeSatiCardView(r01("2035-01-01T00:00:00Z"), 2)!;
-    expect(next.eyebrow).toBe("Sade Sati · Next");
+    expect(next.chip).toBe("Next");
     expect(next.progress).toBeNull();
     expect(next.bar.today).toBeNull();
   });

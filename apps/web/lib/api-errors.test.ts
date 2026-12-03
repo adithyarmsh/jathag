@@ -60,7 +60,7 @@ describe('fixed wording from the handoff (D-092, D-093)', () => {
     expect(en.meta.description.endsWith('Beta, stars are being aligned.')).toBe(true);
   });
   it('privacy line', () => {
-    expect(en.form.privacy).toBe('Your details are only used to calculate your chart. Nothing is stored on our servers.');
+    expect(en.form.privacy).toBe("Your privacy matters. Your birth details are used for chart calculations and aren't saved on our servers."); // since 0.6.3.3.1 (D-197)
   });
   it('the single-situation notes (0.4.6: "You\'ll be able to switch soon." dropped, the note now links to the clock choice, D-134)', () => {
     expect(en.clockNote.mumbai).toBe("In Mumbai until the 1950s, many people used Bombay time, 39 minutes behind IST. We've calculated your chart with IST. If your family used Bombay time, your chart may be different.");

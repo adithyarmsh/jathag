@@ -358,6 +358,11 @@ body {
   min-height: 50px;
   font-size: 16px;
 }
+/* "Generate my chart" (home form and the New chart pop-ups; not "Update chart"): one step larger text,
+   same height (step 0.6.3.3.1, design spec §5.3). */
+.btn-main.btn-generate {
+  font-size: 17px;
+}
 .btn-primary {
   background-color: var(--accent);
   color: var(--on-accent);
@@ -2282,9 +2287,6 @@ body {
 /* ---- Period cards (spec §9, step 0.6.2): the house card's frame; the summary block (accent-soft with an
    accent edge when current); the Antardasha buttons and Pratyantardasha rows (44 px, planet 15 px 500,
    dates 13 px; done muted; the current one accent-soft with a 1 px tier-2 / tier-3 edge and "· now"). */
-.period-card-eyebrow {
-  padding-top: 10px;
-}
 .period-summary {
   padding: 14px 16px;
   border: 1px solid var(--line);
@@ -3084,16 +3086,79 @@ body {
   display: block;
   color: var(--muted);
 }
-/* The detail cards' eyebrow in gold, as the approved boards (0.6.3.3 fix round): house cards ("HOUSE ·
-   <AREA>", "NAVAMSA HOUSE", "<NAME> HOUSE", founder Q1 A) and, to match, the period, transit and Sade Sati
-   cards ("LONG-TERM · MAHADASHA · NOW" …, founder's follow-up). accent-text, AA on the frosted card in both
-   themes (house-card.test.ts). The guide and New chart pop-ups keep the muted eyebrow. */
-.house-card-eyebrow.house-card-eyebrow-accent {
+/* The detail cards' fixed top row (step 0.6.3.3.1, D-197, D-198; boards PeriodSticky, HouseSticky): the
+   first child of the card's own scrolling part, sticky at its top, so the title (period, Sade Sati,
+   transit cards: h1 + status chip + ✕) or the house dropdown + ✕ stays while the content scrolls under it.
+   Near-solid card colour (96%, blurred where supported; fully solid otherwise), so nothing shows through;
+   its 1 px line only once the content is scrolled (data-scrolled, set by app/card-frame.tsx). The eyebrow
+   lines of these cards are gone (D-197 Q2/Q3). */
+.house-card-scroll.card-head-scroll {
+  padding: 0;
+  scroll-padding-top: calc(var(--card-head-h, 72px) + 8px);
+}
+.house-card-top.card-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 12px 16px;
+  background-color: var(--card);
+  border-bottom: 1px solid transparent;
+  transition: border-color 150ms var(--ease);
+}
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .house-card-top.card-head {
+    background-color: color-mix(in srgb, var(--card) 96%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+.house-card-top.card-head[data-scrolled] {
+  border-bottom-color: var(--line);
+}
+.card-head .house-card-close {
+  margin-top: 0;
+}
+.house-card-body {
+  padding: 8px 16px 40px;
+}
+/* The title in the fixed row: Fraunces 24 (spec §9 0.6.3.3.1). */
+.card-head-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums;
+  font-size: 24px;
+  line-height: 30px;
+  overflow-wrap: anywhere;
+}
+/* The status chip beside it: NOW / DONE / NEXT / LATER / BEFORE BIRTH / RUNNING AT BIRTH (11 px 600
+   capitals, accent-soft fill, 1 px accent edge, accent-text; contrast tested in card-head.test.ts). */
+.status-chip {
+  flex: none;
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-soft);
   color: var(--accent-text);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 .house-select {
   width: 100%;
   font-weight: 600;
+}
+.house-select-wrap {
+  max-width: 320px;
 }
 .house-card-close {
   margin-top: -4px;
@@ -3159,6 +3224,12 @@ body {
   }
   .house-card-scroll {
     padding: 28px 32px 56px;
+  }
+  .house-card-top.card-head {
+    padding: 16px 20px 14px 32px;
+  }
+  .house-card-body {
+    padding: 16px 32px 56px;
   }
   .house-card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

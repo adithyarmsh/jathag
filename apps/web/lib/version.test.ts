@@ -14,7 +14,7 @@ describe('footer version', () => {
     expect(versionLabel('0.2.15', '', en.footer)).toBe('v0.2.15');
   });
   it('STEP is a roadmap step ID that exists in docs/roadmap.md', () => {
-    expect(STEP).toMatch(/^\d+\.\d+\.\d+(\.\d+)?(\.[A-Z])?$/); // e.g. 0.3.2, an inserted step like 0.3.2.1, or a polish step like 0.6.1.1.A
+    expect(STEP).toMatch(/^\d+\.\d+\.\d+(\.\d+){0,2}(\.[A-Z])?$/); // e.g. 0.3.2, an inserted step like 0.3.2.1 or 0.6.3.3.1, or a polish step like 0.6.1.1.A
     const roadmap = readFileSync(join(import.meta.dirname, '../../../docs/roadmap.md'), 'utf8');
     expect(roadmap).toContain(`| ${STEP} |`);
   });

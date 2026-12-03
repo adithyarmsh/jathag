@@ -5,7 +5,9 @@
 // opened from, ✕ / Esc / Back / outside click, focus trapped and returned). Opening, stacking and the
 // history entries are app/card-host.tsx's; the content is lib/period-view.ts's view (only the chart
 // response: the API's dasha dates, the engine's houses and life-area links).
-// - Mahadasha card: eyebrow "LONG-TERM · MAHADASHA · <STATUS>", the title, the summary (dates · length ·
+// - Both cards (step 0.6.3.3.1, D-197, D-198): a fixed top row with the title, the status chip (NOW / DONE /
+//   NEXT / LATER / BEFORE BIRTH) and ✕ (PeriodCardHead); no eyebrow, no long-/medium-/short-term words.
+// - Mahadasha card: the summary (dates · length ·
 //   ages; the current one with its bar and time left), "<Planet> in your chart" (nature, "Sits in your …"
 //   and "Rules your …", each opening that house card on top), "Areas of life this period touches" (D-104:
 //   one chip per linked house, "1st · Self", each opening that house card on top, step 0.6.3.3, D-194;
@@ -86,6 +88,7 @@ export function PeriodCard({
     <CardFrame
       className="house-card period-card"
       labelledBy={titleId}
+      label={view.dialogLabel}
       top={top}
       closing={closing}
       source={source}
@@ -94,17 +97,31 @@ export function PeriodCard({
       onRequestClose={onRequestClose}
       onClosed={onClosed}
       data={{ "data-period-card": view.path.join("-"), "data-level": view.level }}
+      head={
+        <>
+          <PeriodCardHead view={view} titleId={titleId} />
+          <button type="button" className="icon-button house-card-close" aria-label={c.close} onClick={onRequestClose}>
+            <CloseIcon />
+          </button>
+        </>
+      }
     >
-      <div className="house-card-top">
-        <p className="house-card-eyebrow house-card-eyebrow-accent period-card-eyebrow type-label min-w-0 flex-1">{view.eyebrow}</p>
-        <button type="button" className="icon-button house-card-close" aria-label={c.close} onClick={onRequestClose}>
-          <CloseIcon />
-        </button>
-      </div>
-      <div className="house-card-scroll relative">
-        <PeriodCardBody view={view} t={t} titleId={titleId} focus={focus} onPeriod={onPeriod} onHouse={onHouse} onMaha={onMaha} onSadeSati={onSadeSati} />
-      </div>
+      <PeriodCardBody view={view} t={t} titleId={titleId} focus={focus} onPeriod={onPeriod} onHouse={onHouse} onMaha={onMaha} onSadeSati={onSadeSati} />
     </CardFrame>
+  );
+}
+
+/** The fixed row's title and status chip (exported for the render tests; the ✕ follows it). */
+export function PeriodCardHead({ view, titleId }: { view: { title: string; chip: string }; titleId: string }) {
+  return (
+    <>
+      <h1 id={titleId} className="card-head-title">
+        {view.title}
+      </h1>
+      <span className="status-chip" data-status-chip="">
+        {view.chip}
+      </span>
+    </>
   );
 }
 
@@ -173,11 +190,8 @@ export function PeriodCardBody({
 
   return (
     <>
-      <h1 id={titleId} className="type-h1 house-card-title">
-        {view.title}
-      </h1>
       {view.inMaha && (
-        <p className="mt-1 text-[15px] leading-6 text-muted" data-in-maha="">
+        <p className="text-[15px] leading-6 text-muted" data-in-maha="">
           {onMaha ? (
             <button type="button" className="house-card-link period-up-link text-left" onClick={(e) => onMaha(e.currentTarget)}>
               {view.inMaha} <span aria-hidden="true">→</span>
@@ -188,7 +202,7 @@ export function PeriodCardBody({
         </p>
       )}
 
-      <div className={view.progress ? "period-summary period-summary-current mt-4" : "period-summary mt-4"} data-summary="">
+      <div className={`period-summary${view.progress ? " period-summary-current" : ""}${view.inMaha ? " mt-4" : ""}`} data-summary="">
         <p className="period-summary-text tabular-nums">
           <span className="period-summary-dates">{view.summaryDates}</span>
           <span className="period-summary-sep"> · </span>

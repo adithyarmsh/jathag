@@ -11,6 +11,9 @@
 // - Cards stack (step 0.6.2: a period card, an Antardasha card on it, a house card on that): each layer
 //   sits above the one below (`layer`), and only the top one (`active`) takes keys; the ones under it are
 //   inert (no clicks, no focus, hidden from screen readers) until they are on top again.
+// - Detail cards (house, period, Sade Sati, transit; step 0.6.3.3.1, D-197, D-198) pass their top row as
+//   `head`: it stays fixed at the top of the card's own scrolling part (position: sticky) on a near-solid
+//   card-coloured background while the content scrolls under it; a 1 px line appears under it once scrolled.
 // Opening, closing, the history entries and where focus goes back are app/card-host.tsx's.
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
@@ -33,6 +36,8 @@ export function CardFrame({
   onRequestClose,
   onClosed,
   closeOnOutside = true,
+  label,
+  head,
   data,
   children,
 }: {
@@ -53,14 +58,45 @@ export function CardFrame({
   active?: boolean;
   onRequestClose: () => void;
   onClosed: () => void;
-  /** False: a click outside does nothing (the New chart form, so typed details are not lost, D-181). */
+  /** False: a click outside does nothing (no card uses it since 0.6.3.3.1: the New chart pop-ups keep typed details in memory instead, D-197). */
   closeOnOutside?: boolean;
+  /** A full name for the dialog ("Jupiter Mahadasha, now"); without it the dialog is named by `labelledBy`. */
+  label?: string;
+  /**
+   * The card's fixed top row (step 0.6.3.3.1, D-197, D-198): with it the frame draws the scrolling part
+   * itself, the row first and sticky at its top (`.card-head`), the content (`children`) under it in
+   * `.house-card-body`; a 1 px line appears under the row once the content is scrolled (data-scrolled).
+   */
+  head?: ReactNode;
   /** data-* attributes for tests and styling. */
   data?: Record<`data-${string}`, string | number>;
   children: ReactNode;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // The fixed row's height, so focus and scrollIntoCard never leave an element hidden under it.
+  useLayoutEffect(() => {
+    const row = headRef.current;
+    const scroller = scrollRef.current;
+    if (!row || !scroller) return;
+    const set = () => scroller.style.setProperty("--card-head-h", `${row.offsetHeight}px`);
+    set();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(set);
+    ro.observe(row);
+    return () => ro.disconnect();
+  }, []);
+
+  // The line under the fixed row shows once the content has moved under it (an attribute, no re-render).
+  const onScroll = () => {
+    const row = headRef.current;
+    const scroller = scrollRef.current;
+    if (!row || !scroller) return;
+    row.toggleAttribute("data-scrolled", scroller.scrollTop > 2);
+  };
 
   // Opening: laid out at its open size, then moved onto the source and animated back to no transform.
   useLayoutEffect(() => {
@@ -160,7 +196,8 @@ export function CardFrame({
         ref={cardRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={labelledBy}
+        aria-labelledby={label ? undefined : labelledBy}
+        aria-label={label}
         tabIndex={-1}
         className={className}
         style={{ top, zIndex: 61 + layer * 2 }}
@@ -168,7 +205,16 @@ export function CardFrame({
         {...data}
       >
         <div ref={innerRef} className="house-card-inner">
-          {children}
+          {head ? (
+            <div ref={scrollRef} className="house-card-scroll card-head-scroll relative" onScroll={onScroll}>
+              <div ref={headRef} className="house-card-top card-head" data-card-head="">
+                {head}
+              </div>
+              <div className="house-card-body">{children}</div>
+            </div>
+          ) : (
+            children
+          )}
         </div>
       </div>
     </>
@@ -188,5 +234,7 @@ export function scrollIntoCard(el: HTMLElement, gap = 12) {
     y += n.offsetTop;
     n = n.offsetParent as HTMLElement | null;
   }
-  if (n === scroller) scroller.scrollTop = Math.max(0, y - gap);
+  // A card with a fixed top row (step 0.6.3.3.1): the element lands just under the row, not behind it.
+  const head = scroller.querySelector<HTMLElement>(":scope > .card-head");
+  if (n === scroller) scroller.scrollTop = Math.max(0, y - gap - (head?.offsetHeight ?? 0));
 }
