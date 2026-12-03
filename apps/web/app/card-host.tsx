@@ -48,7 +48,7 @@ import { TransitCard } from "./transit-card";
 export const CARD_STATE = "jathagHouseCard";
 
 /** Where a house card was opened from: a box of the drawing, a name in the planet table, another card. */
-export type CardOrigin = "box" | "table" | "period" | "card";
+export type CardOrigin = "box" | "table" | "period" | "card" | "area";
 
 export interface OpenHouse {
   kind: ChartKind;

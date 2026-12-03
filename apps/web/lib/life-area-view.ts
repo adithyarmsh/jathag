@@ -1,4 +1,5 @@
-// View model for the "Life areas" card (step 0.3.7, D-113 item 5, Requirements §6.6, D-104): the 10 areas
+// View model for the 0.3.7 life-area list (step 0.3.7, D-113 item 5, Requirements §6.6, D-104): the 12 areas
+// (one per house since 0.6.3.3, D-194; the chart page's section uses lib/chart-sections.ts lifeAreaTiles)
 // in the engine's order, each with the planets the chart API links to it (`lifeAreas`) and every reason
 // in plain words. The rule itself (rules / occupies, Rahu and Ketu by occupation only) lives in the
 // engine; this only turns its output around (per area instead of per planet) and into words.

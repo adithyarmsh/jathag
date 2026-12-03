@@ -272,7 +272,7 @@ describe("0.6.2.A: friendlier profile cards", () => {
     const src = source("app/profiles/new-chart.tsx");
     expect(src).toContain('className="house-card guide-card new-chart-card"');
     expect(src).toContain("closeOnOutside={false}");
-    expect(src).toMatch(/<BirthFormCard t=\{t\} start=\{NEW_FORM_START\} editing=\{null\} bare onDone=\{openChart\} \/>/);
+    expect(src).toMatch(/<BirthFormCard t=\{t\} start=\{NEW_FORM_START\} editing=\{null\} bare onDone=\{onDone \?\? openChart\} \/>/);
     // the same hand-off as the home page (saved profile + result, then the chart page)
     expect(source("app/birth-form.tsx")).toMatch(/export function BirthForm[\s\S]*onDone=\{openChart\}/);
     expect(source("app/card-frame.tsx")).toMatch(/active && closeOnOutside && onRequestClose\(\)/);

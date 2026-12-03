@@ -29,11 +29,11 @@ const PLACES: [file: string, element: RegExp][] = [
   ["app/transit-list.tsx", /<h3 className="type-label sub-heading">\{tr\.nextTitle\}<\/h3>/], // "Next sign changes" card
   // Step 0.6.3.2 (spec §6.8, D-191): the sign strip's block
   ["app/sign-strip.tsx", /<h3 id="strip-title" className="type-label sub-heading">\s*\{s\.title\}/], // "The next 10 years"
-  // Step 0.5.4 (spec §7.4): the house card's four inner cards and its Now / Next labels
+  // Step 0.5.4 (spec §7.4): the house card's inner cards and its Now / Next labels ("Life areas" removed in
+  // step 0.6.3.3, D-194: the area is the eyebrow now)
   ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.sign\.heading\}/], // "The sign here"
   ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.planets\.heading\}/], // "Planets in this house"
   ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.looking\.heading\}/], // "Looking at this house"
-  ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.lifeAreas\.heading\}/], // "Life areas"
   ["app/house-card.tsx", /<h3 className="sub-heading house-card-sub">\{c\.active\.now\}<\/h3>/], // "Now"
   ["app/house-card.tsx", /<h3 className="sub-heading house-card-sub">\{c\.active\.next\}<\/h3>/], // "Next"
   // Step 0.5.5 (D-158, spec §7.3, §7.4): the guide card's headings (one element, mapped; since 0.5.5.1 all

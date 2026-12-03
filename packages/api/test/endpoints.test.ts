@@ -48,7 +48,7 @@ describe('chart: a normal birth', () => {
     expect(res.headers.get('content-type')).toContain('application/json');
     expect(res.headers.get('server-timing')).toMatch(/transits;dur=[\d.]+, calc;dur=[\d.]+, cpu;dur=[\d.]+, total;dur=[\d.]+/);
     expect(json.apiVersion).toBe(1);
-    expect(json.engineVersion).toBe('0.9.0');
+    expect(json.engineVersion).toBe('0.10.0');
     expect(json.settings).toEqual({ ayanamsa: 'lahiri', node: 'mean', houseSystem: 'whole-sign', dashaYear: '365.25' });
     expect(json.place).toEqual({ kind: 'search', ...CHENNAI });
     expect(json.clock).toEqual({ source: 'timeZone', id: null, chosen: false, utcOffsetSeconds: 19800, timeZone: 'Asia/Kolkata', tzdataVersion: process.versions.tz });
@@ -369,25 +369,25 @@ describe('chart: transits + Sade Sati (step 0.3.2)', () => {
   });
 });
 
-describe('chart: life-area links (step 0.3.4)', () => {
+describe('chart: life-area links (step 0.3.4; twelve areas since 0.6.3.3)', () => {
   it('R01 (Leo Lagna): every graha with its life areas and reasons, IDs only', async () => {
     const { json, text } = await chart(BASE);
     const r = (house: number, sign: number) => ({ kind: 'rules', house, sign });
     const o = (house: number) => ({ kind: 'occupies', house });
     expect(json.lifeAreas).toEqual({
-      Su: [{ area: 'self', reasons: [r(1, 5)] }, { area: 'health', reasons: [r(1, 5)] }, { area: 'spirituality', reasons: [o(12)] }],
-      Mo: [{ area: 'relationships', reasons: [o(7)] }, { area: 'spirituality', reasons: [r(12, 4)] }],
-      Ma: [{ area: 'home', reasons: [r(4, 8)] }, { area: 'career', reasons: [o(10)] }, { area: 'luck', reasons: [r(9, 1)] }],
-      Me: [{ area: 'money', reasons: [r(2, 6), r(11, 3)] }, { area: 'spirituality', reasons: [o(12)] }],
-      Ju: [{ area: 'self', reasons: [o(1)] }, { area: 'learning', reasons: [r(5, 9)] }, { area: 'health', reasons: [o(1)] }, { area: 'spirituality', reasons: [r(8, 12)] }],
-      Ve: [{ area: 'self', reasons: [o(1)] }, { area: 'communication', reasons: [r(3, 7)] }, { area: 'health', reasons: [o(1)] }, { area: 'career', reasons: [r(10, 2)] }],
-      Sa: [{ area: 'health', reasons: [r(6, 10), o(6)] }, { area: 'relationships', reasons: [r(7, 11)] }, { area: 'career', reasons: [r(6, 10), o(6)] }],
-      Ra: [{ area: 'learning', reasons: [o(5)] }],
-      Ke: [{ area: 'money', reasons: [o(11)] }],
+      Su: [{ area: 'self', reasons: [r(1, 5)] }, { area: 'solitude', reasons: [o(12)] }],
+      Mo: [{ area: 'relationships', reasons: [o(7)] }, { area: 'solitude', reasons: [r(12, 4)] }],
+      Ma: [{ area: 'home', reasons: [r(4, 8)] }, { area: 'fortune', reasons: [r(9, 1)] }, { area: 'career', reasons: [o(10)] }],
+      Me: [{ area: 'wealth', reasons: [r(2, 6)] }, { area: 'gains', reasons: [r(11, 3)] }, { area: 'solitude', reasons: [o(12)] }],
+      Ju: [{ area: 'self', reasons: [o(1)] }, { area: 'education', reasons: [r(5, 9)] }, { area: 'transformation', reasons: [r(8, 12)] }],
+      Ve: [{ area: 'self', reasons: [o(1)] }, { area: 'communication', reasons: [r(3, 7)] }, { area: 'career', reasons: [r(10, 2)] }],
+      Sa: [{ area: 'health', reasons: [r(6, 10), o(6)] }, { area: 'relationships', reasons: [r(7, 11)] }],
+      Ra: [{ area: 'education', reasons: [o(5)] }],
+      Ke: [{ area: 'gains', reasons: [o(11)] }],
     });
     // Sent once per graha, not per period: no reasons inside the dasha timeline.
     expect(JSON.stringify(json.dashas)).not.toContain('reasons');
-    expect(text.match(/"reasons"/g)).toHaveLength(23); // 23 area entries in all
+    expect(text.match(/"reasons"/g)).toHaveLength(20); // 20 area entries in all (twelve one-house areas, D-194)
   });
 });
 

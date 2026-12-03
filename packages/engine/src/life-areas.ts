@@ -6,7 +6,9 @@
 // flagged by its own lord (D-104 item 1), so a period's life areas are simply its lord's links.
 //   - Sign lords: the standard Parashari lords (SIGN_LORD in ids.ts, the same table dignity uses).
 //   - Rahu and Ketu rule no sign: occupation only (D-104 item 2).
-//   - The natural significator (karaka) column of Requirements §6.6 is NOT used (D-104 item 3).
+//   - The natural significator (karaka) is NOT used (D-104 item 3); karakas are left to the readings.
+//   - Since step 0.6.3.3 (D-186 item 9, D-194, Requirements §6.6 v1.24) there are twelve life areas,
+//     exactly one per house; the rule itself is unchanged.
 //   - One entry per life area with every reason listed, houses ascending; no score (D-104 item 4).
 // Pure: no clock, no ephemeris; the chart is passed in.
 
@@ -15,36 +17,40 @@ import { GRAHAS, SIGN_LORD, type GrahaCode, type Sign } from './ids.ts';
 import { dashaRefs, type DashaLevel, type DashaRef, type VimshottariTimeline } from './dasha.ts';
 import { houseOf } from './zodiac.ts';
 
-/** Life-area IDs, in the order of Requirements §6.6. */
+/** Life-area IDs, one per house in house order (Requirements §6.6 v1.24, D-194). */
 export const LIFE_AREAS = [
   'self',
-  'money',
+  'wealth',
   'communication',
   'home',
-  'learning',
+  'education',
   'health',
   'relationships',
+  'transformation',
+  'fortune',
   'career',
-  'luck',
-  'spirituality',
+  'gains',
+  'solitude',
 ] as const;
 export type LifeAreaId = (typeof LIFE_AREAS)[number];
 
 /**
- * Main houses of each life area. Source: Requirements §6.6 (confirmed by the founder 2026-11-20), D-028.
- * Houses are listed ascending here; §6.6 lists Career as "10, 6" and Spirituality as "12, 8".
+ * The house of each life area: exactly one each, 1–12 in order. Source: Requirements §6.6 v1.24
+ * (D-186 item 9, D-194; replaces the ten areas of 2026-11-20). Kept as a list so callers need not change.
  */
 export const LIFE_AREA_HOUSES: Readonly<Record<LifeAreaId, readonly number[]>> = Object.freeze({
   self: [1],
-  money: [2, 11],
+  wealth: [2],
   communication: [3],
   home: [4],
-  learning: [5],
-  health: [1, 6],
+  education: [5],
+  health: [6],
   relationships: [7],
-  career: [6, 10],
-  luck: [9],
-  spirituality: [8, 12],
+  transformation: [8],
+  fortune: [9],
+  career: [10],
+  gains: [11],
+  solitude: [12],
 });
 
 /** Why a graha is linked to a life area. `sign` = the sign it rules that falls in `house`. */

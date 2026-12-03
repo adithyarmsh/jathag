@@ -1,4 +1,4 @@
-// Life-area links for all 29 reference births (step 0.3.4, D-028, D-104).
+// Life-area links for all 29 reference births (step 0.3.4, D-028, D-104; twelve one-house areas since 0.6.3.3, D-194).
 // JHora has no life-area output, so this re-derives the links independently from the JHora answer key's own
 // signs (expected/), with its own lord table and area houses written out here, and checks that the engine's
 // links agree with the chart's own houses (chart.houses: sign, lord, occupants).
@@ -14,11 +14,12 @@ const births: Birth[] = loadBirths();
 const GRAHAS = ['Su', 'Mo', 'Ma', 'Me', 'Ju', 'Ve', 'Sa', 'Ra', 'Ke'] as const;
 type Reason = { kind: 'rules'; house: number; sign: number } | { kind: 'occupies'; house: number };
 
-// Independent copies (Requirements §6.6; Parashari lords from Aries; Rahu/Ketu rule nothing).
+// Independent copies (Requirements §6.6 v1.24, D-194: twelve areas, one per house; Parashari lords from
+// Aries; Rahu/Ketu rule nothing). Not imported from the engine.
 const LORD_FROM_ARIES = 'Ma Ve Me Mo Su Me Ve Ma Ju Sa Sa Ju'.split(' ');
 const AREAS: [string, number[]][] = [
-  ['self', [1]], ['money', [2, 11]], ['communication', [3]], ['home', [4]], ['learning', [5]],
-  ['health', [1, 6]], ['relationships', [7]], ['career', [10, 6]], ['luck', [9]], ['spirituality', [12, 8]],
+  ['self', [1]], ['wealth', [2]], ['communication', [3]], ['home', [4]], ['education', [5]], ['health', [6]],
+  ['relationships', [7]], ['transformation', [8]], ['fortune', [9]], ['career', [10]], ['gains', [11]], ['solitude', [12]],
 ];
 
 function utcOf(b: Birth) {
@@ -78,6 +79,13 @@ describe('life-area links for every reference birth', () => {
       expect(new Set(idx).size).toBe(idx.length);
     }
     expect(fromLinks).toEqual(fromHouses);
+
+    // 3. One area per house: each area's linked grahas are exactly that house's lord and its occupants.
+    for (const h of chart.houses) {
+      const area = AREAS.find(([, hs]) => hs[0] === h.house)![0];
+      const linked = GRAHAS.filter((g) => links[g].some((l) => l.area === area));
+      expect(new Set(linked)).toEqual(new Set([h.lord, ...h.occupants]));
+    }
     expect([...fromLinks].some((s) => /^(Ra|Ke) rules/.test(s))).toBe(false);
   });
 });

@@ -21,7 +21,7 @@ import { boxOnScreen, FADE_MS, GROW_MS, growTransform } from "./card-motion";
 import { contrast } from "./contrast";
 import { dateOnBirthClock } from "./date-format";
 import { chartSigns, signIn } from "./drawn-chart";
-import { activeLords, houseActive, houseCardView, houseLifeAreas, houseOptions, lordOfSign } from "./house-card";
+import { activeLords, houseActive, houseCardView, houseOptions, lordOfSign } from "./house-card";
 import { GRAHA_ORDER, LIFE_AREA_ORDER, listContext, type GrahaCode } from "./list-context";
 import type { BodyCode } from "./drawn-chart";
 
@@ -93,7 +93,8 @@ describe("all 29 reference births, all 12 houses, D1 and D9 (test 1)", () => {
         expect(v.signLine).toBe(en.houseCard.signLines[s - 1]);
         if (kind === "d9") {
           expect(v.looking).toBeNull();
-          expect(v.lifeAreas).toBeNull();
+          expect([v.area, v.healthNote]).toEqual([null, null]);
+          expect(v.eyebrow).toBe("Navamsa house");
           expect(v.active).toBeNull();
           expect(v.meaning).toBeNull();
           expect(v.navamsaNote).toBe(en.houseCard.navamsaNote);
@@ -110,11 +111,13 @@ describe("all 29 reference births, all 12 houses, D1 and D9 (test 1)", () => {
         expect(v.looking!.none).toBe(lookers.length ? null : "No planet looks at this house.");
         // the same list the engine's aspects give, inverted
         expect(lookers).toEqual(GRAHA_ORDER.filter((g) => chart.aspects[g].houses.includes(house)));
-        // life areas: Requirements §6.6 (the engine's table)
-        const areas = LIFE_AREA_ORDER.filter((a) => LIFE_AREA_HOUSES[a].includes(house));
-        expect(houseLifeAreas(res.lifeAreas, house)).toEqual(areas);
-        expect(v.lifeAreas!.map((a) => a.name)).toEqual(areas.map((a) => en.lists.lifeAreas.names[a]));
-        expect(v.lifeAreas!.filter((a) => a.note).map((a) => a.area)).toEqual(areas.filter((a) => a === "health"));
+        // life area (step 0.6.3.3, D-194): the one area of this house (the engine's table) in the eyebrow;
+        // the 6th alone with the wellness line (FR-LA-04)
+        const area = LIFE_AREA_ORDER.find((a) => LIFE_AREA_HOUSES[a].includes(house))!;
+        expect(LIFE_AREA_ORDER.filter((a) => LIFE_AREA_HOUSES[a].includes(house))).toEqual([area]);
+        expect(v.area).toBe(area);
+        expect(v.eyebrow).toBe(`House · ${en.lists.lifeAreas.names[area]}`);
+        expect(v.healthNote).toBe(house === 6 ? "General wellness only, not medical advice." : null);
         expect(v.meaning).toBe(en.houseCard.meanings[house - 1]);
         expect(v.description).toBe(en.houseCard.descriptions[house - 1]);
         // the planets' facts line: the planet table's words; no dignity or (R) for Rahu / Ketu
@@ -255,11 +258,25 @@ describe("sign lines and the approved words (test 6)", () => {
     expect(en.houseCard.navamsaNote).toBe("Navamsa house meanings come with the readings in a later version of Jathag.");
   });
 
+  it("the twelve meanings and descriptions equal design spec §7.4's 0.6.3.3 set exactly (D-194)", () => {
+    // Read from the spec itself: the lines '  - 1st: "<meaning>" / "<description>"' under the 0.6.3.3 bullet
+    // (the 7th keeps its description: '/ (as before) "<description>"').
+    const spec = readFileSync(join(import.meta.dirname, "../../../docs/design/design-spec.md"), "utf8");
+    const block = spec.slice(spec.indexOf("- **0.6.3.3 (D-194; L2 A, A8 A):**"));
+    const approved = Array.from({ length: 12 }, (_, i) => {
+      const m = new RegExp(`\\n  - ${ord(i + 1)}: "([^"]+)" / (?:\\(as before\\) )?"([^"]+)"`).exec(block);
+      expect(m, ord(i + 1)).not.toBeNull();
+      return [m![1], m![2]];
+    });
+    expect(en.houseCard.meanings).toEqual(approved.map((a) => a[0]));
+    expect(en.houseCard.descriptions).toEqual(approved.map((a) => a[1]));
+  });
+
   it("twelve house descriptions and twelve sign lines, as approved", () => {
     expect(en.houseCard.descriptions).toHaveLength(12);
-    expect(en.houseCard.descriptions[0]).toBe("The 1st house is the sign that was rising at your birth, the Lagna. It stands for you as a person: your body and energy, how you come across and how you meet life. Every other house is counted from here.");
+    expect(en.houseCard.descriptions[0]).toBe("The 1st house is the sign that was rising at your birth, the Lagna. It stands for you: your body and energy, your personality and the way you come across to others. Every other house is counted from here.");
     expect(en.houseCard.descriptions[6]).toBe("The 7th house sits opposite the Lagna, so it shows the people who stand across from you: a spouse or life partner, close business partners and anyone you make an agreement with. It describes how you meet others one to one, and what you look for in them.");
-    expect(en.houseCard.descriptions[11]).toBe("The 12th house is about rest and release: sleep, solitude, spending, letting go and spiritual life. It also covers faraway places, including living or working abroad.");
+    expect(en.houseCard.descriptions[11]).toBe("The 12th house is about what you let go of and what lies beyond the everyday: spending, rest and sleep, time alone, and spiritual life with its idea of liberation (moksha). It also covers faraway places, such as living, studying or working abroad.");
     en.houseCard.descriptions.forEach((d, i) => expect(d.startsWith(`The ${ord(i + 1)} house `)).toBe(true));
     expect(en.houseCard.signLines).toHaveLength(12);
     expect(en.houseCard.signLines[0]).toBe("A fire sign, movable: bold, quick to start and direct. Lord: Mars.");
@@ -290,8 +307,6 @@ describe("the card's content (R01 7th house, D1, and a D9 card)", () => {
       "More about Moon",
       "Looking at this house",
       "Every planet looks at",
-      "Life areas",
-      "Relationships",
       "When this house is active",
       "Through the periods of its lord (Saturn) and of the planets in it (Moon).",
       "Now",
@@ -316,6 +331,20 @@ describe("the card's content (R01 7th house, D1, and a D9 card)", () => {
     expect(html).toMatch(/<button type="button" class="opener-button planet-opener-button" aria-expanded="false" aria-controls="h-Mo"><span class="planet-opener-label sub-heading">More about Moon<\/span>/);
     expect(html).not.toContain('id="h-Mo"');
     expect(html).toMatch(/class="tier tier-1 house-card-tier"/);
+    // step 0.6.3.3 (D-194): no "Life areas" block (the area is the eyebrow), no wellness line on the 7th
+    expect(words).not.toContain("Life areas");
+    expect(html).not.toContain("data-health-note");
+  });
+
+  it("the 6th house card carries the wellness line under its description (FR-LA-04, L5 A); the eyebrow names the area", () => {
+    const v = houseCardView("d1", 6, r01ctx);
+    expect(v.eyebrow).toBe("House · Health, service, debts & competition");
+    expect(houseCardView("d1", 5, r01ctx).eyebrow).toBe("House · Intelligence, education, creativity & children");
+    const words = text(renderToStaticMarkup(createElement(HouseCardBody, { view: v, t: en, titleId: "h" })));
+    expect(words).toContain(`${en.houseCard.descriptions[5]} General wellness only, not medical advice. The sign here`);
+    // the eyebrow (the dropdown's label) is drawn in capitals by the label style
+    expect(readFileSync(join(import.meta.dirname, "../app/house-card.tsx"), "utf8")).toContain('className="house-card-eyebrow house-card-eyebrow-accent type-label"');
+    expect(readFileSync(join(import.meta.dirname, "../app/globals.css"), "utf8")).toMatch(/\n\.type-label \{[^}]*text-transform: uppercase/);
   });
 
   it("D9: facts only (no meaning lines, aspects, life areas or timing) and the Navamsa note", () => {
@@ -397,6 +426,59 @@ describe("the frosted surface (spec §7.4): ~90% card colour + blur, solid witho
     expect(result.ink).toBeGreaterThanOrEqual(7);
     expect(result.muted).toBeGreaterThanOrEqual(4.5);
     expect(result.accentText).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("0.6.3.3 fix round: the gold eyebrow (Q1 A) and no lone half-width inner card on desktop (Q2 A)", () => {
+  const css = readFileSync(join(import.meta.dirname, "../app/globals.css"), "utf8");
+  const source = readFileSync(join(import.meta.dirname, "../app/house-card.tsx"), "utf8");
+  const colour = (n: string, theme: "light" | "dark") => tokens.color.tokens.find((x) => x.name === n)!.value[theme];
+  const ch = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16);
+  const mix = (top: string, bottom: string, a: number) =>
+    `#${[1, 3, 5].map((i) => Math.round(a * ch(top, i) + (1 - a) * ch(bottom, i)).toString(16).padStart(2, "0")).join("")}`;
+
+  it("the house cards' eyebrow (D1, Navamsa and the vargas: one label in house-card.tsx) is accent-text, after the muted base rule", () => {
+    expect(source.match(/className="house-card-eyebrow[^"]*"/g)).toEqual(['className="house-card-eyebrow house-card-eyebrow-accent type-label"']);
+    // the period, transit and Sade Sati cards match (founder's follow-up); the guide and New chart pop-ups stay muted
+    for (const f of ["period-card.tsx", "transit-card.tsx", "sade-sati-card.tsx"]) {
+      expect(readFileSync(join(import.meta.dirname, "../app", f), "utf8").match(/className="house-card-eyebrow[^"]*"/g), f).toEqual([
+        'className="house-card-eyebrow house-card-eyebrow-accent period-card-eyebrow type-label min-w-0 flex-1"',
+      ]);
+    }
+    for (const f of ["guide-card.tsx", "profiles/new-chart.tsx"]) {
+      expect(readFileSync(join(import.meta.dirname, "../app", f), "utf8"), f).not.toContain("house-card-eyebrow-accent");
+    }
+    const base = css.indexOf("\n.house-card-eyebrow {");
+    const gold = css.indexOf("\n.house-card-eyebrow.house-card-eyebrow-accent {\n  color: var(--accent-text);\n}");
+    expect(base).toBeGreaterThan(0);
+    expect(gold).toBeGreaterThan(base);
+  });
+
+  it.each(["light", "dark"] as const)("%s: the gold eyebrow is AA (≥ 4.5:1) on the frosted card over any page colour", (theme) => {
+    const card = colour("card", theme);
+    const behind = ["bg", "card", "raised", "ink", "muted", "line", "field-border", "accent", "accent-soft", "tier-2", "tier-3", "soon-bg"].map((n) => colour(n, theme));
+    const ratios = behind.map((b) => contrast(colour("accent-text", theme), mix(card, b, 0.9)));
+    const worst = Math.min(...ratios);
+    const solid = contrast(colour("accent-text", theme), card);
+    // reported in the PR
+    console.log(`gold eyebrow (${theme}): solid card ${solid.toFixed(2)}, frosted worst ${worst.toFixed(2)}`);
+    expect(worst).toBeGreaterThanOrEqual(4.5);
+    expect(solid).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("desktop: an inner card alone in its row spans both columns (D1 has three: Looking at this house spans); phones keep one column", () => {
+    const desktop = /@media \(min-width: 1024px\) \{\n  \.house-card-top \{[\s\S]*?\n\}/.exec(css)![0];
+    expect(desktop).toMatch(/\.house-card-grid \{\n    grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\n  \}/);
+    expect(desktop).toMatch(/\.house-card-grid > :last-child:nth-child\(odd\) \{\n    grid-column: 1 \/ -1;\n  \}/);
+    expect(/\n\.house-card-grid \{([^}]*)\}/.exec(css)![1]).toContain("grid-template-columns: minmax(0, 1fr);");
+    // what the grid holds: D1 three cards, the last "Looking at this house"; D9 two (none spans)
+    const grid = (html: string) => /<div class="house-card-grid[^"]*">([\s\S]*?)<\/div><section class="card-inner house-card-active|<div class="house-card-grid[^"]*">([\s\S]*)$/.exec(html)!;
+    const d1 = renderToStaticMarkup(createElement(HouseCardBody, { view: houseCardView("d1", 5, r01ctx), t: en, titleId: "h" }));
+    const d1Grid = grid(d1)[1] ?? grid(d1)[2]!;
+    const top = [...d1Grid.matchAll(/<section class="card-inner house-card-box"[^>]*aria-labelledby="h-(\w+)"/g)].map((m) => m[1]);
+    expect(top).toEqual(["sign", "planets", "looking"]);
+    const d9 = renderToStaticMarkup(createElement(HouseCardBody, { view: houseCardView("d9", 1, r01ctx), t: en, titleId: "h" }));
+    expect([...d9.matchAll(/<section class="card-inner house-card-box"/g)]).toHaveLength(2);
   });
 });
 

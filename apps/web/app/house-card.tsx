@@ -86,7 +86,7 @@ export function HouseCard({
     >
       <div className="house-card-top">
         <div className="min-w-0 flex-1">
-          <label htmlFor={selectId} className="house-card-eyebrow type-label">
+          <label htmlFor={selectId} className="house-card-eyebrow house-card-eyebrow-accent type-label">
             {view.eyebrow}
           </label>
           <span className="select-wrap mt-1 max-w-[260px]">
@@ -165,6 +165,11 @@ export function HouseCardBody({
       )}
       {view.meaning && <p className="type-body-lg mt-3">{view.meaning}</p>}
       {view.description && <p className="mt-2 text-[15px] leading-6 text-muted">{view.description}</p>}
+      {view.healthNote && (
+        <p className="mt-2 text-[13px] leading-5 text-muted" data-health-note="">
+          {view.healthNote}
+        </p>
+      )}
 
       <div className={view.kind === "d1" ? "house-card-grid mt-6" : "house-card-grid house-card-grid-d9 mt-6"}>
         <section className="card-inner house-card-box" aria-labelledby={`${titleId}-sign`}>
@@ -227,21 +232,6 @@ export function HouseCardBody({
           </section>
         )}
 
-        {view.lifeAreas && (
-          <section className="card-inner house-card-box" aria-labelledby={`${titleId}-areas`}>
-            <h2 id={`${titleId}-areas`} className="sub-heading house-card-sub">
-              {c.lifeAreas.heading}
-            </h2>
-            <ul className="mt-3 space-y-2">
-              {view.lifeAreas.map((a) => (
-                <li key={a.area} data-area={a.area}>
-                  <p className="text-[15px] leading-6 font-semibold">{a.name}</p>
-                  {a.note && <p className="text-[13px] leading-5 text-muted italic">{a.note}</p>}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
       </div>
 
       {view.active && (

@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.45 · 2026-12-02 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 2.47 · 2026-12-03 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -159,7 +159,7 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.6.2 | PROJECT → CODE | Dasha timeline inside the chart page's Dasha periods section (D-159, design D-161; was 0.6.1): no separate page, no whole-life strip, no comparison bars; full-width Mahadasha rows with dates, ages and status (finished ones dulled, current gold with progress); frosted period cards (areas of life touched, Antardasha cards with Pratyantardashas) | Matches JHora for today | ✅ (#42, D-180; live D-181, JHora D-182) |
 | 0.6.2.A | PROJECT → CODE | Dasha, settings and profiles polish (D-181): cards opened from Right now close straight to the page (with a link up to the Mahadasha); dates and ages in their own column on desktop; two-line card summary and smaller dates on phones; Done rows fainter (AA kept); "Before birth" label; settings as a small top-right menu (light/dark toggle in the style of yoloadithya.com + Advanced settings link; default Light; theme button out of the header on all widths); profile cards open the chart from their upper part, red Delete accent, "Keep it" emphasised, outside click cancels, "New chart" on the profiles page opens the form in a pop-up | Live, founder checks | ✅ (#43, D-184; live D-185) |
 | 0.6.3.1 | PROJECT → CODE | Transit and Sade Sati cards (D-186): Sade Sati period rows and status card open Sade Sati cards; today's planets open transit cards; "In today's sky" in house cards; Sade Sati inside period cards, no tag on the rows (the transit layer, FR-TM-05, D-187); dates and ages in aligned columns. Design approved in the Project first | Live; founder checks | ✅ (#44, D-189; live D-190) |
-| 0.6.3.2 | PROJECT → CODE | Sign strip (D-186): Saturn, Jupiter and Rahu/Ketu sign changes over the next 10 years as a horizontal strip, one segment per sign, Today marker | Live; founder checks | ⏳ |
+| 0.6.3.2 | PROJECT → CODE | Sign strip (D-186): Saturn, Jupiter and Rahu/Ketu sign changes over the next 10 years as a horizontal strip, one segment per sign, Today marker | Live; founder checks | ✅ (#45, D-192; live D-193) |
 | 0.6.3.3 | PROJECT → CODE | Life areas by house (D-186): twelve areas, one per house, each tile opening its house card; engine area list and tests; new house meanings and descriptions approved first; also "Make your own chart" on the sample chart opens the birth form in a pop-up (D-188) | Tests pass; live; founder checks | ⏳ |
 
 ## v0.7 — Interpretations (Track C; writing can start after v0.2)

@@ -6,7 +6,6 @@
 import { fill } from "./chart-format";
 import { dashaNow } from "./dasha-view";
 import {
-  GRAHA_ORDER,
   grahaName,
   LEVELS,
   LIFE_AREA_ORDER,
@@ -82,7 +81,7 @@ export interface RightNowView {
   nothingNext: string | null;
   /** "Sade Sati: setting phase, until 23 Feb 2028" */
   sadeSatiLink: string;
-  /** "Active life areas: self, money, …", or null when no current period. */
+  /** "Active life areas: self, communication, …" (short names, house order), or null when no current period. */
   lifeAreasLink: string | null;
 }
 
@@ -157,7 +156,7 @@ function currentLords(ctx: ListContext): GrahaCode[] {
   return lords;
 }
 
-/** Life areas linked to a current period's planet (D-104), in the engine's order. */
+/** Life areas linked to a current period's planet (D-104), in house order. */
 export function activeAreas(ctx: ListContext): LifeAreaId[] {
   const lords = currentLords(ctx);
   return LIFE_AREA_ORDER.filter((area) => lords.some((g) => ctx.result.lifeAreas[g].some((l) => l.area === area)));
@@ -169,77 +168,51 @@ export function activeAreas(ctx: ListContext): LifeAreaId[] {
 
 const ordinal = (n: number, ctx: ListContext) => ctx.t.chart.southChart.ordinals[n - 1]!;
 
-/** "the 2nd and 11th" style lists: "2nd", "2nd and 11th", "2nd, 5th and 11th". */
-function joinWords(items: string[], ctx: ListContext): string {
-  const and = ctx.t.chartPage.lifeAreas.and;
-  if (items.length <= 1) return items[0] ?? "";
-  return `${items.slice(0, -1).join(", ")}${and}${items[items.length - 1]}`;
-}
-
 /**
- * The reasons of one area in words (spec §6.6): "Sun rules the 1st · Jupiter and Venus sit in the 1st ·
- * Saturn rules and sits in the 6th". Same facts as the 0.3.7 list (lifeAreas from the API), grouped:
- * planets that only sit in the same house are named together.
+ * One tile of the Life areas section (spec §6.6, 0.6.3.3, D-194): one per house, in house order. Active =
+ * one of the current Mahadasha, Antardasha or Pratyantardasha lords rules or sits in that house (the
+ * engine's D-104 links, read from the API's lifeAreas). Every tile opens that house's D1 card.
  */
-export function lifeAreaReasons(area: LifeAreaId, ctx: ListContext): string {
-  const l = ctx.t.chartPage.lifeAreas;
-  const parts: { order: number; text: string }[] = [];
-  const sitters = new Map<number, { order: number; names: string[] }>();
-  GRAHA_ORDER.forEach((g, i) => {
-    const link = ctx.result.lifeAreas[g].find((x) => x.area === area);
-    if (!link) return;
-    const name = grahaName(g, ctx.t);
-    const rules = link.reasons.filter((r) => r.kind === "rules").map((r) => r.house).sort((a, b) => a - b);
-    const sits = link.reasons.find((r) => r.kind === "occupies")?.house;
-    if (!rules.length && sits !== undefined) {
-      const s = sitters.get(sits) ?? { order: i, names: [] };
-      s.names.push(name);
-      sitters.set(sits, s);
-      return;
-    }
-    const ruled = joinWords(rules.map((h) => ordinal(h, ctx)), ctx);
-    let text: string;
-    if (sits === undefined) text = fill(l.rules, { planet: name, houses: ruled });
-    else if (rules.length === 1 && rules[0] === sits) text = fill(l.rulesAndSitsSame, { planet: name, house: ordinal(sits, ctx) });
-    else text = fill(l.rulesAndSits, { planet: name, houses: ruled, house: ordinal(sits, ctx) });
-    parts.push({ order: i, text });
-  });
-  for (const [house, s] of sitters) {
-    const tpl = s.names.length === 1 ? l.sits : l.sit;
-    parts.push({ order: s.order, text: fill(tpl, { planets: joinWords(s.names, ctx), house: ordinal(house, ctx) }) });
-  }
-  return parts.sort((a, b) => a.order - b.order).map((p) => p.text).join(l.separator);
-}
-
 export interface LifeAreaTile {
   area: LifeAreaId;
+  house: number;
+  /** "Intelligence, education, creativity & children" */
   name: string;
-  reasons: string;
   active: boolean;
-  /** "Through your Jupiter Mahadasha and Rahu Antardasha" for an active area, else null. */
-  activeText: string | null;
-  note: string | null;
+  /** "5th house: Intelligence, education, creativity & children, active now" (the button's name) */
+  label: string;
 }
 
 export function lifeAreaTiles(ctx: ListContext): LifeAreaTile[] {
   const l = ctx.t.chartPage.lifeAreas;
-  return LIFE_AREA_ORDER.map((area) => {
-    const levels = LEVELS.filter((level) => {
-      const lord = ctx.result.dashas.current[level]?.lord;
-      return lord !== undefined && ctx.result.lifeAreas[lord].some((x) => x.area === area);
-    });
-    const periods = levels.map((level) =>
-      fill(l.period, { planet: grahaName(ctx.result.dashas.current[level]!.lord, ctx.t), level: ctx.t.lists.levels[level] }),
-    );
-    return {
-      area,
-      name: ctx.t.lists.lifeAreas.names[area],
-      reasons: lifeAreaReasons(area, ctx) || ctx.t.lists.lifeAreas.noPlanet,
-      active: levels.length > 0,
-      activeText: levels.length ? fill(l.through, { periods: joinWords(periods, ctx) }) : null,
-      note: area === "health" ? l.healthNote : null,
-    };
+  const active = new Set(activeAreas(ctx));
+  return LIFE_AREA_ORDER.map((area, i) => {
+    const house = i + 1;
+    const name = ctx.t.lists.lifeAreas.names[area];
+    const on = active.has(area);
+    return { area, house, name, active: on, label: fill(on ? l.tileLabelActive : l.tileLabel, { house: ordinal(house, ctx), name }) };
   });
+}
+
+export interface LifeAreaSummary {
+  tiles: LifeAreaTile[];
+  activeCount: number;
+  /** "Active now · 5 of 12", or null when none is active (spec §6.6 C1 A: no gold line then). */
+  countLine: string | null;
+  /** "No house is active in your current periods." when none is active, else null. */
+  none: string | null;
+}
+
+export function lifeAreaSummary(ctx: ListContext): LifeAreaSummary {
+  const l = ctx.t.chartPage.lifeAreas;
+  const tiles = lifeAreaTiles(ctx);
+  const activeCount = tiles.filter((x) => x.active).length;
+  return {
+    tiles,
+    activeCount,
+    countLine: activeCount ? fill(l.activeCount, { n: activeCount }) : null,
+    none: activeCount ? null : l.noneActive,
+  };
 }
 
 // ---------------------------------------------------------------- Sade Sati (spec §6.7)

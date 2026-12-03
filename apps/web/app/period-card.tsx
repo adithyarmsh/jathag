@@ -7,8 +7,9 @@
 // response: the API's dasha dates, the engine's houses and life-area links).
 // - Mahadasha card: eyebrow "LONG-TERM · MAHADASHA · <STATUS>", the title, the summary (dates · length ·
 //   ages; the current one with its bar and time left), "<Planet> in your chart" (nature, "Sits in your …"
-//   and "Rules your …", each opening that house card on top), "Areas of life this period touches" (D-104
-//   with the reason; Health's wellness line), its nine Antardashas as buttons (each opens an Antardasha
+//   and "Rules your …", each opening that house card on top), "Areas of life this period touches" (D-104:
+//   one chip per linked house, "1st · Self", each opening that house card on top, step 0.6.3.3, D-194;
+//   the reason; Health's wellness line), its nine Antardashas as buttons (each opens an Antardasha
 //   card on top), "What this period means" Coming soon, the clock note.
 // - Antardasha card: the same for the Antardasha lord, "in the <Planet> Mahadasha", and its nine
 //   Pratyantardashas as a plain list (not tappable, D-179 Q4), the current one marked with the days left.
@@ -95,7 +96,7 @@ export function PeriodCard({
       data={{ "data-period-card": view.path.join("-"), "data-level": view.level }}
     >
       <div className="house-card-top">
-        <p className="house-card-eyebrow period-card-eyebrow type-label min-w-0 flex-1">{view.eyebrow}</p>
+        <p className="house-card-eyebrow house-card-eyebrow-accent period-card-eyebrow type-label min-w-0 flex-1">{view.eyebrow}</p>
         <button type="button" className="icon-button house-card-close" aria-label={c.close} onClick={onRequestClose}>
           <CloseIcon />
         </button>
@@ -142,6 +143,8 @@ export function PeriodCardBody({
 
   // The "Rules your …" links show "5th (Sagittarius)", so they are named "5th house (Sagittarius)"; the
   // "Sits in your …" link reads its own sentence.
+  // "{house} · {name}": the ordinal gets its own accent span (spec §9, 0.6.3.3).
+  const [chipBefore = "", chipAfter = ""] = t.periodCard.areaChip.split("{house}");
   const houseLink = (h: HouseLinkView, planet: GrahaCode | null, text: ReactNode, key: string, named = true) =>
     onHouse ? (
       <button
@@ -242,8 +245,25 @@ export function PeriodCardBody({
             <p className="mt-3 text-[15px] leading-6">{view.areas.none}</p>
           ) : (
             <>
-              <p className="mt-3 text-[15px] leading-6 font-semibold">{view.areas.list}</p>
-              <p className="mt-2 text-[14px] leading-[22px] text-muted">{view.areas.reason}</p>
+              <ul className="area-chips mt-3" data-area-chips="">
+                {view.areas.chips.map((ch) => (
+                  <li key={ch.area}>
+                    <button
+                      type="button"
+                      className="area-chip"
+                      data-area-chip={ch.house}
+                      onClick={(e) => onHouse?.(ch.house, null, e.currentTarget)}
+                    >
+                      <span>
+                        {chipBefore}
+                        <span className="area-chip-house">{ch.ordinal}</span>
+                        {fill(chipAfter, { name: ch.name })}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-[14px] leading-[22px] text-muted">{view.areas.reason}</p>
               {view.areas.healthNote && <p className="mt-2 text-[13px] leading-5 text-muted italic">{view.areas.healthNote}</p>}
             </>
           )}

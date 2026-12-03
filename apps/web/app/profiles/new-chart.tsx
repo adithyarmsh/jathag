@@ -6,18 +6,24 @@
 // form as the home page (BirthFormCard); "See my chart" saves the profile and opens the chart exactly as
 // from the home page. ✕ and Esc close it; a click outside does NOT, so typed details are not lost by
 // accident. The header's "New chart" still goes to the home page. Focus returns to the button on close.
+// Since step 0.6.3.3 (D-188, spec §6.1) the sample chart's "Make your own chart" is this same button with
+// its own label (`label`), opening the same pop-up on /chart?sample.
 
 import { useEffect, useId, useRef, useState } from "react";
 import { CloseIcon } from "@/components/icons";
 import { buttonClass } from "@/components/button";
 import type { Messages } from "@/lib/i18n";
-import { BirthFormCard, NEW_FORM_START, useOpenChart } from "../birth-form";
+import { BirthFormCard, NEW_FORM_START, useOpenChart, type FormDone } from "../birth-form";
 import { CardFrame } from "../card-frame";
 import { rectOf } from "../card-host";
 
 const headerBottom = () => Math.max(0, Math.round(document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0));
 
-export function NewChartButton({ t, id }: { t: Messages; id: string }) {
+/**
+ * `onDone` (the sample chart, already on /chart): what to do with the saved profile and its result instead
+ * of the home page's hand-off and move to /chart (which would stay on the same page there).
+ */
+export function NewChartButton({ t, id, label, onDone }: { t: Messages; id?: string; label?: string; onDone?: (done: FormDone) => void }) {
   const [state, setState] = useState<{ top: number; closing: boolean } | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
@@ -46,7 +52,7 @@ export function NewChartButton({ t, id }: { t: Messages; id: string }) {
         className={buttonClass("primary", false)}
         onClick={() => setState({ top: headerBottom(), closing: false })}
       >
-        {t.profiles.newChart}
+        {label ?? t.profiles.newChart}
       </button>
       {state && (
         <CardFrame
@@ -75,7 +81,7 @@ export function NewChartButton({ t, id }: { t: Messages; id: string }) {
             </button>
           </div>
           <div className="house-card-scroll relative">
-            <NewChartForm t={t} />
+            <NewChartForm t={t} onDone={onDone} />
           </div>
         </CardFrame>
       )}
@@ -84,7 +90,7 @@ export function NewChartButton({ t, id }: { t: Messages; id: string }) {
 }
 
 /** The home page's form inside the pop-up (the router is needed only once it is open). */
-function NewChartForm({ t }: { t: Messages }) {
+function NewChartForm({ t, onDone }: { t: Messages; onDone?: (done: FormDone) => void }) {
   const openChart = useOpenChart();
-  return <BirthFormCard t={t} start={NEW_FORM_START} editing={null} bare onDone={openChart} />;
+  return <BirthFormCard t={t} start={NEW_FORM_START} editing={null} bare onDone={onDone ?? openChart} />;
 }

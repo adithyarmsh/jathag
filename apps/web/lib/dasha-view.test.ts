@@ -99,7 +99,7 @@ describe("Right now (dashaNow)", () => {
       expect(c.progress!.fraction).toBeLessThan(1);
       expect(c.progressText).toBe(`About ${c.progress!.percent}% through`);
     }
-    expect(now.current[0]!.activates).toBe("Activates: Home, mother & inner peace, Career & work");
+    expect(now.current[0]!.activates).toBe("Activates: Home, mother, property & inner peace, Career, profession & public reputation");
     const other = now.current.find((c) => c.row.lord !== "Ra");
     if (other) expect(other.activates).toBe("Activates: No life area linked");
     // Coming up = dashas.next at each level

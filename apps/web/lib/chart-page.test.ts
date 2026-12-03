@@ -271,7 +271,7 @@ describe("R01 on the chart page: the same values as before", () => {
     expect(v).toContain("1 Dec 2026 Venus short-term period begins");
     expect(v).toContain("11 Oct 2027 Saturn Mahadasha begins, 19 years");
     expect(v).toContain("Sade Sati: setting phase, until 23 Feb 2028");
-    expect(v).toContain("Active life areas: self, money, learning, health, spirituality");
+    expect(v).toContain("Active life areas: self, education, transformation, gains");
     // no left-border rules any more (spec §6.4)
     const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
     expect(css).not.toMatch(/border-left:\s*\d+px solid var\(--tier/);
@@ -295,12 +295,19 @@ describe("R01 on the chart page: the same values as before", () => {
     expect(sections.dashas).not.toMatch(/aria-expanded|antar-grid|sub-row/); // no in-place opening any more
   });
 
-  it("life areas: reasons in words, Active now, the wellness line", () => {
+  it("life areas (step 0.6.3.3): twelve houses, the active ones (Jupiter, Rahu, Ketu) marked, no wellness line on the tile", () => {
     const v = text(sections.lifeAreas);
-    expect(v).toContain("Health & wellness Active now Sun rules the 1st · Jupiter and Venus sit in the 1st · Saturn rules and sits in the 6th");
-    expect(v).toContain("Money & family Active now Mercury rules the 2nd and 11th · Ketu sits in the 11th");
-    expect(v).toContain("General wellness only, not medical advice.");
-    expect([...sections.lifeAreas.matchAll(/tag-active/g)]).toHaveLength(5);
+    // Desktop tiles: number, heading, "Active now" on the active ones.
+    expect(v).toContain("1 Identity, personality & self Active now › 2 Wealth, family & speech ›");
+    expect(v).toContain("5 Intelligence, education, creativity & children Active now ›");
+    expect(v).toContain("8 Transformation, shared resources & the hidden Active now ›");
+    expect(v).toContain("11 Income, gains, networks & aspirations Active now ›");
+    expect(v).toContain("Active now · 4 of 12");
+    expect(v).toContain("Show all 12 areas");
+    expect(v).not.toContain("General wellness only"); // on the 6th house card instead (FR-LA-04)
+    const grid = /data-life-areas="grid"[\s\S]*?<\/ul>/.exec(sections.lifeAreas)![0];
+    expect([...grid.matchAll(/life-area-tile life-area-on/g)]).toHaveLength(4);
+    expect([...grid.matchAll(/class="life-area-tile/g)]).toHaveLength(12);
   });
 
   it("Sade Sati: setting, the back-and-forth sentence, five periods", () => {

@@ -4,9 +4,9 @@
 // worked out here; every sign, lord, aspect and life-area link is the engine's. Pure functions, tested in
 // house-card.test.ts (all 29 reference births, all 12 houses, D1 and D9).
 //
-// - D1: the house meaning and description, the sign and its lord, the planets in the house, the planets
-//   looking at it (graha drishti, D-012, inverted from chart.aspects), its life areas (Requirements §6.6,
-//   read from the lifeAreas links: every house's lord rules it, so each area of the house shows up there),
+// - D1: the eyebrow "House · <the house's life area>" (one area per house since 0.6.3.3, D-194), the house
+//   meaning and description (the 6th with the wellness line), the sign and its lord, the planets in the
+//   house, the planets looking at it (graha drishti, D-012, inverted from chart.aspects),
 //   "When this house is active" (D-155), "In today's sky" (step 0.6.3.1: the planets whose sign today is
 //   this house's sign, lib/transit-card.ts) and the "Coming soon" reading line.
 // - D9 (facts only, D-154 item 3): houses counted from the Navamsa Lagna; the sign, its lord (the same lord
@@ -65,13 +65,6 @@ export function houseOccupants(chart: Chart, kind: ChartKind, house: number): Gr
   if (isVarga(kind)) return [...vargaHouses(chart, kind)[house - 1]!.occupants] as GrahaCode[];
   const sign = houseSign(chart, kind, house);
   return GRAHA_ORDER.filter((g) => signIn(chart, g, kind) === sign);
-}
-
-/** The life areas whose houses include this one (Requirements §6.6), in the engine's order. */
-export function houseLifeAreas(lifeAreas: ChartResponse["lifeAreas"], house: number): LifeAreaId[] {
-  const found = new Set<LifeAreaId>();
-  for (const g of GRAHA_ORDER) for (const link of lifeAreas[g]) if (link.reasons.some((r) => r.house === house)) found.add(link.area);
-  return LIFE_AREA_ORDER.filter((a) => found.has(a));
 }
 
 /** The dropdown's options: "1st · Leo" … "12th · Cancer", in house order for this chart. */
@@ -206,7 +199,10 @@ export interface HouseCardView {
   planets: CardPlanet[];
   /** D1 only. */
   looking: { lines: string[]; none: string | null } | null;
-  lifeAreas: { area: LifeAreaId; name: string; note: string | null }[] | null;
+  /** D1: the house's life area (one per house, D-194), named in the eyebrow; null for D9 and the vargas. */
+  area: LifeAreaId | null;
+  /** D1 6th house: "General wellness only, not medical advice." (FR-LA-04), else null. */
+  healthNote: string | null;
   active: ActiveView | null;
   /** D1 only (step 0.6.3.1, spec §7.4): the planets passing through this house today. */
   sky: HouseSkyView | null;
@@ -273,7 +269,8 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
       meaning: null,
       description: null,
       looking: null,
-      lifeAreas: null,
+      area: null,
+      healthNote: null,
       active: null,
       sky: null,
       comingSoon: null,
@@ -289,7 +286,8 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
       meaning: null,
       description: null,
       looking: null,
-      lifeAreas: null,
+      area: null,
+      healthNote: null,
       active: null,
       sky: null,
       comingSoon: null,
@@ -308,17 +306,14 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
 
   return {
     ...base,
-    eyebrow: c.eyebrow,
+    eyebrow: fill(c.eyebrowArea, { area: t.lists.lifeAreas.names[LIFE_AREA_ORDER[house - 1]!] }),
     title: fill(c.title, { house: ordinal(house, t), sign: signName(sign, t) }),
     lagnaLine: house === 1 ? lagnaLine(chart, t) : null,
     meaning: c.meanings[house - 1]!,
     description: c.descriptions[house - 1]!,
     looking: { lines, none: lines.length ? null : c.looking.none },
-    lifeAreas: houseLifeAreas(ctx.result.lifeAreas, house).map((area) => ({
-      area,
-      name: t.lists.lifeAreas.names[area],
-      note: area === "health" ? t.chartPage.lifeAreas.healthNote : null,
-    })),
+    area: LIFE_AREA_ORDER[house - 1]!,
+    healthNote: house === 6 ? c.healthNote : null,
     active: houseActive(house, ctx),
     sky: houseSky(ctx, house),
     comingSoon: fill(occupants.length ? c.meaning.planets : c.meaning.sign, { house: ordinal(house, t) }),
