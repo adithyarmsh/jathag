@@ -91,7 +91,7 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
     const groups = [...html.matchAll(/<div role="radiogroup" aria-label="([^"]+)" class="([^"]+)">/g)].map((m) => [m[1], m[2]]);
     expect(groups).toEqual([
       ["Chart type", "toggle chart-switch"], // inside the narrower screens' row with the ▾ (0.6.1.1)
-      ["Chart format", "toggle chart-switch"],
+      ["Birth chart format", "toggle chart-switch"],
     ]);
     expect(html).toMatch(/<div class="chart-type-row single-only"><div role="radiogroup" aria-label="Chart type"/);
     expect(html).toMatch(/role="radio" aria-checked="true" tabindex="0" class="toggle-option">Rasi \(D1\)</);
@@ -122,7 +122,7 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
       'class="chart-hint"',
       'aria-label="Chart type"',
       'aria-label="Choose the second chart"',
-      'aria-label="Chart format"',
+      'aria-label="Birth chart format"',
       'class="chart-notes single-only"',
       'class="advanced-toggle guide-link"',
       'class="compare-soon"',

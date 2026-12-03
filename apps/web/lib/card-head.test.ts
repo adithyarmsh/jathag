@@ -281,7 +281,7 @@ describe("wording (test 4, spec §5.3)", () => {
     expect(en.form.place.hintAbove).toBe("Enter the city or town where you were born.");
     expect(en.form.place.hintBelow).toBe("To narrow it down, add the state or country after a comma: Hyderabad, Telangana.");
     expect(en.form.chartStyle.label).toBe("Birth chart format");
-    expect(en.chartPage.chart.style.label).toBe("Chart format");
+    expect(en.chartPage.chart.style.label).toBe("Birth chart format");
     expect(en.menu.subs.settings).toBe("Chart format, advanced options");
     expect(en.pages.settings.description).toBe("Chart format, theme and calculation settings for Jathag. This page is on its way.");
     expect(en.form.submit).toBe("Generate my chart");

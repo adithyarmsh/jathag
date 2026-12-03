@@ -580,7 +580,7 @@
         "secondArrow": "Choose the second chart"
       },
       "types": { "label": "Chart type", "d1": "Rasi (D1)", "d9": "Navamsa (D9)" },
-      "style": { "label": "Chart format", "south": "South", "north": "North" },
+      "style": { "label": "Birth chart format", "south": "South", "north": "North" },
       "hintTap": "Tap any box to open that house.",
       "hintClick": "Click any box to open that house.",
       "guideLink": "How to read your chart",
