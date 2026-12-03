@@ -343,7 +343,7 @@ describe("the card's content (R01 7th house, D1, and a D9 card)", () => {
     const words = text(renderToStaticMarkup(createElement(HouseCardBody, { view: v, t: en, titleId: "h" })));
     expect(words).toContain(`${en.houseCard.descriptions[5]} General wellness only, not medical advice. The sign here`);
     // the eyebrow (the dropdown's label) is drawn in capitals by the label style
-    expect(readFileSync(join(import.meta.dirname, "../app/house-card.tsx"), "utf8")).toContain('className="house-card-eyebrow type-label"');
+    expect(readFileSync(join(import.meta.dirname, "../app/house-card.tsx"), "utf8")).toContain('className="house-card-eyebrow house-card-eyebrow-accent type-label"');
     expect(readFileSync(join(import.meta.dirname, "../app/globals.css"), "utf8")).toMatch(/\n\.type-label \{[^}]*text-transform: uppercase/);
   });
 
@@ -426,6 +426,50 @@ describe("the frosted surface (spec §7.4): ~90% card colour + blur, solid witho
     expect(result.ink).toBeGreaterThanOrEqual(7);
     expect(result.muted).toBeGreaterThanOrEqual(4.5);
     expect(result.accentText).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("0.6.3.3 fix round: the gold eyebrow (Q1 A) and no lone half-width inner card on desktop (Q2 A)", () => {
+  const css = readFileSync(join(import.meta.dirname, "../app/globals.css"), "utf8");
+  const source = readFileSync(join(import.meta.dirname, "../app/house-card.tsx"), "utf8");
+  const colour = (n: string, theme: "light" | "dark") => tokens.color.tokens.find((x) => x.name === n)!.value[theme];
+  const ch = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16);
+  const mix = (top: string, bottom: string, a: number) =>
+    `#${[1, 3, 5].map((i) => Math.round(a * ch(top, i) + (1 - a) * ch(bottom, i)).toString(16).padStart(2, "0")).join("")}`;
+
+  it("the house cards' eyebrow (D1, Navamsa and the vargas: one label in house-card.tsx) is accent-text, after the muted base rule", () => {
+    expect(source.match(/className="house-card-eyebrow[^"]*"/g)).toEqual(['className="house-card-eyebrow house-card-eyebrow-accent type-label"']);
+    const base = css.indexOf("\n.house-card-eyebrow {");
+    const gold = css.indexOf("\n.house-card-eyebrow.house-card-eyebrow-accent {\n  color: var(--accent-text);\n}");
+    expect(base).toBeGreaterThan(0);
+    expect(gold).toBeGreaterThan(base);
+  });
+
+  it.each(["light", "dark"] as const)("%s: the gold eyebrow is AA (≥ 4.5:1) on the frosted card over any page colour", (theme) => {
+    const card = colour("card", theme);
+    const behind = ["bg", "card", "raised", "ink", "muted", "line", "field-border", "accent", "accent-soft", "tier-2", "tier-3", "soon-bg"].map((n) => colour(n, theme));
+    const ratios = behind.map((b) => contrast(colour("accent-text", theme), mix(card, b, 0.9)));
+    const worst = Math.min(...ratios);
+    const solid = contrast(colour("accent-text", theme), card);
+    // reported in the PR
+    console.log(`gold eyebrow (${theme}): solid card ${solid.toFixed(2)}, frosted worst ${worst.toFixed(2)}`);
+    expect(worst).toBeGreaterThanOrEqual(4.5);
+    expect(solid).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("desktop: an inner card alone in its row spans both columns (D1 has three: Looking at this house spans); phones keep one column", () => {
+    const desktop = /@media \(min-width: 1024px\) \{\n  \.house-card-top \{[\s\S]*?\n\}/.exec(css)![0];
+    expect(desktop).toMatch(/\.house-card-grid \{\n    grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\n  \}/);
+    expect(desktop).toMatch(/\.house-card-grid > :last-child:nth-child\(odd\) \{\n    grid-column: 1 \/ -1;\n  \}/);
+    expect(/\n\.house-card-grid \{([^}]*)\}/.exec(css)![1]).toContain("grid-template-columns: minmax(0, 1fr);");
+    // what the grid holds: D1 three cards, the last "Looking at this house"; D9 two (none spans)
+    const grid = (html: string) => /<div class="house-card-grid[^"]*">([\s\S]*?)<\/div><section class="card-inner house-card-active|<div class="house-card-grid[^"]*">([\s\S]*)$/.exec(html)!;
+    const d1 = renderToStaticMarkup(createElement(HouseCardBody, { view: houseCardView("d1", 5, r01ctx), t: en, titleId: "h" }));
+    const d1Grid = grid(d1)[1] ?? grid(d1)[2]!;
+    const top = [...d1Grid.matchAll(/<section class="card-inner house-card-box"[^>]*aria-labelledby="h-(\w+)"/g)].map((m) => m[1]);
+    expect(top).toEqual(["sign", "planets", "looking"]);
+    const d9 = renderToStaticMarkup(createElement(HouseCardBody, { view: houseCardView("d9", 1, r01ctx), t: en, titleId: "h" }));
+    expect([...d9.matchAll(/<section class="card-inner house-card-box"/g)]).toHaveLength(2);
   });
 });
 

@@ -3084,6 +3084,12 @@ body {
   display: block;
   color: var(--muted);
 }
+/* The house cards' eyebrow ("HOUSE · <AREA>", "NAVAMSA HOUSE", "<NAME> HOUSE") in gold, as the approved
+   HouseCardArea board (0.6.3.3 fix round, founder Q1 A): accent-text, AA on the frosted card in both themes
+   (house-card.test.ts). */
+.house-card-eyebrow.house-card-eyebrow-accent {
+  color: var(--accent-text);
+}
 .house-select {
   width: 100%;
   font-weight: 600;
@@ -3155,6 +3161,11 @@ body {
   }
   .house-card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* An inner card that would sit alone in its row (D1: "Looking at this house", the third of three) spans
+     both columns, so there is no empty space beside it (0.6.3.3 fix round, founder Q2 A). */
+  .house-card-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
   .house-card-when {
     grid-template-columns: repeat(2, minmax(0, 1fr));

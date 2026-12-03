@@ -86,7 +86,7 @@ export function HouseCard({
     >
       <div className="house-card-top">
         <div className="min-w-0 flex-1">
-          <label htmlFor={selectId} className="house-card-eyebrow type-label">
+          <label htmlFor={selectId} className="house-card-eyebrow house-card-eyebrow-accent type-label">
             {view.eyebrow}
           </label>
           <span className="select-wrap mt-1 max-w-[260px]">
