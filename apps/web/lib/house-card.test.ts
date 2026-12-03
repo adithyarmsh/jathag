@@ -439,6 +439,15 @@ describe("0.6.3.3 fix round: the gold eyebrow (Q1 A) and no lone half-width inne
 
   it("the house cards' eyebrow (D1, Navamsa and the vargas: one label in house-card.tsx) is accent-text, after the muted base rule", () => {
     expect(source.match(/className="house-card-eyebrow[^"]*"/g)).toEqual(['className="house-card-eyebrow house-card-eyebrow-accent type-label"']);
+    // the period, transit and Sade Sati cards match (founder's follow-up); the guide and New chart pop-ups stay muted
+    for (const f of ["period-card.tsx", "transit-card.tsx", "sade-sati-card.tsx"]) {
+      expect(readFileSync(join(import.meta.dirname, "../app", f), "utf8").match(/className="house-card-eyebrow[^"]*"/g), f).toEqual([
+        'className="house-card-eyebrow house-card-eyebrow-accent period-card-eyebrow type-label min-w-0 flex-1"',
+      ]);
+    }
+    for (const f of ["guide-card.tsx", "profiles/new-chart.tsx"]) {
+      expect(readFileSync(join(import.meta.dirname, "../app", f), "utf8"), f).not.toContain("house-card-eyebrow-accent");
+    }
     const base = css.indexOf("\n.house-card-eyebrow {");
     const gold = css.indexOf("\n.house-card-eyebrow.house-card-eyebrow-accent {\n  color: var(--accent-text);\n}");
     expect(base).toBeGreaterThan(0);

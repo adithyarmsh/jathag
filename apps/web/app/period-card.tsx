@@ -96,7 +96,7 @@ export function PeriodCard({
       data={{ "data-period-card": view.path.join("-"), "data-level": view.level }}
     >
       <div className="house-card-top">
-        <p className="house-card-eyebrow period-card-eyebrow type-label min-w-0 flex-1">{view.eyebrow}</p>
+        <p className="house-card-eyebrow house-card-eyebrow-accent period-card-eyebrow type-label min-w-0 flex-1">{view.eyebrow}</p>
         <button type="button" className="icon-button house-card-close" aria-label={c.close} onClick={onRequestClose}>
           <CloseIcon />
         </button>

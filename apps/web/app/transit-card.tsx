@@ -68,7 +68,7 @@ export function TransitCard({
       data={{ "data-transit-card": view.code }}
     >
       <div className="house-card-top">
-        <p className="house-card-eyebrow period-card-eyebrow type-label min-w-0 flex-1">{view.eyebrow}</p>
+        <p className="house-card-eyebrow house-card-eyebrow-accent period-card-eyebrow type-label min-w-0 flex-1">{view.eyebrow}</p>
         <button type="button" className="icon-button house-card-close" aria-label={t.transitCard.close} onClick={onRequestClose}>
           <CloseIcon />
         </button>

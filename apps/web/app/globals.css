@@ -3084,9 +3084,10 @@ body {
   display: block;
   color: var(--muted);
 }
-/* The house cards' eyebrow ("HOUSE · <AREA>", "NAVAMSA HOUSE", "<NAME> HOUSE") in gold, as the approved
-   HouseCardArea board (0.6.3.3 fix round, founder Q1 A): accent-text, AA on the frosted card in both themes
-   (house-card.test.ts). */
+/* The detail cards' eyebrow in gold, as the approved boards (0.6.3.3 fix round): house cards ("HOUSE ·
+   <AREA>", "NAVAMSA HOUSE", "<NAME> HOUSE", founder Q1 A) and, to match, the period, transit and Sade Sati
+   cards ("LONG-TERM · MAHADASHA · NOW" …, founder's follow-up). accent-text, AA on the frosted card in both
+   themes (house-card.test.ts). The guide and New chart pop-ups keep the muted eyebrow. */
 .house-card-eyebrow.house-card-eyebrow-accent {
   color: var(--accent-text);
 }
