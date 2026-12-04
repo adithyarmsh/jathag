@@ -347,7 +347,15 @@ export function boxBodiesText(chart: Chart, kind: ChartKind, house: number, t: M
   const c = t.chartPage.chart;
   // D9 names start with "Navamsa" and a varga's with its name ("Dasamsa 10th house, Gemini: Saturn"), so
   // the two charts' buttons can be told apart (steps 0.5.5.1, 0.6.1.1).
-  const [full, empty] = kind === "d9" ? [c.boxLabelD9, c.boxLabelEmptyD9] : isVarga(kind) ? [c.boxLabelVarga, c.boxLabelEmptyVarga] : [c.boxLabel, c.boxLabelEmpty];
+  // The transit chart's start with "Transits" (step 0.6.3.3.2, D-208; `chart` is then `transitChart`).
+  const [full, empty] =
+    kind === "d9"
+      ? [c.boxLabelD9, c.boxLabelEmptyD9]
+      : kind === "transits"
+        ? [c.boxLabelTransits, c.boxLabelEmptyTransits]
+        : isVarga(kind)
+          ? [c.boxLabelVarga, c.boxLabelEmptyVarga]
+          : [c.boxLabel, c.boxLabelEmpty];
   const chartName = isVarga(kind) ? vargaName(kind, t.chart) : "";
   if (!bodies.length) return fill(empty, { chart: chartName, house: ordinal(house, t), sign: signName(sign, t) });
   return fill(full, { chart: chartName, house: ordinal(house, t), sign: signName(sign, t), bodies: joinNames(bodies.map((b) => t.chart.bodies[b.code]), t) });

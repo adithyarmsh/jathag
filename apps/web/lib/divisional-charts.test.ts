@@ -159,10 +159,11 @@ describe("the dropdown, the default and the phone control (test 3, 4)", () => {
   const res = responseOf(births.find((b) => b.id === "R01")!);
   const html = renderToStaticMarkup(createElement(BirthChartSection, { result: res, birth: { dateTime: "x", place: "y" }, heading: "h", place: "p", t: en }));
 
-  it("two groups in order: Shodashavarga D2 … D60 (15 charts), then Additional charts D5, D6, D8, D11; 19 in all", () => {
+  it("three groups in order: Shodashavarga D2 … D60 (15 charts), Additional charts D5, D6, D8, D11, Today's sky (Transits, D-208); 20 in all", () => {
     expect(SECOND_CHART_GROUPS.map((g) => [g.id, g.kinds])).toEqual([
       ["shodashavarga", ["d2", "d3", "d4", "d7", "d9", "d10", "d12", "d16", "d20", "d24", "d27", "d30", "d40", "d45", "d60"]],
       ["additional", ["d5", "d6", "d8", "d11"]],
+      ["sky", ["transits"]],
     ]);
     // Shashthamsa (D-6) and Shashtiamsa (D-60) are different charts: keys and names not swapped
     expect([...SECOND_CHART_GROUPS[1]!.kinds].map((k) => chartTitle(k, en.chart))).toEqual([
@@ -190,10 +191,13 @@ describe("the dropdown, the default and the phone control (test 3, 4)", () => {
       "Shashtiamsa (D-60)",
     ]);
     expect(html.match(/<optgroup label="Shodashavarga">/g)).toHaveLength(2); // wide title + phone arrow
-    // both lists end with Rudramsa (D-11); the coming-soon line is gone (D-176 Q3 A)
+    // Additional charts end with Rudramsa (D-11), then Today's sky with Transits ends both lists (D-208);
+    // the coming-soon line is gone (D-176 Q3 A)
     expect(html.match(/<optgroup label="Additional charts">/g)).toHaveLength(2);
-    expect(html.match(/<option value="d11">Rudramsa \(D-11\)<\/option><\/optgroup><\/select>/g)).toHaveLength(2);
-    expect(html.match(/<option /g)).toHaveLength(2 * 19);
+    expect(
+      html.match(/<option value="d11">Rudramsa \(D-11\)<\/option><\/optgroup><optgroup label="Today&#x27;s sky"><option value="transits">Transits \(today\)<\/option><\/optgroup><\/select>/g),
+    ).toHaveLength(2);
+    expect(html.match(/<option /g)).toHaveLength(2 * 20);
     expect(html).not.toMatch(/value="soon"|coming soon\./);
     expect(JSON.stringify(en)).not.toContain("All other divisional charts");
   });

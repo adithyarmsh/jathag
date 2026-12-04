@@ -311,16 +311,20 @@
       "centreD9": "Navamsa (D9)",
       "titleVarga": "{name} (D-{n})",
       "centreVarga": "{name} (D{n})",
+      "titleTransits": "Transits (today)",
+      "centreTransits": "Transits",
       "near": "Near {place}",
       "aria": {
         "intro": "{style} {chart} for {dateTime}, {place}.",
+        "introTransits": "{style} chart of today's sky, {date}: where the planets are on that day, with your birth Lagna as the 1st house.",
         "lagna": "Lagna in {sign}, the 1st house.",
         "lagnaWith": "Lagna in {sign}, the 1st house, with {bodies}.",
         "sign": "{sign}, {house} house: {bodies}.",
         "retrograde": "{name} (retrograde)",
         "comma": ", ",
         "and": " and ",
-        "outro": "The planet table below lists every position in words."
+        "outro": "The planet table below lists every position in words.",
+        "outroTransits": "The Transits section below lists today's positions in words."
       }
     },
     "index": {
@@ -570,6 +574,7 @@
         "d8": "[Ashtamsa (D-8).] Each sign split into eight parts. Read for sudden changes and how you come through them.",
         "d11": "[Rudramsa (D-11).] Each sign split into eleven parts. Read for gains and the rewards of your efforts."
       },
+      "transitsNotice": "[Transits (today).] Where the planets are on {date}, laid over your houses: the 1st house is your birth Lagna. The slow planets, Saturn, Jupiter, Rahu and Ketu, shape the longer stretches.",
       "titles": {
         "d1": "Rasi (D-1)",
         "d1Sub": "your main chart",
@@ -578,6 +583,7 @@
         "second": "Second chart",
         "groupShodashavarga": "Shodashavarga",
         "groupAdditional": "Additional charts",
+        "groupSky": "Today's sky",
         "secondArrow": "Choose the second chart"
       },
       "types": { "label": "Chart type", "d1": "Rasi (D1)", "d9": "Navamsa (D9)" },
@@ -596,6 +602,9 @@
       "boxLabelVarga": "{chart} {house} house, {sign}: {bodies}",
       "boxLabelEmptyVarga": "{chart} {house} house, {sign}: no planets",
       "boxesLabelVarga": "Houses of the {chart} chart",
+      "boxLabelTransits": "Transits {house} house, {sign}: {bodies}",
+      "boxLabelEmptyTransits": "Transits {house} house, {sign}: no planets",
+      "boxesLabelTransits": "Houses of the Transits chart",
       "facts": {
         "lagna": "Lagna (rising sign)",
         "moon": "Moon sign",
@@ -1111,8 +1120,8 @@
       },
       "switches": {
         "heading": "The switches",
-        "text": "Rasi is your main chart. Navamsa splits each sign into nine and is read alongside it. South and North are two ways of drawing the same chart.",
-        "textWide": "Rasi, on the left, is your main chart. Navamsa, on the right, splits each sign into nine and is read alongside it. South and North are two ways of drawing the same chart."
+        "text": "Rasi is your main chart. Navamsa splits each sign into nine and is read alongside it. South and North are two ways of drawing the same chart. Transits (today), in the same list, shows where the planets are today, with your birth Lagna as the 1st house.",
+        "textWide": "Rasi, on the left, is your main chart. Navamsa, on the right, splits each sign into nine and is read alongside it. South and North are two ways of drawing the same chart. Transits (today), in the same list, shows where the planets are today, with your birth Lagna as the 1st house."
       }
     }
   },

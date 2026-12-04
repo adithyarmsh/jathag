@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.53 · 2026-12-04 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 2.55 · 2026-12-04 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -54,7 +54,7 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started. Every step table be
 | **v0.6 Divisional charts + timing screens** | All divisional charts beside the Rasi (D-167); dasha rows and period cards; transits and Sade Sati |✅ (live D-196) |
 | **v0.7 Interpretations** | ~600 approved readings, "i" pop-ups, Sources screen, life-area pages (after v0.9, D-201; scope questions open) | ⏳ |
 | **v0.8 Approx. time, settings, downloads** | Certain/uncertain markers, settings, PNG/PDF downloads, report-an-issue | ⏳ |
-| **v0.9 Panchanga + legal** | Panchanga section; privacy, disclaimer, about, credits pages (done next, before v0.7, D-201) | 🔄 (0.9.1 ✅, pulled forward; 0.9.2 + 0.9.3 ✅, D-204) |
+| **v0.9 Panchanga + legal** | Panchanga section; privacy, disclaimer, about, credits pages (done next, before v0.7, D-201) | 🔄 (0.9.1 ✅, pulled forward; 0.9.2 + 0.9.3 ✅, D-204; 0.9.3.1 ✅, D-207) |
 | **v1.0 Beta launch** | Quality pass; domain; Jathag (English web app) goes public | ⏳ |
 | v1.1 | Beta feedback fixes; Compare charts; accounts (sign in, save profiles and charts); app groundwork and user-flow design | ⏳ |
 | v1.2 | Mobile test build on your own phone | ⏳ |
@@ -162,6 +162,7 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.6.3.2 | PROJECT → CODE | Sign strip (D-186): Saturn, Jupiter and Rahu/Ketu sign changes over the next 10 years as a horizontal strip, one segment per sign, Today marker | Live; founder checks | ✅ (#45, D-192; live D-193) |
 | 0.6.3.3 | PROJECT → CODE | Life areas by house (D-186): twelve areas, one per house, each tile opening its house card; engine area list and tests; new house meanings and descriptions approved first; also "Make your own chart" on the sample chart opens the birth form in a pop-up (D-188) | Tests pass; live; founder checks | ✅ (#46, D-195; live D-196) |
 | 0.6.3.3.1 | PROJECT → CODE | Card headers, pop-up and home-page wording (D-197): fixed top row on period, Sade Sati, transit and house cards (status chip, no eyebrow line; house-card title = the life area); pop-ups close on an outside click and keep typed details on that page; "Saved charts", "About Jathag", new hero and "What you'll discover" lines, place hint, "Birth chart format", "Generate my chart", "Explore a sample chart", privacy line. Two phone boards approved first | Live; founder checks | ✅ (D-199, live D-200) |
+| 0.6.3.3.2 | PROJECT → CODE | Transit chart (D-208): "Transits (today)" as a third group in the second-chart dropdown; today's planets drawn with the birth Lagna as the 1st house; boxes open D1 house cards; gold note and one guide-card sentence. No calculation change | Live; founder checks | 🔄 |
 
 ## v0.7 — Interpretations (Track C; writing can start after v0.2)
 
@@ -190,7 +191,7 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.9.1 | CODE | Panchanga at birth (tithi, vara, nakshatra, yoga, karana); pulled forward to run alongside the v0.4 design work (D-123): engine + chart API, no screen | Matches JHora exports | ✅ |
 | 0.9.2 | PROJECT | Five short "what this part means" explanations (built together with 0.9.3, one PR, D-201; words approved D-202) | You approve | ✅ (#48, D-203; live D-204) |
 | 0.9.3 | PROJECT → CODE | Panchanga section after Life areas: five tiles with values, plain lines and "i" texts, sunrise line (D-201, design D-202) | Live; founder checks | ✅ (#48, D-203; live D-204) |
-| 0.9.3.1 | PROJECT → CODE | Sixth Panchanga tile "Month and year": masa (amanta, adhika / nija) and samvatsara in the engine and API with JHora tests, the tile and a 3 × 2 layout (D-205) | JHora reference tests match; live; founder checks | 🔄 |
+| 0.9.3.1 | PROJECT → CODE | Sixth Panchanga tile "Month and year": masa (amanta, adhika / nija) and samvatsara in the engine and API with JHora tests, the tile and a 3 × 2 layout (D-205) | JHora reference tests match; live; founder checks | ✅ (#49, D-206; live D-207) |
 | 0.9.4 | PROJECT | Privacy, Disclaimer, About, FAQ, Credits pages + content licence options (O-003); FAQ added by D-125 | You decide | ⏳ |
 | 0.9.5 | CODE | Legal, About and FAQ pages live | Merged | ⏳ |
 | 0.9.6 | YOU | Decide analytics (O-005) | Logged | ⏳ |
