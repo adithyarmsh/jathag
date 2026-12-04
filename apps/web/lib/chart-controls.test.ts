@@ -148,7 +148,7 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
     expect(d9).toMatch(/<h2 class="chart-col-name single-only">Navamsa \(D-9\)<\/h2>$/);
   });
 
-  it("the select lists all 19 charts in its two option groups, no coming-soon line (D-165, D-167 item 4, D-176)", () => {
+  it("the select lists all 20 entries in its three option groups, no coming-soon line (D-165, D-167 item 4, D-176, D-208)", () => {
     const wide = /<select class="form-input form-select chart-second-select"[^>]*>([\s\S]*?)<\/select>/.exec(html)![1]!;
     expect(wide).toBe(
       '<optgroup label="Shodashavarga">' +
@@ -162,7 +162,8 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
         '<optgroup label="Additional charts">' +
         '<option value="d5">Panchamsa (D-5)</option><option value="d6">Shashthamsa (D-6)</option>' +
         '<option value="d8">Ashtamsa (D-8)</option><option value="d11">Rudramsa (D-11)</option>' +
-        "</optgroup>",
+        "</optgroup>" +
+        '<optgroup label="Today&#x27;s sky"><option value="transits">Transits (today)</option></optgroup>',
     );
     // the coming-soon line is gone (0.6.1.3, D-176 Q3 A)
     expect(html).not.toMatch(/value="soon"|coming soon\./);
@@ -282,9 +283,11 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
       d1Sub: "your main chart",
       d9: "Navamsa (D-9)",
       d9Sub: "read alongside your main chart",
+      transitsSub: "today's sky over your houses",
       second: "Second chart",
       groupShodashavarga: "Shodashavarga",
       groupAdditional: "Additional charts",
+      groupSky: "Today's sky",
       secondArrow: "Choose the second chart",
     });
   });
@@ -334,11 +337,11 @@ describe("the guide card: the index first, one heading style (spec §7.3, D-130,
     expect(css).toMatch(/@media \(width >= 64rem\) \{\n  \.chart-index-grid \{\n    grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
   });
 
-  it("\"The switches\": today's words below 1088 px, the side-by-side words on wide screens (D-165 item 4)", () => {
+  it("\"The switches\": today's words below 1088 px, the side-by-side words on wide screens (D-165 item 4), both with the Transits sentence (D-208)", () => {
     const sw = /data-guide="switches">[\s\S]*?<p class="guide-text">([\s\S]*?)<\/p>/.exec(guide)![1]!;
     expect(sw).toBe(
-      '<span class="single-only">Rasi is your main chart. Navamsa splits each sign into nine and is read alongside it. South and North are two ways of drawing the same chart.</span>' +
-        '<span class="pair-only">Rasi, on the left, is your main chart. Navamsa, on the right, splits each sign into nine and is read alongside it. South and North are two ways of drawing the same chart.</span>',
+      '<span class="single-only">Rasi is your main chart. Navamsa splits each sign into nine and is read alongside it. South and North are two ways of drawing the same chart. Transits (today), in the same list, shows where the planets are today, with your birth Lagna as the 1st house.</span>' +
+        '<span class="pair-only">Rasi, on the left, is your main chart. Navamsa, on the right, splits each sign into nine and is read alongside it. South and North are two ways of drawing the same chart. Transits (today), in the same list, shows where the planets are today, with your birth Lagna as the 1st house.</span>',
     );
   });
 

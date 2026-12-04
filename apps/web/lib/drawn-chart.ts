@@ -25,33 +25,73 @@ export const VARGA_KINDS = [
   "d5", "d6", "d8", "d11",
 ] as const;
 export type VargaKind = (typeof VARGA_KINDS)[number];
-export type ChartKind = "d1" | "d9" | VargaKind;
-/** A chart the right-hand (second) chart can show: the Navamsa or one of the vargas. */
+/**
+ * Today's sky as a chart (step 0.6.3.3.2, D-208): every graha in its sign at the calculation moment
+ * (`transits.positions`), the BIRTH Lagna as the 1st house. Drawn from `transitChart(result)` below, so
+ * the drawings, boxes and house buttons treat it like the D1 of that made-up chart.
+ */
+export type TransitKind = "transits";
+export type ChartKind = "d1" | "d9" | VargaKind | TransitKind;
+/** A chart the right-hand (second) chart can show: the Navamsa, one of the vargas or today's sky. */
 export type SecondKind = Exclude<ChartKind, "d1">;
 
 /**
- * The second chart's dropdown (spec §6.3, §7.5): two native option groups in this order, 19 charts in
- * all, ending with Rudramsa (D-11); no coming-soon line since 0.6.1.3 (D-176). A group with no charts is
- * not shown. The right chart always opens on the Navamsa (D-167 item 4).
+ * The second chart's dropdown (spec §6.3, §7.5): native option groups in this order, ending with Rudramsa
+ * (D-11) and, since 0.6.3.3.2 (D-208), a third group "Today's sky" with "Transits (today)": 20 entries
+ * in all; no coming-soon line since 0.6.1.3 (D-176). A group with no charts is not shown. The right chart
+ * always opens on the Navamsa (D-167 item 4).
  */
-export const SECOND_CHART_GROUPS: readonly { id: "shodashavarga" | "additional"; kinds: readonly SecondKind[] }[] = [
+export const SECOND_CHART_GROUPS: readonly { id: "shodashavarga" | "additional" | "sky"; kinds: readonly SecondKind[] }[] = [
   { id: "shodashavarga", kinds: ["d2", "d3", "d4", "d7", "d9", "d10", "d12", "d16", "d20", "d24", "d27", "d30", "d40", "d45", "d60"] },
   { id: "additional", kinds: ["d5", "d6", "d8", "d11"] },
+  { id: "sky", kinds: ["transits"] },
 ];
 export const DEFAULT_SECOND: SecondKind = "d9";
 
-export const isVarga = (kind: ChartKind): kind is VargaKind => kind !== "d1" && kind !== "d9";
+export const isVarga = (kind: ChartKind): kind is VargaKind => kind !== "d1" && kind !== "d9" && kind !== "transits";
 
-/** The chart's number: "d10" → 10. */
-export function chartNumber(kind: ChartKind): number {
+/** The chart's number: "d10" → 10 (divisional charts only). */
+export function chartNumber(kind: Exclude<ChartKind, TransitKind>): number {
   return Number(kind.slice(1));
 }
 
-/** The sign (1 = Aries … 12 = Pisces) of a body in this chart type. */
+/** The sign (1 = Aries … 12 = Pisces) of a body in this chart type. For "transits" `chart` is the one
+ *  `transitChart` makes, whose bodies already hold today's signs (the Lagna the birth one). */
 export function signIn(chart: Chart, code: BodyCode, kind: ChartKind): number {
-  if (kind === "d1") return chart.bodies[code].sign;
+  if (kind === "d1" || kind === "transits") return chart.bodies[code].sign;
   if (kind === "d9") return chart.bodies[code].navamsaSign;
   return chart.divisional[String(chartNumber(kind)) as keyof Chart["divisional"]].signs[code];
+}
+
+/**
+ * The chart the transit drawing shows (step 0.6.3.3.2, D-208): the birth chart with every graha's place
+ * (sign, degrees, nakshatra), speed and retrograde flag replaced by its position at the calculation moment
+ * (`transits.positions`, the same moment as Right now and the Transits section), its house counted from
+ * the BIRTH Lagna (`houseFromLagna`), and dignity and combustion left out (null). The Lagna stays the
+ * birth one, so the house numbers equal the D1's. Display data for the drawing only, nothing calculated:
+ * never pass it to anything that reads birth facts (house cards use the real chart).
+ */
+export function transitChart(result: Pick<ChartResponse, "chart" | "transits">): Chart {
+  const natal = result.chart;
+  const bodies = { ...natal.bodies };
+  for (const code of Object.keys(result.transits.positions) as (keyof ChartResponse["transits"]["positions"])[]) {
+    const p = result.transits.positions[code];
+    bodies[code] = {
+      ...natal.bodies[code],
+      lon: p.lon,
+      sign: p.sign,
+      degInSign: p.degInSign,
+      nakshatra: p.nakshatra,
+      pada: p.pada,
+      nakshatraLord: p.nakshatraLord,
+      speed: p.speed,
+      retrograde: p.retrograde,
+      house: p.houseFromLagna,
+      dignity: null,
+      combust: null,
+    };
+  }
+  return { ...natal, bodies };
 }
 
 /** House of a sign counted from the Lagna's sign (whole signs): Lagna's sign = 1, next sign = 2, … */
@@ -313,6 +353,7 @@ export function vargaName(kind: VargaKind, t: Messages["chart"]): string {
 export function chartTitle(kind: ChartKind, t: Messages["chart"]): string {
   if (kind === "d1") return t.drawing.titleD1;
   if (kind === "d9") return t.drawing.titleD9;
+  if (kind === "transits") return t.drawing.titleTransits;
   return fill(t.drawing.titleVarga, { name: vargaName(kind, t), n: chartNumber(kind) });
 }
 
@@ -321,6 +362,7 @@ export function chartTitle(kind: ChartKind, t: Messages["chart"]): string {
 export function chartCentreName(kind: ChartKind, t: Messages["chart"]): string {
   if (kind === "d1") return t.drawing.centreD1;
   if (kind === "d9") return t.drawing.centreD9;
+  if (kind === "transits") return t.drawing.centreTransits;
   return fill(t.drawing.centreVarga, { name: vargaName(kind, t), n: chartNumber(kind) });
 }
 
@@ -337,6 +379,8 @@ export function chartCaption(birth: { dateTime: string; place: string }, t: Mess
  * The screen-reader sentence (role="img", spec §7.1): which chart, the birth, the Lagna's sign, then
  * every occupied sign with its house and bodies, e.g. "… Lagna in Leo, the 1st house, with Jupiter and
  * Venus. Cancer, 12th house: Sun and Mercury. …". The planet table stays the full text version.
+ * The transit chart (0.6.3.3.2) names itself as today's sky on `skyDate` ("4 Dec 2026") instead of the
+ * birth, and points to the Transits section; `chart` is then `transitChart(result)`.
  */
 export function chartAriaLabel(
   chart: Chart,
@@ -344,13 +388,18 @@ export function chartAriaLabel(
   style: ChartStyleName,
   birth: { dateTime: string; place: string },
   t: Messages["chart"],
+  skyDate = "",
 ): string {
   const d = t.drawing;
+  const sky = kind === "transits";
   const signs = chartSigns(chart, kind, t);
   const name = (b: BodyLabel) => (b.retrograde ? fill(d.aria.retrograde, { name: t.bodies[b.code] }) : t.bodies[b.code]);
   const list = (names: string[]) => (names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(d.aria.comma)}${d.aria.and}${names.at(-1)}`);
+  const styleName = style === "south" ? d.styleSouth : d.styleNorth;
   const parts: string[] = [
-    fill(d.aria.intro, { style: style === "south" ? d.styleSouth : d.styleNorth, chart: chartTitle(kind, t), dateTime: birth.dateTime, place: birth.place }),
+    sky
+      ? fill(d.aria.introTransits, { style: styleName, date: skyDate })
+      : fill(d.aria.intro, { style: styleName, chart: chartTitle(kind, t), dateTime: birth.dateTime, place: birth.place }),
   ];
   const lagna = signs.find((s) => s.isLagna)!;
   const withLagna = lagna.bodies.filter((b) => b.code !== "La").map(name);
@@ -363,6 +412,6 @@ export function chartAriaLabel(
     if (s.isLagna || s.bodies.length === 0) continue;
     parts.push(fill(d.aria.sign, { sign: t.signs[s.sign - 1]!, house: t.southChart.ordinals[s.house - 1]!, bodies: list(s.bodies.map(name)) }));
   }
-  parts.push(d.aria.outro);
+  parts.push(sky ? d.aria.outroTransits : d.aria.outro);
   return parts.join(" ");
 }

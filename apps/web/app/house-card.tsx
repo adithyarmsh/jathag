@@ -38,6 +38,7 @@ export function HouseCard({
   layer,
   active,
   focusPlanet,
+  focusSky = false,
   nonce,
   onSelect,
   onLord,
@@ -59,6 +60,8 @@ export function HouseCard({
   active?: boolean;
   /** The planet whose opener is open when this content appears. */
   focusPlanet: GrahaCode | null;
+  /** "In today's sky" scrolled into view when this content appears (the transit chart's boxes, D-208). */
+  focusSky?: boolean;
   /** A new number = new content (dropdown or lord link): the openers start again. */
   nonce: number;
   onSelect: (house: number) => void;
@@ -109,7 +112,7 @@ export function HouseCard({
         </>
       }
     >
-      <HouseCardBody key={`${view.kind}-${view.house}-${nonce}`} view={view} t={t} titleId={titleId} initialOpen={focusPlanet} onLord={onLord} onSadeSati={onSadeSati} onTransit={onTransit} />
+      <HouseCardBody key={`${view.kind}-${view.house}-${nonce}`} view={view} t={t} titleId={titleId} initialOpen={focusPlanet} initialSky={focusSky} onLord={onLord} onSadeSati={onSadeSati} onTransit={onTransit} />
     </CardFrame>
   );
 }
@@ -120,6 +123,7 @@ export function HouseCardBody({
   t,
   titleId,
   initialOpen = null,
+  initialSky = false,
   onLord,
   onSadeSati,
   onTransit,
@@ -129,6 +133,8 @@ export function HouseCardBody({
   titleId: string;
   /** The planet whose opener is open (and scrolled into view) when this content appears. */
   initialOpen?: GrahaCode | null;
+  /** "In today's sky" is scrolled into view when this content appears (the transit chart, D-208). */
+  initialSky?: boolean;
   onLord?: (house: number, planet: GrahaCode) => void;
   onSadeSati?: (el: HTMLElement) => void;
   onTransit?: (planet: GrahaCode, el: HTMLElement) => void;
@@ -136,12 +142,19 @@ export function HouseCardBody({
   const c = t.houseCard;
   const [open, setOpen] = useState<ReadonlySet<GrahaCode>>(() => new Set(initialOpen ? [initialOpen] : []));
   const listRef = useRef<HTMLUListElement>(null);
+  const skyRef = useRef<HTMLElement>(null);
 
   // Opened for one planet (the planet table, the lord link): its row is scrolled into view in the card.
   useLayoutEffect(() => {
     if (!initialOpen) return;
     const li = listRef.current?.querySelector<HTMLElement>(`[data-planet="${initialOpen}"]`);
     if (li) scrollIntoCard(li);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when this content appears
+  }, []);
+
+  // Opened from the transit chart: its "In today's sky" block is scrolled into view (step 0.6.3.3.2).
+  useLayoutEffect(() => {
+    if (initialSky && skyRef.current) scrollIntoCard(skyRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when this content appears
   }, []);
 
@@ -271,7 +284,7 @@ export function HouseCardBody({
       )}
 
       {view.sky && (
-        <section className="card-inner house-card-box house-card-sky mt-4" aria-labelledby={`${titleId}-sky`} data-sky="">
+        <section ref={skyRef} className="card-inner house-card-box house-card-sky mt-4" aria-labelledby={`${titleId}-sky`} data-sky="">
           <h2 id={`${titleId}-sky`} className="sub-heading house-card-sub">
             {c.sky.heading}
           </h2>

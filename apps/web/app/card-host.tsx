@@ -55,6 +55,10 @@ export interface OpenHouse {
   house: number;
   /** The planet whose "More about" opener is open (and scrolled into view) when the card opens. */
   planet?: GrahaCode | null;
+  /** The drawing it was opened from, when not `kind` (the transit chart opens D1 cards, step 0.6.3.3.2). */
+  drawn?: ChartKind;
+  /** "In today's sky" scrolled into view when the card opens (the transit chart's boxes, D-208). */
+  sky?: boolean;
   origin: CardOrigin;
   /** The element it grows from and shrinks back into, for the house shown at that moment. */
   source: (house: number) => Rect | null;
@@ -97,7 +101,7 @@ export interface OpenTransit {
 }
 
 type Layer = { id: number; top: number; closing: boolean } & (
-  | ({ what: "house"; planet: GrahaCode | null; nonce: number } & Omit<OpenHouse, "planet">)
+  | ({ what: "house"; planet: GrahaCode | null; drawn: ChartKind; sky: boolean; nonce: number } & Omit<OpenHouse, "planet" | "drawn" | "sky">)
   | ({ what: "guide" } & OpenGuide)
   | {
       what: "period";
@@ -114,8 +118,8 @@ type Layer = { id: number; top: number; closing: boolean } & (
 
 type NewLayer = Layer extends infer L ? (L extends Layer ? Omit<L, "id" | "top" | "closing"> : never) : never;
 
-/** What the drawing needs to know: which house card is open, and from where. */
-export type OpenedHouse = { kind: ChartKind; house: number; origin: CardOrigin } | null;
+/** What the drawing needs to know: which house card is open, and from where (`drawn` = the drawing). */
+export type OpenedHouse = { kind: ChartKind; drawn: ChartKind; house: number; origin: CardOrigin } | null;
 
 interface CardHostValue {
   openHouse: (req: OpenHouse) => void;
@@ -186,7 +190,7 @@ export function CardHost({ result, t, children }: { result: ChartResponse; t: Me
   }, []);
 
   const openHouse = useCallback(
-    (req: OpenHouse) => push([{ ...req, what: "house", planet: req.planet ?? null, nonce: 0 }]),
+    (req: OpenHouse) => push([{ ...req, what: "house", planet: req.planet ?? null, drawn: req.drawn ?? req.kind, sky: req.sky ?? false, nonce: 0 }]),
     [push],
   );
 
@@ -257,7 +261,7 @@ export function CardHost({ result, t, children }: { result: ChartResponse; t: Me
 
   /** The dropdown (planet null) or the lord link (that planet's opener open): the content changes in place. */
   const switchHouse = useCallback((id: number, house: number, planet: GrahaCode | null) => {
-    update((ls) => ls.map((l) => (l.id === id && l.what === "house" ? { ...l, house, planet, nonce: l.nonce + 1 } : l)));
+    update((ls) => ls.map((l) => (l.id === id && l.what === "house" ? { ...l, house, planet, sky: false, nonce: l.nonce + 1 } : l)));
   }, [update]);
 
   /** From a link inside a card: the house card on top (with that planet's opener open, if any). */
@@ -281,7 +285,7 @@ export function CardHost({ result, t, children }: { result: ChartResponse; t: Me
       openPeriod,
       openSadeSati,
       openTransit,
-      opened: house?.what === "house" ? { kind: house.kind, house: house.house, origin: house.origin } : null,
+      opened: house?.what === "house" ? { kind: house.kind, drawn: house.drawn, house: house.house, origin: house.origin } : null,
       busy: layers.length > 0,
     }),
     [openHouse, openGuide, openPeriod, openSadeSati, openTransit, house, layers.length],
@@ -311,6 +315,7 @@ export function CardHost({ result, t, children }: { result: ChartResponse; t: Me
               view={view}
               source={() => l.source(l.house)}
               focusPlanet={l.planet}
+              focusSky={l.sky}
               nonce={l.nonce}
               onSelect={(h) => switchHouse(l.id, h, null)}
               onLord={(h, planet) => switchHouse(l.id, h, planet)}

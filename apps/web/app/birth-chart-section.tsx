@@ -29,12 +29,16 @@
 //   grid cell, so changing the choice never moves anything below.
 // - The right chart ALWAYS opens on the Navamsa (a new chart, the sample, a refresh, a profile): the
 //   choice lives in this component's state only, never stored, never in the address (D-167 item 4).
+// - Step 0.6.3.3.2 (D-208, spec §7.5): a third group "Today's sky" holds "Transits (today)": the same
+//   drawings fed `transitChart(result)` (today's signs from `transits.positions`, the birth Lagna as the
+//   1st house), its own gold note with the calculation date, boxes opening D1 house cards at "In today's
+//   sky". Still never stored; the page still opens on the Navamsa.
 // - The page always opens on D1; the D1 / D9 choice is not remembered (D-143 item 2).
 // - South / North is the ONE remembered style ("chartStyle"), the same as the form's Chart style
 //   cards (components/chart-style-store.ts, D-143 item 1).
 // - The fact tiles are always the D1 birth facts (D-143 item 6).
 
-import { useCallback, useId, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useCallback, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import type { ChartResponse } from "@jathag/api";
 import { fill } from "@/lib/chart-format";
 import {
@@ -47,8 +51,10 @@ import {
   type ChartKind,
   type ChartStyleName,
   switchLabelLayout,
+  transitChart,
   type SecondKind,
 } from "@/lib/drawn-chart";
+import { birthClockFormatter } from "@/lib/date-format";
 import type { Messages } from "@/lib/i18n";
 import { richText } from "@/lib/i18n";
 import { moonFacts } from "@/lib/south-chart";
@@ -104,7 +110,9 @@ export function ChartDrawing({
   birth,
   t,
   boxes = false,
+  skyDate = "",
 }: {
+  /** For "transits": `transitChart(result)`. */
   chart: ChartResponse["chart"];
   kind: ChartKind;
   style: ChartStyleName;
@@ -112,8 +120,10 @@ export function ChartDrawing({
   t: Messages;
   /** The chart page: every box opens its house card (0.5.4) through the page's card host. */
   boxes?: boolean;
+  /** The transit chart's date ("4 Dec 2026"), for its screen-reader sentence. */
+  skyDate?: string;
 }) {
-  const label = chartAriaLabel(chart, kind, style, birth, t.chart);
+  const label = chartAriaLabel(chart, kind, style, birth, t.chart, skyDate);
   const svgRef = useRef<SVGSVGElement>(null);
   const [active, setActive] = useState<ActiveBox | null>(null);
   const onActive = useCallback((a: ActiveBox | null) => setActive((old) => (old?.house === a?.house && old?.focus === a?.focus ? old : a)), []);
@@ -169,7 +179,7 @@ function NoteStack({ shown, className, noteFor }: { shown: ChartKind; className:
  *  (the coming-soon line went in 0.6.1.3, D-176). Shared by the wide title select and the phone arrow. */
 function SecondOptions({ t }: { t: Messages }) {
   const n = t.chartPage.chart.titles;
-  const groupLabel = { shodashavarga: n.groupShodashavarga, additional: n.groupAdditional };
+  const groupLabel = { shodashavarga: n.groupShodashavarga, additional: n.groupAdditional, sky: n.groupSky };
   return (
     <>
       {SECOND_CHART_GROUPS.filter((g) => g.kinds.length > 0).map((g) => (
@@ -188,7 +198,7 @@ function SecondOptions({ t }: { t: Messages }) {
 /** The title above one chart. D1: "Rasi (D-1)" + "your main chart". The second chart: on wide screens a
  *  native select (every chart in its two groups) + "read alongside
  *  your main chart"; on narrower screens the plain name of the chosen chart ("Dasamsa (D-10)"). */
-function ChartColumnTitle({ kind, t, onPick }: { kind: ChartKind; t: Messages; onPick?: (k: SecondKind) => void }) {
+export function ChartColumnTitle({ kind, t, onPick }: { kind: ChartKind; t: Messages; onPick?: (k: SecondKind) => void }) {
   const n = t.chartPage.chart.titles;
   const subId = useId();
   if (kind === "d1") {
@@ -212,8 +222,9 @@ function ChartColumnTitle({ kind, t, onPick }: { kind: ChartKind; t: Messages; o
           <SecondOptions t={t} />
         </select>
       </span>
+      {/* "today's sky over your houses" for the transit chart (D-209), else "read alongside your main chart" */}
       <span id={subId} className="chart-col-sub pair-only">
-        {n.d9Sub}
+        {kind === "transits" ? n.transitsSub : n.d9Sub}
       </span>
       <h2 className="chart-col-name single-only">{kind === "d9" ? n.d9 : chartTitle(kind, t.chart)}</h2>
     </div>
@@ -242,6 +253,12 @@ export function BirthChartSection({
   const host = useCardHost();
   const guideRef = useRef<HTMLButtonElement>(null);
   const chart = result.chart;
+  // Today's sky (0.6.3.3.2): the transit drawing's chart and the calculation moment on the clock at birth.
+  const skyChart = useMemo(() => transitChart(result), [result]);
+  const skyDate = useMemo(
+    () => birthClockFormatter(result.clock.utcOffsetSeconds, t.lists.monthsShort)(result.transits.asOf),
+    [result, t],
+  );
   const moon = moonFacts(chart, t.chart);
   const lagna = t.chart.signs[chart.bodies.La.sign - 1]!;
   const facts = [
@@ -261,8 +278,10 @@ export function BirthChartSection({
     if (tap.open) openList(arrowRef.current);
   };
   const secondLabel = second === "d9" ? c.types.d9 : chartCentreName(second, t.chart);
+  const noteText = (k: ChartKind) =>
+    k === "d1" ? c.rasiNotice : k === "d9" ? c.navamsaNotice : k === "transits" ? fill(c.transitsNotice, { date: skyDate }) : c.vargaNotices[k];
   const noteFor = (k: ChartKind) =>
-    richText(k === "d1" ? c.rasiNotice : k === "d9" ? c.navamsaNotice : c.vargaNotices[k], (part, key) => (
+    richText(noteText(k), (part, key) => (
       <strong key={key} className="font-semibold">
         {part}
       </strong>
@@ -291,9 +310,9 @@ export function BirthChartSection({
             <div key={col} className={col === shown ? "chart-col" : "chart-col chart-col-off"} data-chart={k} data-column={col}>
               <ChartColumnTitle kind={k} t={t} onPick={setSecond} />
               <div className="birth-chart-drawing">
-                <ChartDrawing chart={chart} kind={k} style={style} birth={birth} t={t} boxes />
+                <ChartDrawing chart={k === "transits" ? skyChart : chart} kind={k} style={style} birth={birth} t={t} boxes skyDate={skyDate} />
               </div>
-              {/* Wide screens: under each chart ALL eight notes in one grid cell, only its own visible, so both
+              {/* Wide screens: under each chart ALL the notes in one grid cell, only its own visible, so both
                   boxes are as tall as the tallest note and always line up (D-170). */}
               <NoteStack shown={k} className="pair-only" noteFor={noteFor} />
             </div>
