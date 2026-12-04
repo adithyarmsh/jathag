@@ -283,6 +283,7 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
       d1Sub: "your main chart",
       d9: "Navamsa (D-9)",
       d9Sub: "read alongside your main chart",
+      transitsSub: "today's sky over your houses",
       second: "Second chart",
       groupShodashavarga: "Shodashavarga",
       groupAdditional: "Additional charts",

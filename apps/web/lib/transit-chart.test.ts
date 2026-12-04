@@ -15,7 +15,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { calculateChartResponse, type ChartResponse } from "@jathag/api";
 import en from "../messages/en.json";
-import { BirthChartSection, ChartDrawing } from "../app/birth-chart-section";
+import { BirthChartSection, ChartColumnTitle, ChartDrawing } from "../app/birth-chart-section";
 import {
   chartAriaLabel,
   chartCentreName,
@@ -25,6 +25,7 @@ import {
   signIn,
   transitChart,
   type BodyCode,
+  type SecondKind,
 } from "./drawn-chart";
 import { birthClockFormatter } from "./date-format";
 import { boxBodiesText, houseCardView } from "./house-card";
@@ -131,6 +132,17 @@ describe("the list, the note, the guide and the screen-reader sentence (test 2)"
     expect(html).not.toMatch(/value="transits" selected/);
     // the right column shows the Navamsa, not the transit chart
     expect(html).toMatch(/data-chart="d9" data-column="second"/);
+  });
+
+  it("the muted text beside the wide dropdown: \"today's sky over your houses\" for Transits, \"read alongside your main chart\" for every other chart (D-209)", () => {
+    const sub = (k: SecondKind) => {
+      const col = renderToStaticMarkup(createElement(ChartColumnTitle, { kind: k, t: en }));
+      return /<span id="[^"]+" class="chart-col-sub pair-only">([^<]*)<\/span>/.exec(col)![1]!.replace(/&#x27;/g, "'");
+    };
+    expect(sub("transits")).toBe("today's sky over your houses");
+    for (const k of SECOND_CHART_GROUPS.flatMap((g) => g.kinds).filter((k) => k !== "transits")) expect(sub(k), k).toBe("read alongside your main chart");
+    // the page opens on Navamsa, so the rendered section shows the usual text
+    expect(html).toContain('class="chart-col-sub pair-only">read alongside your main chart</span>');
   });
 
   it("the gold note, with the calculation date on the clock at birth, one more note in each stack", () => {

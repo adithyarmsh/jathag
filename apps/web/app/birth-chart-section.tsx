@@ -198,7 +198,7 @@ function SecondOptions({ t }: { t: Messages }) {
 /** The title above one chart. D1: "Rasi (D-1)" + "your main chart". The second chart: on wide screens a
  *  native select (every chart in its two groups) + "read alongside
  *  your main chart"; on narrower screens the plain name of the chosen chart ("Dasamsa (D-10)"). */
-function ChartColumnTitle({ kind, t, onPick }: { kind: ChartKind; t: Messages; onPick?: (k: SecondKind) => void }) {
+export function ChartColumnTitle({ kind, t, onPick }: { kind: ChartKind; t: Messages; onPick?: (k: SecondKind) => void }) {
   const n = t.chartPage.chart.titles;
   const subId = useId();
   if (kind === "d1") {
@@ -222,8 +222,9 @@ function ChartColumnTitle({ kind, t, onPick }: { kind: ChartKind; t: Messages; o
           <SecondOptions t={t} />
         </select>
       </span>
+      {/* "today's sky over your houses" for the transit chart (D-209), else "read alongside your main chart" */}
       <span id={subId} className="chart-col-sub pair-only">
-        {n.d9Sub}
+        {kind === "transits" ? n.transitsSub : n.d9Sub}
       </span>
       <h2 className="chart-col-name single-only">{kind === "d9" ? n.d9 : chartTitle(kind, t.chart)}</h2>
     </div>
