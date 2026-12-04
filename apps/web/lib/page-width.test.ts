@@ -319,4 +319,12 @@ describe("the Panchanga section stays within a 360 / 390 px screen (0.9.3)", () 
     expect(css).not.toMatch(/\.panchanga[^{]*\{[^}]*transform/);
     expect(screen - 2 * 16).toBeGreaterThan(56 + 16 + 100); // label, value and line keep at least 100 px
   });
+  // D-203: 3 + 2 tiles from 40rem, five in one row only from 68rem (1088 px, where the two charts sit side by side).
+  it("3 + 2 from 40rem, one row only from 68rem", () => {
+    const block = (q: string) => css.split(`@media (${q}) {`).slice(1).map((b) => b.split("\n}\n")[0]!);
+    expect(block("width >= 40rem").some((b) => b.includes(".panchanga-tile:nth-child(n + 4) { grid-column: span 3; }"))).toBe(true);
+    const oneRow = "  .panchanga-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }";
+    expect(block("width >= 68rem").some((b) => b.includes(oneRow))).toBe(true);
+    expect(css.split(oneRow)).toHaveLength(2);
+  });
 });

@@ -3,8 +3,8 @@
 // "Panchanga" on the chart page (steps 0.9.2 + 0.9.3, D-201, D-202, design spec §6.11, FR-PAN-01): the
 // five parts of the Hindu calendar day at birth, each with its value in plain words and an "i" saying what
 // the part is (no readings, no lucky / unlucky labels). After Life areas, before Sade Sati.
-// - From 64rem: five tiles in one row (fact-tile style, equal heights).
-// - Tablets (40–64rem): 3 + 2 tiles (the two in the second row share its width), so long values such as
+// - From 68rem (1088 px, D-203): five tiles in one row (fact-tile style, equal heights).
+// - 40–68rem (640–1087 px): 3 + 2 tiles (the two in the second row share its width), so long values such as
 //   "Krishna Chaturdashi" or "Uttara Bhadrapada" are never cut off.
 // - Phones: one card with five rows; the one-liner is hidden.
 // One list, laid out by CSS alone. Each tile reads as one item for screen readers; the "i" is its own
