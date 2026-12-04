@@ -62,6 +62,7 @@ import { ContentsPanel, goToSection, useActiveSection } from "./contents-panel";
 import { DashaList } from "./dasha-list";
 import { LifeAreaList } from "./life-area-list";
 import { ChartSection } from "./list-bits";
+import { PanchangaSection } from "./panchanga-section";
 import { PlanetTable } from "./planet-table";
 import { GapStars } from "./gap-stars";
 import { RightNow } from "./right-now";
@@ -373,6 +374,8 @@ export function ChartPage({ t }: { t: Messages }) {
               <DashaList key={`d-${ready.dashas.asOf}`} ctx={ctx} />
               <Divider />
               <LifeAreaList ctx={ctx} />
+              <Divider />
+              <PanchangaSection ctx={ctx} birthDate={shown.birth.date} />
               <Divider />
               <SadeSatiSection key={`s-${ready.dashas.asOf}`} ctx={ctx} />
               <Divider />

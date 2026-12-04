@@ -1,6 +1,6 @@
 # JATHAG – DESIGN SPEC (Web v1)
 
-Version 1.17 · 2026-12-03 · Roadmap step 0.4.4 (design handoff), kept up to date after each step (v1.4: D-143 to D-149, steps 0.5.2 to 0.5.2.2; v1.5: D-154/D-155, step 0.5.4 house cards; v1.6: D-158 to D-161, steps 0.5.5 planets inside house cards + centred chart section and 0.6.1 dasha rows and period cards; v1.7: D-162, 0.5.5 details; v1.8: D-164/D-165, 0.5.5.1 Rasi and Navamsa side by side; v1.9: D-167/D-168, 0.6.1 divisional charts; v1.10: D-170, 0.6.1.1.A polish and the 0.6.1.2 notes; v1.11: D-172, 0.6.1.2 long names; v1.12: D-176, 0.6.1.3 additional charts; v1.13: D-181, 0.6.2.A polish, settings menu, profiles; v1.14: D-186/D-187, 0.6.3.1 transit and Sade Sati cards; v1.15: D-191, 0.6.3.2 sign strip; v1.16: D-194, 0.6.3.3 life areas by house; v1.17: D-197/D-198, 0.6.3.3.1 fixed card headers, pop-ups, wording). Companion to `docs/requirements.md` (v1.25), `docs/decisions-log.md` (D-125 to D-198) and `docs/roadmap.md`.
+Version 1.18.1 · 2026-12-04 · Roadmap step 0.4.4 (design handoff), kept up to date after each step (v1.4: D-143 to D-149, steps 0.5.2 to 0.5.2.2; v1.5: D-154/D-155, step 0.5.4 house cards; v1.6: D-158 to D-161, steps 0.5.5 planets inside house cards + centred chart section and 0.6.1 dasha rows and period cards; v1.7: D-162, 0.5.5 details; v1.8: D-164/D-165, 0.5.5.1 Rasi and Navamsa side by side; v1.9: D-167/D-168, 0.6.1 divisional charts; v1.10: D-170, 0.6.1.1.A polish and the 0.6.1.2 notes; v1.11: D-172, 0.6.1.2 long names; v1.12: D-176, 0.6.1.3 additional charts; v1.13: D-181, 0.6.2.A polish, settings menu, profiles; v1.14: D-186/D-187, 0.6.3.1 transit and Sade Sati cards; v1.15: D-191, 0.6.3.2 sign strip; v1.16: D-194, 0.6.3.3 life areas by house; v1.17: D-197/D-198, 0.6.3.3.1 fixed card headers, pop-ups, wording; v1.18: D-201/D-202, 0.9.2 + 0.9.3 Panchanga section; v1.18.1: D-203, Panchanga tiles in one row from 1088 px). Companion to `docs/requirements.md` (v1.26), `docs/decisions-log.md` (D-125 to D-202) and `docs/roadmap.md`.
 
 **Read this before any step that changes what users see** (0.4.5 onward). It turns the approved Design System "Still Water" (D-126 to D-128) and the approved 0.4.3 mockups (D-129 to D-131) into build rules.
 
@@ -185,7 +185,7 @@ Build these once in `apps/web/components/` (plain React + Tailwind; no new UI li
 ### 3.10 Contents panel (replaces the SectionNav, D-138/D-139)
 - **Desktop (≥ 1024 px):** a slim sticky column at the left of the content, one short horizontal dash per section, the current one brighter/longer (`accent`), the others muted. Clicking/tapping the column or hovering it with a mouse opens a small card (eyebrow "CONTENTS", the section names, current highlighted; about 216 px wide, rows 40 px); it closes on Esc, outside click, mouse leave (hover-opened) or choosing an item. A real "Contents" button (`aria-expanded`) opens it by keyboard.
 - **Phones/tablets (< 1024 px):** a round 48 px icon button at the bottom right (2 px `field-border`, icon = three short lines of different lengths, not the ≡ of the menu; accessible name "Contents") that opens the same list as a bottom panel (§3.11 sheet, rows 44 px, focus trapped).
-- One level (chart page): **Birth chart · Right now · Dashas · Life areas · Sade Sati · Transits · Planet positions** (labels match the section headings, D-154). The current section is the last one whose top has passed the line where jumps land (just under the fixed details bar on desktop, under the header on phones), recomputed on scroll, resize and height changes; a chosen item is marked current at once; at the page end the last section is current. Choosing an item scrolls smoothly (instant with reduced motion), moves focus to the heading and sets the address hash.
+- One level (chart page): **Birth chart · Right now · Dashas · Life areas · Panchanga · Sade Sati · Transits · Planet positions** (Panchanga from 0.9.3, D-201) (labels match the section headings, D-154). The current section is the last one whose top has passed the line where jumps land (just under the fixed details bar on desktop, under the header on phones), recomputed on scroll, resize and height changes; a chosen item is marked current at once; at the page end the last section is current. Choosing an item scrolls smoothly (instant with reduced motion), moves focus to the heading and sets the address hash.
 
 ### 3.11 Also needed (small)
 - **Tag:** "Coming soon" pill (`soon-bg` / `soon-text`, 12 px 600), "Active now" pill (`accent-soft` / `accent-text`), "BETA" outline pill in the header.
@@ -319,8 +319,31 @@ Dash column (desktop) / round icon button (phones), §3.10 (D-138/D-139).
 ### 6.10 Dates
 Every date on the clock offset at birth (D-097/D-098), "14 Aug 2031" format, with the one short note near the first date list (D-113).
 
-### 6.11 Panchanga card (0.9.3)
-Not drawn yet. When built: a section after Life areas or inside the chart section (decided in 0.9.3), five tiles in the fact-tile style, each with an "i" (FR-PAN-01); handle `panchanga: null` with state F (§6.12).
+### 6.11 Panchanga section (0.9.2 + 0.9.3, D-201, D-202; canvas page "0.9.2 + 0.9.3 Panchanga (for approval)", boards PanchangaSection, PanchangaPhoneDark, PanchangaEdge)
+- **Place:** its own section after Life areas and before Sade Sati; section id `panchanga`, contents label **"Panchanga"** (§3.10). Eyebrow "PANCHANGA", h2 **"Your birth day in the Hindu calendar"**, one-liner **"The panchanga, the traditional Hindu calendar, describes every day in five parts worked out from the Sun and the Moon. These are the five for the moment of your birth."** (hidden on phones, as Life areas, D-194 B4 A).
+- **Wide screens (≥ 1088 px, the width where the two charts sit side by side; D-203):** five tiles in one row, 12 px apart, in the fact-tile style (§6.3 item 7: `card`, radius 12, 1 px `line`, padding 12 × 14, about 118 px tall, all tiles the same height): label (12 px 600 uppercase, letter-spacing 0.06em, `muted`), value (Fraunces 22), plain line (13/20 `muted`), an optional extra line (13/20 `ink`), and the "i" (§3.8, 44 × 44 target) in the tile's top-right corner. **640–1087 px:** 3 + 2 tiles, the two in the second row sharing its width (D-203). **Phones:** one `card` (radius 12, 1 px `line`) with five rows separated by 1 px `line`, each row min 72 px, padding 14 × 16, value Fraunces 20, the "i" at the right.
+- **Under the tiles** (13/20 `muted`): **"The day is counted from sunrise: <time> on <date> (clock at birth, <offset>)."** e.g. "5:56 AM on 14 Aug 1992 (clock at birth, UTC+5:30)": `panchanga.sunrise` on the clock offset at birth (D-098), 12-hour time like the rest of the page. Left out when `weekdayFrom` is `calendarDay`.
+- **The five tiles** (label · value · plain line; every word in `en.json`, D-063):
+  - **TITHI:** tithi 1–14 → "Shukla <name>" · "<nth> day of the waxing Moon"; 15 → "Purnima" · "Full Moon, the last day of the waxing half"; 16–29 → "Krishna <name of tithi − 15>" · "<nth of tithi − 15> day of the waning Moon"; 30 → "Amavasya" · "New Moon, the last day of the waning half".
+  - **VARA:** the English weekday · "<Sanskrit name>, the day of <planet>". **Born before sunrise** (`weekdayFrom` = `sunrise` and the calendar weekday of the birth date, as entered on the clock at birth, differs from `weekday`): extra line "Born before sunrise on <calendar weekday>, so it still counts as <weekday>." **No sunrise** (`weekdayFrom` = `calendarDay`): extra line "Counted by the calendar date: the Sun did not rise here that day."
+  - **NAKSHATRA:** the name (the chart's nakshatra list) · **"Pada <n>, in <Moon sign>: your birth star"** (the Moon's pada and sign from the chart; D-202).
+  - **YOGA:** the name · "<nth> of the 27 yogas".
+  - **KARANA:** the name · "First half of <tithi value>" when `tithiLeftPercent` > 50, else "Second half of <tithi value>" (e.g. "Second half of Krishna Pratipada").
+  - Sample chart (R01): Krishna Pratipada · Friday · Dhanishta (pada 4, Aquarius) · Shobhana · Kaulava (the JHora answer key).
+- **The "i" texts** (title in the header band; body; second line `muted`):
+  - **Tithi, the lunar day.** "A lunar month has 30 tithis, measured by how far the Moon has moved ahead of the Sun: 12° for each. The first 15 fall in Shukla paksha, the waxing half; the last 15 in Krishna paksha, the waning half." / "A tithi does not follow the clock, so it can start at any hour and rarely matches the calendar date." Button name "What is a tithi?".
+  - **Vara, the weekday.** "In the Hindu calendar a day runs from one sunrise to the next, not from midnight. Each of the seven days is named after a planet: Sunday the Sun, Monday the Moon, Tuesday Mars, and so on." / "So a birth before sunrise belongs to the day before." Button "What is the vara?".
+  - **Nakshatra, the Moon's star.** "The sky is divided into 27 stars, or nakshatras, each a little over 13°. The panchanga names the one the Moon is passing through." / "It is the same as your birth star, which decides where your dasha periods begin." Button "What is the nakshatra?".
+  - **Yoga, the Sun and Moon together.** "Add the positions of the Sun and the Moon, and divide the full circle into 27 equal parts. Each part is a yoga, with its own traditional name." / "This is a calendar term. It is not yoga practice, and not the planet combinations that are also called yogas." Button "What is the yoga?".
+  - **Karana, half a tithi.** "Each tithi is split into two halves, called karanas. There are 11 karana names: seven repeat through the lunar month, and four come once each, around the New Moon." (no second line). Button "What is the karana?".
+- **Names** (plain spelling like the nakshatras, no diacritics):
+  - Tithi 1–14 (and 16–29): Pratipada, Dwitiya, Tritiya, Chaturthi, Panchami, Shashthi, Saptami, Ashtami, Navami, Dashami, Ekadashi, Dwadashi, Trayodashi, Chaturdashi; 15 Purnima; 30 Amavasya. Paksha words: Shukla, Krishna.
+  - Weekdays 1–7 (1 = Sunday): Sunday Ravivara (the Sun) · Monday Somavara (the Moon) · Tuesday Mangalavara (Mars) · Wednesday Budhavara (Mercury) · Thursday Guruvara (Jupiter) · Friday Shukravara (Venus) · Saturday Shanivara (Saturn).
+  - Yogas 1–27: Vishkambha, Priti, Ayushman, Saubhagya, Shobhana, Atiganda, Sukarma, Dhriti, Shula, Ganda, Vriddhi, Dhruva, Vyaghata, Harshana, Vajra, Siddhi, Vyatipata, Variyan, Parigha, Shiva, Siddha, Sadhya, Shubha, Shukla, Brahma, Indra, Vaidhriti.
+  - Karanas 1–11 (engine IDs): Bava, Balava, Kaulava, Taitila, Gara, Vanija, Vishti, Shakuni, Chatushpada, Naga, Kimstughna.
+- **No lucky or unlucky labels** on any value (e.g. Vishti karana, Vyatipata yoga; D-031). The hora lord and the two "% left" values stay in the data, not on screen (D-201).
+- **`panchanga: null`:** the heading and one-liner stay; the tiles are replaced by state F (§6.12) in an `accent-soft` notice.
+- **Screen readers:** each tile reads as one item ("Tithi: Krishna Pratipada, 1st day of the waning Moon"); the "i" buttons as §3.8; the section heading has its `-title` id for the contents panel.
 
 ### 6.12 Empty and error states (States board)
 | State | Where | Content |
@@ -526,13 +549,14 @@ Not drawn yet. When built: a section after Life areas or inside the chart sectio
 | 0.6.3.2 Sign strip | "The next 10 years": three strips replacing the "All sign changes" opener, detail box, hover/tap | §6.8 |
 | 0.6.3.3.1 Card headers and wording | Fixed top rows on house, period, Sade Sati and transit cards (status chip, no eyebrow; house-card h1 = the area); pop-ups close on outside click and keep typed details on the page; home and header wording | §5.3, §7.4, §9, §9.1, §9.2, §11 |
 | 0.6.3.3 Life areas by house | Twelve areas (engine), 4 × 3 tiles / phone active rows with the "lid" opener, house-card eyebrow and new words, period-card chips, Right now short names; sample chart "Make your own chart" pop-up | §6.1, §6.4, §6.6, §7.4, §9 |
+| 0.9.2 + 0.9.3 Panchanga | Panchanga section after Life areas: five tiles with values, plain lines and "i" texts, sunrise line, state F; contents entry | §3.10, §6.11, §6.12 F |
 | 0.7.5 | Life-area pages, "why" pop-ups, readings in their slots, Sources | §10, §3.8 |
 | 0.8.2 / 0.8.4 | Settings; downloads | §12, §13 |
-| 0.9.3 / 0.9.5 | Panchanga card; About, FAQ, legal pages | §6.11, §14 |
+| 0.9.5 | About, FAQ, legal pages | §14 |
 
 ## 17. Left open on purpose (decide in the named step)
 - English vs Sanskrit names on screens (D-063): the mockups use English planet and sign names with Sanskrit terms for periods (Mahadasha etc.) and the Sanskrit planet name on the planet page only. Confirm in 0.5.1.
 - How far ahead a life-area page lists periods (0.7.5).
-- Panchanga card position (0.9.3).
+- ~~Panchanga card position (0.9.3)~~: decided, its own section after Life areas (D-201).
 - Exact one-liner and FAQ wording (content steps 0.7.x, 0.9.2, 0.9.4).
 - UI library: D-042 listed shadcn/ui, but it was never installed and the ten components above do not need it. If a step would benefit from it (or from any new dependency), Claude Code proposes it in its plan instead of adding it silently.

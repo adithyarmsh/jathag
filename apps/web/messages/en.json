@@ -536,6 +536,7 @@
         "right-now": "Right now",
         "dashas": "Dashas",
         "life-areas": "Life areas",
+        "panchanga": "Panchanga",
         "sade-sati": "Sade Sati",
         "transits": "Transits",
         "planets": "Planet positions"
@@ -676,6 +677,68 @@
         "career": "career",
         "gains": "gains",
         "solitude": "solitude"
+      }
+    },
+    "panchanga": {
+      "eyebrow": "Panchanga",
+      "heading": "Your birth day in the Hindu calendar",
+      "oneLiner": "The panchanga, the traditional Hindu calendar, describes every day in five parts worked out from the Sun and the Moon. These are the five for the moment of your birth.",
+      "labels": { "tithi": "Tithi", "vara": "Vara", "nakshatra": "Nakshatra", "yoga": "Yoga", "karana": "Karana" },
+      "spoken": "{label}: {value}, {line}",
+      "pakshas": ["Shukla", "Krishna"],
+      "tithiValue": "{paksha} {name}",
+      "tithiNames": ["Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi"],
+      "purnima": "Purnima",
+      "amavasya": "Amavasya",
+      "waxingLine": "{nth} day of the waxing Moon",
+      "waningLine": "{nth} day of the waning Moon",
+      "purnimaLine": "Full Moon, the last day of the waxing half",
+      "amavasyaLine": "New Moon, the last day of the waning half",
+      "weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      "weekdaysSanskrit": ["Ravivara", "Somavara", "Mangalavara", "Budhavara", "Guruvara", "Shukravara", "Shanivara"],
+      "weekdayPlanets": ["the Sun", "the Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"],
+      "varaLine": "{sanskrit}, the day of {planet}",
+      "beforeSunrise": "Born before sunrise on {calendarDay}, so it still counts as {weekday}.",
+      "noSunrise": "Counted by the calendar date: the Sun did not rise here that day.",
+      "nakshatraLine": "Pada {pada}, in {sign}: your birth star",
+      "yogas": ["Vishkambha", "Priti", "Ayushman", "Saubhagya", "Shobhana", "Atiganda", "Sukarma", "Dhriti", "Shula", "Ganda", "Vriddhi", "Dhruva", "Vyaghata", "Harshana", "Vajra", "Siddhi", "Vyatipata", "Variyan", "Parigha", "Shiva", "Siddha", "Sadhya", "Shubha", "Shukla", "Brahma", "Indra", "Vaidhriti"],
+      "yogaLine": "{nth} of the 27 yogas",
+      "karanas": ["Bava", "Balava", "Kaulava", "Taitila", "Gara", "Vanija", "Vishti", "Shakuni", "Chatushpada", "Naga", "Kimstughna"],
+      "firstHalf": "First half of {tithi}",
+      "secondHalf": "Second half of {tithi}",
+      "ordinals": ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th", "13th", "14th", "15th", "16th", "17th", "18th", "19th", "20th", "21st", "22nd", "23rd", "24th", "25th", "26th", "27th"],
+      "sunrise": "The day is counted from sunrise: {time} on {date} (clock at birth, {offset}).",
+      "missing": "Not available for this birth: it falls before the first sunrise our data covers, on 1 Jan 1800. The rest of the chart is complete.",
+      "info": {
+        "tithi": {
+          "label": "What is a tithi?",
+          "title": "Tithi, the lunar day",
+          "body": "A lunar month has 30 tithis, measured by how far the Moon has moved ahead of the Sun: 12° for each. The first 15 fall in Shukla paksha, the waxing half; the last 15 in Krishna paksha, the waning half.",
+          "more": "A tithi does not follow the clock, so it can start at any hour and rarely matches the calendar date."
+        },
+        "vara": {
+          "label": "What is the vara?",
+          "title": "Vara, the weekday",
+          "body": "In the Hindu calendar a day runs from one sunrise to the next, not from midnight. Each of the seven days is named after a planet: Sunday the Sun, Monday the Moon, Tuesday Mars, and so on.",
+          "more": "So a birth before sunrise belongs to the day before."
+        },
+        "nakshatra": {
+          "label": "What is the nakshatra?",
+          "title": "Nakshatra, the Moon's star",
+          "body": "The sky is divided into 27 stars, or nakshatras, each a little over 13°. The panchanga names the one the Moon is passing through.",
+          "more": "It is the same as your birth star, which decides where your dasha periods begin."
+        },
+        "yoga": {
+          "label": "What is the yoga?",
+          "title": "Yoga, the Sun and Moon together",
+          "body": "Add the positions of the Sun and the Moon, and divide the full circle into 27 equal parts. Each part is a yoga, with its own traditional name.",
+          "more": "This is a calendar term. It is not yoga practice, and not the planet combinations that are also called yogas."
+        },
+        "karana": {
+          "label": "What is the karana?",
+          "title": "Karana, half a tithi",
+          "body": "Each tithi is split into two halves, called karanas. There are 11 karana names: seven repeat through the lunar month, and four come once each, around the New Moon."
+        }
       }
     },
     "sadeSati": {

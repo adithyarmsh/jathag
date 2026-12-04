@@ -14,6 +14,7 @@ import { BirthFormCard } from "../app/birth-form";
 import { DesktopContents, PhoneContents } from "../app/contents-panel";
 import { DashaList } from "../app/dasha-list";
 import { LifeAreaList } from "../app/life-area-list";
+import { PanchangaSection } from "../app/panchanga-section";
 import { PeriodCardBody } from "../app/period-card";
 import { PlanetTable } from "../app/planet-table";
 import { RightNow } from "../app/right-now";
@@ -238,6 +239,7 @@ const sections = {
   rightNow: renderToStaticMarkup(createElement(RightNow, { ctx })),
   dashas: renderToStaticMarkup(createElement(DashaList, { ctx })),
   lifeAreas: renderToStaticMarkup(createElement(LifeAreaList, { ctx })),
+  panchanga: renderToStaticMarkup(createElement(PanchangaSection, { ctx, birthDate: "1992-08-14" })),
   sadeSati: renderToStaticMarkup(createElement(SadeSatiSection, { ctx })),
   transits: renderToStaticMarkup(createElement(TransitList, { ctx })),
   planets: renderToStaticMarkup(createElement(PlanetTable, { result: res, t: en, labelledBy: "planets-title" })),
@@ -350,10 +352,10 @@ describe("contents panel (D-138 Q1–Q3)", () => {
   const desktop = renderToStaticMarkup(createElement(DesktopContents, { t: en.chartPage.contents, active: "sade-sati", initiallyOpen: true }));
   const phone = renderToStaticMarkup(createElement(PhoneContents, { t: en.chartPage.contents, active: "dashas", initiallyOpen: true }));
 
-  it("seven items in order, one level, links to the anchors, the current one marked", () => {
+  it("eight items in order (Panchanga between Life areas and Sade Sati, 0.9.3), one level, links to the anchors, the current one marked", () => {
     for (const html of [desktop, phone]) {
       const items = [...html.matchAll(/<a href="#([^"]+)"[^>]*>(?:<span[^>]*>)?([^<]+)/g)].map((m) => [m[1], m[2]]);
-      expect(items).toEqual([["chart", "Birth chart"], ["right-now", "Right now"], ["dashas", "Dashas"], ["life-areas", "Life areas"], ["sade-sati", "Sade Sati"], ["transits", "Transits"], ["planets", "Planet positions"]]);
+      expect(items).toEqual([["chart", "Birth chart"], ["right-now", "Right now"], ["dashas", "Dashas"], ["life-areas", "Life areas"], ["panchanga", "Panchanga"], ["sade-sati", "Sade Sati"], ["transits", "Transits"], ["planets", "Planet positions"]]);
       expect([...html.matchAll(/aria-current="true"/g)]).toHaveLength(1);
     }
     expect(desktop).toMatch(/<a href="#sade-sati" aria-current="true"/);
@@ -361,7 +363,7 @@ describe("contents panel (D-138 Q1–Q3)", () => {
   });
 
   it("desktop: one dash per section (the current one marked), a real button with a name and aria-expanded", () => {
-    expect([...desktop.matchAll(/class="contents-dash( contents-dash-current)?"/g)]).toHaveLength(7);
+    expect([...desktop.matchAll(/class="contents-dash( contents-dash-current)?"/g)]).toHaveLength(8);
     expect(desktop).toMatch(/<span aria-hidden="true" class="contents-dash contents-dash-current"><\/span>/);
     expect(desktop).toMatch(/<button type="button" aria-label="Contents" aria-expanded="true" aria-controls="[^"]+" class="contents-dashes">/);
     expect(desktop).toMatch(/<nav id="[^"]+" aria-label="Sections" class="contents-card">/);

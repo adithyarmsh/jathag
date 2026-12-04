@@ -1,6 +1,6 @@
 # JATHAG – REQUIREMENTS DOCUMENT (WEB v1)
 
-Version 1.25 · 2026-12-03 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
+Version 1.26 · 2026-12-04 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
 
 Each requirement is tagged with the milestone that delivers it (see §14). How to read priorities: **"Must"** = required for the v1 beta launch. **"Should"** = wanted in v1, can slip to v1.1 if it blocks launch. **"Later"** = explicitly not in v1.
 
@@ -160,8 +160,8 @@ All calculations use Swiss Ephemeris (AGPL). The engine is a standalone TypeScri
 | FR-OV-02 | Rasi chart in the chosen style. | Must |
 | FR-OV-03 | Three fact tiles under the chart: Lagna (rising sign), Moon sign, birth star (Moon nakshatra and pada), each with an "i" explaining the term; the Moon is not repeated in the chart centre (D-129). | Must |
 | FR-OV-04 | Current Mahadasha / Antardasha / Pratyantardasha with end dates. | Must |
-| FR-OV-05 | The contents panel (FR-UI-11) replaces link cards: Birth chart · Right now · Dashas · Life areas · Sade Sati · Transits · Planet positions (D-154). | Must |
-| FR-OV-06 | **Section order** on the chart page (its own page, opened by "See my chart"): birth details with Edit and Download → birth chart (with the Rasi/Navamsa and South/North switches, FR-CH-06, FR-CH-07) → Right now → Dasha periods → Life areas → Sade Sati → Transits → planet positions (D-125, D-126, D-129). | Must |
+| FR-OV-05 | The contents panel (FR-UI-11) replaces link cards: Birth chart · Right now · Dashas · Life areas · Panchanga · Sade Sati · Transits · Planet positions (D-154; Panchanga from 0.9.3, D-201). | Must |
+| FR-OV-06 | **Section order** on the chart page (its own page, opened by "See my chart"): birth details with Edit and Download → birth chart (with the Rasi/Navamsa and South/North switches, FR-CH-06, FR-CH-07) → Right now → Dasha periods → Life areas → Panchanga (from 0.9.3, D-201) → Sade Sati → Transits → planet positions (D-125, D-126, D-129). | Must |
 
 ### 6.4 Charts
 
@@ -240,7 +240,7 @@ Transits and Sade Sati are two sections of the chart page, not separate pages (D
 
 | ID | Requirement | Priority |
 |---|---|---|
-| FR-PAN-01 | A Panchanga card for the birth moment: tithi + paksha, vara, nakshatra, yoga, karana, each with a one-line plain-English explanation of what that part is. | Must (v0.9) |
+| FR-PAN-01 | A Panchanga section for the birth moment, its own section after Life areas with a contents entry (D-201): five tiles, tithi + paksha, vara (from sunrise, with a line when born before sunrise), nakshatra (with the Moon's pada and sign, D-202), yoga, karana, each showing the value in plain words and an "i" explaining what that part is; the sunrise the day is counted from, on the clock at birth; no auspicious/inauspicious labels, no readings of the values; hora lord and "% left" not shown; a missing Panchanga shows state F. Design spec §6.11. | Must (v0.9) |
 
 ### 6.9 Downloads
 
