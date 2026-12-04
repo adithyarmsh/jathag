@@ -148,10 +148,11 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
     expect(d9).toMatch(/<h2 class="chart-col-name single-only">Navamsa \(D-9\)<\/h2>$/);
   });
 
-  it("the select lists all 20 entries in its three option groups, no coming-soon line (D-165, D-167 item 4, D-176, D-208)", () => {
+  it("the select lists all 20 entries in its three option groups, Today's sky first, no coming-soon line (D-165, D-167 item 4, D-176, D-208, D-211)", () => {
     const wide = /<select class="form-input form-select chart-second-select"[^>]*>([\s\S]*?)<\/select>/.exec(html)![1]!;
     expect(wide).toBe(
-      '<optgroup label="Shodashavarga">' +
+        '<optgroup label="Today&#x27;s sky"><option value="transits">Transits (today)</option></optgroup>' +
+        '<optgroup label="Shodashavarga">' +
         '<option value="d2">Hora (D-2)</option><option value="d3">Drekkana (D-3)</option><option value="d4">Chaturthamsa (D-4)</option>' +
         '<option value="d7">Saptamsa (D-7)</option><option value="d9" selected="">Navamsa (D-9)</option>' +
         '<option value="d10">Dasamsa (D-10)</option><option value="d12">Dwadasamsa (D-12)</option>' +
@@ -162,8 +163,7 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
         '<optgroup label="Additional charts">' +
         '<option value="d5">Panchamsa (D-5)</option><option value="d6">Shashthamsa (D-6)</option>' +
         '<option value="d8">Ashtamsa (D-8)</option><option value="d11">Rudramsa (D-11)</option>' +
-        "</optgroup>" +
-        '<optgroup label="Today&#x27;s sky"><option value="transits">Transits (today)</option></optgroup>',
+        "</optgroup>",
     );
     // the coming-soon line is gone (0.6.1.3, D-176 Q3 A)
     expect(html).not.toMatch(/value="soon"|coming soon\./);
@@ -184,7 +184,7 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
   it("note boxes (D-170): every box holds ALL eight notes in one cell (only its own visible), the title on its own line", () => {
     const stacks = [...html.matchAll(/<div class="chart-notes (pair-only|single-only)">/g)].map((m) => m[1]);
     expect(stacks).toEqual(["pair-only", "pair-only", "single-only"]); // under Rasi, under the second chart, narrower screens
-    const kinds = ["d1", "d2", "d3", "d4", "d7", "d9", "d10", "d12"];
+    const kinds = ["d1", "transits", "d2", "d3", "d4", "d7", "d9", "d10"]; // the list's order (Today's sky first since D-211)
     const stackAt = (i: number) => {
       const from = [...html.matchAll(/<div class="chart-notes /g)][i]!.index!;
       return [...html.slice(from).matchAll(/<div class="notice +(chart-note[^"]*)">([\s\S]*?)<\/div>/g)].slice(0, 8);
@@ -196,7 +196,7 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
     // the same eight texts in the same order in every stack, so every box has the same height
     for (const i of [1, 2]) expect(stackAt(i).map((m) => m[2])).toEqual(stackAt(0).map((m) => m[2]));
     expect(text(stackAt(0)[0]![2]!)).toBe(text(en.chartPage.chart.rasiNotice.replace(/[[\]]/g, "")));
-    expect(text(stackAt(1)[5]![2]!)).toBe(text(en.chartPage.chart.navamsaNotice.replace(/[[\]]/g, "")));
+    expect(text(stackAt(1)[6]![2]!)).toBe(text(en.chartPage.chart.navamsaNotice.replace(/[[\]]/g, "")));
     expect(css).toMatch(/\n\.chart-notes > \.chart-note \{\n  grid-area: 1 \/ 1;\n\}\n\.chart-note-off \{\n  visibility: hidden;\n\}/);
     // the bold title on its own first line
     expect(css).toMatch(/\n\.chart-note strong \{\n  display: block;\n\}/);
