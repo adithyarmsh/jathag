@@ -12,7 +12,8 @@
 //        divisional  → a LIST of chart numbers (D-167: 0.6.1.1 = 2, 3, 4, 7, 10, 12; 0.6.1.2 = 16 … 60;
 //                       0.6.1.3 = 5, 6, 8, 11).
 //        dashas      → 0.3.1  (Vimshottari mahadasha, antardasha, pratyantardasha)  ← ON since 0.3.1
-//        panchanga   → 0.9.1  (tithi, nakshatra, weekday, yoga, karana, hora)  ← ON since 0.9.1
+//        panchanga   → 0.9.1  (tithi, nakshatra, weekday, yoga, karana, hora)  ← ON since 0.9.1;
+//                      + samvatsara, lunar month and kind ← ON since 0.9.3.1 (D-205)
 //   3. Run `pnpm test`. All enabled groups must pass before the step is merged (CLAUDE.md rule 4).
 //
 // Tolerances (D-074, amended by D-081; both stricter than the public D-013 promise):
@@ -87,6 +88,7 @@ export type EngineResult = {
   vimshottari: (Period & { antardashas: (Period & { pratyantardashas: Period[] })[] })[];
   panchanga: {
     tithi: number; nakshatra: number; weekday: number; yoga: number; karana: number; horaLord: BodyCode;
+    samvatsara: number | null; lunarMonth: number | null; lunarMonthKind: 'adhika' | 'nija' | null;
   };
 };
 
@@ -121,7 +123,10 @@ async function runEngine(input: EngineInput): Promise<EngineResult> {
     get panchanga() {
       // The clock offset at birth decides the local date of the sunrise (D-098); the true offset from births.json.
       const p = panchangaForChart(chart, { utcOffsetSeconds: input.utcOffsetSeconds });
-      return { tithi: p.tithi, nakshatra: p.nakshatra, weekday: p.weekday, yoga: p.yoga, karana: p.karana, horaLord: p.horaLord as BodyCode };
+      return {
+        tithi: p.tithi, nakshatra: p.nakshatra, weekday: p.weekday, yoga: p.yoga, karana: p.karana, horaLord: p.horaLord as BodyCode,
+        samvatsara: p.samvatsara, lunarMonth: p.lunarMonth, lunarMonthKind: p.lunarMonthKind,
+      };
     },
   };
 }
@@ -296,10 +301,11 @@ describe.skipIf(!ENABLED.dashas)('engine: Vimshottari dashas (0.3.1)', () => {
 // ---------------------------------------------------------------- panchanga (0.9.1)
 
 describe.skipIf(!ENABLED.panchanga)('engine: panchanga (0.9.1)', () => {
-  it.each(cases)('%s: tithi, nakshatra, weekday, yoga, karana, hora exact', async (id, b) => {
+  // samvatsara, lunarMonth and lunarMonthKind added in 0.9.3.1 (D-205; R07 and R24 are "nija").
+  it.each(cases)('%s: tithi, nakshatra, weekday, yoga, karana, hora, samvatsara, lunar month and kind exact', async (id, b) => {
     const r = await engine(b);
-    const { tithi, nakshatra, weekday, yoga, karana, horaLord } = expected[id].panchanga;
-    expect(r.panchanga).toEqual({ tithi, nakshatra, weekday, yoga, karana, horaLord });
+    const { tithi, nakshatra, weekday, yoga, karana, horaLord, samvatsara, lunarMonth, lunarMonthKind } = expected[id].panchanga;
+    expect(r.panchanga).toEqual({ tithi, nakshatra, weekday, yoga, karana, horaLord, samvatsara, lunarMonth, lunarMonthKind });
   });
 
   // Added in 0.9.1 (D-123 item 4): the two "% left" values within 0.05 percentage points of JHora's printout.

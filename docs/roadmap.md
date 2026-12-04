@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.51 · 2026-12-04 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 2.53 · 2026-12-04 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -54,7 +54,7 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started. Every step table be
 | **v0.6 Divisional charts + timing screens** | All divisional charts beside the Rasi (D-167); dasha rows and period cards; transits and Sade Sati |✅ (live D-196) |
 | **v0.7 Interpretations** | ~600 approved readings, "i" pop-ups, Sources screen, life-area pages (after v0.9, D-201; scope questions open) | ⏳ |
 | **v0.8 Approx. time, settings, downloads** | Certain/uncertain markers, settings, PNG/PDF downloads, report-an-issue | ⏳ |
-| **v0.9 Panchanga + legal** | Panchanga section; privacy, disclaimer, about, credits pages (done next, before v0.7, D-201) | 🔄 (0.9.1 ✅, pulled forward; 0.9.2 + 0.9.3 in progress) |
+| **v0.9 Panchanga + legal** | Panchanga section; privacy, disclaimer, about, credits pages (done next, before v0.7, D-201) | 🔄 (0.9.1 ✅, pulled forward; 0.9.2 + 0.9.3 ✅, D-204) |
 | **v1.0 Beta launch** | Quality pass; domain; Jathag (English web app) goes public | ⏳ |
 | v1.1 | Beta feedback fixes; Compare charts; accounts (sign in, save profiles and charts); app groundwork and user-flow design | ⏳ |
 | v1.2 | Mobile test build on your own phone | ⏳ |
@@ -188,8 +188,9 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | Step | Who | What | Done when | Status |
 |---|---|---|---|---|
 | 0.9.1 | CODE | Panchanga at birth (tithi, vara, nakshatra, yoga, karana); pulled forward to run alongside the v0.4 design work (D-123): engine + chart API, no screen | Matches JHora exports | ✅ |
-| 0.9.2 | PROJECT | Five short "what this part means" explanations (built together with 0.9.3, one PR, D-201; words approved D-202) | You approve | 🔄 |
-| 0.9.3 | PROJECT → CODE | Panchanga section after Life areas: five tiles with values, plain lines and "i" texts, sunrise line (D-201, design D-202) | Live; founder checks | 🔄 |
+| 0.9.2 | PROJECT | Five short "what this part means" explanations (built together with 0.9.3, one PR, D-201; words approved D-202) | You approve | ✅ (#48, D-203; live D-204) |
+| 0.9.3 | PROJECT → CODE | Panchanga section after Life areas: five tiles with values, plain lines and "i" texts, sunrise line (D-201, design D-202) | Live; founder checks | ✅ (#48, D-203; live D-204) |
+| 0.9.3.1 | PROJECT → CODE | Sixth Panchanga tile "Month and year": masa (amanta, adhika / nija) and samvatsara in the engine and API with JHora tests, the tile and a 3 × 2 layout (D-205) | JHora reference tests match; live; founder checks | 🔄 |
 | 0.9.4 | PROJECT | Privacy, Disclaimer, About, FAQ, Credits pages + content licence options (O-003); FAQ added by D-125 | You decide | ⏳ |
 | 0.9.5 | CODE | Legal, About and FAQ pages live | Merged | ⏳ |
 | 0.9.6 | YOU | Decide analytics (O-005) | Logged | ⏳ |

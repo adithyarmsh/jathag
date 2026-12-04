@@ -94,7 +94,8 @@ Response (shortened):
   },
   "lifeAreas": { "Su": [ { "area": "self", "reasons": [ { "kind": "rules", "house": 1, "sign": 5 } ] }, … ], …, "Ke": [ { "area": "money", "reasons": [ { "kind": "occupies", "house": 11 } ] } ] },
   "panchanga": { "tithi": 16, "paksha": 2, "tithiLeftPercent": 44.04…, "nakshatra": 23, "nakshatraLeftPercent": 16.53…, "yoga": 5, "karana": 3,
-                 "weekday": 6, "weekdayFrom": "sunrise", "sunrise": "1992-08-14T00:26:29Z", "horaLord": "Ve" }
+                 "weekday": 6, "weekdayFrom": "sunrise", "sunrise": "1992-08-14T00:26:29Z", "horaLord": "Ve",
+                 "lunarMonth": 5, "lunarMonthKind": null, "samvatsara": 6 }
 }
 ```
 `clock.source` is `timeZone` (the place's IANA zone, or the one found for typed coordinates; `tzdataVersion` set), `clockRule` (a "Which clock?" option; `chosen` = sent by the client, otherwise the default; for typed coordinates in India always the default) or `manual` (an offset sent with typed coordinates). `chart` is exactly the engine's output (`packages/engine/README.md`).
@@ -105,7 +106,7 @@ Response (shortened):
 
 `lifeAreas` (step 0.3.4, D-104): the engine's `lifeAreasForChart` — for each of the 9 grahas, the life areas it rules or occupies a house of, each with every reason (`{ "kind": "rules", "house": 7, "sign": 11 }` / `{ "kind": "occupies", "house": 7 }`). It is sent **once per graha, not per period**: every dasha period already carries its `lord`, and a period's life areas are its lord's, so a screen looks them up here (or uses the engine's `periodsForLifeArea`). About 1.7 KB raw / 0.3 KB compressed. Example (R01, Leo Lagna): `"Sa": [ { "area": "health", "reasons": [ { "kind": "rules", "house": 6, "sign": 10 }, { "kind": "occupies", "house": 6 } ] }, { "area": "relationships", "reasons": [ { "kind": "rules", "house": 7, "sign": 11 } ] }, { "area": "career", "reasons": [ … same as health … ] } ]`.
 
-`panchanga` (step 0.9.1, D-123): the engine's `panchangaForChart` with the clock offset at birth (`clock.utcOffsetSeconds`), which decides the date of the sunrise that starts the Vedic day. IDs only (see `packages/engine/README.md`). Where the Sun did not rise that date (polar day or night) `weekdayFrom` is `calendarDay` and `sunrise` and `horaLord` are `null`. The whole section is `null` only for a birth in the first hours of 1800 whose sunrise falls before the ephemeris data (mostly west of Greenwich, before sunrise on 1 January 1800); the chart itself still works there. About 0.2 KB raw / 0.1 KB compressed. No screen yet (the card is step 0.9.3).
+`panchanga` (step 0.9.1, D-123): the engine's `panchangaForChart` with the clock offset at birth (`clock.utcOffsetSeconds`), which decides the date of the sunrise that starts the Vedic day. IDs only (see `packages/engine/README.md`). Where the Sun did not rise that date (polar day or night) `weekdayFrom` is `calendarDay` and `sunrise` and `horaLord` are `null`. The whole section is `null` only for a birth in the first hours of 1800 whose sunrise falls before the ephemeris data (mostly west of Greenwich, before sunrise on 1 January 1800); the chart itself still works there. Since step 0.9.3.1 (D-205) also `lunarMonth` (1 Chaitra … 12 Phalguna, amanta), `lunarMonthKind` (`adhika` / `nija` / `null`) and `samvatsara` (1 Prabhava … 60 Akshaya); these three are `null` for a birth before 25 Jan 1800 03:21 UTC (the first New Moon in the data). About 0.25 KB raw / 0.1 KB compressed. Shown on the chart page since step 0.9.3.
 
 ### `POST /api/chart/range` (step 0.3.6, D-111)
 

@@ -146,6 +146,9 @@ export interface ChartResponse {
    * karana (1–11), hora lord, and the sunrise that started the Vedic day (UTC). The local date of that
    * sunrise is taken on `clock.utcOffsetSeconds` (D-098). Where the Sun did not rise that date (polar
    * day or night) `weekdayFrom` is 'calendarDay' and `sunrise` and `horaLord` are null. IDs only.
+   * Since 0.9.3.1 (D-205) also the lunar month (`lunarMonth` 1 Chaitra … 12 Phalguna, amanta), its kind
+   * (`lunarMonthKind` 'adhika' | 'nija' | null) and the year of the 60-year cycle (`samvatsara` 1–60);
+   * these three are null for a birth before the first New Moon in the ephemeris data (25 Jan 1800).
    * Null only for a birth in the first hours of 1800 whose sunrise is before the ephemeris data
    * (PANCHANGA_EDGE_BEFORE).
    */

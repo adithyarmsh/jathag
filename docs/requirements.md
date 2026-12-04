@@ -1,6 +1,6 @@
 # JATHAG – REQUIREMENTS DOCUMENT (WEB v1)
 
-Version 1.26 · 2026-12-04 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
+Version 1.27 · 2026-12-04 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
 
 Each requirement is tagged with the milestone that delivers it (see §14). How to read priorities: **"Must"** = required for the v1 beta launch. **"Should"** = wanted in v1, can slip to v1.1 if it blocks launch. **"Later"** = explicitly not in v1.
 
@@ -66,7 +66,7 @@ All calculations use Swiss Ephemeris (AGPL). The engine is a standalone TypeScri
 | FR-CALC-08 | Aspects: classical graha drishti only (all → 7th; Mars + 4th, 8th; Jupiter + 5th, 9th; Saturn + 3rd, 10th). Output: which planets aspect which houses and which planets. No Rahu/Ketu aspects. | Must |
 | FR-CALC-09 | Combustion (planet too close to the Sun) flag, using a documented standard set of orbs. | Should |
 | FR-CALC-10 | **Divisional charts (v0.6, D-167):** all 16 Shodashavarga charts — D1, D2, D3, D4, D7, D9, D10, D12, D16, D20, D24, D27, D30, D40, D45, D60 — plus the additional D5, D6, D8, D11, for lagna and all grahas, using the methods of the founder's JHora export (D-070), reference-tested against the JHora answer key (signs exact). Built in 0.6.1.1–0.6.1.3. | Must (v0.6) |
-| FR-CALC-11 | **Panchanga at birth (v0.9):** tithi (with paksha), vara (weekday, sunrise-based as in JHora), nakshatra, yoga, karana — reference-tested against JHora. | Must (v0.9) |
+| FR-CALC-11 | **Panchanga at birth (v0.9):** tithi (with paksha), vara (weekday, sunrise-based as in JHora), nakshatra, yoga, karana — reference-tested against JHora. Also (0.9.3.1, D-205) the lunar month (amanta masa, with adhika / nija) and the year of the 60-year cycle (samvatsara, from Ugadi), as JHora counts them, reference-tested. | Must (v0.9) |
 
 ### 5.2 Timing
 
@@ -240,7 +240,7 @@ Transits and Sade Sati are two sections of the chart page, not separate pages (D
 
 | ID | Requirement | Priority |
 |---|---|---|
-| FR-PAN-01 | A Panchanga section for the birth moment, its own section after Life areas with a contents entry (D-201): five tiles, tithi + paksha, vara (from sunrise, with a line when born before sunrise), nakshatra (with the Moon's pada and sign, D-202), yoga, karana, each showing the value in plain words and an "i" explaining what that part is; the sunrise the day is counted from, on the clock at birth; no auspicious/inauspicious labels, no readings of the values; hora lord and "% left" not shown; a missing Panchanga shows state F. Design spec §6.11. | Must (v0.9) |
+| FR-PAN-01 | A Panchanga section for the birth moment, its own section after Life areas with a contents entry (D-201): five tiles, tithi + paksha, vara (from sunrise, with a line when born before sunrise), nakshatra (with the Moon's pada and sign, D-202), yoga, karana, each showing the value in plain words and an "i" explaining what that part is; the sunrise the day is counted from, on the clock at birth; no auspicious/inauspicious labels, no readings of the values; hora lord and "% left" not shown; a missing Panchanga shows state F. From 0.9.3.1 (D-205) a sixth tile "Month and year" (masa and samvatsara) and a 3 × 2 layout. Design spec §6.11. | Must (v0.9) |
 
 ### 6.9 Downloads
 

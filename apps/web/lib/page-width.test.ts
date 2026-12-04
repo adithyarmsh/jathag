@@ -296,7 +296,7 @@ describe("the settings menu and the New chart pop-up stay within a 360 / 390 px 
 // Steps 0.9.2 + 0.9.3 (D-202): the Panchanga section on a 360 / 390 px phone is one card with five rows
 // (from 40rem tiles); nothing in it has a fixed width or scrolls sideways, and long values wrap. Measured in
 // the browser at 360 and 390 px too (PR report).
-describe("the Panchanga section stays within a 360 / 390 px screen (0.9.3)", () => {
+describe("the Panchanga section stays within a 360 / 390 px screen (0.9.3, six tiles since 0.9.3.1)", () => {
   const css = readFileSync(join(import.meta.dirname, "../app/globals.css"), "utf8");
   const res = calculateChartResponse(
     { date: "1992-08-14", time: "06:45", manual: { lat: 13.0878, lng: 80.2785, utcOffsetSeconds: 19800 } },
@@ -308,7 +308,7 @@ describe("the Panchanga section stays within a 360 / 390 px screen (0.9.3)", () 
     expect(html).not.toMatch(/(?<![\w-])(?:min-)?w-\[/);
     expect(html).not.toMatch(/style="[^"]*width/);
     expect(html).not.toMatch(SCROLL);
-    expect(html.match(/class="panchanga-tile"/g)).toHaveLength(5);
+    expect(html.match(/class="panchanga-tile"/g)).toHaveLength(6);
     // phones: the list is one card (no grid until 40rem); the tile padding leaves room for the "i"
     const phone = /\n\.panchanga-tile \{([^}]*)\}/.exec(css)![1]!;
     expect(phone).toContain("padding: 14px 56px 14px 16px;");
@@ -319,12 +319,15 @@ describe("the Panchanga section stays within a 360 / 390 px screen (0.9.3)", () 
     expect(css).not.toMatch(/\.panchanga[^{]*\{[^}]*transform/);
     expect(screen - 2 * 16).toBeGreaterThan(56 + 16 + 100); // label, value and line keep at least 100 px
   });
-  // D-203: 3 + 2 tiles from 40rem, five in one row only from 68rem (1088 px, where the two charts sit side by side).
-  it("3 + 2 from 40rem, one row only from 68rem", () => {
+  // D-205 (replaces D-203): from 40rem six tiles 3 × 2 (six columns, two each); only when there are five
+  // (month and year missing) the last two share the second row (three columns each). No other breakpoint.
+  it("3 × 2 from 40rem, 3 + 2 only for five tiles, no one-row rule", () => {
     const block = (q: string) => css.split(`@media (${q}) {`).slice(1).map((b) => b.split("\n}\n")[0]!);
-    expect(block("width >= 40rem").some((b) => b.includes(".panchanga-tile:nth-child(n + 4) { grid-column: span 3; }"))).toBe(true);
-    const oneRow = "  .panchanga-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }";
-    expect(block("width >= 68rem").some((b) => b.includes(oneRow))).toBe(true);
-    expect(css.split(oneRow)).toHaveLength(2);
+    const wide = block("width >= 40rem").find((b) => b.includes(".panchanga-tiles {"))!;
+    expect(wide).toContain("grid-template-columns: repeat(6, minmax(0, 1fr));");
+    expect(wide).toMatch(/\.panchanga-tile \{[^}]*grid-column: span 2;/);
+    expect(wide).toContain(".panchanga-tile:nth-child(4):nth-last-child(2),\n  .panchanga-tile:nth-child(5):last-child { grid-column: span 3; }");
+    expect(css).not.toContain("repeat(5, minmax(0, 1fr))");
+    expect(css.match(/\.panchanga-tiles \{/g)).toHaveLength(2); // the phone card and the 40rem grid only
   });
 });

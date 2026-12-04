@@ -59,6 +59,8 @@ export type {
 } from './approx-time.ts';
 export { panchangaForChart, lunarParts, vedicDay, horaLordAt, karanaForHalfTithi, WEEKDAY_LORD, HORA_ORDER, PanchangaInputError } from './panchanga.ts';
 export type { Panchanga, LunarParts, Paksha, VedicDay } from './panchanga.ts';
+export { masaAt, masaFromSigns, NIJA_MIN_DEGREES, monthFromSunSign, samvatsaraForYear, newMoonAtOrBefore, newMoonAfter, newMoonsAround } from './masa.ts';
+export type { Masa, LunarMonthKind, NewMoons } from './masa.ts';
 export { ENGINE_VERSION } from './version.ts';
 export * from './ids.ts';
 export { divisionalCharts, divisionalSign, DIVISIONAL_CHARTS } from './divisional.ts';

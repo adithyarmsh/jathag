@@ -1,12 +1,12 @@
 "use client";
 
 // "Panchanga" on the chart page (steps 0.9.2 + 0.9.3, D-201, D-202, design spec §6.11, FR-PAN-01): the
-// five parts of the Hindu calendar day at birth, each with its value in plain words and an "i" saying what
-// the part is (no readings, no lucky / unlucky labels). After Life areas, before Sade Sati.
-// - From 68rem (1088 px, D-203): five tiles in one row (fact-tile style, equal heights).
-// - 40–68rem (640–1087 px): 3 + 2 tiles (the two in the second row share its width), so long values such as
-//   "Krishna Chaturdashi" or "Uttara Bhadrapada" are never cut off.
-// - Phones: one card with five rows; the one-liner is hidden.
+// five parts of the Hindu calendar day at birth and, since 0.9.3.1 (D-205), the lunar month and year, each
+// with its value in plain words and an "i" saying what the part is (no readings, no lucky / unlucky
+// labels). After Life areas, before Sade Sati.
+// - From 40rem (640 px, D-205, replaces D-203): six tiles in a 3 × 2 grid (fact-tile style, equal heights);
+//   without the sixth (month and year null, Jan 1800) the five keep 3 + 2.
+// - Phones: one card with six (or five) rows; the one-liner is hidden.
 // One list, laid out by CSS alone. Each tile reads as one item for screen readers; the "i" is its own
 // button after that text. View model: lib/panchanga-view.ts. State F (§6.12) when there is no Panchanga.
 
@@ -15,6 +15,9 @@ import type { ListContext } from "@/lib/list-context";
 import { InfoPopup } from "@/components/info-popup";
 import { Notice } from "@/components/notice";
 import { ChartSection } from "./list-bits";
+
+/** The "i" panel opens leftwards from the right-hand tiles: the third column of 3 × 2, the second of the 3 + 2 row. */
+export const infoAlign = (index: number, count: number): "start" | "end" => (index % 3 === 2 || (count === 5 && index === 4) ? "end" : "start");
 
 export function PanchangaSection({ ctx, birthDate }: { ctx: ListContext; /** "YYYY-MM-DD" as entered */ birthDate?: string }) {
   const w = ctx.t.chartPage.panchanga;
@@ -46,7 +49,7 @@ export function PanchangaSection({ ctx, birthDate }: { ctx: ListContext; /** "YY
                   </p>
                 )}
                 <div className="panchanga-info">
-                  <InfoPopup label={tile.info.label} title={tile.info.title} body={tile.info.body} more={tile.info.more} align={i >= 3 ? "end" : "start"} />
+                  <InfoPopup label={tile.info.label} title={tile.info.title} body={tile.info.body} more={tile.info.more} align={infoAlign(i, view.tiles.length)} />
                 </div>
               </li>
             ))}
