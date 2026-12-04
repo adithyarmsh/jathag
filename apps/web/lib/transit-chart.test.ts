@@ -118,16 +118,16 @@ describe("the list, the note, the guide and the screen-reader sentence (test 2)"
   const html = renderToStaticMarkup(createElement(BirthChartSection, { result: res, birth: BIRTH, heading: "Sample chart", place: "Chennai", t: en }));
   const date = skyDateOf(res);
 
-  it("three groups in order, 20 entries, Transits (today) last in Today's sky; still opening on Navamsa", () => {
-    expect(SECOND_CHART_GROUPS.map((g) => g.id)).toEqual(["shodashavarga", "additional", "sky"]);
+  it("three groups in order, 20 entries, Today's sky with Transits (today) first (D-211); still opening on Navamsa", () => {
+    expect(SECOND_CHART_GROUPS.map((g) => g.id)).toEqual(["sky", "shodashavarga", "additional"]);
     expect(SECOND_CHART_GROUPS.flatMap((g) => g.kinds)).toHaveLength(20);
-    expect(SECOND_CHART_GROUPS[2]!.kinds).toEqual(["transits"]);
+    expect(SECOND_CHART_GROUPS[0]!.kinds).toEqual(["transits"]);
     expect(DEFAULT_SECOND).toBe("d9");
     expect(chartTitle("transits", en.chart)).toBe("Transits (today)");
     expect(chartCentreName("transits", en.chart)).toBe("Transits");
     expect(en.chartPage.chart.titles.groupSky).toBe("Today's sky");
-    // both lists (wide title, phone ▾) end with the group; the Navamsa is selected in both
-    expect(html.match(/<optgroup label="Today&#x27;s sky"><option value="transits">Transits \(today\)<\/option><\/optgroup><\/select>/g)).toHaveLength(2);
+    // both lists (wide title, phone ▾) start with the group; the Navamsa is selected in both
+    expect(html.match(/<select[^>]*><optgroup label="Today&#x27;s sky"><option value="transits">Transits \(today\)<\/option><\/optgroup>/g)).toHaveLength(2);
     expect(html.match(/<option value="d9" selected="">/g)).toHaveLength(2);
     expect(html).not.toMatch(/value="transits" selected/);
     // the right column shows the Navamsa, not the transit chart

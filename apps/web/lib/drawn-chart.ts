@@ -37,14 +37,14 @@ export type SecondKind = Exclude<ChartKind, "d1">;
 
 /**
  * The second chart's dropdown (spec §6.3, §7.5): native option groups in this order, ending with Rudramsa
- * (D-11) and, since 0.6.3.3.2 (D-208), a third group "Today's sky" with "Transits (today)": 20 entries
- * in all; no coming-soon line since 0.6.1.3 (D-176). A group with no charts is not shown. The right chart
+ * (D-11) and, since 0.6.3.3.2 (D-208), a group "Today's sky" with "Transits (today)", listed FIRST since
+ * 0.6.3.3.2.A (D-211): 20 entries in all; no coming-soon line since 0.6.1.3 (D-176). A group with no charts is not shown. The right chart
  * always opens on the Navamsa (D-167 item 4).
  */
 export const SECOND_CHART_GROUPS: readonly { id: "shodashavarga" | "additional" | "sky"; kinds: readonly SecondKind[] }[] = [
+  { id: "sky", kinds: ["transits"] },
   { id: "shodashavarga", kinds: ["d2", "d3", "d4", "d7", "d9", "d10", "d12", "d16", "d20", "d24", "d27", "d30", "d40", "d45", "d60"] },
   { id: "additional", kinds: ["d5", "d6", "d8", "d11"] },
-  { id: "sky", kinds: ["transits"] },
 ];
 export const DEFAULT_SECOND: SecondKind = "d9";
 
