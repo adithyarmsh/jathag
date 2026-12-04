@@ -292,3 +292,31 @@ describe("the settings menu and the New chart pop-up stay within a 360 / 390 px 
     expect(readFileSync(join(WEB, "app/birth-form.tsx"), "utf8")).toContain('editing || bare ? "birth-form" : "birth-form card-outer');
   });
 });
+
+// Steps 0.9.2 + 0.9.3 (D-202): the Panchanga section on a 360 / 390 px phone is one card with five rows
+// (from 40rem tiles); nothing in it has a fixed width or scrolls sideways, and long values wrap. Measured in
+// the browser at 360 and 390 px too (PR report).
+describe("the Panchanga section stays within a 360 / 390 px screen (0.9.3)", () => {
+  const css = readFileSync(join(import.meta.dirname, "../app/globals.css"), "utf8");
+  const res = calculateChartResponse(
+    { date: "1992-08-14", time: "06:45", manual: { lat: 13.0878, lng: 80.2785, utcOffsetSeconds: 19800 } },
+    { asOf: "2026-11-24T12:00:00Z" },
+  );
+  it.each([360, 390])("%i px: no fixed or minimum width, no scroll box; values wrap", async (screen) => {
+    const { PanchangaSection } = await import("../app/panchanga-section");
+    const html = renderToStaticMarkup(createElement(PanchangaSection, { ctx: listContext(res, en), birthDate: "1992-08-14" }));
+    expect(html).not.toMatch(/(?<![\w-])(?:min-)?w-\[/);
+    expect(html).not.toMatch(/style="[^"]*width/);
+    expect(html).not.toMatch(SCROLL);
+    expect(html.match(/class="panchanga-tile"/g)).toHaveLength(5);
+    // phones: the list is one card (no grid until 40rem); the tile padding leaves room for the "i"
+    const phone = /\n\.panchanga-tile \{([^}]*)\}/.exec(css)![1]!;
+    expect(phone).toContain("padding: 14px 56px 14px 16px;");
+    expect(phone).not.toMatch(/(?<!-)width/);
+    expect(/\n\.panchanga-value \{([^}]*)\}/.exec(css)![1]).toContain("overflow-wrap: anywhere;");
+    expect(css).not.toMatch(/\.panchanga[^{]*\{[^}]*(white-space: nowrap|min-width)/);
+    // no transform around the "i": it would hold the floating panel (position: fixed) and push it off screen
+    expect(css).not.toMatch(/\.panchanga[^{]*\{[^}]*transform/);
+    expect(screen - 2 * 16).toBeGreaterThan(56 + 16 + 100); // label, value and line keep at least 100 px
+  });
+});

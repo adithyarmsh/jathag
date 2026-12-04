@@ -1,8 +1,8 @@
 // The chart page's contents panel (step 0.5.1, D-138 Q1–Q3; it replaces the SectionNav of spec §3.10):
-// the seven sections in the D-129 order, one level only (Q2), and which one is "current" while the page
+// the eight sections in the D-129 order (Panchanga after Life areas since 0.9.3, D-201), one level only (Q2), and which one is "current" while the page
 // scrolls. Pure, tested in chart-page.test.ts; the panel itself is app/contents-panel.tsx.
 
-export const SECTIONS = ["chart", "right-now", "dashas", "life-areas", "sade-sati", "transits", "planets"] as const;
+export const SECTIONS = ["chart", "right-now", "dashas", "life-areas", "panchanga", "sade-sati", "transits", "planets"] as const;
 export type SectionId = (typeof SECTIONS)[number];
 
 /** The id of a section's heading (focus moves there when an item is chosen). */

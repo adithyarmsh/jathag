@@ -1801,6 +1801,72 @@ body {
   height: 16px;
 }
 
+/* ---- Panchanga (spec §6.11, steps 0.9.2 + 0.9.3, D-202): one list, three layouts by CSS alone.
+   Phones (< 40rem): one card, five rows split by 1 px lines, the "i" at the right, value Fraunces 20.
+   Tablets (40–64rem): tiles 3 + 2 (the second row's two share its width). From 64rem: five in one row.
+   Tiles are not clickable (only their "i"), so they never join the hover grow. */
+.panchanga-tiles {
+  background-color: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.panchanga-tile {
+  position: relative;
+  min-height: 72px;
+  padding: 14px 56px 14px 16px;
+}
+.panchanga-tile + .panchanga-tile { border-top: 1px solid var(--line); }
+.panchanga-value {
+  margin-top: 2px;
+  font-size: 20px;
+  line-height: 28px;
+  overflow-wrap: anywhere;
+}
+/* Centred with a margin, never a transform: a transform would become the floating panel's containing
+   block (position: fixed), and the "i" panel would open off the screen. */
+.panchanga-info {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  margin-top: -22px;
+}
+@media (width < 40rem) {
+  .section-intro:has(.panchanga-intro) { display: none; }
+}
+@media (width >= 40rem) {
+  .panchanga-tiles {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+  .panchanga-tile {
+    grid-column: span 2;
+    min-height: 118px;
+    padding: 12px 14px;
+    background-color: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+  .panchanga-tile:nth-child(n + 4) { grid-column: span 3; }
+  .panchanga-tile + .panchanga-tile { border-top: 1px solid var(--line); }
+  .panchanga-value { font-size: 22px; line-height: 30px; }
+  .panchanga-info { top: 0; right: 0; margin-top: 0; }
+  /* Room for the "i" in the top-right corner, beside the label only (as the fact tiles). */
+  .panchanga-label::before {
+    content: "";
+    float: right;
+    width: 24px;
+    height: 16px;
+  }
+}
+@media (width >= 64rem) {
+  .panchanga-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .panchanga-tile, .panchanga-tile:nth-child(n + 4) { grid-column: auto; }
+}
+
 /* ---- Right now (spec §6.4): tiers without left-border rules; bars 8/6/4 phone, 10/7/5 desktop */
 .right-now-grid {
   display: grid;

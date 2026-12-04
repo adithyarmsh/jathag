@@ -1,0 +1,63 @@
+"use client";
+
+// "Panchanga" on the chart page (steps 0.9.2 + 0.9.3, D-201, D-202, design spec §6.11, FR-PAN-01): the
+// five parts of the Hindu calendar day at birth, each with its value in plain words and an "i" saying what
+// the part is (no readings, no lucky / unlucky labels). After Life areas, before Sade Sati.
+// - From 64rem: five tiles in one row (fact-tile style, equal heights).
+// - Tablets (40–64rem): 3 + 2 tiles (the two in the second row share its width), so long values such as
+//   "Krishna Chaturdashi" or "Uttara Bhadrapada" are never cut off.
+// - Phones: one card with five rows; the one-liner is hidden.
+// One list, laid out by CSS alone. Each tile reads as one item for screen readers; the "i" is its own
+// button after that text. View model: lib/panchanga-view.ts. State F (§6.12) when there is no Panchanga.
+
+import { panchangaView } from "@/lib/panchanga-view";
+import type { ListContext } from "@/lib/list-context";
+import { InfoPopup } from "@/components/info-popup";
+import { Notice } from "@/components/notice";
+import { ChartSection } from "./list-bits";
+
+export function PanchangaSection({ ctx, birthDate }: { ctx: ListContext; /** "YYYY-MM-DD" as entered */ birthDate?: string }) {
+  const w = ctx.t.chartPage.panchanga;
+  const view = panchangaView(ctx.result, ctx.t, birthDate);
+  return (
+    <ChartSection id="panchanga" eyebrow={w.eyebrow} heading={w.heading} intro={<span className="panchanga-intro">{w.oneLiner}</span>}>
+      {view.kind === "missing" ? (
+        <Notice className="mt-6">
+          <p data-panchanga="missing">{view.text}</p>
+        </Notice>
+      ) : (
+        <>
+          <ul className="panchanga-tiles mt-6" data-panchanga="tiles">
+            {view.tiles.map((tile, i) => (
+              <li key={tile.part} className="panchanga-tile" data-part={tile.part}>
+                <span className="sr-only">{tile.spoken}</span>
+                <p className="panchanga-label text-[12px] leading-4 font-semibold tracking-[0.06em] text-muted uppercase" aria-hidden="true">
+                  {tile.label}
+                </p>
+                <p className="panchanga-value font-display" aria-hidden="true">
+                  {tile.value}
+                </p>
+                <p className="panchanga-line text-[13px] leading-5 text-muted" aria-hidden="true">
+                  {tile.line}
+                </p>
+                {tile.extra && (
+                  <p className="panchanga-extra text-[13px] leading-5" aria-hidden="true">
+                    {tile.extra}
+                  </p>
+                )}
+                <div className="panchanga-info">
+                  <InfoPopup label={tile.info.label} title={tile.info.title} body={tile.info.body} more={tile.info.more} align={i >= 3 ? "end" : "start"} />
+                </div>
+              </li>
+            ))}
+          </ul>
+          {view.sunrise && (
+            <p className="panchanga-sunrise mt-3 text-[13px] leading-5 text-muted" data-panchanga="sunrise">
+              {view.sunrise}
+            </p>
+          )}
+        </>
+      )}
+    </ChartSection>
+  );
+}
