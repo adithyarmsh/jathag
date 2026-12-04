@@ -1,5 +1,6 @@
 // Panchanga at birth (step 0.9.1, FR-CALC-11, D-053, D-123): tithi (with paksha), nakshatra, vara
-// (weekday), yoga, karana, and the hora lord.
+// (weekday), yoga, karana, and the hora lord; since step 0.9.3.1 (D-205) also the lunar month (amanta
+// masa, with adhika / nija) and the year of the 60-year cycle (samvatsara): see masa.ts.
 //
 // Thin formulas around Swiss Ephemeris output (D-007): the only astronomy is the chart's own sidereal
 // Sun and Moon (Lahiri, D-070/D-073) and the sunrise from the ephemeris adapter (CLAUDE.md rule 4).
@@ -36,6 +37,7 @@ import type { Chart } from './chart.ts';
 import { getDefaultAdapter } from './chart.ts';
 import type { EphemerisAdapter } from './ephemeris/types.ts';
 import { SEVEN_PLANETS, type PlanetCode } from './ids.ts';
+import { masaAt, type Masa } from './masa.ts';
 import { ARCSEC_CIRCLE, toArcsec } from './zodiac.ts';
 
 const ARCSEC_TITHI = 43_200; // 12°
@@ -71,7 +73,7 @@ export interface LunarParts {
   karana: number;
 }
 
-export interface Panchanga extends LunarParts {
+export interface Panchanga extends LunarParts, Masa {
   /** Vedic weekday, 1 = Sunday … 7 = Saturday. */
   weekday: number;
   /** 'sunrise' normally; 'calendarDay' where the Sun did not rise on that date (polar day or night). */
@@ -187,5 +189,6 @@ export function panchangaForChart(chart: Chart, options: { utcOffsetSeconds: num
     weekdayFrom: day.weekdayFrom,
     sunrise: day.sunriseMs === null ? null : new Date(Math.round(day.sunriseMs / 1000) * 1000).toISOString().replace('.000Z', 'Z'),
     horaLord: day.sunriseMs === null ? null : horaLordAt(day.weekday, birthMs - day.sunriseMs),
+    ...masaAt(eph, birthMs),
   };
 }

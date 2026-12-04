@@ -48,7 +48,7 @@ describe('chart: a normal birth', () => {
     expect(res.headers.get('content-type')).toContain('application/json');
     expect(res.headers.get('server-timing')).toMatch(/transits;dur=[\d.]+, calc;dur=[\d.]+, cpu;dur=[\d.]+, total;dur=[\d.]+/);
     expect(json.apiVersion).toBe(1);
-    expect(json.engineVersion).toBe('0.10.0');
+    expect(json.engineVersion).toBe('0.11.0');
     expect(json.settings).toEqual({ ayanamsa: 'lahiri', node: 'mean', houseSystem: 'whole-sign', dashaYear: '365.25' });
     expect(json.place).toEqual({ kind: 'search', ...CHENNAI });
     expect(json.clock).toEqual({ source: 'timeZone', id: null, chosen: false, utcOffsetSeconds: 19800, timeZone: 'Asia/Kolkata', tzdataVersion: process.versions.tz });
@@ -401,7 +401,9 @@ describe('chart: panchanga (step 0.9.1)', () => {
     expect(json.panchanga!.sunrise).toMatch(/^1992-08-14T00:26:\d\dZ$/);
     expect(Object.keys(json.panchanga!)).toEqual([
       'tithi', 'paksha', 'tithiLeftPercent', 'nakshatra', 'nakshatraLeftPercent', 'yoga', 'karana', 'weekday', 'weekdayFrom', 'sunrise', 'horaLord',
+      'lunarMonth', 'lunarMonthKind', 'samvatsara', // 0.9.3.1 (D-205)
     ]);
+    expect(json.panchanga).toMatchObject({ lunarMonth: 5, lunarMonthKind: null, samvatsara: 6 }); // Shravana, Angirasa
   });
 
   it('uses the clock offset at birth for the sunrise date: manual entry +5:30 gives the same as the searched place', async () => {
@@ -422,6 +424,8 @@ describe('chart: panchanga (step 0.9.1)', () => {
     expect(early.json.panchanga).toBeNull();
     const delhi = await chart({ date: '1800-01-02', time: '12:00', manual: { lat: 28.6, lng: 77.2, utcOffsetSeconds: 19800 } });
     expect(delhi.json.panchanga).toMatchObject({ weekday: 5, weekdayFrom: 'sunrise' }); // Thu 2 Jan 1800
+    // 0.9.3.1: the month's New Moon (Dec 1799) is before the data, so only the month and year are null.
+    expect(delhi.json.panchanga).toMatchObject({ lunarMonth: null, lunarMonthKind: null, samvatsara: null });
     const late = await chart({ date: '2100-12-31', time: '23:59:59', place: CHENNAI });
     expect(late.json.panchanga).toMatchObject({ weekday: 6, weekdayFrom: 'sunrise' }); // Fri 31 Dec 2100
   });

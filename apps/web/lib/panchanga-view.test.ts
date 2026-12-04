@@ -1,5 +1,6 @@
-// The Panchanga section's view (steps 0.9.2 + 0.9.3, D-201, D-202, spec §6.11): every name list, the
-// line patterns, the karana half rule, the before-sunrise and no-sunrise lines, the sunrise line and
+// The Panchanga section's view (steps 0.9.2 + 0.9.3, D-201, D-202, spec §6.11; the sixth tile 0.9.3.1,
+// D-205): every name list, the line patterns, the karana half rule, the before-sunrise and no-sunrise
+// lines, the month and year (all 12 months, all 60 years, adhika, nija, null), the sunrise line and
 // state F, on hand-made responses. All 29 reference births: tests/reference/web-panchanga.test.ts.
 
 import { createElement } from "react";
@@ -8,14 +9,18 @@ import { describe, expect, it } from "vitest";
 import en from "../messages/en.json";
 import { PanchangaSection } from "../app/panchanga-section";
 import { listContext } from "./list-context";
-import { calendarWeekday, karanaLine, panchangaView, tithiLine, tithiValue, varaExtra, type Panchanga } from "./panchanga-view";
+import { calendarWeekday, karanaLine, masaParts, panchangaView, tithiLine, tithiValue, varaExtra, type Panchanga } from "./panchanga-view";
+import { infoAlign } from "../app/panchanga-section";
 import { SECTIONS } from "./contents";
 import type { ChartResponse } from "@jathag/api";
 
 const w = en.chartPage.panchanga;
 
 const TITHI_NAMES = ["Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi"];
-const ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th", "13th", "14th", "15th", "16th", "17th", "18th", "19th", "20th", "21st", "22nd", "23rd", "24th", "25th", "26th", "27th"];
+const ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th", "13th", "14th", "15th", "16th", "17th", "18th", "19th", "20th", "21st", "22nd", "23rd", "24th", "25th", "26th", "27th", "28th", "29th", "30th", "31st", "32nd", "33rd", "34th", "35th", "36th", "37th", "38th", "39th", "40th", "41st", "42nd", "43rd", "44th", "45th", "46th", "47th", "48th", "49th", "50th", "51st", "52nd", "53rd", "54th", "55th", "56th", "57th", "58th", "59th", "60th"];
+const MONTHS = ["Chaitra", "Vaishakha", "Jyeshtha", "Ashadha", "Shravana", "Bhadrapada", "Ashwin", "Kartika", "Margashira", "Pausha", "Magha", "Phalguna"];
+// Spec v1.19 §6.11, copied word for word.
+const YEARS = "Prabhava, Vibhava, Shukla, Pramoda, Prajapati, Angirasa, Shrimukha, Bhava, Yuva, Dhata, Ishvara, Bahudhanya, Pramathi, Vikrama, Vrisha, Chitrabhanu, Subhanu, Tarana, Parthiva, Vyaya, Sarvajit, Sarvadhari, Virodhi, Vikriti, Khara, Nandana, Vijaya, Jaya, Manmatha, Durmukhi, Hevilambi, Vilambi, Vikari, Sharvari, Plava, Shubhakrit, Shobhakrit, Krodhi, Vishvavasu, Parabhava, Plavanga, Kilaka, Saumya, Sadharana, Virodhikrit, Paridhavi, Pramadi, Ananda, Rakshasa, Nala, Pingala, Kalayukti, Siddharthi, Raudri, Durmati, Dundubhi, Rudhirodgari, Raktakshi, Krodhana, Akshaya".split(", ");
 const YOGAS = ["Vishkambha", "Priti", "Ayushman", "Saubhagya", "Shobhana", "Atiganda", "Sukarma", "Dhriti", "Shula", "Ganda", "Vriddhi", "Dhruva", "Vyaghata", "Harshana", "Vajra", "Siddhi", "Vyatipata", "Variyan", "Parigha", "Shiva", "Siddha", "Sadhya", "Shubha", "Shukla", "Brahma", "Indra", "Vaidhriti"];
 const KARANAS = ["Bava", "Balava", "Kaulava", "Taitila", "Gara", "Vanija", "Vishti", "Shakuni", "Chatushpada", "Naga", "Kimstughna"];
 const DAYS = [
@@ -42,6 +47,9 @@ function response(over: Partial<Panchanga> = {}, panchangaNull = false): Pick<Ch
     weekdayFrom: "sunrise",
     sunrise: "1992-08-14T00:26:40Z",
     horaLord: "Ve",
+    lunarMonth: 5,
+    lunarMonthKind: null,
+    samvatsara: 6,
     ...over,
   };
   return {
@@ -53,7 +61,7 @@ function response(over: Partial<Panchanga> = {}, panchangaNull = false): Pick<Ch
 }
 
 describe("name lists exactly as spec §6.11", () => {
-  it("tithis, pakshas, weekdays, yogas, karanas, ordinals", () => {
+  it("tithis, pakshas, weekdays, yogas, karanas, months, years, ordinals", () => {
     expect(w.tithiNames).toEqual(TITHI_NAMES);
     expect(w.pakshas).toEqual(["Shukla", "Krishna"]);
     expect([w.purnima, w.amavasya]).toEqual(["Purnima", "Amavasya"]);
@@ -61,6 +69,10 @@ describe("name lists exactly as spec §6.11", () => {
     expect(w.yogas).toEqual(YOGAS);
     expect(w.karanas).toEqual(KARANAS);
     expect(w.ordinals).toEqual(ORD);
+    expect(w.months).toEqual(MONTHS);
+    expect(YEARS).toHaveLength(60);
+    expect(w.samvatsaras).toEqual(YEARS);
+    expect(w.adhikaValue).toBe("Adhika {month}");
   });
 });
 
@@ -141,8 +153,45 @@ describe("yoga and karana", () => {
   });
 });
 
+describe("month and year (0.9.3.1, D-205)", () => {
+  it.each(MONTHS.map((m, i) => [i + 1, m] as const))("month %i = %s", (n, name) => {
+    expect(masaParts({ lunarMonth: n, lunarMonthKind: null, samvatsara: 6 }, w)).toEqual({ value: name, line: "Angirasa year, 6th of the 60-year cycle", extra: null });
+  });
+  it.each(YEARS.map((y, i) => [i + 1, y] as const))("year %i = %s", (n, name) => {
+    expect(masaParts({ lunarMonth: 1, lunarMonthKind: null, samvatsara: n }, w)!.line).toBe(`${name} year, ${ORD[n - 1]} of the 60-year cycle`);
+  });
+  it("adhika: \"Adhika <month>\" and the extra line", () => {
+    expect(masaParts({ lunarMonth: 5, lunarMonthKind: "adhika", samvatsara: 37 }, w)).toEqual({
+      value: "Adhika Shravana",
+      line: "Shobhakrit year, 37th of the 60-year cycle",
+      extra: "An extra (adhika) month: this year repeats Shravana.",
+    });
+  });
+  it("nija: the month name and the regular-month line", () => {
+    expect(masaParts({ lunarMonth: 5, lunarMonthKind: "nija", samvatsara: 37 }, w)).toEqual({
+      value: "Shravana",
+      line: "Shobhakrit year, 37th of the 60-year cycle",
+      extra: "The regular Shravana; this year also had an extra one before it.",
+    });
+  });
+  it("null month and year: no sixth tile, the other five stay", () => {
+    expect(masaParts({ lunarMonth: null, lunarMonthKind: null, samvatsara: null }, w)).toBeNull();
+    const v = panchangaView(response({ lunarMonth: null, lunarMonthKind: null, samvatsara: null }), en, "1992-08-14");
+    if (v.kind !== "tiles") throw new Error();
+    expect(v.tiles.map((x) => x.part)).toEqual(["tithi", "vara", "nakshatra", "yoga", "karana"]);
+  });
+  it("refuses values out of range", () => {
+    expect(() => masaParts({ lunarMonth: 13, lunarMonthKind: null, samvatsara: 1 }, w)).toThrow();
+    expect(() => masaParts({ lunarMonth: 1, lunarMonthKind: null, samvatsara: 61 }, w)).toThrow();
+  });
+  it("the \"i\" opens leftwards from the right-hand tiles: column 3 of 3 × 2, or the second of the 3 + 2 row", () => {
+    expect([0, 1, 2, 3, 4, 5].map((i) => infoAlign(i, 6))).toEqual(["start", "start", "end", "start", "start", "end"]);
+    expect([0, 1, 2, 3, 4].map((i) => infoAlign(i, 5))).toEqual(["start", "start", "end", "start", "end"]);
+  });
+});
+
 describe("the whole view (R01-like)", () => {
-  it("five tiles, sunrise line on the clock at birth, 12-hour time", () => {
+  it("six tiles, sunrise line on the clock at birth, 12-hour time", () => {
     const v = panchangaView(response(), en, "1992-08-14");
     if (v.kind !== "tiles") throw new Error();
     expect(v.tiles.map((x) => [x.label, x.value, x.line, x.extra])).toEqual([
@@ -151,10 +200,13 @@ describe("the whole view (R01-like)", () => {
       ["Nakshatra", "Dhanishta", "Pada 4, in Aquarius: your birth star", null],
       ["Yoga", "Shobhana", "5th of the 27 yogas", null],
       ["Karana", "Kaulava", "Second half of Krishna Pratipada", null],
+      ["Month and year", "Shravana", "Angirasa year, 6th of the 60-year cycle", null],
     ]);
     expect(v.tiles[0]!.spoken).toBe("Tithi: Krishna Pratipada, 1st day of the waning Moon");
-    expect(v.tiles.map((x) => x.info.label)).toEqual(["What is a tithi?", "What is the vara?", "What is the nakshatra?", "What is the yoga?", "What is the karana?"]);
+    expect(v.tiles.map((x) => x.info.label)).toEqual(["What is a tithi?", "What is the vara?", "What is the nakshatra?", "What is the yoga?", "What is the karana?", "What are the month and year?"]);
     expect(v.tiles[4]!.info.more).toBeUndefined();
+    expect(v.tiles[5]!.info.title).toBe("Masa and samvatsara, month and year");
+    expect(v.tiles[5]!.spoken).toBe("Month and year: Shravana, Angirasa year, 6th of the 60-year cycle");
     expect(v.sunrise).toBe("The day is counted from sunrise: 5:56 AM on 14 Aug 1992 (clock at birth, UTC+5:30).");
   });
   it("never shows the hora lord or a % left value", () => {
@@ -175,14 +227,15 @@ describe("the section", () => {
     const ctx = listContext({ ...r, dashas: {} } as unknown as ChartResponse, en);
     return renderToStaticMarkup(createElement(PanchangaSection, { ctx, birthDate: "1992-08-14" }));
   };
-  it("heading, id, one-liner, five tiles with an \"i\" each, sunrise line", () => {
+  it("heading, id, one-liner, six tiles with an \"i\" each, sunrise line", () => {
     const html = render(response());
     expect(html).toContain('id="panchanga"');
     expect(html).toContain('id="panchanga-title"');
     expect(html).toContain("Your birth day in the Hindu calendar");
     expect(html).toContain('class="panchanga-intro"');
-    expect([...html.matchAll(/class="panchanga-tile"/g)]).toHaveLength(5);
-    expect([...html.matchAll(/aria-label="What is (a|the) [a-z]+\?"/g)]).toHaveLength(5);
+    expect(html).toContain("These are the five for the moment of your birth, with the lunar month and year.");
+    expect([...html.matchAll(/class="panchanga-tile"/g)]).toHaveLength(6);
+    expect([...html.matchAll(/aria-label="What (is|are) (a|the) [a-z ]+\?"/g)]).toHaveLength(6);
     expect(html).toContain('data-panchanga="sunrise"');
     expect(html).not.toContain('data-panchanga="missing"');
   });

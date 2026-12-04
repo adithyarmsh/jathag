@@ -682,8 +682,8 @@
     "panchanga": {
       "eyebrow": "Panchanga",
       "heading": "Your birth day in the Hindu calendar",
-      "oneLiner": "The panchanga, the traditional Hindu calendar, describes every day in five parts worked out from the Sun and the Moon. These are the five for the moment of your birth.",
-      "labels": { "tithi": "Tithi", "vara": "Vara", "nakshatra": "Nakshatra", "yoga": "Yoga", "karana": "Karana" },
+      "oneLiner": "The panchanga, the traditional Hindu calendar, describes every day in five parts worked out from the Sun and the Moon. These are the five for the moment of your birth, with the lunar month and year.",
+      "labels": { "tithi": "Tithi", "vara": "Vara", "nakshatra": "Nakshatra", "yoga": "Yoga", "karana": "Karana", "masa": "Month and year" },
       "spoken": "{label}: {value}, {line}",
       "pakshas": ["Shukla", "Krishna"],
       "tithiValue": "{paksha} {name}",
@@ -706,7 +706,13 @@
       "karanas": ["Bava", "Balava", "Kaulava", "Taitila", "Gara", "Vanija", "Vishti", "Shakuni", "Chatushpada", "Naga", "Kimstughna"],
       "firstHalf": "First half of {tithi}",
       "secondHalf": "Second half of {tithi}",
-      "ordinals": ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th", "13th", "14th", "15th", "16th", "17th", "18th", "19th", "20th", "21st", "22nd", "23rd", "24th", "25th", "26th", "27th"],
+      "months": ["Chaitra", "Vaishakha", "Jyeshtha", "Ashadha", "Shravana", "Bhadrapada", "Ashwin", "Kartika", "Margashira", "Pausha", "Magha", "Phalguna"],
+      "adhikaValue": "Adhika {month}",
+      "adhikaLine": "An extra (adhika) month: this year repeats {month}.",
+      "nijaLine": "The regular {month}; this year also had an extra one before it.",
+      "samvatsaras": ["Prabhava", "Vibhava", "Shukla", "Pramoda", "Prajapati", "Angirasa", "Shrimukha", "Bhava", "Yuva", "Dhata", "Ishvara", "Bahudhanya", "Pramathi", "Vikrama", "Vrisha", "Chitrabhanu", "Subhanu", "Tarana", "Parthiva", "Vyaya", "Sarvajit", "Sarvadhari", "Virodhi", "Vikriti", "Khara", "Nandana", "Vijaya", "Jaya", "Manmatha", "Durmukhi", "Hevilambi", "Vilambi", "Vikari", "Sharvari", "Plava", "Shubhakrit", "Shobhakrit", "Krodhi", "Vishvavasu", "Parabhava", "Plavanga", "Kilaka", "Saumya", "Sadharana", "Virodhikrit", "Paridhavi", "Pramadi", "Ananda", "Rakshasa", "Nala", "Pingala", "Kalayukti", "Siddharthi", "Raudri", "Durmati", "Dundubhi", "Rudhirodgari", "Raktakshi", "Krodhana", "Akshaya"],
+      "yearLine": "{samvatsara} year, {nth} of the 60-year cycle",
+      "ordinals": ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th", "13th", "14th", "15th", "16th", "17th", "18th", "19th", "20th", "21st", "22nd", "23rd", "24th", "25th", "26th", "27th", "28th", "29th", "30th", "31st", "32nd", "33rd", "34th", "35th", "36th", "37th", "38th", "39th", "40th", "41st", "42nd", "43rd", "44th", "45th", "46th", "47th", "48th", "49th", "50th", "51st", "52nd", "53rd", "54th", "55th", "56th", "57th", "58th", "59th", "60th"],
       "sunrise": "The day is counted from sunrise: {time} on {date} (clock at birth, {offset}).",
       "missing": "Not available for this birth: it falls before the first sunrise our data covers, on 1 Jan 1800. The rest of the chart is complete.",
       "info": {
@@ -738,6 +744,12 @@
           "label": "What is the karana?",
           "title": "Karana, half a tithi",
           "body": "Each tithi is split into two halves, called karanas. There are 11 karana names: seven repeat through the lunar month, and four come once each, around the New Moon."
+        },
+        "masa": {
+          "label": "What are the month and year?",
+          "title": "Masa and samvatsara, month and year",
+          "body": "The lunar month runs from one New Moon to the next and takes its name from where the Sun stands as it begins, from Chaitra to Phalguna. About every three years one month repeats, called adhika (extra), so the months keep pace with the seasons.",
+          "more": "Years are named in a cycle of 60, starting from Ugadi, the lunar New Year. Jathag counts months from New Moon to New Moon, as most of South and West India does; in North India the month name can differ in the waning half of the month."
         }
       }
     },

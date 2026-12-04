@@ -136,7 +136,8 @@ import { calculateChart, panchangaForChart } from '@jathag/engine';
 
 const p = panchangaForChart(calculateChart({ utc: '1992-08-14T01:15:00Z', lat: 13.083333, lng: 80.283333 }), { utcOffsetSeconds: 19800 });
 // { tithi: 16, paksha: 2, tithiLeftPercent: 44.04…, nakshatra: 23, nakshatraLeftPercent: 16.53…, yoga: 5, karana: 3,
-//   weekday: 6, weekdayFrom: 'sunrise', sunrise: '1992-08-14T00:26:29Z', horaLord: 'Ve' }
+//   weekday: 6, weekdayFrom: 'sunrise', sunrise: '1992-08-14T00:26:29Z', horaLord: 'Ve',
+//   lunarMonth: 5, lunarMonthKind: null, samvatsara: 6 }
 ```
 
 - **IDs only:** tithi 1–30 (1–15 Shukla Pratipada … Purnima, 16–30 Krishna Pratipada … Amavasya), paksha 1 Shukla / 2 Krishna, nakshatra 1–27, weekday 1 = Sunday … 7 = Saturday, yoga 1 = Vishkambha … 27 = Vaidhriti, karana 1 Bava … 7 Vishti, 8 Shakuni, 9 Chatushpada, 10 Naga, 11 Kimstughna, hora lord a body code. Same IDs as `tests/reference/scripts/ids.mjs`.
@@ -144,7 +145,8 @@ const p = panchangaForChart(calculateChart({ utc: '1992-08-14T01:15:00Z', lat: 1
 - **Vara is sunrise-based:** the weekday of the last sunrise at or before birth, its date on the clock offset at birth (`utcOffsetSeconds`, D-098). A birth before sunrise gets the previous weekday (R19, R24).
 - **Sunrise** comes from the adapter's `nextSunEvent` (Swiss Ephemeris `rise_trans`, upper limb, refraction, 0 m, 1013.25 hPa, 20 °C; D-070 to D-072). It returns null where the Sun does not rise or set (polar day or night). There the weekday is the calendar weekday of the birth's local date, `weekdayFrom: 'calendarDay'`, and `sunrise` and `horaLord` are null (JHora has no reference for that).
 - **Hora:** 24 equal horas of 60 minutes from the Vedic day's sunrise; the first is the weekday lord's, then Su, Ve, Me, Mo, Sa, Ju, Ma repeating. This matches JHora (HoraPreference=0) for all 29 births; day and night split into 12 equal parts each matches only 23.
-- Pure apart from the sunrise; never reads the clock (NFR-DET-01). Bad offset: `PanchangaInputError`.
+- **Lunar month and year (step 0.9.3.1, D-205, `src/masa.ts`):** `lunarMonth` 1 Chaitra … 12 Phalguna, `lunarMonthKind` `'adhika'` / `'nija'` / null, `samvatsara` 1 Prabhava … 60 Akshaya, as JHora counts them (all 29 births exact). Amanta months, New Moon to New Moon, named from the Sun's sidereal sign at the starting New Moon (Pisces → Chaitra). No sign change in the month → adhika (same name as the next); the month after it → nija. Two sign changes (kshaya, e.g. Jan–Feb 1983) → the name of the first, the second is skipped, kind null. Samvatsara from Ugadi (start of Chaitra), Prabhava = 1987. New Moons: one-day steps on Moon − Sun from Swiss Ephemeris until it wraps, then narrowed to the first whole second with Moon − Sun ≥ 0° (a birth exactly then starts the new month; Amavasya is still the ending month). The New Moon before the starting one is searched only when the Sun is ≥ 27° into its sign (`NIJA_MIN_DEGREES`; it moves ≥ 27.9° per lunar month). About 0.4 ms per chart. All three are null before the first New Moon in the data (1800-01-25 03:21:00 UTC); the rest of the Panchanga still works.
+- Pure apart from the sunrise and the New Moons; never reads the clock (NFR-DET-01). Bad offset: `PanchangaInputError`.
 
 ## Layout
 
@@ -157,6 +159,7 @@ const p = panchangaForChart(calculateChart({ utc: '1992-08-14T01:15:00Z', lat: 1
 | `src/transits.ts` | Positions now, sign-change search (Saturn, Jupiter, Rahu/Ketu) and Sade Sati (step 0.3.2). |
 | `src/life-areas.ts` | Life-area table, graha → life-area links with reasons, periods for one area (step 0.3.4). |
 | `src/panchanga.ts` | Panchanga at birth: tithi, paksha, nakshatra, sunrise-based weekday, yoga, karana, hora lord (step 0.9.1). |
+| `src/masa.ts` | Lunar month (amanta, adhika / nija) and samvatsara; the New Moon search (step 0.9.3.1). |
 | `src/approx-time.ts` | Approximate-time scanner: change moments, segments, certain values, dasha date ranges (step 0.3.6). |
 | `src/time.ts` | `localToUtc()` and its reverse `utcToLocal()`. Uses the Temporal API (`@js-temporal/polyfill`) with the runtime's built-in IANA tz database. |
 | `src/zodiac.ts` | Sign / nakshatra / pada / D-9 arithmetic, done in arcseconds. |

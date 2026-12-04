@@ -1802,9 +1802,9 @@ body {
 }
 
 /* ---- Panchanga (spec §6.11, steps 0.9.2 + 0.9.3, D-202): one list, three layouts by CSS alone.
-   Phones (< 40rem): one card, five rows split by 1 px lines, the "i" at the right, value Fraunces 20.
-   40–68rem (640–1087 px): tiles 3 + 2 (the second row's two share its width). From 68rem (1088 px, where
-   the two charts sit side by side, D-203): five in one row.
+   Phones (< 40rem): one card, six rows split by 1 px lines, the "i" at the right, value Fraunces 20.
+   From 40rem (640 px, D-205, replaces D-203's one row from 68rem): six tiles 3 × 2; with only five (the
+   month and year missing, Jan 1800) 3 + 2, the second row's two sharing its width.
    Tiles are not clickable (only their "i"), so they never join the hover grow. */
 .panchanga-tiles {
   background-color: var(--card);
@@ -1851,7 +1851,8 @@ body {
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
   }
-  .panchanga-tile:nth-child(n + 4) { grid-column: span 3; }
+  .panchanga-tile:nth-child(4):nth-last-child(2),
+  .panchanga-tile:nth-child(5):last-child { grid-column: span 3; }
   .panchanga-tile + .panchanga-tile { border-top: 1px solid var(--line); }
   .panchanga-value { font-size: 22px; line-height: 30px; }
   .panchanga-info { top: 0; right: 0; margin-top: 0; }
@@ -1862,10 +1863,6 @@ body {
     width: 24px;
     height: 16px;
   }
-}
-@media (width >= 68rem) {
-  .panchanga-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .panchanga-tile, .panchanga-tile:nth-child(n + 4) { grid-column: auto; }
 }
 
 /* ---- Right now (spec §6.4): tiers without left-border rules; bars 8/6/4 phone, 10/7/5 desktop */
