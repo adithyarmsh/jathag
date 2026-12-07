@@ -19,6 +19,7 @@
 // The detail cards (house, period, Sade Sati, transit, guide) do not dim the page.
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { CloseIcon } from "@/components/icons";
 import { buttonClass } from "@/components/button";
 import { draftKeeper, type DraftKeeper } from "@/lib/form-draft";
@@ -77,7 +78,10 @@ function BirthFormPopup({
   children: ReactNode;
 }) {
   const titleId = useId();
-  return (
+  // Drawn at the top of <body> (as the detail cards, app/card-host.tsx): the "Edit details" and "Make your
+  // own chart" buttons sit in the sticky details bar, whose own layer (z-index 30) would otherwise keep the
+  // scrim and the pop-up under the sticky header (z-index 40) (0.6.3.4 fix round, D-214).
+  const frame = (
     <CardFrame
       className="house-card guide-card new-chart-card"
       labelledBy={titleId}
@@ -107,6 +111,7 @@ function BirthFormPopup({
       <div className="house-card-scroll relative">{children}</div>
     </CardFrame>
   );
+  return typeof document === "undefined" ? frame : createPortal(frame, document.body);
 }
 
 /**

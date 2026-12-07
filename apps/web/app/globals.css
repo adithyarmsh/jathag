@@ -3109,6 +3109,22 @@ body {
 .house-card.card-dim {
   box-shadow: var(--popup-shadow);
 }
+/* From 1024 px (D-214) these pop-ups float in the middle of the window instead of rising from the bottom
+   edge, so their shadow shows above and below: still centred at most 640 px wide (.guide-card), at least
+   24 px clear above and below (taller content scrolls inside), all corners 16 px, a full border. The
+   `top` written on the card for the bottom sheet (just under the header) is overridden here only.
+   Under 1024 px nothing changes; the detail cards (no .card-dim) keep their bottom position. */
+@media (min-width: 1024px) {
+  .house-card.card-dim {
+    top: 24px !important;
+    bottom: 24px;
+    height: fit-content;
+    max-height: calc(100dvh - 48px);
+    margin-block: auto;
+    border-bottom: 1px solid var(--line);
+    border-radius: 16px;
+  }
+}
 .house-card {
   position: fixed;
   z-index: 61;

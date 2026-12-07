@@ -108,6 +108,23 @@ describe("pop-ups for typing dim the page; detail cards do not (FR-UI-17)", () =
     expect(frame).toContain("className={dim ? `${className} card-dim` : className}");
   });
 
+  it("from 1024 px only the dimmed pop-ups float in the middle (24 px clear, 16 px corners, full border); nothing else moves (D-214)", () => {
+    const float = /@media \(min-width: 1024px\) \{\n  \.house-card\.card-dim \{([^}]*)\}\n\}/.exec(css);
+    expect(float).not.toBeNull();
+    const rule = float![1]!;
+    for (const part of ["top: 24px !important;", "bottom: 24px;", "height: fit-content;", "max-height: calc(100dvh - 48px);", "margin-block: auto;", "border-bottom: 1px solid var(--line);", "border-radius: 16px;"]) expect(rule).toContain(part);
+    // exactly two .card-dim rules: the shadow (all widths) and this one, inside the 1024 px query
+    expect(css.match(/^\s*\.house-card\.card-dim \{/gm)).toHaveLength(2);
+    expect(css).toMatch(/\n\.house-card\.card-dim \{\n  box-shadow: var\(--popup-shadow\);\n\}/);
+    expect(css.split("margin-block: auto;").length - 1).toBe(1);
+    // the detail cards keep the bottom sheet: the base house card stays on the bottom edge
+    expect(css).toMatch(/\n\.house-card \{[^}]*bottom: 0;[^}]*border-bottom: 0;[^}]*border-radius: 20px 20px 0 0;/);
+    // only the shared birth-form pop-up passes `dim` (checked above), so only it gets .card-dim
+    expect(source("app/card-frame.tsx")).toContain("className={dim ? `${className} card-dim` : className}");
+    // drawn at the top of <body>, so no parent layer (the sticky details bar, z-index 30) holds it under the header
+    expect(source("app/profiles/new-chart.tsx")).toContain("return typeof document === \"undefined\" ? frame : createPortal(frame, document.body);");
+  });
+
   it("scrim and shadow values per theme, above the sticky header (z-index 60 > 40), fading with the pop-up", () => {
     expect(css).toContain("--popup-scrim: rgba(35,31,26,0.20);");
     expect(css).toContain("--popup-shadow: 0 -12px 32px rgba(35,31,26,0.16), 0 20px 48px rgba(35,31,26,0.22);");
