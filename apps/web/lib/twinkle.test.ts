@@ -1,6 +1,6 @@
 // Twinkling background stars (step 0.6.3.4, D-213, spec §1.6): the queue (every star on screen once
-// before any repeats, a different order each load), the timing (one start about every 0.6 s, 3–4 glowing
-// at once), the look (2× size and brightness, capped at 1) and the guards (nothing with reduced motion or
+// before any repeats, a different order each load), the timing (one start about every 0.2 s since D-216,
+// about 10 glowing at once, never a star twice at once), the look (2× size and brightness, capped at 1) and the guards (nothing with reduced motion or
 // a hidden tab). The twinkle itself was watched in the browser (PR report).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -123,17 +123,42 @@ describe("the timing and the guards", () => {
     return { started, glowing, runner };
   };
 
-  it("one new twinkle about every 0.6 s, so 3–4 glow at once", () => {
-    expect(TWINKLE_EVERY_MS).toBe(600);
+  it("one new twinkle about every 0.2 s (D-216: three times the 0.6 s of D-213), so about 10 glow at once", () => {
+    expect(TWINKLE_EVERY_MS).toBe(200);
     const { started, glowing } = run();
     let most = 0;
-    for (let t = 0; t < 60; t++) {
+    for (let t = 0; t < 150; t++) {
       vi.advanceTimersByTime(TWINKLE_EVERY_MS);
       most = Math.max(most, [...glowing.values()].filter((end) => end > Date.now()).length);
     }
-    expect(started).toHaveLength(60);
-    expect(most).toBeGreaterThanOrEqual(3);
-    expect(most).toBeLessThanOrEqual(4);
+    expect(started).toHaveLength(150); // 30 s
+    expect(most).toBeGreaterThanOrEqual(9);
+    expect(most).toBeLessThanOrEqual(11);
+  });
+
+  it("never the same star twice at once, even with very few stars on screen (the queue comes round faster)", () => {
+    const few = stars.slice(0, 4);
+    const tiny: View = { left: 0, top: 0, width: 1280, height: 4000 };
+    const glowingNow = new Map<number, number>();
+    const started: number[] = [];
+    runTwinkles({
+      random: seeded(10),
+      reduced: () => false,
+      hidden: () => false,
+      view: () => tiny,
+      stars: () => few,
+      busy: (i) => (glowingNow.get(i) ?? 0) > Date.now(),
+      start: (i) => {
+        expect((glowingNow.get(i) ?? 0) > Date.now()).toBe(false);
+        started.push(i);
+        glowingNow.set(i, Date.now() + TWINKLE_MS);
+      },
+    });
+    vi.advanceTimersByTime(20_000);
+    // 4 stars, each 2 s: at most 4 glow at once, so some ticks start nothing
+    expect(started.length).toBeGreaterThan(30);
+    expect(started.length).toBeLessThan(100);
+    expect(new Set(started)).toEqual(new Set([0, 1, 2, 3]));
   });
 
   it("nothing at all is scheduled with reduced motion", () => {

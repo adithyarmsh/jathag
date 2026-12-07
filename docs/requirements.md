@@ -1,6 +1,6 @@
 # JATHAG – REQUIREMENTS DOCUMENT (WEB v1)
 
-Version 1.29 · 2026-12-07 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
+Version 1.30 · 2026-12-07 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
 
 Each requirement is tagged with the milestone that delivers it (see §14). How to read priorities: **"Must"** = required for the v1 beta launch. **"Should"** = wanted in v1, can slip to v1.1 if it blocks launch. **"Later"** = explicitly not in v1.
 
@@ -141,7 +141,7 @@ All calculations use Swiss Ephemeris (AGPL). The engine is a standalone TypeScri
 | FR-UI-14 | **Section divider:** a hairline with one small gold four-point star between sections, fading in once (D-126, D-127). | Must |
 | FR-UI-15 | **About page and FAQ page** (own pages; About linked from the footer and the menu; FAQ answers collapsible, each question linkable) (D-125). | Must (v0.9) |
 | FR-UI-16 | **Fixed card headers (D-197, D-198):** every frosted detail card (house, period, Sade Sati, transit) keeps its top row fixed while its content scrolls; period, Sade Sati and transit cards show the status as a chip beside the title and no eyebrow line; the house card's row is its house dropdown and its title is the life area. Pop-ups with the birth form close on an outside click and keep what was typed while the visitor stays on that page. Design spec §5.3, §7.4, §9, §11. | Must |
-| FR-UI-17 | **Pop-ups for typing stand apart (D-213):** the birth-form pop-ups (New chart on Saved profiles, "Make your own chart" on the sample chart, "Edit details" on the chart page) dim the rest of the page (about 20% in light mode, 30% in dark) and carry a visible shadow above and below; other detail cards do not dim the page. | Must |
+| FR-UI-17 | **Pop-ups for typing stand apart (D-213):** the birth-form pop-ups (New chart on Saved profiles, "Make your own chart" on the sample chart, "Edit details" on the chart page) dim the rest of the page (about 20% in light mode, 30% in dark) and carry a visible shadow above and below; **since 0.6.3.4.A (D-216)** every other pop-up (house, period, Sade Sati, transit and guide cards) dims the page the same way, never twice when cards stack. "Edit" on Saved profiles opens the edit pop-up on that page; the chart opens only after "Update chart". | Must |
 
 ### 6.2 Home page (B2 design, one screen, no onboarding screens)
 

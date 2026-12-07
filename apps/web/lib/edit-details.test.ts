@@ -5,11 +5,15 @@
 // The pop-ups were also opened and closed in the browser (PR report).
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createElement } from "react";
+import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// the open edit form opens the chart through the router after "Update chart"
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {}, replace: () => {} }), usePathname: () => "/" }));
 import en from "../messages/en.json";
 import type { FormDraft } from "../app/birth-form";
+import { CardFrame } from "../app/card-frame";
 import { EditDetailsButton, NewChartButton } from "../app/profiles/new-chart";
 import { SAMPLE_BIRTH } from "./chart-page";
 import { draftKeeper } from "./form-draft";
@@ -35,7 +39,7 @@ describe("Edit details as a pop-up", () => {
 
   it("open on arrival from Saved profiles' Edit: the house-card frame, titled Edit details, filled with the profile, Update chart", () => {
     const html = render(true);
-    expect(html).toMatch(/role="dialog" aria-modal="true"[^>]*class="house-card guide-card new-chart-card card-dim"[^>]*data-edit-details=""/);
+    expect(html).toMatch(/role="dialog" aria-modal="true"[^>]*class="house-card guide-card new-chart-card card-float card-dim"[^>]*data-edit-details=""/);
     expect(html).toMatch(/<h1 id="[^"]+" class="type-h1 guide-card-title">Edit details<\/h1>/);
     expect(text(html)).toContain(en.chartPage.edit.text);
     expect(html).toMatch(/<input id="[^"]*-name"[^>]*value="Meera"/);
@@ -54,7 +58,10 @@ describe("Edit details as a pop-up", () => {
     expect(page).toContain("draft={editDraft(shown.id)}");
     expect(page).not.toMatch(/localStorage|sessionStorage/);
     // a successful update clears it and closes the pop-up
-    expect(source("app/profiles/new-chart.tsx")).toMatch(/onDone=\{\(done\) => \{\s*draft\.clear\(\);\s*popup\.close\(\);\s*onDone\(done\);/);
+    const pop = source("app/profiles/new-chart.tsx");
+    // a successful submit clears the kept details, closes the pop-up and only then opens the chart (D-216 fix)
+    expect(pop.match(/onFinish=\{\(done, go\) => \{\s*draft\.clear\(\);\s*popup\.closeThen\(\(\) => go\(done\)\);\s*\}\}/g)).toHaveLength(2);
+    expect(pop.match(/onDone=\{\(done\) => onFinish\(done, onDone \?\? openChart\)\}/g)).toHaveLength(2);
   });
 
   it("Update chart saves the SAME profile id", () => {
@@ -89,40 +96,53 @@ describe("Edit details as a pop-up", () => {
   });
 });
 
-describe("pop-ups for typing dim the page; detail cards do not (FR-UI-17)", () => {
-  it("the three birth-form pop-ups pass `dim` (New chart, Make your own chart = the same button, Edit details)", () => {
-    const pop = source("app/profiles/new-chart.tsx");
-    expect(pop.match(/<CardFrame[\s\S]*?>/g)).toHaveLength(1); // one shared pop-up
-    expect(pop).toMatch(/<CardFrame[\s\S]*?\n\s+dim\n/);
-    const newChart = renderToStaticMarkup(createElement(NewChartButton, { t: en }));
-    expect(newChart).not.toContain("card-scrim"); // closed: nothing
+describe("every pop-up dims the page, once; only the birth-form pop-ups float (FR-UI-17, D-213, D-214, D-216)", () => {
+  const frame = (layer: number) =>
+    renderToStaticMarkup(
+      createElement(CardFrame, { className: "house-card", labelledBy: "t", top: 0, closing: false, source: () => null, layer, onRequestClose: () => {}, onClosed: () => {} } as unknown as ComponentProps<typeof CardFrame>, "x"),
+    );
+
+  it("every CardFrame card carries the pop-up shadow, and the bottom card of a stack draws the ONE scrim", () => {
+    expect(frame(0)).toMatch(/^<div class="house-card-backdrop card-scrim" aria-hidden="true"/);
+    expect(frame(0)).toMatch(/role="dialog"[^>]*class="house-card card-dim"/);
+    // a card stacked on top (e.g. a house card from a period card): shadow yes, a second scrim no
+    expect(frame(1)).toMatch(/^<div class="house-card-backdrop" aria-hidden="true"/);
+    expect(frame(1)).toMatch(/role="dialog"[^>]*class="house-card card-dim"/);
+    expect(frame(2)).not.toContain("card-scrim");
+    const code = source("app/card-frame.tsx");
+    expect(code).not.toMatch(/\bdim\??:/); // no opt-in any more: every card dims
+    expect(code).toContain("const scrim = layer === 0 ? backdropRef.current : null;");
   });
 
-  it("house, period, Sade Sati, transit and guide cards never dim", () => {
+  it("all detail cards go through the one frame and the card host (house, period, Sade Sati, transit, guide), drawn into <body>", () => {
     const cards = readdirSync(join(WEB, "app")).filter((f) => f.endsWith(".tsx") && source(`app/${f}`).includes("<CardFrame"));
-    expect(cards.sort()).toEqual(["card-host.tsx", "guide-card.tsx", "house-card.tsx", "period-card.tsx", "sade-sati-card.tsx", "transit-card.tsx"].filter((f) => cards.includes(f)).sort());
-    for (const f of cards) expect(source(`app/${f}`)).not.toMatch(/<CardFrame[^>]*\bdim\b/);
-    const frame = source("app/card-frame.tsx");
-    expect(frame).toContain("dim = false,");
-    expect(frame).toContain('className={dim ? "house-card-backdrop card-scrim" : "house-card-backdrop"}');
-    expect(frame).toContain("className={dim ? `${className} card-dim` : className}");
+    for (const f of ["house-card.tsx", "period-card.tsx", "sade-sati-card.tsx", "transit-card.tsx", "guide-card.tsx"]) expect(cards).toContain(f);
+    const host = source("app/card-host.tsx");
+    expect(host).toContain("return createPortal(children, document.body);"); // above the sticky header and details bar
+    expect(host).toContain("layer: i,"); // its place in the stack: 0 = the bottom card, the one with the scrim
   });
 
-  it("from 1024 px only the dimmed pop-ups float in the middle (24 px clear, 16 px corners, full border); nothing else moves (D-214)", () => {
-    const float = /@media \(min-width: 1024px\) \{\n  \.house-card\.card-dim \{([^}]*)\}\n\}/.exec(css);
+  it("the birth-form pop-up: one shared frame with card-float, drawn into <body>", () => {
+    const pop = source("app/profiles/new-chart.tsx");
+    expect(pop.match(/<CardFrame[\s\S]*?>/g)).toHaveLength(1);
+    expect(pop).toContain('className="house-card guide-card new-chart-card card-float"');
+    expect(pop).toContain('return typeof document === "undefined" ? frame : createPortal(frame, document.body);');
+    expect(renderToStaticMarkup(createElement(NewChartButton, { t: en }))).not.toContain("card-scrim"); // closed: nothing
+    expect(render(true)).toMatch(/class="house-card guide-card new-chart-card card-float card-dim"/);
+  });
+
+  it("from 1024 px only .card-float floats in the middle (24 px clear, 16 px corners, full border); detail cards stay on the bottom edge (D-214, D-216)", () => {
+    const float = /@media \(min-width: 1024px\) \{\n  \.house-card\.card-float \{([^}]*)\}\n\}/.exec(css);
     expect(float).not.toBeNull();
     const rule = float![1]!;
     for (const part of ["top: 24px !important;", "bottom: 24px;", "height: fit-content;", "max-height: calc(100dvh - 48px);", "margin-block: auto;", "border-bottom: 1px solid var(--line);", "border-radius: 16px;"]) expect(rule).toContain(part);
-    // exactly two .card-dim rules: the shadow (all widths) and this one, inside the 1024 px query
-    expect(css.match(/^\s*\.house-card\.card-dim \{/gm)).toHaveLength(2);
+    // .card-dim (every card) only sets the shadow; nothing else positions a card
+    expect(css.match(/^\s*\.house-card\.card-dim \{/gm)).toHaveLength(1);
     expect(css).toMatch(/\n\.house-card\.card-dim \{\n  box-shadow: var\(--popup-shadow\);\n\}/);
+    expect(css.match(/\.card-float/g)).toHaveLength(2); // the rule and the comment above it
     expect(css.split("margin-block: auto;").length - 1).toBe(1);
-    // the detail cards keep the bottom sheet: the base house card stays on the bottom edge
     expect(css).toMatch(/\n\.house-card \{[^}]*bottom: 0;[^}]*border-bottom: 0;[^}]*border-radius: 20px 20px 0 0;/);
-    // only the shared birth-form pop-up passes `dim` (checked above), so only it gets .card-dim
-    expect(source("app/card-frame.tsx")).toContain("className={dim ? `${className} card-dim` : className}");
-    // drawn at the top of <body>, so no parent layer (the sticky details bar, z-index 30) holds it under the header
-    expect(source("app/profiles/new-chart.tsx")).toContain("return typeof document === \"undefined\" ? frame : createPortal(frame, document.body);");
+    for (const f of ["house-card.tsx", "period-card.tsx", "sade-sati-card.tsx", "transit-card.tsx", "guide-card.tsx", "card-host.tsx"]) expect(source(`app/${f}`)).not.toContain("card-float");
   });
 
   it("scrim and shadow values per theme, above the sticky header (z-index 60 > 40), fading with the pop-up", () => {
@@ -137,5 +157,41 @@ describe("pop-ups for typing dim the page; detail cards do not (FR-UI-17)", () =
     expect(source("components/site-header.tsx")).toContain('className="site-header sticky top-0 z-40');
     const frame = source("app/card-frame.tsx");
     expect(frame).toMatch(/scrim\.style\.transition = reducedMotion\(\) \? "none"/); // instant with reduced motion
+  });
+});
+
+describe("Saved profiles' Edit opens the pop-up there (D-216)", () => {
+  const list = source("app/profiles/profile-list.tsx");
+  const pop = source("app/profiles/new-chart.tsx");
+
+  it("a button that opens the Edit details pop-up for that profile on /profiles: no link, nothing calculated while it is open", () => {
+    expect(list).not.toContain('profileHref("edit"');
+    expect(list).toContain("{edit(c)}");
+    expect(list).toMatch(/<EditDetailsButton\s+t=\{messages\}\s+start=\{formFromBirth\(profile\.birth/);
+    expect(list).toContain("editing={{ id: profile.id, name: profile.name }}");
+    expect(list).not.toMatch(/onDone=/); // the default: the chart opens only after Update chart
+    // the form only calculates on submit ("Update chart"); the page asks for nothing while the pop-up is open
+    expect(list).not.toMatch(/fetch\(|\/api\/chart/);
+  });
+
+  it("Update chart saves the SAME profile id, then opens its chart with that result (the home form's hand-off)", () => {
+    expect(pop).toMatch(/function EditForm[\s\S]*const openChart = useOpenChart\(\);[\s\S]*editing=\{editing\}[\s\S]*onFinish\(done, onDone \?\? openChart\)/);
+    // the chart opens once the pop-up has finished closing (the pop-up is drawn into <body>; the app keeps the
+    // page it left alive, hidden, so a pop-up still closing there would stay on screen)
+    expect(pop).toMatch(/closed: \(\) => \{\s*setState\(null\);\s*const then = after\.current;\s*after\.current = null;\s*then\?\.\(\);/);
+    // saveFromForm keeps the edited id (checked with saveCalculated above); the hand-off opens /chart?profile=<id>
+    expect(source("app/birth-form.tsx")).toMatch(/leaveHandoff\(\{ id: done\.id, name: done\.name, birth: done\.birth, result: done\.result \}\);\s*router\.push\(chartHref\(done\.id\)\);/);
+  });
+
+  it("closing saves nothing and stays on /profiles; typed changes kept per profile in page memory; focus back on that Edit", () => {
+    expect(list).toContain("const [drafts] = useState(() => new Map<string, DraftKeeper<FormDraft>>());");
+    expect(list).not.toMatch(/localStorage|sessionStorage/);
+    expect(pop).toContain("requestAnimationFrame(() => buttonRef.current?.focus({ preventScroll: true }));");
+    // only "Update chart" (the form's submit) saves; ✕ / Esc / outside click only close (popup.close)
+    expect(pop).toMatch(/onClose=\{popup\.close\}/);
+  });
+
+  it("old /chart?profile=<id>&edit links still open the pop-up over the chart", () => {
+    expect(source("app/chart-page.tsx")).toContain('setEditOnArrival(source.kind === "profile" && source.edit ? picked.id : null);');
   });
 });

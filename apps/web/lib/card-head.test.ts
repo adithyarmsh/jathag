@@ -239,8 +239,9 @@ describe("pop-ups with the birth form (test 3): outside click closes, typed deta
     expect(pop).toContain("const [draft] = useState(() => draftKeeper<FormDraft>());");
     expect(pop).toContain("draft={draft.get()}");
     expect(pop).toContain("onDraft={draft.set}");
-    expect(pop).toContain("onSaved={draft.clear}");
-    expect(pop).toMatch(/onSaved\(\);\s*\(onDone \?\? openChart\)\(done\);/);
+    // a successful submit clears the keeper, then the pop-up closes and only then the chart opens (0.6.3.4.A)
+    expect(pop).toMatch(/onFinish=\{\(done, go\) => \{\s*draft\.clear\(\);\s*popup\.closeThen\(\(\) => go\(done\)\);/);
+    expect(pop).toMatch(/onDone=\{\(done\) => onFinish\(done, onDone \?\? openChart\)\}/);
     // the form reports every change and starts from the kept details
     const form = source("app/birth-form.tsx");
     expect(form).toContain("const init = draft?.values ?? start.values;");

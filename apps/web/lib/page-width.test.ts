@@ -286,7 +286,7 @@ describe("the settings menu and the New chart pop-up stay within a 360 / 390 px 
 
   it("the New chart pop-up is a house card (8 px from each phone edge, scrolling inside), the form without a card of its own", async () => {
     const src = readFileSync(join(WEB, "app/profiles/new-chart.tsx"), "utf8");
-    expect(src).toContain('className="house-card guide-card new-chart-card"');
+    expect(src).toContain('className="house-card guide-card new-chart-card card-float"');
     expect(src).toContain('<div className="house-card-scroll relative">');
     expect(/\n\.house-card \{([^}]*)\}/.exec(css)![1]).toMatch(/left: 8px;\n  right: 8px;/);
     expect(readFileSync(join(WEB, "app/birth-form.tsx"), "utf8")).toContain('editing || bare ? "birth-form" : "birth-form card-outer');

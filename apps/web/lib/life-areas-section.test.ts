@@ -189,14 +189,14 @@ describe("the sample chart's 'Make your own chart' opens the New chart pop-up (D
   it("the same pop-up: house-card frame, ✕, Esc and (since 0.6.3.3.1) an outside click close it, submit saves and opens the chart as from home", () => {
     const pop = source("app/profiles/new-chart.tsx");
     expect(pop).toContain("{label ?? t.profiles.newChart}");
-    expect(pop).toContain('className="house-card guide-card new-chart-card"');
+    expect(pop).toContain('className="house-card guide-card new-chart-card card-float"');
     expect(pop).not.toContain("closeOnOutside"); // an outside click closes it (D-197 Q1 A; the frame's default)
     expect(pop).toMatch(/aria-label=\{closeLabel\} onClick=\{onClose\}/); // ✕ (the shared birth-form pop-up, 0.6.3.4)
     expect(pop).toMatch(/closeLabel=\{n\.close\}\s+onClose=\{popup\.close\}/);
     expect(source("app/card-frame.tsx")).toMatch(/e\.key === "Escape"/); // Esc (the shared frame)
     // submit: the home page's form and hand-off (saves the profile, then opens /chart?profile=<id>)
     expect(pop).toMatch(/<BirthFormCard\s+t=\{t\}\s+start=\{NEW_FORM_START\}\s+editing=\{null\}\s+bare\s+draft=\{draft\}\s+onDraft=\{onDraft\}/);
-    expect(pop).toMatch(/onSaved\(\);\s*\(onDone \?\? openChart\)\(done\);/);
+    expect(pop).toMatch(/onDone=\{\(done\) => onFinish\(done, onDone \?\? openChart\)\}/); // after the pop-up has closed (0.6.3.4.A)
     // the header's "New chart" still goes home
     expect(source("lib/shell.ts")).toContain('newChart: "/"');
   });
