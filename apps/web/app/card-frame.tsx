@@ -14,6 +14,11 @@
 // - Detail cards (house, period, Sade Sati, transit; step 0.6.3.3.1, D-197, D-198) pass their top row as
 //   `head`: it stays fixed at the top of the card's own scrolling part (position: sticky) on a near-solid
 //   card-coloured background while the content scrolls under it; a 1 px line appears under it once scrolled.
+// - The three birth-form pop-ups (New chart, "Make your own chart", "Edit details"; step 0.6.3.4, D-213,
+//   FR-UI-17) pass `dim`: the backdrop becomes a scrim over everything behind (the header and the stars
+//   included), fading in and out with the card (at once with reduced motion), and the card carries a
+//   visible shadow above and below (`.card-dim`, `--popup-scrim` / `--popup-shadow` per theme). The detail
+//   cards never pass it: their backdrop stays invisible.
 // Opening, closing, the history entries and where focus goes back are app/card-host.tsx's.
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
@@ -36,6 +41,7 @@ export function CardFrame({
   onRequestClose,
   onClosed,
   closeOnOutside = true,
+  dim = false,
   label,
   head,
   data,
@@ -60,6 +66,8 @@ export function CardFrame({
   onClosed: () => void;
   /** False: a click outside does nothing (no card uses it since 0.6.3.3.1: the New chart pop-ups keep typed details in memory instead, D-197). */
   closeOnOutside?: boolean;
+  /** Dim the page behind with a scrim and lift the card with a shadow (the birth-form pop-ups only, D-213). */
+  dim?: boolean;
   /** A full name for the dialog ("Jupiter Mahadasha, now"); without it the dialog is named by `labelledBy`. */
   label?: string;
   /**
@@ -73,6 +81,7 @@ export function CardFrame({
   children: ReactNode;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -104,6 +113,13 @@ export function CardFrame({
     const inner = innerRef.current;
     if (!card || !inner) return;
     const from = source();
+    const scrim = dim ? backdropRef.current : null;
+    if (scrim && !reducedMotion()) {
+      scrim.style.opacity = "0";
+      void scrim.offsetWidth;
+      scrim.style.transition = `opacity ${from ? GROW_MS : FADE_MS}ms var(--ease)`;
+      scrim.style.opacity = "1";
+    }
     if (reducedMotion() || !from) {
       card.style.opacity = "0";
       void card.offsetWidth;
@@ -125,15 +141,15 @@ export function CardFrame({
   }, []);
 
   // The latest callbacks, so a re-render while closing does not restart the closing animation.
-  const latest = useRef({ source, closeTo, onClosed });
+  const latest = useRef({ source, closeTo, onClosed, dim });
   useEffect(() => {
-    latest.current = { source, closeTo, onClosed };
+    latest.current = { source, closeTo, onClosed, dim };
   });
 
   // Closing: back into the source (or a fade), then the card is removed.
   useEffect(() => {
     if (!closing) return;
-    const { source, closeTo, onClosed } = latest.current;
+    const { source, closeTo, onClosed, dim } = latest.current;
     const card = cardRef.current;
     const inner = innerRef.current;
     if (!card || !inner) return onClosed();
@@ -154,6 +170,11 @@ export function CardFrame({
       card.style.transform = growTransform(from, { left: r.left, top: r.top, width: r.width, height: r.height });
       inner.style.transition = `opacity ${Math.round(GROW_MS * 0.4)}ms var(--ease)`;
       inner.style.opacity = "0";
+    }
+    const scrim = backdropRef.current;
+    if (dim && scrim) {
+      scrim.style.transition = reducedMotion() ? "none" : `opacity ${ms}ms var(--ease)`;
+      scrim.style.opacity = "0";
     }
     const timer = window.setTimeout(onClosed, ms + 20);
     return () => window.clearTimeout(timer);
@@ -187,7 +208,8 @@ export function CardFrame({
   return (
     <>
       <div
-        className="house-card-backdrop"
+        ref={backdropRef}
+        className={dim ? "house-card-backdrop card-scrim" : "house-card-backdrop"}
         aria-hidden="true"
         style={{ zIndex: 60 + layer * 2 }}
         onPointerDown={(e) => (e.preventDefault(), active && closeOnOutside && onRequestClose())}
@@ -199,7 +221,7 @@ export function CardFrame({
         aria-labelledby={label ? undefined : labelledBy}
         aria-label={label}
         tabIndex={-1}
-        className={className}
+        className={dim ? `${className} card-dim` : className}
         style={{ top, zIndex: 61 + layer * 2 }}
         inert={!active}
         {...data}

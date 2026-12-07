@@ -162,6 +162,18 @@ export function PlaceSearch({
   }
 
   const showList = open && results.length > 0;
+
+  // Inside a pop-up (the birth-form pop-ups, 0.6.3.4 fix round, D-214), the card's own scrolling part moves
+  // just enough that the whole list shows inside the card instead of running past its bottom edge. Only that
+  // part scrolls, never the page; on the home page nothing changes.
+  const listRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const list = listRef.current;
+    const scroller = list?.closest<HTMLElement>(".house-card-scroll");
+    if (!showList || !list || !scroller) return;
+    const over = list.getBoundingClientRect().bottom + 12 - scroller.getBoundingClientRect().bottom;
+    if (over > 0) scroller.scrollTop += over;
+  }, [showList, results.length]);
   const liveText =
     status === "searching"
       ? t.searching
@@ -218,6 +230,7 @@ export function PlaceSearch({
         className="form-input mt-2 disabled:cursor-not-allowed"
       />
       <ul
+        ref={listRef}
         id={listId}
         role="listbox"
         aria-label={t.label}

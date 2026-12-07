@@ -12,10 +12,12 @@
 //    /api/chart with the same body the form builds (lib/chart-page.ts requestFromBirth). State B while
 //    waiting, state C ("We couldn't reach the calculator" + Try again) when it fails.
 // 3. The page: details bar (name, details, coordinates on desktop, "Edit details"; the sample has "Make
-//    your own chart" instead, which opens the Saved profiles "New chart" pop-up since 0.6.3.3, D-188), the edit panel (the SAME form component as the home page, filled with the
-//    profile, D-138 Q4 B), the contents panel and the seven sections in the D-129 order with star dividers.
+//    your own chart" instead, which opens the Saved profiles "New chart" pop-up since 0.6.3.3, D-188); "Edit details" opens that same pop-up
+//    since 0.6.3.4 (D-213: the SAME form component as the home page, filled with the profile; no longer in
+//    place under the bar), the contents panel and the seven sections in the D-129 order with star dividers.
 //    Edit: a successful "Update chart" has already saved the same profile; the page shows the new result,
-//    closes the panel and goes back to the top of the chart. Cancel closes it unchanged.
+//    closes the pop-up and goes back to the top of the chart. ✕, Esc or a click outside close it unchanged
+//    (what was typed is kept while the page is open).
 // The title is set here ("Meera's chart · Jathag"); no birth detail is ever in the title or the address.
 // The result stays in this tab's memory (lib/chart-memory.ts), so coming back to this page within 30
 // minutes in the same tab (e.g. from "Your charts") needs no new request. The frosted house and guide cards (app/card-host.tsx, step 0.5.5) are opened from the drawn
@@ -56,7 +58,7 @@ import { Divider } from "@/components/divider";
 import { nearestForProfile } from "@/components/nearest-place";
 import { findProfile, markOpened } from "@/components/profiles-store";
 import { BirthChartSection } from "./birth-chart-section";
-import { BirthFormCard, type FormDone } from "./birth-form";
+import type { FormDone, FormDraft } from "./birth-form";
 import { CardHost, useCardHost } from "./card-host";
 import { ContentsPanel, goToSection, useActiveSection } from "./contents-panel";
 import { DashaList } from "./dasha-list";
@@ -67,7 +69,8 @@ import { PlanetTable } from "./planet-table";
 import { GapStars } from "./gap-stars";
 import { RightNow } from "./right-now";
 import { SadeSatiSection } from "./sade-sati-section";
-import { NewChartButton } from "./profiles/new-chart";
+import { EditDetailsButton, NewChartButton } from "./profiles/new-chart";
+import { draftKeeper, type DraftKeeper } from "@/lib/form-draft";
 import { TransitList } from "./transit-list";
 
 interface Shown {
@@ -83,9 +86,15 @@ export function ChartPage({ t }: { t: Messages }) {
   const router = useRouter();
   const [shown, setShown] = useState<Shown | null>(null);
   const [status, setStatus] = useState<Status>({ kind: "loading" });
-  const [editOpen, setEditOpen] = useState(false);
-  /** A new key restarts the edit form (opened again after a change or a Cancel). */
-  const [editKey, setEditKey] = useState(0);
+  /** The profile whose "Edit details" pop-up opens on arrival (Saved profiles' "Edit", `&edit`). */
+  const [editOnArrival, setEditOnArrival] = useState<string | null>(null);
+  /** What was typed into "Edit details", per profile, kept only while this page is open (D-213, as D-197). */
+  const [editDrafts] = useState(() => new Map<string, DraftKeeper<FormDraft>>());
+  const editDraft = (id: string) => {
+    let keeper = editDrafts.get(id);
+    if (!keeper) editDrafts.set(id, (keeper = draftKeeper<FormDraft>()));
+    return keeper;
+  };
   /** The address this page last loaded (React may keep the page alive while hidden and show it again). */
   const loadedFor = useRef<string | null>(null);
   /** Only the latest request may fill the page (an older answer arriving late is dropped). */
@@ -132,13 +141,13 @@ export function ChartPage({ t }: { t: Messages }) {
     if (picked.fromStorage && picked.id) markOpened(picked.id);
     const next: Shown = { source, id: picked.id, name: picked.name, birth: picked.birth };
     const result = picked.result ?? recallChart(sourceKey(source), picked.birth);
-    // "&edit" (Edit on /profiles) opens the panel once and leaves the address.
+    // "&edit" (Edit on /profiles) opens the "Edit details" pop-up once and leaves the address.
     if (source.kind === "profile" && source.edit) {
       window.history.replaceState(window.history.state, "", chartHref(source.id) + window.location.hash);
       loadedFor.current = window.location.search;
     }
     setShown(next);
-    setEditOpen(source.kind === "profile" && source.edit);
+    setEditOnArrival(source.kind === "profile" && source.edit ? picked.id : null);
     if (result) {
       latest.current++;
       setStatus({ kind: "ready", result });
@@ -241,8 +250,6 @@ export function ChartPage({ t }: { t: Messages }) {
     if (done.id !== shown.id) window.history.replaceState(window.history.state, "", chartHref(done.id));
     latest.current++;
     setStatus({ kind: "ready", result: done.result });
-    setEditOpen(false);
-    setEditKey((k) => k + 1);
     requestAnimationFrame(() => goToSection("chart"));
   }
 
@@ -289,44 +296,22 @@ export function ChartPage({ t }: { t: Messages }) {
               {shown.source.kind === "sample" ? (
                 <NewChartButton t={t} label={p.details.makeOwn} onDone={openOwnChart} />
               ) : (
-                <Button
-                  variant="quiet"
-                  aria-expanded={editOpen}
-                  aria-controls="edit-panel"
-                  onClick={() => {
-                    setEditKey((k) => k + 1);
-                    setEditOpen((o) => !o);
-                  }}
-                >
-                  {p.details.edit}
-                </Button>
+                shown.id &&
+                editStart && (
+                  <EditDetailsButton
+                    key={`${shown.id}${editOnArrival === shown.id ? ":edit" : ""}`}
+                    t={t}
+                    start={editStart}
+                    editing={{ id: shown.id, name: shown.name }}
+                    draft={editDraft(shown.id)}
+                    startOpen={editOnArrival === shown.id}
+                    onDone={edited}
+                  />
+                )
               )}
             </div>
           </section>
         </div>
-      )}
-
-      {/* Edit details in place (D-138 Q4 B): the home page's form, filled with this profile */}
-      {shown && editOpen && editStart && shown.id && (
-        <section id="edit-panel" aria-labelledby="edit-panel-title" className="edit-panel card-outer">
-          <h2 id="edit-panel-title" className="type-h3">
-            {p.edit.heading}
-          </h2>
-          <p className="mt-1 text-[14px] leading-[22px] text-muted">{p.edit.text}</p>
-          <div className="mt-5">
-            <BirthFormCard
-              key={editKey}
-              t={t}
-              start={editStart}
-              editing={{ id: shown.id, name: shown.name }}
-              onDone={edited}
-              onCancel={() => {
-                setEditOpen(false);
-                document.querySelector<HTMLElement>('[aria-controls="edit-panel"]')?.focus();
-              }}
-            />
-          </div>
-        </section>
       )}
 
       {/* State B: calculating (spec §6.12) */}

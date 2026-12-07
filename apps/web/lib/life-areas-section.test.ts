@@ -176,7 +176,7 @@ describe("the sample chart's 'Make your own chart' opens the New chart pop-up (D
 
   it("the details bar of /chart?sample uses the Saved profiles NewChartButton with the sample's label (no link home)", () => {
     const page = source("app/chart-page.tsx");
-    expect(page).toContain('import { NewChartButton } from "./profiles/new-chart";');
+    expect(page).toContain('import { EditDetailsButton, NewChartButton } from "./profiles/new-chart";');
     expect(page).toMatch(/shown\.source\.kind === "sample" \? \(\s*<NewChartButton t=\{t\} label=\{p\.details\.makeOwn\} onDone=\{openOwnChart\} \/>/);
     // on /chart already: the new profile opens in place with the form's result (the same hand-off as from
     // home), the address becomes /chart?profile=<id>, and Back / Forward reload the birth for the address
@@ -191,7 +191,8 @@ describe("the sample chart's 'Make your own chart' opens the New chart pop-up (D
     expect(pop).toContain("{label ?? t.profiles.newChart}");
     expect(pop).toContain('className="house-card guide-card new-chart-card"');
     expect(pop).not.toContain("closeOnOutside"); // an outside click closes it (D-197 Q1 A; the frame's default)
-    expect(pop).toMatch(/aria-label=\{n\.close\} onClick=\{close\}/); // ✕
+    expect(pop).toMatch(/aria-label=\{closeLabel\} onClick=\{onClose\}/); // ✕ (the shared birth-form pop-up, 0.6.3.4)
+    expect(pop).toMatch(/closeLabel=\{n\.close\}\s+onClose=\{popup\.close\}/);
     expect(source("app/card-frame.tsx")).toMatch(/e\.key === "Escape"/); // Esc (the shared frame)
     // submit: the home page's form and hand-off (saves the profile, then opens /chart?profile=<id>)
     expect(pop).toMatch(/<BirthFormCard\s+t=\{t\}\s+start=\{NEW_FORM_START\}\s+editing=\{null\}\s+bare\s+draft=\{draft\}\s+onDraft=\{onDraft\}/);

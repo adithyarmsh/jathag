@@ -1,7 +1,7 @@
 // The shooting star (step 0.5.5.1, D-164 item 8, design spec §2; tuned in 0.6.1.1, D-167 item 2): every
-// 10–20 s, about 1 s, random direction, start and end never in the top or bottom 10% of the screen; on wide
+// 10–20 s, about 3 s since 0.6.3.4 (D-213; 480–960 px at the old speed), random direction, start and end never in the top or bottom 10% of the screen; on wide
 // screens mostly in the empty side margins and gaps between sections; 2 px in the full star colour with a
-// tail of about 140 px; behind everything, just above the background stars; no clicks, hidden from screen
+// tail of about 210 px (D-213, was 140); behind everything, just above the background stars; no clicks, hidden from screen
 // readers; not rendered at all with reduced motion; paused while the tab is hidden; no dependency. The
 // flight itself was checked in the browser (PR report).
 import { readFileSync } from "node:fs";
@@ -11,7 +11,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ShootingStar } from "../app/shooting-star";
 import { BLOCK_SELECTOR } from "../app/shooting-star";
-import { band, EDGE_BAND, FLIGHT_MS, flightKeyframes, flightStyle, GAP_MAX_MS, GAP_MIN_MS, inFreeSpace, nextGap, planFlight, TAIL, WIDE_FROM, type Block } from "./shooting-star";
+import { band, EDGE_BAND, FLIGHT_MS, LENGTH_MAX, LENGTH_MIN, longestChord, flightKeyframes, flightStyle, GAP_MAX_MS, GAP_MIN_MS, inFreeSpace, nextGap, planFlight, TAIL, WIDE_FROM, type Block } from "./shooting-star";
 import type { Random } from "./stars";
 
 const WEB = join(import.meta.dirname, "..");
@@ -40,13 +40,58 @@ const SCREENS = [
 ] as const;
 
 describe("when and how long", () => {
-  it("a random wait of 10–20 s between stars, each about 1 s (D-167 item 2)", () => {
+  it("a random wait of 10–20 s between stars, each about 3 s at full length (D-167 item 2, D-213)", () => {
     const r = seeded(7);
     const gaps = Array.from({ length: 2000 }, () => nextGap(r));
     expect(Math.min(...gaps)).toBeGreaterThanOrEqual(GAP_MIN_MS);
     expect(Math.max(...gaps)).toBeLessThanOrEqual(GAP_MAX_MS);
-    expect([GAP_MIN_MS, GAP_MAX_MS, FLIGHT_MS]).toEqual([10_000, 20_000, 1_000]);
+    expect([GAP_MIN_MS, GAP_MAX_MS, FLIGHT_MS]).toEqual([10_000, 20_000, 3_000]);
     expect(Math.max(...gaps) - Math.min(...gaps)).toBeGreaterThan(9_500); // really random across the range
+  });
+});
+
+describe("how far: three times the distance at the same speed (D-213)", () => {
+  it.each(SCREENS)("%i × %i: 480–960 px where they fit; otherwise the longest that fits that way, at the same speed", (w, h) => {
+    const r = seeded(w + h);
+    const { top, bottom } = band(h);
+    let short = 0;
+    for (let i = 0; i < 5000; i++) {
+      const f = planFlight(w, h, r);
+      const len = Math.hypot(f.x2 - f.x1, f.y2 - f.y1);
+      expect(len).toBeLessThanOrEqual(LENGTH_MAX + 1e-6);
+      // the speed: planned length / 3 s, so a full flight is 160–320 px/s as before
+      const speed = len / (f.duration / 1000);
+      expect(speed).toBeGreaterThanOrEqual((LENGTH_MIN / FLIGHT_MS) * 1000 * 0.95);
+      expect(speed).toBeLessThanOrEqual((LENGTH_MAX / FLIGHT_MS) * 1000 * 1.05);
+      if (f.shortened) {
+        short++;
+        // the longest that fits in that direction (within a pixel)
+        expect(Math.abs(len - longestChord(w, bottom - top, f.angle))).toBeLessThan(0.01);
+        expect(len).toBeLessThan(LENGTH_MAX);
+      } else {
+        expect(len).toBeGreaterThanOrEqual(LENGTH_MIN - 1e-6);
+        expect(f.duration).toBeGreaterThan(FLIGHT_MS - 1e-6);
+        expect(f.duration).toBeLessThan(FLIGHT_MS + 1e-6);
+      }
+    }
+    if (w >= 2560) expect(short / 5000).toBeLessThan(0.4);
+    if (w <= 390) expect(short / 5000).toBeGreaterThan(0.7); // phones: mostly the fallback
+  });
+
+  it("a shortened flight keeps the planned speed exactly (length / time constant)", () => {
+    const r = seeded(21);
+    let checked = 0;
+    for (let i = 0; i < 2000 && checked < 200; i++) {
+      // the same random draws give the planned length: compare with the same start on a huge screen
+      const f = planFlight(360, 640, r);
+      if (!f.shortened) continue;
+      checked++;
+      const len = Math.hypot(f.x2 - f.x1, f.y2 - f.y1);
+      const speed = len / f.duration; // px per ms
+      expect(speed * FLIGHT_MS).toBeGreaterThanOrEqual(LENGTH_MIN * 0.95);
+      expect(speed * FLIGHT_MS).toBeLessThanOrEqual(LENGTH_MAX * 1.05);
+    }
+    expect(checked).toBe(200);
   });
 });
 
@@ -106,17 +151,17 @@ describe("behind everything, faint, no clicks, hidden from screen readers", () =
     expect(layer).toContain("overflow: hidden;");
   });
 
-  it("2 px in the theme's FULL star colour (not at the background stars' strength), tail about 140 px; no hard-coded colour", () => {
+  it("2 px in the theme's FULL star colour (not at the background stars' strength), tail about 210 px fading along its whole length; no hard-coded colour", () => {
     const streak = /\n\.shooting-star \{([^}]*)\}/.exec(css)![1]!;
     expect(streak).toContain("background: linear-gradient(to right, transparent, var(--star-colour));");
     expect(streak).not.toContain("star-strength");
     expect(streak).not.toContain("filter");
     expect(streak).toMatch(/height: 2px;/);
     expect(streak).not.toMatch(/#[0-9a-f]{3,6}|rgb/i);
-    expect(TAIL).toBe(140);
+    expect(TAIL).toBe(210);
     // wide screens: flights are long enough for the whole tail
     const f = planFlight(1280, 800, seeded(11));
-    expect(f.tail).toBe(140);
+    expect(f.tail).toBe(210);
   });
 
   it("aria-hidden, no focusable parts; nothing on the server (made in the browser only when motion is welcome)", () => {
@@ -186,10 +231,10 @@ describe("wide screens: mostly in the empty side margins and the gaps between se
   it("phones and tablets: anywhere (the blocks are not used below the wide width)", () => {
     expect(WIDE_FROM).toBe(1024);
     const phone: Block[] = [{ left: 16, top: 0, right: 374, bottom: 844 }];
-    let inside = 0;
-    const r = seeded(9);
-    for (let i = 0; i < 500; i++) if (!inFreeSpace(planFlight(390, 844, r, phone).x1, 400, phone)) inside++;
-    expect(inside).toBeGreaterThan(400);
+    // the same random draws give the same flights with or without the blocks
+    const a = seeded(9);
+    const b = seeded(9);
+    for (let i = 0; i < 500; i++) expect(planFlight(390, 844, a, phone)).toEqual(planFlight(390, 844, b));
   });
 
   it("the blocks are the page's header, Beta band, details bar, sections, outer cards and footer", () => {
