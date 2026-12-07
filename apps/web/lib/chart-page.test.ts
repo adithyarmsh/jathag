@@ -222,10 +222,11 @@ describe("edit in place: the home page's form, re-used (D-138 Q4 B)", () => {
     expect(text(home)).not.toContain("Update chart");
   });
 
-  it("there is one form component: only birth-form.tsx draws a <form>, and the chart page imports it", () => {
+  it("there is one form component: only birth-form.tsx draws a <form>, and the Edit details pop-up uses it (0.6.3.4, D-213)", () => {
     const forms = readdirSync(join(WEB, "app")).filter((f) => f.endsWith(".tsx") && readFileSync(join(WEB, "app", f), "utf8").includes("<form"));
     expect(forms).toEqual(["birth-form.tsx"]);
-    expect(readFileSync(join(WEB, "app/chart-page.tsx"), "utf8")).toContain('import { BirthFormCard, type FormDone } from "./birth-form";');
+    expect(readFileSync(join(WEB, "app/chart-page.tsx"), "utf8")).toContain('import { EditDetailsButton, NewChartButton } from "./profiles/new-chart";');
+    expect(readFileSync(join(WEB, "app/profiles/new-chart.tsx"), "utf8")).toMatch(/<BirthFormCard\s+t=\{t\}\s+start=\{start\}\s+editing=\{editing\}\s+bare/);
   });
 });
 

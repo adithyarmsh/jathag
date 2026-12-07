@@ -1,7 +1,7 @@
 "use client";
 
 // The shooting star (step 0.5.5.1, D-164 item 8, design spec §2; tuned in 0.6.1.1, D-167 item 2): a 2 px
-// gold streak in the theme's full star colour about once every 10–20 s, about 1 s long, in a random
+// gold streak in the theme's full star colour about once every 10–20 s, about 3 s long (0.6.3.4, D-213), in a random
 // direction, starting and ending anywhere except the top and bottom 10% of the screen; on wide screens
 // mostly in the empty side margins and the gaps between sections (lib/shooting-star.ts). It sits in a fixed layer BEHIND everything, just above the
 // background stars (app/star-field.tsx; the same z-index, later in the page, so it is drawn over them),
@@ -12,7 +12,7 @@
 // - While the tab is hidden nothing runs: the wait starts again when the tab is shown.
 
 import { useEffect, useRef, useState } from "react";
-import { FLIGHT_MS, flightKeyframes, flightStyle, nextGap, planFlight, type Block } from "@/lib/shooting-star";
+import { flightKeyframes, flightStyle, nextGap, planFlight, type Block } from "@/lib/shooting-star";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
@@ -64,7 +64,7 @@ function ShootingStarLayer() {
     const fly = () => {
       const f = planFlight(window.innerWidth, window.innerHeight, Math.random, pageBlocks());
       Object.assign(el.style, flightStyle(f));
-      flight = el.animate(flightKeyframes(f), { duration: FLIGHT_MS, easing: "cubic-bezier(0.3, 0, 0.7, 1)" });
+      flight = el.animate(flightKeyframes(f), { duration: f.duration, easing: "cubic-bezier(0.3, 0, 0.7, 1)" });
       flight.onfinish = schedule;
     };
     const schedule = () => {

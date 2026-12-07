@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import {
   Fraunces,
-  Inter,
+  Figtree,
   Noto_Serif_Bengali,
   Noto_Serif_Devanagari,
   Noto_Serif_Kannada,
@@ -19,7 +19,7 @@ import "./globals.css";
 
 // Fonts are downloaded at build time and served from this site (no calls to Google at runtime).
 // Fraunces for headings (weight 400 with the optical-size axis; italic for the one emphasised hero
-// phrase) and Inter for everything else (design spec §1.3). next/font only keeps the opsz axis when the
+// phrase) and Figtree for everything else (design spec §1.3). next/font only keeps the opsz axis when the
 // weight axis is variable too, so the variable file is used; the site only sets weight 400.
 const fraunces = Fraunces({
   variable: "--font-fraunces",
@@ -38,10 +38,11 @@ const frauncesItalic = Fraunces({
   preload: false,
 });
 
-// Inter's variable file covers 400, 500 and 600 in one download (the only weights the site uses).
-const inter = Inter({
-  variable: "--font-inter",
+// Figtree for everything else (since 0.6.3.4, D-213; replaced Inter): only the weights the site uses.
+const body = Figtree({
+  variable: "--font-body",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -74,7 +75,7 @@ export const metadata: Metadata = {
 // THEME_SCRIPT makes the theme-color metas before the page paints and the theme store updates them.
 export const viewport: Viewport = {};
 
-const fontVars = [fraunces, frauncesItalic, inter, devanagari, bengali, telugu, tamil, kannada, malayalam]
+const fontVars = [fraunces, frauncesItalic, body, devanagari, bengali, telugu, tamil, kannada, malayalam]
   .map((f) => f.variable)
   .join(" ");
 

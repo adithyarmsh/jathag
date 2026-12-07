@@ -12,30 +12,29 @@
 // Since step 0.6.3.3 (D-188, spec §6.1) the sample chart's "Make your own chart" is this same button with
 // its own label (`label`), opening the same pop-up on /chart?sample.
 
-import { useEffect, useId, useRef, useState } from "react";
+// Since step 0.6.3.4 (D-213, spec §6.1, §11, FR-UI-17) the chart page's "Edit details" opens this same
+// pop-up (`EditDetailsButton`: title "Edit details", the form filled with the profile, "Update chart"
+// updating the same profile), and all three birth-form pop-ups dim the page behind them (CardFrame `dim`:
+// a scrim over everything, the header and the stars included, and a visible shadow above and below).
+// The detail cards (house, period, Sade Sati, transit, guide) do not dim the page.
+
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { CloseIcon } from "@/components/icons";
 import { buttonClass } from "@/components/button";
-import { draftKeeper } from "@/lib/form-draft";
+import { draftKeeper, type DraftKeeper } from "@/lib/form-draft";
 import type { Messages } from "@/lib/i18n";
-import { BirthFormCard, NEW_FORM_START, useOpenChart, type FormDone, type FormDraft } from "../birth-form";
+import { BirthFormCard, NEW_FORM_START, useOpenChart, type FormDone, type FormDraft, type FormStart } from "../birth-form";
 import { CardFrame } from "../card-frame";
 import { rectOf } from "../card-host";
 
-const headerBottom = () => Math.max(0, Math.round(document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0));
+const headerBottom = () =>
+  typeof document === "undefined" ? 0 : Math.max(0, Math.round(document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0));
 
-/**
- * `onDone` (the sample chart, already on /chart): what to do with the saved profile and its result instead
- * of the home page's hand-off and move to /chart (which would stay on the same page there).
- */
-export function NewChartButton({ t, id, label, onDone }: { t: Messages; id?: string; label?: string; onDone?: (done: FormDone) => void }) {
-  const [state, setState] = useState<{ top: number; closing: boolean } | null>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const titleId = useId();
-  const n = t.profiles.newChartDialog;
-  // What was typed, kept only while this page is open (D-197 Q1 A; lib/form-draft.ts).
-  const [draft] = useState(() => draftKeeper<FormDraft>());
+type PopupState = { top: number; closing: boolean } | null;
 
-  // While open, the page behind does not scroll.
+/** Open / close state of one pop-up; the page behind does not scroll while it is open. */
+function usePopup(startOpen = false) {
+  const [state, setState] = useState<PopupState>(() => (startOpen ? { top: headerBottom(), closing: false } : null));
   const isOpen = state !== null;
   useEffect(() => {
     if (!isOpen) return;
@@ -45,56 +44,160 @@ export function NewChartButton({ t, id, label, onDone }: { t: Messages; id?: str
       document.body.style.overflow = overflow;
     };
   }, [isOpen]);
+  return {
+    state,
+    open: () => setState({ top: headerBottom(), closing: false }),
+    close: () => setState((s) => (s && !s.closing ? { ...s, closing: true } : s)),
+    closed: () => setState(null),
+  };
+}
 
-  const close = () => setState((s) => (s && !s.closing ? { ...s, closing: true } : s));
+/** The pop-up itself: the house card's frame, dimming the page, a title row with ✕, the form under it. */
+function BirthFormPopup({
+  state,
+  buttonRef,
+  eyebrow,
+  heading,
+  text,
+  closeLabel,
+  onClose,
+  onClosed,
+  data,
+  children,
+}: {
+  state: NonNullable<PopupState>;
+  buttonRef: React.RefObject<HTMLButtonElement | null>;
+  eyebrow?: string;
+  heading: string;
+  text?: string;
+  closeLabel: string;
+  onClose: () => void;
+  onClosed: () => void;
+  data: Record<`data-${string}`, string>;
+  children: ReactNode;
+}) {
+  const titleId = useId();
+  return (
+    <CardFrame
+      className="house-card guide-card new-chart-card"
+      labelledBy={titleId}
+      top={state.top}
+      closing={state.closing}
+      source={() => rectOf(buttonRef.current)}
+      onRequestClose={onClose}
+      onClosed={() => {
+        onClosed();
+        requestAnimationFrame(() => buttonRef.current?.focus({ preventScroll: true }));
+      }}
+      dim
+      data={data}
+    >
+      <div className="house-card-top guide-card-top">
+        <div className="min-w-0 flex-1">
+          {eyebrow && <p className="house-card-eyebrow type-label">{eyebrow}</p>}
+          <h1 id={titleId} className="type-h1 guide-card-title">
+            {heading}
+          </h1>
+          {text && <p className="mt-1 text-[14px] leading-[22px] text-muted">{text}</p>}
+        </div>
+        <button type="button" className="icon-button house-card-close" aria-label={closeLabel} onClick={onClose}>
+          <CloseIcon />
+        </button>
+      </div>
+      <div className="house-card-scroll relative">{children}</div>
+    </CardFrame>
+  );
+}
+
+/**
+ * `onDone` (the sample chart, already on /chart): what to do with the saved profile and its result instead
+ * of the home page's hand-off and move to /chart (which would stay on the same page there).
+ */
+export function NewChartButton({ t, id, label, onDone }: { t: Messages; id?: string; label?: string; onDone?: (done: FormDone) => void }) {
+  const popup = usePopup();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const n = t.profiles.newChartDialog;
+  // What was typed, kept only while this page is open (D-197 Q1 A; lib/form-draft.ts).
+  const [draft] = useState(() => draftKeeper<FormDraft>());
 
   return (
     <>
-      <button
-        ref={buttonRef}
-        id={id}
-        type="button"
-        aria-haspopup="dialog"
-        className={buttonClass("primary", false)}
-        onClick={() => setState({ top: headerBottom(), closing: false })}
-      >
+      <button ref={buttonRef} id={id} type="button" aria-haspopup="dialog" className={buttonClass("primary", false)} onClick={popup.open}>
         {label ?? t.profiles.newChart}
       </button>
-      {state && (
-        <CardFrame
-          className="house-card guide-card new-chart-card"
-          labelledBy={titleId}
-          top={state.top}
-          closing={state.closing}
-          source={() => rectOf(buttonRef.current)}
-          onRequestClose={close}
-          onClosed={() => {
-            setState(null);
-            requestAnimationFrame(() => buttonRef.current?.focus({ preventScroll: true }));
-          }}
+      {popup.state && (
+        <BirthFormPopup
+          state={popup.state}
+          buttonRef={buttonRef}
+          eyebrow={n.eyebrow}
+          heading={n.heading}
+          closeLabel={n.close}
+          onClose={popup.close}
+          onClosed={popup.closed}
           data={{ "data-new-chart": "" }}
         >
-          <div className="house-card-top guide-card-top">
-            <div className="min-w-0 flex-1">
-              <p className="house-card-eyebrow type-label">{n.eyebrow}</p>
-              <h1 id={titleId} className="type-h1 guide-card-title">
-                {n.heading}
-              </h1>
-            </div>
-            <button type="button" className="icon-button house-card-close" aria-label={n.close} onClick={close}>
-              <CloseIcon />
-            </button>
-          </div>
-          <div className="house-card-scroll relative">
-            <NewChartForm
-              t={t}
-              draft={draft.get()}
-              onDraft={draft.set}
-              onSaved={draft.clear}
-              onDone={onDone}
-            />
-          </div>
-        </CardFrame>
+          <NewChartForm t={t} draft={draft.get()} onDraft={draft.set} onSaved={draft.clear} onDone={onDone} />
+        </BirthFormPopup>
+      )}
+    </>
+  );
+}
+
+/**
+ * "Edit details" on the chart page (step 0.6.3.4, D-213, spec §6.1): the same pop-up, titled "Edit
+ * details", the form filled with this profile, "Update chart" saving the same profile. ✕, Esc and a click
+ * outside close it; what was typed is kept in `draft` (the page's memory only, one keeper per profile) and
+ * shown again on reopening, cleared by a successful update. `startOpen`: arriving from Saved profiles'
+ * "Edit" opens it straight away.
+ */
+export function EditDetailsButton({
+  t,
+  start,
+  editing,
+  draft,
+  startOpen = false,
+  onDone,
+}: {
+  t: Messages;
+  start: FormStart;
+  editing: { id: string; name: string };
+  draft: DraftKeeper<FormDraft>;
+  startOpen?: boolean;
+  onDone: (done: FormDone) => void;
+}) {
+  const popup = usePopup(startOpen);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const p = t.chartPage;
+  return (
+    <>
+      <button ref={buttonRef} type="button" aria-haspopup="dialog" className={buttonClass("quiet", false)} onClick={popup.open}>
+        {p.details.edit}
+      </button>
+      {popup.state && (
+        <BirthFormPopup
+          state={popup.state}
+          buttonRef={buttonRef}
+          heading={p.edit.heading}
+          text={p.edit.text}
+          closeLabel={t.profiles.newChartDialog.close}
+          onClose={popup.close}
+          onClosed={popup.closed}
+          data={{ "data-edit-details": "" }}
+        >
+          <BirthFormCard
+            t={t}
+            start={start}
+            editing={editing}
+            bare
+            draft={draft.get()}
+            onDraft={draft.set}
+            onDone={(done) => {
+              draft.clear();
+              popup.close();
+              onDone(done);
+            }}
+          />
+        </BirthFormPopup>
       )}
     </>
   );

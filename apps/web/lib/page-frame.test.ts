@@ -80,7 +80,7 @@ describe("background stars in the desktop gap (D-140 item 2b)", () => {
 
   it("a decoration-only copy of the page's star group", () => {
     expect(SKY_ID).toBe("jathag-sky");
-    expect(source("app/star-field.tsx")).toMatch(/<g id=\{SKY_ID\}>/);
+    expect(source("app/star-field.tsx")).toMatch(/<g id=\{SKY_ID\} ref=\{group\}>/); // ref: the twinkles (0.6.3.4)
     expect(html).toMatch(/^<div aria-hidden="true" class="gap-stars"><svg[^>]*class="gap-stars-svg"[^>]*><use href="#jathag-sky"><\/use><\/svg><\/div>$/);
     expect(html).not.toMatch(/tabindex|role=|href="(?!#jathag-sky)/);
   });

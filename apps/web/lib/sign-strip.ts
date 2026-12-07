@@ -229,7 +229,7 @@ export function visibleYears(years: readonly YearMark[], widthPx: number, phone:
 /** Room a block keeps around its name (px, both sides together, incl. its borders). */
 const NAME_PADDING_PX = 4;
 
-/** Whether the short sign name fits inside a block `widthPx` wide at `fontPx` (Inter widths, 10% margin). */
+/** Whether the short sign name fits inside a block `widthPx` wide at `fontPx` (the measured font widths, 10% margin). */
 export function nameFits(short: string, widthPx: number, fontPx: number): boolean {
   return textWidthEm(short) * fontPx + NAME_PADDING_PX <= widthPx;
 }

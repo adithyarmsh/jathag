@@ -5,7 +5,7 @@
 // Jagannatha Hora for all 29 reference births, D-079). Shared by the South and North drawings
 // (lib/south-chart.ts, lib/north-chart.ts) and their screen-reader sentence.
 //
-// Also here: estimated text widths (Inter, measured in the browser) and the row fitting both drawings
+// Also here: estimated text widths (Figtree and Inter, measured in the browser) and the row fitting both drawings
 // use: labels on centred rows, the largest font size where they all fit, never below MIN_FONT.
 
 import type { ChartResponse } from "@jathag/api";
@@ -150,21 +150,36 @@ export function chartSigns(chart: Chart, kind: ChartKind, t: Messages["chart"]):
 // ---- Text widths ----------------------------------------------------------------------------------
 
 /**
- * Width of each character in em (× font size) in the site's Inter font, measured in the browser
- * (the widest of weights 400, 500 and 600). Characters not listed count as 1 em (wider than any).
+ * Width of each character in em (× font size), measured in the browser (the widest of weights 400, 500 and
+ * 600). Since 0.6.3.4 (D-213) the site's font is Figtree; each character counts as the WIDER of Figtree
+ * and the Inter it replaced, so a label that fitted before never runs out of its space now (Figtree is
+ * narrower for most letters, wider for G, H, I, N, O, Q, j and the ′ ″ marks). Characters not listed
+ * count as 1 em (wider than any).
  */
 const CHAR_EM: Readonly<Record<string, number>> = (() => {
-  const m: Record<string, number> = { " ": 0.3, "(": 0.39, ")": 0.39, ",": 0.27, ".": 0.27, "-": 0.65, "…": 0.96, "·": 0.3, "′": 0.3, "″": 0.45, "°": 0.42, ":": 0.3 };
-  const set = (chars: string, widths: number[]) => [...chars].forEach((c, i) => (m[c] = widths[i]!));
-  set("0123456789", Array(10).fill(0.648));
-  set("abcdefghijklmnopqrstuvwxyz", [
+  const inter: Record<string, number> = { " ": 0.3, "(": 0.39, ")": 0.39, ",": 0.27, ".": 0.27, "-": 0.65, "…": 0.96, "·": 0.3, "′": 0.3, "″": 0.45, "°": 0.42, ":": 0.3 };
+  const figtree: Record<string, number> = { " ": 0.247, "(": 0.37, ")": 0.37, ",": 0.245, ".": 0.232, "-": 0.417, "…": 0.671, "·": 0.258, "′": 0.333, "″": 0.61, "°": 0.374, ":": 0.282 };
+  const set = (m: Record<string, number>, chars: string, widths: number[]) => [...chars].forEach((c, i) => (m[c] = widths[i]!));
+  set(inter, "0123456789", Array(10).fill(0.648));
+  set(figtree, "0123456789", [0.645, 0.419, 0.571, 0.551, 0.628, 0.578, 0.574, 0.548, 0.614, 0.574]);
+  set(inter, "abcdefghijklmnopqrstuvwxyz", [
     0.574, 0.624, 0.583, 0.624, 0.591, 0.389, 0.626, 0.612, 0.262, 0.262, 0.57, 0.262, 0.9, 0.612, 0.609, 0.624,
     0.624, 0.397, 0.549, 0.353, 0.612, 0.587, 0.839, 0.569, 0.589, 0.566,
   ]);
-  set("ABCDEFGHIJKLMNOPQRSTUVWXYZ", [
+  set(figtree, "abcdefghijklmnopqrstuvwxyz", [
+    0.524, 0.592, 0.544, 0.591, 0.551, 0.384, 0.596, 0.565, 0.25, 0.282, 0.517, 0.236, 0.864, 0.564, 0.581, 0.597,
+    0.586, 0.363, 0.466, 0.393, 0.564, 0.542, 0.815, 0.512, 0.556, 0.491,
+  ]);
+  set(inter, "ABCDEFGHIJKLMNOPQRSTUVWXYZ", [
     0.728, 0.659, 0.737, 0.722, 0.605, 0.59, 0.749, 0.746, 0.277, 0.58, 0.703, 0.565, 0.922, 0.759, 0.769, 0.645,
     0.773, 0.652, 0.65, 0.66, 0.744, 0.728, 1.02, 0.72, 0.714, 0.652,
   ]);
+  set(figtree, "ABCDEFGHIJKLMNOPQRSTUVWXYZ", [
+    0.699, 0.612, 0.723, 0.695, 0.592, 0.55, 0.76, 0.751, 0.282, 0.537, 0.644, 0.53, 0.853, 0.774, 0.783, 0.594,
+    0.785, 0.637, 0.614, 0.572, 0.707, 0.711, 0.975, 0.653, 0.63, 0.641,
+  ]);
+  const m: Record<string, number> = {};
+  for (const c of Object.keys(inter)) m[c] = Math.max(inter[c]!, figtree[c] ?? 0);
   return m;
 })();
 
@@ -197,7 +212,7 @@ export interface SwitchLabelLayout {
  * How the chosen chart's name sits in the switch's second half ("Rasi (D1) | <chosen chart>"), which
  * never grows (44 px, the same size as South | North). One line, shrunk as needed; when one line would
  * fall below 12 px on a 360 px phone ("Chaturvimsamsa (D24)", "Akshavedamsa (D45)"), "(Dn)" goes on a
- * second line instead, which keeps the text larger. Estimated with the Inter widths (10% margin).
+ * second line instead, which keeps the text larger. Estimated with the measured widths (10% margin).
  */
 export function switchLabelLayout(label: string): SwitchLabelLayout {
   const em = textWidthEm(label);
@@ -219,8 +234,9 @@ export const MIN_FONT = 9.5;
 /** Row height × font size, and the space between two labels on a row × font size. */
 export const LINE_HEIGHT = 1.25;
 export const GAP = 0.5;
-/** Inter's cap height is 0.73 em: a baseline 0.36 em below a row's middle centres capitals on it. */
-const BASELINE_FROM_MIDDLE = 0.36;
+/** Figtree's cap height is 0.70 em (Inter's was 0.73, 0.36 below): a baseline 0.35 em below a row's
+ *  middle centres capitals on it (0.6.3.4, D-213). */
+const BASELINE_FROM_MIDDLE = 0.35;
 /** Text top above the baseline and bottom below it ("(" and ")" reach lowest), × font size. */
 export const TEXT_TOP = 0.76;
 export const TEXT_BOTTOM = 0.22;

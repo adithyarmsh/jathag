@@ -1,33 +1,35 @@
 // The shooting star (step 0.5.5.1, D-164 item 8, design spec §2; the one decorative exception to "nothing
 // loops", FR-UI-12; tuned in step 0.6.1.1, D-167 item 2). Pure planning, tested in shooting-star.test.ts;
 // drawn by app/shooting-star.tsx.
-// - About once every 10–20 s (a random wait each time), about 1 s long, in a random direction.
+// - About once every 10–20 s (a random wait each time), in a random direction; since 0.6.3.4 (D-213) about
+//   3 s and 480–960 px (three times the distance at the same speed); where that does not fit (phones,
+//   short windows), the longest flight that fits in that direction, in less time, at the same speed.
 // - Its start and end points lie anywhere in the viewport except the top and bottom 10%.
 // - On wide screens (from 1024 px) it prefers the empty side margins and the gaps between sections: the
 //   page's blocks (header, sections, cards, footer) are passed in as rectangles, and a flight whose start,
 //   middle and end all lie outside them is chosen when one can be found; otherwise any flight (so it stays
 //   "mostly", and never fails). Phones: anywhere.
-// - 2 px, the theme's full star colour, a tail of about 140 px; behind everything, just above the
-//   background stars.
+// - 2 px, the theme's full star colour, a tail of about 210 px (D-213, was 140) fading from the full colour
+//   at the head to nothing at its end; behind everything, just above the background stars.
 
 import type { Random } from "./stars";
 
 /** Wait between two stars: 10–20 s, random each time (D-167 item 2). */
 export const GAP_MIN_MS = 10_000;
 export const GAP_MAX_MS = 20_000;
-/** One flight: about 1 s. */
-export const FLIGHT_MS = 1_000;
+/** One flight of the planned length: about 3 s (D-213: three times the distance at the same speed; was 1 s). */
+export const FLIGHT_MS = 3_000;
 /** The top and bottom bands (each 10% of the viewport's height) where a star never starts or ends. */
 export const EDGE_BAND = 0.1;
-/** How far a star travels, px (shorter on small screens, see flightLength). */
-export const LENGTH_MIN = 160;
-export const LENGTH_MAX = 320;
-/** The visible streak behind the head, px (never longer than the flight; D-167 item 2: about 140 px). */
-export const TAIL = 140;
+/** How far a star travels, px (D-213: 480–960, was 160–320; shorter only where that does not fit). */
+export const LENGTH_MIN = 480;
+export const LENGTH_MAX = 960;
+/** The visible streak behind the head, px (never longer than the flight; D-213: about 210 px, was 140). */
+export const TAIL = 210;
 /** From this width the star prefers the empty margins and gaps (D-167 item 2: "wide screens"). */
 export const WIDE_FROM = 1024;
 /** Tries at a flight in empty space before any flight is taken. */
-const FREE_TRIES = 400;
+const FREE_TRIES = 1000; // 400 before D-213; longer flights find free space less often
 
 /** A block of the page the star should rather not cross, px in the viewport. */
 export interface Block {
@@ -52,6 +54,10 @@ export interface Flight {
   angle: number;
   /** The streak's length, px. */
   tail: number;
+  /** How long it flies, ms: 3 s for the planned length, less when a shorter flight had to do (same speed). */
+  duration: number;
+  /** True when the planned length did not fit and the longest flight that fits that way was taken. */
+  shortened: boolean;
 }
 
 /** The wait before the next star, ms. */
@@ -78,25 +84,42 @@ export function planFlight(width: number, height: number, random: Random, blocks
   return anyFlight(width, height, random);
 }
 
+/** The longest straight flight in direction `angle` inside a box of width × span: its chord that way. */
+export function longestChord(width: number, span: number, angle: number): number {
+  const rad = (angle * Math.PI) / 180;
+  const c = Math.abs(Math.cos(rad));
+  const s = Math.abs(Math.sin(rad));
+  return Math.min(c > 1e-9 ? width / c : Infinity, s > 1e-9 ? span / s : Infinity);
+}
+
+/**
+ * A random direction and a planned length of 480–960 px (D-213). When the allowed band has no room for
+ * that length in that direction (phones, short windows), the flight is the longest that fits in that
+ * direction and its time is cut to match, so the speed stays the same.
+ */
 function anyFlight(width: number, height: number, random: Random): Flight {
   const { top, bottom } = band(height);
-  // Small screens get shorter flights (a phone is about 360 px wide), never more than half the width.
-  const scale = Math.min(1, width / 900);
-  const min = Math.max(40, LENGTH_MIN * scale);
-  const max = Math.max(min, Math.min(LENGTH_MAX * scale, width / 2));
-  for (let i = 0; i < 60; i++) {
-    const x1 = random() * width;
-    const y1 = top + random() * (bottom - top);
-    const angle = random() * 360;
-    const length = min + random() * (max - min);
-    const rad = (angle * Math.PI) / 180;
-    const x2 = x1 + Math.cos(rad) * length;
-    const y2 = y1 + Math.sin(rad) * length;
-    if (x2 >= 0 && x2 <= width && y2 >= top && y2 <= bottom) return { x1, y1, x2, y2, angle, tail: Math.min(TAIL, length) };
-  }
-  // Nearly impossible after 60 tries; a level flight through the middle keeps every rule.
-  const length = Math.min(max, width / 2);
-  return { x1: (width - length) / 2, y1: height / 2, x2: (width + length) / 2, y2: height / 2, angle: 0, tail: Math.min(TAIL, length) };
+  const span = bottom - top;
+  const planned = LENGTH_MIN + random() * (LENGTH_MAX - LENGTH_MIN);
+  const angle = random() * 360;
+  const rad = (angle * Math.PI) / 180;
+  // a hair under the chord, so rounding never puts an end point outside the screen or the band
+  const length = Math.min(planned, longestChord(width, span, angle) * (1 - 1e-9));
+  const dx = Math.cos(rad) * length;
+  const dy = Math.sin(rad) * length;
+  // a start from which the whole flight stays inside, uniform over every such start
+  const x1 = (dx >= 0 ? 0 : -dx) + random() * Math.max(0, width - Math.abs(dx));
+  const y1 = top + (dy >= 0 ? 0 : -dy) + random() * Math.max(0, span - Math.abs(dy));
+  return {
+    x1,
+    y1,
+    x2: x1 + dx,
+    y2: y1 + dy,
+    angle,
+    tail: Math.min(TAIL, length),
+    duration: (FLIGHT_MS * length) / planned,
+    shortened: length < planned,
+  };
 }
 
 /** The streak's place before it moves: its head (right end) on the start point, turned to the direction. */

@@ -44,6 +44,9 @@
      gold than the deep text gold, so the stars read brighter (decoration only, never used for text). */
   --star-colour: #C49A3A;
   --star-strength: 0.6;
+  /* The birth-form pop-ups (0.6.3.4, D-213, FR-UI-17): the scrim over the page and the pop-up's shadow */
+  --popup-scrim: rgba(35,31,26,0.20);
+  --popup-shadow: 0 -12px 32px rgba(35,31,26,0.16), 0 20px 48px rgba(35,31,26,0.22);
   /* The sign strip's shaded start (0.6.3.2, spec §6.8): accent stripes at this strength */
   --strip-shade: 22%;
 
@@ -94,6 +97,8 @@
     --shadow-card: none;
     --star-colour: var(--accent);
     --star-strength: 0.38;
+    --popup-scrim: rgba(5,7,14,0.30);
+    --popup-shadow: 0 -12px 32px rgba(0,0,0,0.45), 0 20px 48px rgba(0,0,0,0.55), inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
     --strip-shade: 30%;
     color-scheme: dark;
   }
@@ -123,6 +128,8 @@
   --shadow-card: none;
   --star-colour: var(--accent);
   --star-strength: 0.38;
+  --popup-scrim: rgba(5,7,14,0.30);
+  --popup-shadow: 0 -12px 32px rgba(0,0,0,0.45), 0 20px 48px rgba(0,0,0,0.55), inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
   --strip-shade: 30%;
   color-scheme: dark;
 }
@@ -145,7 +152,7 @@
   --color-soon-text: var(--soon-text);
   --color-soon-bg: var(--soon-bg);
   --color-danger: var(--danger);
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-body), system-ui, sans-serif;
   --font-display: var(--font-fraunces), Georgia, serif;
 }
 /* Tailwind's rounded-sm/md/lg/pill use the token corners (same values as above) */
@@ -237,12 +244,13 @@ body {
 .star-field-svg {
   display: block;
   fill: var(--star-colour);
-  opacity: var(--star-strength);
+  /* Each star carries its own opacity (its brightness × --star-strength) since 0.6.3.4, so a twinkle can
+     double it (D-213, app/star-field.tsx); the layer itself is at full strength. */
   animation: star-fade-in 600ms var(--ease);
 }
 @keyframes star-fade-in {
   from { opacity: 0; }
-  to { opacity: var(--star-strength); }
+  to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .star-field-svg { animation: none; }
@@ -251,7 +259,8 @@ body {
 /* The shooting star (D-164 item 8, spec §2, app/shooting-star.tsx): a fixed layer at the background
    stars' level (z-index -1, later in the page, so above them) and behind everything else; a 2 px streak
    fading from nothing to the theme's FULL star colour at its head (D-167 item 2: not at the background
-   stars' faint strength). Never with reduced motion (the component does not render it; this rule is a
+   stars' faint strength); the gradient runs along the whole tail (about 210 px since D-213), so its last
+   30% and more visibly fades. Never with reduced motion (the component does not render it; this rule is a
    second guard). */
 .shooting-star-layer {
   position: fixed;
@@ -1200,7 +1209,7 @@ body {
   left: 0;
   overflow: visible;
   fill: var(--star-colour);
-  opacity: var(--star-strength);
+  /* the copied stars carry their own opacity (app/star-field.tsx) */
 }
 .details-bar {
   display: flex;
@@ -1216,16 +1225,6 @@ body {
     gap: 24px;
     padding: 18px 24px;
   }
-}
-.edit-panel {
-  margin-top: 16px;
-  padding: 16px;
-}
-@media (width >= 40rem) {
-  .edit-panel { padding: 24px; }
-}
-@media (width >= 64rem) {
-  .edit-panel .birth-form { max-width: 560px; }
 }
 .sample-link {
   display: inline-flex;
@@ -3100,6 +3099,15 @@ body {
   position: fixed;
   inset: 0;
   z-index: 60;
+}
+/* The birth-form pop-ups only (0.6.3.4, D-213, FR-UI-17; app/card-frame.tsx `dim`): the backdrop dims
+   everything behind (above the sticky header, z-index 50, and the stars), fading with the pop-up, and
+   the pop-up carries a visible shadow above and below. The detail cards keep an invisible backdrop. */
+.card-scrim {
+  background: var(--popup-scrim);
+}
+.house-card.card-dim {
+  box-shadow: var(--popup-shadow);
 }
 .house-card {
   position: fixed;
