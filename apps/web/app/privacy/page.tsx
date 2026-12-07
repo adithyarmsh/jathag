@@ -1,7 +1,9 @@
-import { PlaceholderPage, placeholderMetadata } from "@/components/placeholder-page";
+import { aboutMetadata } from "../about/metadata";
+import { AboutPage } from "../about/about-page";
 
-export const metadata = placeholderMetadata("privacy");
+// /privacy: the About page (step 0.9.5, D-222, design spec §14), scrolled to its part with the full text open. Its own title and description (SEO groundwork, O-009); the site stays noindex.
+export const metadata = aboutMetadata("privacy");
 
 export default function Page() {
-  return <PlaceholderPage page="privacy" />;
+  return <AboutPage start="privacy" />;
 }

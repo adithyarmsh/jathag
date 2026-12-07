@@ -328,7 +328,9 @@ describe("the card stack (app/card-host.tsx): Back / ✕ / Esc / outside click g
   it("only the top card takes keys; the cards under it are inert and stacked below it", () => {
     expect(frame).toContain("if (!active) return;");
     expect(frame).toContain("inert={!active}");
-    expect(frame).toContain("style={{ top, zIndex: 61 + layer * 2 }}");
+    // since 0.9.5 the place comes from cardPlace (the About page's `fit` pop-ups, D-227); same z-index rule
+    expect(frame).toContain("style={cardPlace(top, layer, fit)}");
+    expect(frame).toContain("const zIndex = 61 + layer * 2;");
   });
   it("a house link in a period card opens the D1 house card on top, with the planet's opener where it sits", () => {
     expect(host).toContain('openHouse({ kind: "d1", house: h, planet, origin: "period", source: () => rectOf(el), focusBack: () => el })');

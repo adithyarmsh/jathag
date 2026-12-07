@@ -21,6 +21,9 @@
 //   card carries the pop-up shadow (`.card-dim`, `--popup-scrim` / `--popup-shadow` per theme). Where a
 //   card sits is its own: the detail cards on the bottom edge; the birth-form pop-ups float from 1024 px
 //   (`.card-float`, app/profiles/new-chart.tsx, D-214).
+// - `fit` (step 0.9.5, D-227; the About page's full-text pop-ups): the card is only as tall as its content,
+//   still rising from the bottom edge, at most from `top` (just under the header) down; only longer content
+//   scrolls inside. No empty space under a short text.
 // Opening, closing, the history entries and where focus goes back are app/card-host.tsx's.
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
@@ -46,6 +49,7 @@ export function CardFrame({
   label,
   head,
   data,
+  fit = false,
   children,
 }: {
   /** "house-card" or "house-card guide-card" (sizes in globals.css). */
@@ -77,6 +81,8 @@ export function CardFrame({
   head?: ReactNode;
   /** data-* attributes for tests and styling. */
   data?: Record<`data-${string}`, string | number>;
+  /** As tall as its content, up to the normal maximum (from `top` to the bottom of the screen), D-227. */
+  fit?: boolean;
   children: ReactNode;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -222,7 +228,7 @@ export function CardFrame({
         aria-label={label}
         tabIndex={-1}
         className={`${className} card-dim`}
-        style={{ top, zIndex: 61 + layer * 2 }}
+        style={cardPlace(top, layer, fit)}
         inert={!active}
         {...data}
       >
@@ -241,6 +247,15 @@ export function CardFrame({
       </div>
     </>
   );
+}
+
+/**
+ * Where the card sits: from `top` (just under the header) to the bottom of the screen, or, with `fit`,
+ * on the bottom edge and only as tall as its content, never higher than `top` (D-227).
+ */
+export function cardPlace(top: number, layer: number, fit: boolean) {
+  const zIndex = 61 + layer * 2;
+  return fit ? { top: "auto", maxHeight: `calc(100dvh - ${top}px)`, zIndex } : { top, zIndex };
 }
 
 /**

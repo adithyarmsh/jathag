@@ -11,7 +11,7 @@ Jathag is a calm, precise Vedic astrology web app. It aims to give people accura
 ```
 apps/web/            Next.js website (currently the Coming Soon page; page text in apps/web/messages/)
 packages/engine/     Calculation engine (Swiss Ephemeris, AGPL). No UI code. v0.2 (step 0.2.8).
-packages/content/    Interpretation content as data. Licensed separately (TBD).
+packages/content/    Interpretation content as data. © Jathag. All rights reserved. (see Licence)
 data/places/         GeoNames place index scripts. v0.2 (step 0.2.11).
 tests/reference/     Jagannatha Hora reference tests. v0.2 (steps 0.2.6–0.2.7).
 docs/                Product brief, requirements, decisions log and roadmap.
@@ -33,7 +33,7 @@ pnpm build
 ## Licence
 
 - **Code:** GNU Affero General Public License v3.0 (AGPL-3.0). See [LICENSE](LICENSE).
-- **Interpretation content** (`packages/content`): licensed separately from the code. Licence to be decided.
+- **Interpretation content** (`packages/content`): © Jathag. All rights reserved.
 
 ## Credits
 

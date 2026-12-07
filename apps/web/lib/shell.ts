@@ -15,21 +15,19 @@ export const SHELL_HREF: Record<ShellPage, string> = {
 export const DESKTOP_LINKS: readonly ShellPage[] = ["newChart", "profiles", "about", "faq"];
 export const MENU_ROWS: readonly ShellPage[] = ["newChart", "profiles", "settings", "about", "faq"];
 
-/** Footer links, in order (FR-UI-04). Source code is the AGPL source on GitHub. */
+/** Footer links, in order (FR-UI-04, from 0.9.5: D-226, D-227). Source code is the AGPL source on GitHub;
+ * "Report an issue" is a text button opening its pop-up (components/report-issue.tsx), not a link. FAQ,
+ * Privacy, Terms of use, Disclaimer and Sources and credits live inside the About page (D-222). */
 export const SOURCE_URL = "https://github.com/adithyarmsh/jathag";
 export const AUTHOR_URL = "https://yoloadithya.com";
-export type FooterLink = "about" | "faq" | "disclaimer" | "privacy" | "sources" | "sourceCode";
-export const FOOTER_HREF: Record<FooterLink, string> = {
+export type FooterLink = "about" | "report" | "sourceCode";
+export const FOOTER_HREF: Record<Exclude<FooterLink, "report">, string> = {
   about: "/about",
-  faq: "/faq",
-  disclaimer: "/disclaimer",
-  privacy: "/privacy",
-  sources: "/sources",
   sourceCode: SOURCE_URL,
 };
-export const FOOTER_LINKS: readonly FooterLink[] = ["about", "faq", "disclaimer", "privacy", "sources", "sourceCode"];
-/** The smaller set at the bottom of the phone menu (About and FAQ are rows above it). */
-export const MENU_FOOT_LINKS: readonly FooterLink[] = ["disclaimer", "privacy", "sources", "sourceCode"];
+export const FOOTER_LINKS: readonly FooterLink[] = ["about", "report", "sourceCode"];
+/** The bottom of the phone menu: the footer's links without About (a row above it), D-227. */
+export const MENU_FOOT_LINKS: readonly FooterLink[] = ["report", "sourceCode"];
 
 /** Which header place a URL path belongs to (null = none, e.g. the 404 page). */
 export function currentPage(pathname: string | null | undefined): ShellPage | null {

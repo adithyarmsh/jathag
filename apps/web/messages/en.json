@@ -1157,16 +1157,41 @@
     "label": "Footer",
     "links": {
       "about": "About Jathag",
-      "faq": "FAQ",
-      "disclaimer": "Disclaimer",
-      "privacy": "Privacy",
-      "sources": "Sources & credits",
+      "report": "Report an issue",
       "sourceCode": "Source code"
     },
-    "licence": "Free and open source (AGPL-3.0). No ads, no account needed.",
+    "licence": "Open source (AGPL-3.0).",
+    "report": {
+      "title": "Report an issue",
+      "text": "Found a mistake, or have a concern or complaint? Email us and we'll reply within 30 days.",
+      "email": "yoloadithya@gmail.com",
+      "copy": "Copy email address",
+      "copied": "Copied"
+    },
     "version": "v{step} · {commit}",
     "versionLocal": "v{step}",
     "madeBy": "Made by [Adithya]",
+    "newTab": "(opens in a new tab)"
+  },
+  "about": {
+    "lastUpdatedDate": "7 December 2026",
+    "faqEyebrow": "FAQ",
+    "faqHeading": "Questions people ask",
+    "jumpsLabel": "On this page",
+    "jumps": {
+      "faq": "FAQ",
+      "privacy": "Privacy",
+      "terms": "Terms of use",
+      "disclaimer": "Disclaimer",
+      "sources": "Sources and credits"
+    },
+    "readFull": {
+      "privacy": "Read the full privacy policy ›",
+      "terms": "Read the full terms of use ›",
+      "disclaimer": "Read the full disclaimer ›",
+      "sources": "Read all sources and credits ›"
+    },
+    "close": "Close",
     "newTab": "(opens in a new tab)"
   },
   "pages": {
@@ -1185,33 +1210,27 @@
     },
     "about": {
       "title": "About · Jathag",
-      "description": "What Jathag is: accurate Vedic birth charts, explained plainly. This page is on its way.",
-      "eyebrow": "About",
-      "heading": "A birth chart, [explained plainly]"
+      "description": "What Jathag is, what you can do with it today and what is coming, with the FAQ, Privacy policy, Terms of use, Disclaimer and Sources and credits."
     },
     "faq": {
       "title": "FAQ · Jathag",
-      "description": "Short answers to the questions people ask first about Jathag and Vedic birth charts. This page is on its way.",
-      "eyebrow": "FAQ",
-      "heading": "Questions people ask first"
+      "description": "Answers to the questions people ask about Jathag: birth time and place, reading your chart, accuracy, your charts and privacy."
+    },
+    "privacy": {
+      "title": "Privacy policy · Jathag",
+      "description": "Jathag's privacy policy: your birth details are used only to calculate your chart and are not stored on our server."
+    },
+    "terms": {
+      "title": "Terms of use · Jathag",
+      "description": "Jathag's terms of use: who may use it, acceptable use, ownership and licences, and the limits of our responsibility."
     },
     "disclaimer": {
       "title": "Disclaimer · Jathag",
-      "description": "What Jathag is and is not. This page is on its way.",
-      "eyebrow": "Disclaimer",
-      "heading": "Disclaimer"
-    },
-    "privacy": {
-      "title": "Privacy · Jathag",
-      "description": "How Jathag treats your details. This page is on its way.",
-      "eyebrow": "Privacy",
-      "heading": "Privacy"
+      "description": "Jathag's disclaimer: astrology is a tradition, not a science, and nothing on Jathag is professional advice."
     },
     "sources": {
-      "title": "Sources & credits · Jathag",
-      "description": "The data and software Jathag is built on. This page is on its way.",
-      "eyebrow": "Sources & credits",
-      "heading": "Sources & credits"
+      "title": "Sources and credits · Jathag",
+      "description": "The sources Jathag's calculations rest on, how accuracy is checked, and credits for the data, software and fonts."
     },
     "notFound": {
       "title": "Page not found · Jathag",

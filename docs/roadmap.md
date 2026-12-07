@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.59 · 2026-12-07 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 2.61 · 2026-12-07 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -165,17 +165,17 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.6.3.3.2 | PROJECT → CODE | Transit chart (D-208): "Transits (today)" as a third group in the second-chart dropdown; today's planets drawn with the birth Lagna as the 1st house; boxes open D1 house cards; gold note and one guide-card sentence. No calculation change | Live; founder checks | ✅ (#50, D-209; live D-210) |
 | 0.6.3.3.2.A | PROJECT → CODE | "Today's sky" (Transits (today)) listed first in the second-chart dropdown and phone list (D-211) | Live; founder checks | ✅ (#51, D-212) |
 | 0.6.3.4 | PROJECT → CODE | Quick design fixes (D-213): twinkling background stars; shooting star three times the distance with a longer, fading tail; "Edit details" as a pop-up like "New chart"; the three birth-form pop-ups dim the page with a visible shadow (light and dark); body font Figtree replaces Inter | Live; founder checks | ✅ (#52, D-215; live D-216) |
-| 0.6.3.4.A | PROJECT → CODE | Founder polish (D-216): three times the twinkles (one every 0.2 s, about 10 at once); every pop-up (house, period, Sade Sati, transit, guide cards) dims the page like the birth-form pop-ups; "Edit" on Saved profiles opens the edit pop-up there, and the chart opens only after "Update chart" | Live; founder checks | ⏳ |
+| 0.6.3.4.A | PROJECT → CODE | Founder polish (D-216): three times the twinkles (one every 0.2 s, about 10 at once); every pop-up (house, period, Sade Sati, transit, guide cards) dims the page like the birth-form pop-ups; "Edit" on Saved profiles opens the edit pop-up there, and the chart opens only after "Update chart" | Live; founder checks | ✅ (#53, D-217; live D-218) |
 
 ## v0.7 — Interpretations (Track C; writing can start after v0.2)
 
 | Step | Who | What | Done when | Status |
 |---|---|---|---|---|
 | 0.7.1 | PROJECT | Content Style Guide (from the Saturn-in-7th sample) | You approve | ⏳ |
-| 0.7.2 | PROJECT | Pilot batch of 10 entries with sources | You approve | ⏳ |
-| 0.7.3 | PROJECT | Remaining entries in batches, tracked in a review sheet | Batches drafted | ⏳ |
-| 0.7.4 | YOU | Review each batch for tone; spot-check sources | All approved | ⏳ |
-| 0.7.5 | CODE | Content package + "i" pop-ups + Sources screen + life-area pages + timing windows on pages | Content-coverage test passes | ⏳ |
+| 0.7.2 | PROJECT | Pilot batch of 10 entries (internal basis noted, no on-screen citations, D-220); review sheet columns settled with the founder; then the phone declutter design (D-190, D-220 b) | You approve | ⏳ |
+| 0.7.3 | PROJECT | Remaining entries (about 790 in all, D-220) in batches of about 30, tracked in a Google Sheet review sheet; a separate checking agent | Batches drafted | ⏳ |
+| 0.7.4 | YOU | Risk-based review (D-220): the pilot, every sensitive reading, 1 in 10 of the rest | All approved | ⏳ |
+| 0.7.5 | CODE | Phone declutter pass first (D-220 b); content package ("© Jathag. All rights reserved." notice, D-223) + "i" pop-ups + life-area pages + timing windows on pages; no per-reading Sources screen in v1.0 (D-220) | Content-coverage test passes | ⏳ |
 
 ## v0.8 — Approximate time, settings, downloads
 
@@ -185,7 +185,7 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.8.2 | CODE | Settings: beginner + advanced toggle, reset | Merged | ⏳ |
 | 0.8.3 | PROJECT | Download checklist + PDF layout design | You approve | ⏳ |
 | 0.8.4 | CODE | Downloads: chart-only → PNG; anything else → PDF; in-browser; the download buttons sit at the top of the chart page next to the birth details (0.5.1) and wherever else the site offers downloads | All combinations work on iPhone + Android | ⏳ |
-| 0.8.5 | CODE | Report-an-issue link | Merged | ⏳ |
+| 0.8.5 | CODE | Report-an-issue next to each reading (the footer link and pop-up come in 0.9.5, D-226) | Merged | ⏳ |
 
 ## v0.9 — Panchanga + legal
 
@@ -195,8 +195,8 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.9.2 | PROJECT | Five short "what this part means" explanations (built together with 0.9.3, one PR, D-201; words approved D-202) | You approve | ✅ (#48, D-203; live D-204) |
 | 0.9.3 | PROJECT → CODE | Panchanga section after Life areas: five tiles with values, plain lines and "i" texts, sunrise line (D-201, design D-202) | Live; founder checks | ✅ (#48, D-203; live D-204) |
 | 0.9.3.1 | PROJECT → CODE | Sixth Panchanga tile "Month and year": masa (amanta, adhika / nija) and samvatsara in the engine and API with JHora tests, the tile and a 3 × 2 layout (D-205) | JHora reference tests match; live; founder checks | ✅ (#49, D-206; live D-207) |
-| 0.9.4 | PROJECT | Privacy, Disclaimer, About, FAQ, Credits pages + content licence options (O-003); FAQ added by D-125 | You decide | ⏳ |
-| 0.9.5 | CODE | Legal, About and FAQ pages live | Merged | ⏳ |
+| 0.9.4 | PROJECT | Privacy, Terms of use, Disclaimer, About, FAQ, Sources and credits texts (two Google Docs, approved) + content licence (O-003: all rights reserved) + About page design (D-219 to D-227) | You decide | ✅ (D-226, D-227) |
+| 0.9.5 | CODE | One About page live (intro, FAQ, Privacy, Terms of use, Disclaimer, Sources and credits; full-text pop-ups; /faq /privacy /terms /disclaimer /sources), footer "Report an issue" pop-up, text from `docs/content/about-page.md` (D-227) | Live; founder checks | ⏳ |
 | 0.9.6 | YOU | Decide analytics (O-005) | Logged | ⏳ |
 
 ## v1.0 — Beta launch

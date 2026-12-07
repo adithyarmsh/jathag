@@ -35,6 +35,8 @@ import { houseCardView } from "./house-card";
 import { NorthChart } from "../app/north-chart";
 import { SouthChart } from "../app/south-chart";
 import en from "../messages/en.json";
+import { AboutPage, LegalFullText } from "../app/about/about-page";
+import { LEGAL_IDS, legalPart } from "./about";
 
 const APP = join(import.meta.dirname, "../app");
 const SCROLL = /\boverflow(?:-[xy])?-(?:auto|scroll)\b/;
@@ -110,12 +112,15 @@ describe("new pages and the open phone menu stay within a 360 / 390 px screen (0
   });
 
   const t = { header: en.header, menu: en.menu, footer: en.footer };
-  const pages: PlaceholderKey[] = ["settings", "about", "faq", "disclaimer", "privacy", "sources"];
+  const pages: PlaceholderKey[] = ["settings"];
   const screens: [string, string][] = [
     ["header + open menu", renderToStaticMarkup(createElement(HeaderBar, { t, current: "about", open: true })) + renderToStaticMarkup(createElement(PhoneMenu, { t, current: "about" }))],
     ["footer", renderToStaticMarkup(createElement(SiteFooter, { t: en.footer, commit: "7e5a8dc" }))],
     ["404", renderToStaticMarkup(createElement(NotFound))],
     ...pages.map((p): [string, string] => [`/${p}`, renderToStaticMarkup(createElement(PlaceholderPage, { page: p }))]),
+    // Step 0.9.5: the About page and its four full texts (the pop-ups' content)
+    ["/about", renderToStaticMarkup(createElement(AboutPage, { start: "about" }))],
+    ...LEGAL_IDS.map((id): [string, string] => [`/${id} full text`, renderToStaticMarkup(createElement(LegalFullText, { part: legalPart(id), newTab: en.about.newTab }))]),
   ];
 
   it.each(screens)("%s: no fixed or minimum width wider than a phone", (_name, html) => {

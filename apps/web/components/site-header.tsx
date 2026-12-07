@@ -18,6 +18,7 @@ import { currentPage, DESKTOP_LINKS, FOOTER_HREF, MENU_FOOT_LINKS, MENU_ROWS, SH
 import { profilesMenuSub } from "@/lib/profiles-view";
 import { CloseIcon, MenuIcon } from "./icons";
 import { useProfileCount } from "./profiles-store";
+import { ReportIssue } from "./report-issue";
 import { SettingsMenu } from "./settings-menu";
 
 export interface ShellText {
@@ -60,6 +61,8 @@ export function SiteHeader({ t }: { t: ShellText }) {
 
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") {
+        // Already handled (the "Report an issue" pop-up at the bottom of the menu closing): not a close.
+        if (e.defaultPrevented) return;
         e.preventDefault();
         close(true);
         return;
@@ -189,9 +192,13 @@ export function PhoneMenu({
           <ul className="flex flex-wrap gap-x-4 gap-y-1">
             {MENU_FOOT_LINKS.map((l) => (
               <li key={l}>
-                <a href={FOOTER_HREF[l]} onClick={onNavigate} className="footer-link inline-block py-1">
-                  {t.footer.links[l]}
-                </a>
+                {l === "report" ? (
+                  <ReportIssue t={t.footer} className="py-1" />
+                ) : (
+                  <a href={FOOTER_HREF[l]} onClick={onNavigate} className="footer-link inline-block py-1">
+                    {t.footer.links[l]}
+                  </a>
+                )}
               </li>
             ))}
           </ul>
