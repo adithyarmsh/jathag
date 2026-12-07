@@ -33,7 +33,7 @@ pnpm build
 ## Licence
 
 - **Code:** GNU Affero General Public License v3.0 (AGPL-3.0). See [LICENSE](LICENSE).
-- **Interpretation content** (`packages/content`): licensed separately from the code. Licence to be decided.
+- **Interpretation content** (`packages/content`): © Jathag. All rights reserved.
 
 ## Credits
 

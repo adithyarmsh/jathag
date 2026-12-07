@@ -23,6 +23,12 @@ const PLACES: [file: string, element: RegExp][] = [
   ["app/transit-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.nextHeading\}/], // "Its next sign changes"
   ["app/transit-card.tsx", /className="sub-heading house-card-sub">\s*\{view\.birthHeading\}/], // "Saturn in your birth chart"
   ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.sky\.heading\}/], // "In today's sky"
+  // Step 0.9.5 (spec §14): the About page's small headings ("What you can do today", "Coming", "How Jathag
+  // works", "Who makes Jathag"), the FAQ groups and the sections inside the full-text pop-ups
+  ["app/about/about-page.tsx", /<h3 className="sub-heading about-sub">\{s\.heading\}<\/h3>/], // "1. Who we are" …
+  ["app/about/about-page.tsx", /<h2 className="sub-heading about-sub">\{c\.heading\}<\/h2>/], // "What you can do today", "Coming"
+  ["app/about/about-page.tsx", /<h2 className="sub-heading about-sub">\{s\.heading\}<\/h2>/], // "How Jathag works", "Who makes Jathag"
+  ["app/about/about-page.tsx", /<h3 className="sub-heading about-sub">\{g\.heading\}<\/h3>/], // "Getting started" …
   ["app/period-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.sadeSati\.heading\}/], // "Sade Sati during this period"
   ["app/period-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.toCome\.heading\}/], // "Sign changes still to come in this period"
   ["app/right-now.tsx", /<h3 className="type-label sub-heading">\{t\.lists\.rightNow\.comingUp\}<\/h3>/], // "Coming up" card

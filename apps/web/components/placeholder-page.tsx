@@ -10,7 +10,7 @@ import { ButtonLink } from "./button";
 import { Card } from "./card";
 import { Tag } from "./tag";
 
-export type PlaceholderKey = "settings" | "about" | "faq" | "disclaimer" | "privacy" | "sources";
+export type PlaceholderKey = "settings";
 
 /** Each page's own <title> and description (SEO groundwork, spec §4); robots stay noindex (layout). */
 export function placeholderMetadata(key: PlaceholderKey): Metadata {

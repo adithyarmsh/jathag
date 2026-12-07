@@ -1,6 +1,6 @@
 # JATHAG – REQUIREMENTS DOCUMENT (WEB v1)
 
-Version 1.30 · 2026-12-07 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
+Version 1.31 · 2026-12-07 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
 
 Each requirement is tagged with the milestone that delivers it (see §14). How to read priorities: **"Must"** = required for the v1 beta launch. **"Should"** = wanted in v1, can slip to v1.1 if it blocks launch. **"Later"** = explicitly not in v1.
 
@@ -128,13 +128,13 @@ All calculations use Swiss Ephemeris (AGPL). The engine is a standalone TypeScri
 | FR-UI-01 | Responsive: works well from 360 px phones to large desktops. Mobile-first layout. | Must |
 | FR-UI-02 | Dark and light mode; **default Light** (D-181; was the device setting); the user switches with the light/dark toggle in the header's settings menu (remembered). Dark = deep ink blue + soft gold + ivory text. Light = warm paper + near-black ink + deep gold (#76560F) with white text on gold fills (D-127). Theme choices on the Settings page: Light / Dark / Match device; the settings menu has a two-way Light / Dark toggle. All colours, type, spacing and corners come from the Design System "Still Water" (D-126 to D-128), stored in `docs/design/tokens.json` and specified in `docs/design/design-spec.md`. | Must |
 | FR-UI-03 | "Beta" label visible in the header. | Must |
-| FR-UI-04 | Footer (two lines): About, FAQ, Disclaimer, Privacy, Sources & credits (GeoNames, Swiss Ephemeris), Source code (AGPL link); and "Made by Adithya" with "Adithya" underlined, linking to https://yoloadithya.com (D-068). | Must |
+| FR-UI-04 | Footer: **About Jathag · Report an issue · Source code** (AGPL link), the line "Open source (AGPL-3.0).", and "Made by Adithya" with "Adithya" underlined, linking to https://yoloadithya.com (D-068). FAQ, Privacy, Terms of use, Disclaimer and Sources & credits live inside the About page (D-221, D-222, D-226, D-227). | Must |
 | FR-UI-05 | Every interpretation block has an "i" button opening a pop-up: which factors produced it (e.g. "Saturn in 7th house · Saturn aspects 7th from 1st"), plus a small "See classical source" link to the Sources screen. | Must |
-| FR-UI-07 | Header (one line, sticky): wordmark + Beta badge. Desktop: New chart, Saved profiles, About, FAQ and a Settings button (Learn hidden until v1.4). Phones: a Settings button and the menu button; the menu holds the same links. The Settings button opens a small menu under it with the light/dark toggle and an "Advanced settings" link to the Settings page; no separate theme button (D-181, design spec §4). | Must |
+| FR-UI-07 | Header (one line, sticky): wordmark + Beta badge. Desktop: New chart, Saved charts, About, FAQ (opens the About page at the FAQ, D-227) and a Settings button (Learn hidden until v1.4). Phones: a Settings button and the menu button; the menu holds the same links, and its bottom links match the footer. The Settings button opens a small menu under it with the light/dark toggle and an "Advanced settings" link to the Settings page; no separate theme button (D-181, design spec §4). | Must |
 | FR-UI-08 | Hover highlight: on pointer devices, the border of every outer card/box turns the accent colour on hover (subtle transition); inner cards don't react; the same highlight appears when keyboard focus is inside the card (D-066). | Must |
 | FR-UI-09 | Minimal numbering: no decorative numbers; hierarchy shown through headings, subheadings, spacing and type; numbers only where meaningful (D-067). | Must |
 | FR-UI-10 | Background stars in both themes: random four-point gold stars at low opacity, behind everything, never behind card text, no clicks, hidden from screen readers (D-065, D-117, D-118); **since 0.6.3.4 (D-213)** a few stars at a time twinkle (about twice their size and brightness over about 2 s and back), off with reduced motion. | Must |
-| FR-UI-06 | "Report an issue" link on every reading (opens a simple form or pre-filled email/GitHub issue; no personal data sent unless the user includes it). | Must |
+| FR-UI-06 | **"Report an issue"**: from 0.9.5 a footer link on every page opening a small pop-up (InfoPopup behaviour) with the contact address, a mailto link and "Copy email address" (D-226). A link next to each reading (a simple form or pre-filled email; no personal data sent unless the user includes it) follows in 0.8.5. | Must |
 | FR-UI-11 | **Contents panel** on long pages (the chart page): on desktop a slim column of short dashes at the left (current one brighter) that opens a "Contents" card; on phones and tablets a round icon button at the bottom right that opens the same list as a bottom panel; the current section follows the scroll (D-138, D-139; replaces the chips and dot rail of D-125/D-127). | Must |
 | FR-UI-12 | **Motion as feedback, at most six kinds** (the sixth: detail cards growing from where they were opened, D-154): content fades up once as it scrolls into view, hover grow on buttons and chips, sliding fill on toggles, openers with a drawn gold underline, progress bars filling on view; 150–400 ms ease-out, no bounce; everything respects reduced-motion and the page is readable without JavaScript (D-125, D-127); two decorative exceptions, both behind everything and off with reduced motion: a rare, faint shooting star (D-164; about 3 s and three times the distance since D-213) and twinkling background stars (D-213). | Must |
 | FR-UI-13 | **One-line "what this is"** under each section heading and for each chart type and Panchanga part: knowledge first, wit second (D-125). | Must |
@@ -264,9 +264,9 @@ Transits and Sade Sati are two sections of the chart page, not separate pages (D
 
 | ID | Requirement | Priority |
 |---|---|---|
-| FR-SRC-01 | Reachable only from "i" pop-ups and the footer — not in main navigation. | Must |
-| FR-SRC-02 | For each content entry: classical citation (text, chapter, verse) and our own short summary of what the source says. No copied modern translations. | Must |
-| FR-SRC-03 | A short "About the calculations" section on the Sources & credits page: ephemeris and settings used, known small differences vs JHora (D-079, D-081, D-083), and how historical Indian clocks are handled (D-082). | Must (v0.9) |
+| FR-SRC-01 | **Sources and credits is a part of the About page** (D-222): its "In short" box on the page, the full text in a pop-up card; reached from the About page, `/sources` and "i" pop-ups; not in the main navigation. | Must |
+| FR-SRC-02 | Per-reading classical citations (text, chapter, verse) with our own short summary: **not in v1.0** (D-220 item 5); the readings are written in our own words from the Parashari tradition, and the Disclaimer and Sources and credits say so. The review sheet keeps an internal basis column so citations can be added later. No copied modern translations, ever. | Later |
+| FR-SRC-03 | "How we check accuracy" in Sources and credits: ephemeris and settings used, the reference charts (made independently in Jagannatha Hora, named only here, D-225), the known small differences (D-079, D-081, D-083), and how historical Indian clocks are handled (D-082). Text: `docs/content/about-page.md`. | Must (v0.9) |
 
 ---
 
@@ -274,12 +274,12 @@ Transits and Sade Sati are two sections of the chart page, not separate pages (D
 
 | ID | Requirement | Priority |
 |---|---|---|
-| FR-CONT-01 | Style: matches the Saturn-in-7th sample — 50–120 words, simple modern language, "In a nutshell" one-liner, reminds that the whole chart matters, suitable for 16+. | Must |
+| FR-CONT-01 | Style: matches the Saturn-in-7th sample: simple modern language, an "In a nutshell" line, reminds that the whole chart matters, suitable for 16+. Lengths (D-220): full readings 60–90 words, short ones 35–55 (each with a nutshell), one-liners up to 25. Transit readings are counted from the Moon sign and say so. | Must |
 | FR-CONT-02 | Tone rules: constructive; no fear; no fatalistic predictions ("you will divorce"); no remedies; doshas stated factually with balancing context; health = general wellness + disclaimer. | Must |
 | FR-CONT-03 | Each entry stored as data with fields: ID, factor (e.g. "saturn_house_7"), title, body, nutshell, source citation, source summary, status (draft / founder-approved), version. | Must |
-| FR-CONT-04 | v1 inventory (basic): Lagna in 12 signs (12); planets in signs (9×12 = 108, short); planets in houses (9×12 = 108); Moon nakshatras (27); Mahadashas (9); Antardasha one-liners (81); house-lord-in-house blocks for life areas (12×12 = 144, short); transit one-liners (~108, short); Sade Sati phases (3); dosha explainers (few); "what this chart is for" notes for the divisional charts (19, v0.6, D-167); explanations of the 5 parts of panchanga (5, v0.9). **≈ 620 entries, most short.** | Must (one-liners may be "Should") |
-| FR-CONT-05 | All content written in original words by Claude, reviewed and approved by the founder for tone; source citation required before an entry is marked approved. | Must |
-| FR-CONT-06 | Content stored separately from code, under a separate licence (wording TBD, O-003). | Must |
+| FR-CONT-04 | v1 inventory (D-220): the 600 core readings (Lagna in 12 signs 12; planets in signs 108; planets in houses 108; house lord in house 144; Moon nakshatras 27; Mahadashas 9; Antardasha one-liners 81; transit one-liners 108; Sade Sati phases 3) plus 108 Mahadasha readings by the house their planet sits in, about 45 strong or weak planet readings and 36 two-planets-together readings: **about 790**. Navamsa and the other divisional charts stay facts only; doshas are not in v1.0; aspects stay as facts. Already written: the divisional-chart notes (D-167) and the Panchanga explanations (v0.9). Yogas, Navamsa and aspect readings come in v1.1. | Must (one-liners may be "Should") |
+| FR-CONT-05 | All content written in original words by Claude. **Risk-based review (D-220):** the founder reads the whole pilot, every reading on a sensitive topic (health, marriage and relationships, children, the 8th house, Saturn, Rahu and Ketu, Sade Sati, money troubles) and a random 1 in 10 of the rest of each batch; a separate agent that did not write them checks every reading against the style guide; automated checks on all. No citation required in v1.0 (FR-SRC-02). | Must |
+| FR-CONT-06 | Content stored separately from code (`packages/content`), under **"© Jathag. All rights reserved."** (D-223, closes O-003), with its own notice in the repository so it is not read as AGPL; the code stays AGPL-3.0. | Must |
 | FR-CONT-07 | Deeper, synthesised readings; per-planet readings for divisional charts other than D1/D9; other languages; AI readings. | Later |
 | FR-LANG-01 | **Language-ready architecture (v0.2 onward):** engine returns stable IDs, not names; all UI strings in message files from v0.4; content entries carry a language field (Decisions D-063). | Must |
 | FR-LANG-02 | **Indian languages (v1.7 → v1.9, D-084):** optional secondary language (Hindi, Kannada, Telugu, Malayalam, Bengali or Tamil), off by default, showing chart terms next to the English (e.g. "Cancer கடகம்"); option to make one of these the primary language with English always kept as secondary. v1.8 completes it step by step; v1.9 verifies every term, translation and reading with native-speaker checkpoints. Scope and method decided after v1.1. | Later (v1.7–v1.9) |
@@ -292,11 +292,14 @@ Transits and Sade Sati are two sections of the chart page, not separate pages (D
 | ID | Requirement | Priority |
 |---|---|---|
 | NFR-PRIV-01 | No accounts; no birth data stored on servers; profiles only in the user's browser. (Applies until v1.0; accounts in v1.1 change this, rules decided in O-008.) | Must |
-| NFR-PRIV-02 | No ad trackers, no third-party marketing cookies. Analytics: none or a free cookieless option (O-005). | Must |
-| NFR-PRIV-03 | Privacy page in plain language explaining exactly what is (not) collected. | Must |
-| NFR-LEG-01 | Disclaimer: astrology for self-reflection; not medical, legal, financial or psychological advice. | Must |
-| NFR-LEG-02 | AGPL notice + public source link; GeoNames and Swiss Ephemeris credits. | Must |
-| NFR-LEG-03 | Content licence notice for interpretation text (O-003). | Must |
+| NFR-PRIV-02 | Currently no cookies, no analytics, no ad trackers (Privacy policy §6). Any cookies, analytics or advertising added later (O-005; D-223 item 4) require an updated Privacy policy before they go live and consent where the law requires it. | Must |
+| NFR-PRIV-03 | Privacy policy in plain language explaining exactly what is (not) collected, with an "In short" box, following India's DPDP Act and Rules (notice duties from 13 May 2027) and GDPR-style rights; Grievance Officer: Adithya, yoloadithya@gmail.com, replies within 30 days (D-221, D-223). Text: `docs/content/about-page.md`. | Must |
+| NFR-LEG-01 | Disclaimer: astrology is a tradition, not a science; calculations only as accurate as the details; readings in our own words, no citations; not medical, mental health, legal, financial or other professional advice (Tele-MANAS line); what Jathag does not do (D-221, D-223). | Must |
+| NFR-LEG-02 | AGPL notice + public source link; credits for Swiss Ephemeris (AGPL), GeoNames (CC BY 4.0), time-zone boundaries © OpenStreetMap contributors (ODbL) via timezone-boundary-builder (O-012), IANA tz database, fonts (OFL), in Sources and credits. | Must |
+| NFR-LEG-03 | Content licence notice: "© Jathag. All rights reserved." (D-223). | Must |
+| NFR-LEG-04 | **Terms of use** (D-221, D-223): 18+ or with a parent or guardian; acceptable use; ownership; no warranties; liability capped at what the user paid in 12 months or ₹1,000 for free use; exclusive jurisdiction of the courts in Bengaluru; assignment to a company or LLP allowed. | Must |
+| NFR-LEG-05 | **Age:** Jathag is for people aged 18 and over; under-18s use it with a parent or guardian (D-223; readings stay suitable for 16+, D-021). | Must |
+| NFR-LEG-06 | **One About page** (D-221, D-222, D-227): About Jathag, FAQ, Privacy policy, Terms of use, Disclaimer, Sources and credits, in that order; each legal part shows its "In short" box and opens its full text in a pop-up card that is only as tall as its text; `/faq`, `/privacy`, `/terms`, `/disclaimer`, `/sources` open About at that part (legal ones with the pop-up open); the privacy line under the birth form links to the Privacy part. | Must |
 
 ## 9. Quality (non-functional)
 

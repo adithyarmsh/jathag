@@ -151,25 +151,31 @@ describe("phone menu", () => {
     expect(controls(html).find((c) => c.attr("href") === "/settings")!.text).toContain("Settings");
   });
 
-  it("bottom links and the AGPL line", () => {
-    const foot = controls(/<nav aria-label="More about Jathag"[\s\S]*?<\/nav>/.exec(html)![0]);
-    expect(foot.map((l) => [l.name, l.attr("href")])).toEqual([
-      ["Disclaimer", "/disclaimer"],
-      ["Privacy", "/privacy"],
-      ["Sources & credits", "/sources"],
-      ["Source code", SOURCE_URL],
+  it("bottom links match the footer (0.9.5, D-227): Report an issue (its pop-up) · Source code, then the AGPL line", () => {
+    const foot = controls(/<nav aria-label="More about Jathag"[\s\S]*?<\/nav>/.exec(html)![0]).filter((c) => (c.tag === "a" && !c.attr("href")?.startsWith("mailto:")) || c.attr("aria-haspopup"));
+    expect(foot.map((l) => [l.tag, l.text, l.attr("href") ?? null])).toEqual([
+      ["button", "Report an issue", null],
+      ["a", "Source code", SOURCE_URL],
     ]);
-    expect(html).toContain(en.footer.licence);
+    expect(html).toContain("Open source (AGPL-3.0).");
+    expect(html).not.toMatch(/href="\/(?:disclaimer|privacy|sources|faq)"[^>]*class="footer-link/);
   });
 });
 
 describe("footer", () => {
   const html = renderToStaticMarkup(createElement(SiteFooter, { t: en.footer, commit: "7e5a8dc0123" }));
 
-  it("line 1 links, line 2 the licence, then version and Made by Adithya", () => {
-    const links = controls(html);
-    expect(links.map((l) => l.attr("href"))).toEqual(["/about", "/faq", "/disclaimer", "/privacy", "/sources", SOURCE_URL, "https://yoloadithya.com"]);
-    expect(html).toContain("Free and open source (AGPL-3.0). No ads, no account needed.");
+  it("line 1: About Jathag · Report an issue · Source code (0.9.5, D-226, D-227); line 2 the licence; then version and Made by Adithya", () => {
+    const line1 = controls(/<nav aria-label="Footer"[\s\S]*?<\/nav>/.exec(html)![0]).filter((c) => (c.tag === "a" && !c.attr("href")?.startsWith("mailto:")) || c.attr("aria-haspopup"));
+    expect(line1.map((l) => [l.tag, l.text, l.attr("href") ?? null])).toEqual([
+      ["a", "About Jathag", "/about"],
+      ["button", "Report an issue", null],
+      ["a", "Source code", SOURCE_URL],
+    ]);
+    const links = controls(html).filter((c) => c.tag === "a");
+    expect(links.map((l) => l.attr("href"))).toEqual(["/about", "mailto:yoloadithya@gmail.com", SOURCE_URL, "https://yoloadithya.com"]);
+    expect(html).toContain("<p>Open source (AGPL-3.0).</p>");
+    expect(html).not.toContain("Free and open source");
     expect(html.replace(/<[^>]+>/g, "")).toContain(`v${STEP} · 7e5a8dc · Made by Adithya`);
   });
 
@@ -183,7 +189,7 @@ describe("footer", () => {
 
 describe("every interactive element has an accessible name", () => {
   // /profiles is a real page from 0.4.7 (its controls are checked in profiles-page.test.ts).
-  const pages: PlaceholderKey[] = ["settings", "about", "faq", "disclaimer", "privacy", "sources"];
+  const pages: PlaceholderKey[] = ["settings"];
   const all = [
     bar("newChart"),
     bar(null, true),
@@ -199,12 +205,8 @@ describe("every interactive element has an accessible name", () => {
 
 describe("placeholder pages and the 404", () => {
   it.each([
+    // About, FAQ, Privacy, Disclaimer and Sources are the About page since 0.9.5 (lib/about-page.test.ts)
     ["settings", "Settings", "How Jathag looks and calculates"],
-    ["about", "About", "A birth chart, explained plainly"],
-    ["faq", "FAQ", "Questions people ask first"],
-    ["disclaimer", "Disclaimer", "Disclaimer"],
-    ["privacy", "Privacy", "Privacy"],
-    ["sources", "Sources & credits", "Sources & credits"],
   ] as const)("/%s: eyebrow, h1, line, tag, button home, own title", (page, eyebrow, h1) => {
     const html = renderToStaticMarkup(createElement(PlaceholderPage, { page }));
     const text = (re: RegExp) => re.exec(html)![1]!.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&");
@@ -219,7 +221,7 @@ describe("placeholder pages and the 404", () => {
   });
 
   it("every page title is different", () => {
-    const titles = [en.meta.title, en.pages.notFound.title, ...(["profiles", "settings", "about", "faq", "disclaimer", "privacy", "sources"] as const).map((p) => en.pages[p].title)];
+    const titles = [en.meta.title, en.pages.notFound.title, ...(["profiles", "settings", "about", "faq", "privacy", "terms", "disclaimer", "sources"] as const).map((p) => en.pages[p].title)];
     expect(new Set(titles).size).toBe(titles.length);
   });
 

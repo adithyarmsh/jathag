@@ -1,0 +1,9 @@
+import { aboutMetadata } from "../about/metadata";
+import { AboutPage } from "../about/about-page";
+
+// /terms: the About page (step 0.9.5, D-222, design spec §14), scrolled to its part with the full text open. Its own title and description (SEO groundwork, O-009); the site stays noindex.
+export const metadata = aboutMetadata("terms");
+
+export default function Page() {
+  return <AboutPage start="terms" />;
+}
