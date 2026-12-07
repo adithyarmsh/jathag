@@ -10,7 +10,7 @@
 // show the very same stars without drawing them twice.
 // Since 0.6.3.4 (D-213, spec §1.6) a few stars at a time twinkle (lib/twinkle.ts): Web Animations on
 // the stars' own <use> (transform and opacity only, no layout work, no React state per frame), about one
-// new twinkle every 0.6 s, only stars on the screen, paused while the tab is hidden, none with reduced
+// new twinkle every 0.2 s (0.6 s until 0.6.3.4.A, D-216), only stars on the screen, paused while the tab is hidden, none with reduced
 // motion. So that a star can really double its brightness, each star carries its full opacity (its own
 // brightness × the theme's --star-strength) instead of the whole layer being dimmed.
 

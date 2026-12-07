@@ -13,15 +13,26 @@
 // like Open (no extra tab stop: keyboard users use Open); Delete has the red `danger` accent on hover and
 // focus; in the check "Keep it" is the filled button and Delete the plain one with the same accent; a
 // click or tap anywhere outside the check cancels it like Esc.
+// Since 0.6.3.4.A (D-216, FR-UI-17): "Edit" opens the "Edit details" pop-up on this page (the chart page's
+// own pop-up, app/profiles/new-chart.tsx), filled with that profile; nothing is calculated or opened behind
+// it. "Update chart" saves the SAME profile and only then opens its chart (with the result just calculated,
+// as from the home form). ✕, Esc or a click outside leave the visitor here with nothing saved; what was
+// typed is kept per profile while the page is open (page memory only, as D-197); focus returns to that
+// Edit. Old "/chart?profile=<id>&edit" links still open the pop-up over the chart.
 
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { fill } from "@/lib/chart-format";
 import type { Messages } from "@/lib/i18n";
+import { draftKeeper, type DraftKeeper } from "@/lib/form-draft";
+import type { Profile } from "@/lib/profiles";
+import { formFromBirth } from "@/lib/form-values";
 import { profileHref } from "@/lib/profile-link";
 import { focusAfterDelete, profileCardView, type ProfileCardView } from "@/lib/profiles-view";
 import { Button, buttonClass, ButtonLink } from "@/components/button";
 import { STAR_D } from "@/components/icons";
 import { removeProfile, useProfiles } from "@/components/profiles-store";
+import type { FormDraft } from "../birth-form";
+import { EditDetailsButton } from "./new-chart";
 
 type ProfilesText = Messages["profiles"];
 
@@ -68,9 +79,12 @@ export function ProfilesBoard({
   onAskDelete,
   onKeep,
   onDelete,
+  edit,
 }: {
   t: ProfilesText;
   cards: readonly ProfileCardView[];
+  /** The card's "Edit": the button that opens the "Edit details" pop-up for that profile (D-216). */
+  edit: (card: ProfileCardView) => ReactNode;
   /** The card whose delete check is open, if any. */
   confirmId: string | null;
   onAskDelete: (id: string) => void;
@@ -133,9 +147,7 @@ export function ProfilesBoard({
                 >
                   {t.open}
                 </a>
-                <a href={profileHref("edit", c.id)} aria-label={fill(t.editLabel, { name: c.name })} className={buttonClass("quiet", false, "profile-btn")}>
-                  {t.edit}
-                </a>
+                {edit(c)}
                 <Button
                   id={profileIds.remove(c.id)}
                   variant="quiet"
@@ -154,6 +166,25 @@ export function ProfilesBoard({
   );
 }
 
+/**
+ * A card's "Edit" (D-216): the "Edit details" pop-up for this profile, opened on this page; "Update chart"
+ * saves the same profile and then opens its chart. `draft` keeps what was typed while the page is open.
+ */
+export function ProfileEdit({ messages, profile, draft }: { messages: Messages; profile: Profile; draft: DraftKeeper<FormDraft> }) {
+  const t = messages.profiles;
+  return (
+    <EditDetailsButton
+      t={messages}
+      start={formFromBirth(profile.birth, profile.name === t.defaultName ? "" : profile.name)}
+      editing={{ id: profile.id, name: profile.name }}
+      draft={draft}
+      label={t.edit}
+      ariaLabel={fill(t.editLabel, { name: profile.name })}
+      className="profile-btn"
+    />
+  );
+}
+
 export function ProfileList({ t, messages, newChartId }: { t: ProfilesText; messages: Messages; newChartId: string }) {
   const profiles = useProfiles();
   const cards = useMemo(() => profiles?.map((p) => profileCardView(p, messages)) ?? null, [profiles, messages]);
@@ -161,6 +192,15 @@ export function ProfileList({ t, messages, newChartId }: { t: ProfilesText; mess
   const [announce, setAnnounce] = useState("");
   /** Where focus goes after the next render (an element id). */
   const focusNext = useRef<string | null>(null);
+  /** What was typed into each profile's "Edit details" pop-up, kept only while this page is open (D-216). */
+  const [drafts] = useState(() => new Map<string, DraftKeeper<FormDraft>>());
+  const edit = (c: ProfileCardView) => {
+    const p = profiles?.find((x) => x.id === c.id);
+    if (!p) return null;
+    let draft = drafts.get(p.id);
+    if (!draft) drafts.set(p.id, (draft = draftKeeper<FormDraft>()));
+    return <ProfileEdit messages={messages} profile={p} draft={draft} />;
+  };
 
   // The delete check: a click or tap anywhere outside it cancels it (D-181), focus back on that Delete.
   // On the click itself (not the pointer going down), so the browser has already moved focus by then.
@@ -203,6 +243,7 @@ export function ProfileList({ t, messages, newChartId }: { t: ProfilesText; mess
         <ProfilesBoard
           t={t}
           cards={cards}
+          edit={edit}
           confirmId={confirmId && cards.some((c) => c.id === confirmId) ? confirmId : null}
           onAskDelete={(id) => {
             setConfirmId(id);

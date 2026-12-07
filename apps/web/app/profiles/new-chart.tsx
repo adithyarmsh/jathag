@@ -14,9 +14,12 @@
 
 // Since step 0.6.3.4 (D-213, spec §6.1, §11, FR-UI-17) the chart page's "Edit details" opens this same
 // pop-up (`EditDetailsButton`: title "Edit details", the form filled with the profile, "Update chart"
-// updating the same profile), and all three birth-form pop-ups dim the page behind them (CardFrame `dim`:
-// a scrim over everything, the header and the stars included, and a visible shadow above and below).
-// The detail cards (house, period, Sade Sati, transit, guide) do not dim the page.
+// updating the same profile), and all three birth-form pop-ups dim the page behind them (a scrim over
+// everything, the header and the stars included, and a visible shadow above and below). Since 0.6.3.4.A
+// (D-216) every card dims the page the same way (app/card-frame.tsx); only these pop-ups float in the
+// middle of the window from 1024 px (`card-float`, D-214). Saved profiles' "Edit" is this same
+// `EditDetailsButton` too (label "Edit"): the pop-up opens on that page, nothing is calculated behind it,
+// and "Update chart" saves the same profile, then opens its chart.
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -36,6 +39,8 @@ type PopupState = { top: number; closing: boolean } | null;
 /** Open / close state of one pop-up; the page behind does not scroll while it is open. */
 function usePopup(startOpen = false) {
   const [state, setState] = useState<PopupState>(() => (startOpen ? { top: headerBottom(), closing: false } : null));
+  /** What to do once the pop-up has finished closing (opening the chart after a successful submit). */
+  const after = useRef<(() => void) | null>(null);
   const isOpen = state !== null;
   useEffect(() => {
     if (!isOpen) return;
@@ -49,7 +54,21 @@ function usePopup(startOpen = false) {
     state,
     open: () => setState({ top: headerBottom(), closing: false }),
     close: () => setState((s) => (s && !s.closing ? { ...s, closing: true } : s)),
-    closed: () => setState(null),
+    /**
+     * Closes, then runs `then` (0.6.3.4.A fix): the chart opens only once the pop-up is gone. Opening it
+     * at once left the pop-up on screen: it is drawn into <body>, and the app keeps the page it came from
+     * alive (hidden) after moving on, so its closing never finished.
+     */
+    closeThen: (then: () => void) => {
+      after.current = then;
+      setState((s) => (s && !s.closing ? { ...s, closing: true } : s));
+    },
+    closed: () => {
+      setState(null);
+      const then = after.current;
+      after.current = null;
+      then?.();
+    },
   };
 }
 
@@ -83,7 +102,7 @@ function BirthFormPopup({
   // scrim and the pop-up under the sticky header (z-index 40) (0.6.3.4 fix round, D-214).
   const frame = (
     <CardFrame
-      className="house-card guide-card new-chart-card"
+      className="house-card guide-card new-chart-card card-float"
       labelledBy={titleId}
       top={state.top}
       closing={state.closing}
@@ -93,7 +112,6 @@ function BirthFormPopup({
         onClosed();
         requestAnimationFrame(() => buttonRef.current?.focus({ preventScroll: true }));
       }}
-      dim
       data={data}
     >
       <div className="house-card-top guide-card-top">
@@ -141,7 +159,16 @@ export function NewChartButton({ t, id, label, onDone }: { t: Messages; id?: str
           onClosed={popup.closed}
           data={{ "data-new-chart": "" }}
         >
-          <NewChartForm t={t} draft={draft.get()} onDraft={draft.set} onSaved={draft.clear} onDone={onDone} />
+          <NewChartForm
+            t={t}
+            draft={draft.get()}
+            onDraft={draft.set}
+            onFinish={(done, go) => {
+              draft.clear();
+              popup.closeThen(() => go(done));
+            }}
+            onDone={onDone}
+          />
         </BirthFormPopup>
       )}
     </>
@@ -162,21 +189,36 @@ export function EditDetailsButton({
   draft,
   startOpen = false,
   onDone,
+  label,
+  ariaLabel,
+  className,
 }: {
   t: Messages;
   start: FormStart;
   editing: { id: string; name: string };
   draft: DraftKeeper<FormDraft>;
   startOpen?: boolean;
-  onDone: (done: FormDone) => void;
+  /** After "Update chart" saved the profile; by default its chart opens (Saved profiles, D-216). */
+  onDone?: (done: FormDone) => void;
+  /** The button's word ("Edit" on Saved profiles; "Edit details" on the chart page). */
+  label?: string;
+  ariaLabel?: string;
+  className?: string;
 }) {
   const popup = usePopup(startOpen);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const p = t.chartPage;
   return (
     <>
-      <button ref={buttonRef} type="button" aria-haspopup="dialog" className={buttonClass("quiet", false)} onClick={popup.open}>
-        {p.details.edit}
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={ariaLabel}
+        className={buttonClass("quiet", false, className)}
+        onClick={popup.open}
+      >
+        {label ?? p.details.edit}
       </button>
       {popup.state && (
         <BirthFormPopup
@@ -189,22 +231,51 @@ export function EditDetailsButton({
           onClosed={popup.closed}
           data={{ "data-edit-details": "" }}
         >
-          <BirthFormCard
+          <EditForm
             t={t}
             start={start}
             editing={editing}
-            bare
-            draft={draft.get()}
-            onDraft={draft.set}
-            onDone={(done) => {
+            draft={draft}
+            onFinish={(done, go) => {
               draft.clear();
-              popup.close();
-              onDone(done);
+              popup.closeThen(() => go(done));
             }}
+            onDone={onDone}
           />
         </BirthFormPopup>
       )}
     </>
+  );
+}
+
+/** The edit form inside the pop-up (the router is needed only once it is open). */
+function EditForm({
+  t,
+  start,
+  editing,
+  draft,
+  onFinish,
+  onDone,
+}: {
+  t: Messages;
+  start: FormStart;
+  editing: { id: string; name: string };
+  draft: DraftKeeper<FormDraft>;
+  /** "Update chart" succeeded: `go` (opening the chart, by default) runs once the pop-up has closed. */
+  onFinish: (done: FormDone, go: (done: FormDone) => void) => void;
+  onDone?: (done: FormDone) => void;
+}) {
+  const openChart = useOpenChart();
+  return (
+    <BirthFormCard
+      t={t}
+      start={start}
+      editing={editing}
+      bare
+      draft={draft.get()}
+      onDraft={draft.set}
+      onDone={(done) => onFinish(done, onDone ?? openChart)}
+    />
   );
 }
 
@@ -213,14 +284,14 @@ function NewChartForm({
   t,
   draft,
   onDraft,
-  onSaved,
+  onFinish,
   onDone,
 }: {
   t: Messages;
   draft: FormDraft | null;
   onDraft: (draft: FormDraft) => void;
-  /** A successful submit: the kept details are cleared. */
-  onSaved: () => void;
+  /** A successful submit: `go` (opening the chart, by default) runs once the pop-up has closed. */
+  onFinish: (done: FormDone, go: (done: FormDone) => void) => void;
   onDone?: (done: FormDone) => void;
 }) {
   const openChart = useOpenChart();
@@ -232,10 +303,7 @@ function NewChartForm({
       bare
       draft={draft}
       onDraft={onDraft}
-      onDone={(done) => {
-        onSaved();
-        (onDone ?? openChart)(done);
-      }}
+      onDone={(done) => onFinish(done, onDone ?? openChart)}
     />
   );
 }

@@ -10,7 +10,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import en from "../messages/en.json";
 import ProfilesPage, { generateMetadata } from "../app/profiles/page";
-import { profileIds, ProfilesBoard, ProfilesEmpty } from "../app/profiles/profile-list";
+import { EditDetailsButton } from "../app/profiles/new-chart";
+import { ProfileEdit, profileIds, ProfilesBoard, ProfilesEmpty } from "../app/profiles/profile-list";
+import { draftKeeper } from "./form-draft";
+import type { FormDraft } from "../app/birth-form";
 import { PhoneMenu } from "../components/site-header";
 import { byLastUsed, type Profile } from "./profiles";
 import { profileCardView } from "./profiles-view";
@@ -31,7 +34,17 @@ const PROFILES: Profile[] = [
 const cards = byLastUsed(PROFILES).map((p) => profileCardView(p, en));
 const noop = () => {};
 const board = (confirmId: string | null, handlers: Partial<Record<"onAskDelete" | "onKeep" | "onDelete", (id: string) => void>> = {}) =>
-  createElement(ProfilesBoard, { t: en.profiles, cards, confirmId, onAskDelete: noop, onKeep: noop, onDelete: noop, ...handlers });
+  createElement(ProfilesBoard, {
+    t: en.profiles,
+    cards,
+    confirmId,
+    onAskDelete: noop,
+    onKeep: noop,
+    onDelete: noop,
+    // the page's own Edit (D-216): the "Edit details" pop-up button for that profile
+    edit: (c) => createElement(ProfileEdit, { messages: en, profile: PROFILES.find((p) => p.id === c.id)!, draft: draftKeeper<FormDraft>() }),
+    ...handlers,
+  });
 
 /** Every button / link in the markup with its accessible name (aria-label, else its text). */
 function controls(html: string) {
@@ -46,6 +59,7 @@ function elements(node: ReactNode): ReactElement<Record<string, unknown>>[] {
   if (Array.isArray(node)) return node.flatMap(elements);
   if (!isValidElement(node)) return [];
   const el = node as ReactElement<Record<string, unknown>>;
+  if (el.type === EditDetailsButton) return [el]; // has state: not called (its own tests: edit-details.test.ts)
   if (typeof el.type === "function") return [el, ...elements((el.type as (p: unknown) => ReactNode)(el.props))];
   return [el, ...elements(el.props.children as ReactNode)];
 }
@@ -97,12 +111,15 @@ describe("three profiles", () => {
     expect(text(html)).toContain("Meera 14 Aug 1992 · 6:45 AM Chennai, Tamil Nadu, India");
   });
 
-  it("Open (primary, link with only the id) · Edit · Delete (quiet) on every card, each named after the person", () => {
+  it("Open (primary, link with only the id) · Edit (opens the pop-up here) · Delete (quiet) on every card, each named after the person", () => {
     const c = controls(html);
     expect(c.map((x) => x.name)).toEqual(["Open Meera", "Edit Meera", "Delete Meera", "Open My chart", "Edit My chart", "Delete My chart", "Open Arjun", "Edit Arjun", "Delete Arjun"]);
     expect(c[0]!.attrs).toContain('href="/chart?profile=m"');
     expect(c[0]!.attrs).toContain("btn-primary");
-    expect(c[1]!.attrs).toContain('href="/chart?profile=m&amp;edit"');
+    // Edit opens the "Edit details" pop-up on this page (D-216): a button, no link to the chart
+    expect(c[1]!.tag).toBe("button");
+    expect(c[1]!.attrs).toContain('aria-haspopup="dialog"');
+    expect(c[1]!.attrs).not.toContain("href");
     expect(c[1]!.attrs).toContain("btn-quiet");
     expect(c[2]!.tag).toBe("button");
     expect(c[2]!.attrs).toContain("btn-quiet");
@@ -270,7 +287,7 @@ describe("0.6.2.A: friendlier profile cards", () => {
 
   it("New chart opens the home page's form in the house-card frame; ✕ / Esc / an outside click close it (0.6.3.3.1)", () => {
     const src = source("app/profiles/new-chart.tsx");
-    expect(src).toContain('className="house-card guide-card new-chart-card"');
+    expect(src).toContain('className="house-card guide-card new-chart-card card-float"');
     expect(src).not.toContain("closeOnOutside");
     expect(src).toMatch(/<BirthFormCard\s+t=\{t\}\s+start=\{NEW_FORM_START\}\s+editing=\{null\}\s+bare/);
     // the same hand-off as the home page (saved profile + result, then the chart page)

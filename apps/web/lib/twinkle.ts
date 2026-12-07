@@ -1,9 +1,11 @@
-// Twinkling background stars (step 0.6.3.4, D-213, design spec §1.6; the second decorative exception to
+// Twinkling background stars (step 0.6.3.4, D-213; three times as many since 0.6.3.4.A, D-216; design spec §1.6; the second decorative exception to
 // "nothing loops", FR-UI-10, FR-UI-12). Pure planning, tested in twinkle.test.ts; wired to the star layer
 // by app/star-field.tsx.
 // - A few stars at a time grow to about 2× their size and 2× their brightness (the effective opacity
 //   capped at 1) over about 1 s and back over about 1 s, ease-in-out, from their own centre.
-// - A new twinkle starts about every 0.6 s, so 3–4 glow at once (2 s ÷ 0.6 s ≈ 3.3).
+// - A new twinkle starts about every 0.2 s, so about 10 glow at once (2 s ÷ 0.2 s; 0.6.3.4.A, D-216:
+//   three times the first version's one every 0.6 s). A star still glowing is never started again; with
+//   very few stars on screen the queue simply comes round faster.
 // - Only stars on the screen, taken from a shuffled queue: every star on the screen twinkles once before
 //   any repeats; the queue is made again from the stars in view when it runs out or the view has moved a
 //   lot. A different order on every load (Math.random in the browser).
@@ -11,8 +13,8 @@
 
 import type { Random, Star } from "./stars";
 
-/** A new twinkle about every 0.6 s. */
-export const TWINKLE_EVERY_MS = 600;
+/** A new twinkle about every 0.2 s (D-216; was 0.6 s). */
+export const TWINKLE_EVERY_MS = 200;
 /** One twinkle: about 1 s up and about 1 s back. */
 export const TWINKLE_MS = 2_000;
 /** Size and brightness at the peak, × the star's own. */
@@ -115,7 +117,7 @@ export interface TwinkleRunner {
 }
 
 /**
- * The timer: one twinkle about every 0.6 s while motion is welcome and the tab is shown; nothing is
+ * The timer: one twinkle about every 0.2 s while motion is welcome and the tab is shown; nothing is
  * scheduled at all otherwise. `start(i)` draws star i's twinkle.
  */
 export function runTwinkles(o: {

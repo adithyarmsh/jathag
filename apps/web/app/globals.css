@@ -3100,9 +3100,10 @@ body {
   inset: 0;
   z-index: 60;
 }
-/* The birth-form pop-ups only (0.6.3.4, D-213, FR-UI-17; app/card-frame.tsx `dim`): the backdrop dims
-   everything behind (above the sticky header, z-index 50, and the stars), fading with the pop-up, and
-   the pop-up carries a visible shadow above and below. The detail cards keep an invisible backdrop. */
+/* Every pop-up dims the page (0.6.3.4, D-213; all cards since 0.6.3.4.A, D-216, FR-UI-17; app/card-frame.tsx):
+   the bottom card's backdrop dims everything behind (above the sticky header, z-index 40, and the
+   stars), fading with it; cards stacked on top keep an invisible backdrop, so the page is dimmed once.
+   Every card carries the pop-up shadow. */
 .card-scrim {
   background: var(--popup-scrim);
 }
@@ -3113,9 +3114,10 @@ body {
    edge, so their shadow shows above and below: still centred at most 640 px wide (.guide-card), at least
    24 px clear above and below (taller content scrolls inside), all corners 16 px, a full border. The
    `top` written on the card for the bottom sheet (just under the header) is overridden here only.
-   Under 1024 px nothing changes; the detail cards (no .card-dim) keep their bottom position. */
+   Under 1024 px nothing changes. Only the birth-form pop-ups have .card-float (app/profiles/new-chart.tsx,
+   D-214); the detail cards keep their bottom position (D-216). */
 @media (min-width: 1024px) {
-  .house-card.card-dim {
+  .house-card.card-float {
     top: 24px !important;
     bottom: 24px;
     height: fit-content;
