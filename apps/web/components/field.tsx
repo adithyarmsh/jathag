@@ -3,6 +3,7 @@
 // colour, linked to the control with aria-describedby; the control gets aria-invalid and a 2 px edge).
 
 import type { ReactNode } from "react";
+import { ErrorIcon } from "./icons";
 
 export const FIELD_CONTROL = "form-input";
 
@@ -26,7 +27,8 @@ export function FieldError({ id, text, className = "" }: { id: string; text?: st
   if (!text) return null;
   return (
     <p id={id} className={`field-error mt-2 ${className}`.trim()}>
-      {text}
+      <ErrorIcon />
+      <span>{text}</span>
     </p>
   );
 }

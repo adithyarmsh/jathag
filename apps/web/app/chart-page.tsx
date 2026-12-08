@@ -24,7 +24,7 @@
 // chart, the guide link and the planet table's names; the planet pages of 0.5.3 are gone (D-158).
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ChartResponse } from "@jathag/api";
 import { errorFor } from "@/lib/api-errors";
 import {
@@ -60,10 +60,10 @@ import { findProfile, markOpened } from "@/components/profiles-store";
 import { BirthChartSection } from "./birth-chart-section";
 import type { FormDone, FormDraft } from "./birth-form";
 import { CardHost, useCardHost } from "./card-host";
-import { ContentsPanel, goToSection, useActiveSection } from "./contents-panel";
+import { ContentsPanel, goToSection, SectionBar, useActiveSection } from "./contents-panel";
 import { DashaList } from "./dasha-list";
 import { LifeAreaList } from "./life-area-list";
-import { ChartSection } from "./list-bits";
+import { ChartSection, Chevron } from "./list-bits";
 import { PanchangaSection } from "./panchanga-section";
 import { PlanetTable } from "./planet-table";
 import { GapStars } from "./gap-stars";
@@ -279,13 +279,18 @@ export function ChartPage({ t }: { t: Messages }) {
         <p className="card-outer p-4 text-[15px]">{p.noScript}</p>
       </noscript>
 
+      {/* Phones (0.7.5.1, spec §6.13): the sticky section bar under the header, once the sections exist. */}
+      {ready && ctx && <SectionBar t={p.contents} active={active} />}
+
+      {/* Phones: the sample has no separate bar; its one title block is in the chart section (spec §6.13). */}
       {shown && names && (
-        <div ref={barRef} className="details-sticky">
+        <div ref={barRef} className={shown.source.kind === "sample" ? "details-sticky max-sm:hidden" : "details-sticky"}>
           <GapStars />
           <section aria-label={p.details.label} className="details-bar card-outer">
             <div className="min-w-0">
-              <p className="font-display text-[22px] leading-7 break-words">{names.barName}</p>
-              <p className="mt-1 text-[14px] leading-[22px] text-muted break-words">
+              {/* Phones: the name is the chart section's h1 right below, so it is not shown twice (0.7.5.1) */}
+              <p className="font-display text-[22px] leading-7 break-words max-sm:sr-only">{names.barName}</p>
+              <p className="mt-1 text-[14px] leading-[22px] text-muted break-words max-sm:mt-0">
                 {detailsLine(shown.birth, t)}
                 {ready && <span className="hidden lg:inline"> · {coordinatesLine(ready, p)}</span>}
                 {ready && typedOffsetLine(ready) && <span> · {typedOffsetLine(ready)}</span>}
@@ -351,21 +356,32 @@ export function ChartPage({ t }: { t: Messages }) {
                 heading={names.heading}
                 place={shortPlace(birthPlaceLabel(shown.birth, t))}
                 t={t}
+                titleBlock={
+                  shown.source.kind === "sample" ? (
+                    <div className="chart-title-block sm:hidden">
+                      <p className="text-[14px] leading-[22px] text-muted">{detailsLine(shown.birth, t)}</p>
+                      <p className="mt-1 text-[13px] leading-5 text-muted">{p.details.sampleNote}</p>
+                      <div className="mt-3">
+                        <NewChartButton t={t} label={p.details.makeOwn} onDone={openOwnChart} />
+                      </div>
+                    </div>
+                  ) : null
+                }
               />
-              <Divider />
+              <Divider className="chart-divider" />
               {/* Keyed by the calculation moment: a new result starts with every opener closed */}
               <RightNow key={`r-${ready.dashas.asOf}`} ctx={ctx} />
-              <Divider />
+              <Divider className="chart-divider" />
               <DashaList key={`d-${ready.dashas.asOf}`} ctx={ctx} />
-              <Divider />
+              <Divider className="chart-divider" />
               <LifeAreaList ctx={ctx} />
-              <Divider />
+              <Divider className="chart-divider" />
               <PanchangaSection ctx={ctx} birthDate={shown.birth.date} />
-              <Divider />
+              <Divider className="chart-divider" />
               <SadeSatiSection key={`s-${ready.dashas.asOf}`} ctx={ctx} />
-              <Divider />
+              <Divider className="chart-divider" />
               <TransitList key={`t-${ready.dashas.asOf}`} ctx={ctx} />
-              <Divider />
+              <Divider className="chart-divider" />
               <PlanetsSection result={ready} t={t} />
             </div>
           </div>
@@ -375,7 +391,7 @@ export function ChartPage({ t }: { t: Messages }) {
   );
 }
 
-function PlanetsSection({ result, t }: { result: ChartResponse; t: Messages }) {
+export function PlanetsSection({ result, t }: { result: ChartResponse; t: Messages }) {
   const p = t.chartPage.planets;
   const host = useCardHost();
   // A name opens the D1 house card of the house it sits in, with its opener open (the Lagna: the 1st
@@ -393,9 +409,16 @@ function PlanetsSection({ result, t }: { result: ChartResponse; t: Messages }) {
       focusBack: () => button,
     });
   };
+  // Phones (0.7.5.1, spec §6.13): the table sits behind "Show the table" / "Hide the table"; not remembered.
+  const [open, setOpen] = useState(false);
+  const tableId = useId();
   return (
-    <ChartSection id="planets" eyebrow={p.eyebrow} heading={p.heading} intro={p.oneLiner}>
-      <div className="mt-6">
+    <ChartSection id="planets" eyebrow={p.eyebrow} heading={p.heading} intro={p.oneLiner} infoLabel={t.chartPage.aboutSection}>
+      <button type="button" className="phone-opener mt-5 sm:hidden" aria-expanded={open} aria-controls={tableId} onClick={() => setOpen((o) => !o)} data-fold-button="planets">
+        <span>{open ? p.hideTable : p.showTable}</span>
+        <Chevron open={open} />
+      </button>
+      <div id={tableId} className={open ? "mt-6 max-sm:mt-3" : "mt-6 max-sm:hidden"} data-fold={open ? "open" : "folded"}>
         <PlanetTable result={result} t={t} labelledBy={headingId("planets")} onPlanet={onPlanet} />
       </div>
     </ChartSection>

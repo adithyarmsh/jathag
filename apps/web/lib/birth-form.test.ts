@@ -15,6 +15,7 @@ import en from "../messages/en.json";
 import Home from "../app/page";
 import { AdvancedSettings, type AdvancedIds } from "../app/advanced-settings";
 import { BirthForm } from "../app/birth-form";
+import { ErrorIcon } from "../components/icons";
 import { ChartStyleChoice } from "../app/chart-style-choice";
 import { clockChoiceView } from "./clock-choice";
 import type { ClockPlace } from "./clock-rule";
@@ -26,6 +27,9 @@ const visibleText = (html: string) => text(html.replace(/<(\w+)[^>]*class="sr-on
 const order = (haystack: string, needles: string[]) => needles.map((n) => haystack.indexOf(n));
 /** Every <input …> tag that has all the given attributes (in any order). */
 const inputs = (html: string, ...attrs: string[]) => [...html.matchAll(/<input [^>]*>/g)].map((m) => m[0]).filter((tag) => attrs.every((a) => tag.includes(a)));
+
+/** The warning sign before every form error (D-231, step 0.7.5.1). */
+const ERROR_ICON = renderToStaticMarkup(createElement(ErrorIcon));
 
 describe("the face of the form", () => {
   const html = renderToStaticMarkup(createElement(BirthForm, { t: en }));
@@ -142,7 +146,8 @@ describe("Advanced settings", () => {
     const lat = html.match(/<input id="lat"[^>]*>/)![0];
     expect(lat).toContain('aria-invalid="true"');
     expect(lat).toMatch(/aria-describedby="lat-hint late"/);
-    expect(html).toContain(`<p id="late" class="field-error mt-1">${en.missing.latitude.replace(/</g, "")}</p>`);
+    // Since 0.7.5.1 (D-231) the red warning sign comes first, then the unchanged message.
+    expect(html).toContain(`<p id="late" class="field-error mt-1">${ERROR_ICON}<span>${en.missing.latitude.replace(/</g, "")}</span></p>`);
   });
 
   it("the open panel is marked data-open (the card grows), a closed one is not", () => {

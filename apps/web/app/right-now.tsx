@@ -34,6 +34,7 @@ export function RightNow({ ctx }: { ctx: ListContext }) {
       id="right-now"
       eyebrow={v.eyebrow}
       heading={v.heading}
+      infoLabel={ctx.t.chartPage.aboutSection}
       intro={
         <>
           {r.oneLiner}{" "}

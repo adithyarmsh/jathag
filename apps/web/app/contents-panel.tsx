@@ -9,7 +9,12 @@
 // is one real button ("Contents", aria-expanded); when it is opened by click or keyboard, focus moves to
 // the current item, and Esc gives it back to the button.
 //
-// Phones and tablets: a small round floating button in the bottom corner (48 px, icon only, named
+// Phones (< 640 px, since 0.7.5.1, design spec §6.13, D-244): the SECTION BAR, a sticky row of chips
+// under the header (SectionBar below), one per section with its short label (accessible name = the full
+// section name of the list); the current chip is filled and kept in view as the row scrolls sideways.
+// Choosing one jumps exactly as the panel's items do (goToSection).
+//
+// Tablets (640–1023 px): a small round floating button in the bottom corner (48 px, icon only, named
 // "Contents"; three lines of different lengths, not the header's ≡ menu icon; hidden while the
 // footer is on screen, so it never covers it) opens the same list as a bottom panel (spec §3.11 sheet
 // pattern): role="dialog", focus trapped inside, Esc or the scrim closes it, focus back to the button.
@@ -223,7 +228,7 @@ export function DesktopContents({ t, active, initiallyOpen = false }: { t: Text;
   );
 }
 
-/** Phones and tablets: the floating button and the bottom panel. */
+/** Tablets: the floating button and the bottom panel (hidden on phones, where the section bar is). */
 export function PhoneContents({ t, active, initiallyOpen = false }: { t: Text; active: SectionId; initiallyOpen?: boolean }) {
   const [open, setOpen] = useState(initiallyOpen);
   const [footerShown, setFooterShown] = useState(false);
@@ -285,7 +290,7 @@ export function PhoneContents({ t, active, initiallyOpen = false }: { t: Text; a
         aria-label={t.button}
         aria-expanded={open}
         aria-controls={`${id}-sheet`}
-        className="contents-fab"
+        className="contents-fab max-sm:hidden"
         data-hidden={footerShown && !open ? "true" : undefined}
         onClick={() => setOpen(true)}
       >
@@ -329,6 +334,53 @@ export function PhoneContents({ t, active, initiallyOpen = false }: { t: Text; a
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Phones: the section bar (spec §6.13). A `nav` named "Sections of this chart"; one link-chip per section
+ * in page order, its visible label short ("Now"), its accessible name the full section name ("Right now",
+ * which contains the label). The current chip (aria-current) is filled and scrolled into view inside the
+ * row (sideways only, never moving the page). Hidden from 640 px (tablets keep the round button).
+ */
+export function SectionBar({ t, active }: { t: Text; active: SectionId }) {
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = navRef.current;
+    const chip = nav?.querySelector<HTMLElement>(`[data-section="${active}"]`);
+    if (!nav || !chip) return;
+    const left = chip.offsetLeft;
+    const right = left + chip.offsetWidth;
+    const margin = 16;
+    let to: number | null = null;
+    if (left - margin < nav.scrollLeft) to = left - margin;
+    else if (right + margin > nav.scrollLeft + nav.clientWidth) to = right + margin - nav.clientWidth;
+    if (to === null) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    nav.scrollTo({ left: Math.max(0, to), behavior: reduce ? "auto" : "smooth" });
+  }, [active]);
+  return (
+    <nav ref={navRef} aria-label={t.barLabel} className="section-bar sm:hidden">
+      <ol className="section-bar-list">
+        {SECTIONS.map((id) => (
+          <li key={id}>
+            <a
+              href={`#${id}`}
+              data-section={id}
+              aria-label={t.items[id]}
+              aria-current={active === id ? "true" : undefined}
+              className="chip section-chip"
+              onClick={(e) => {
+                e.preventDefault();
+                goToSection(id);
+              }}
+            >
+              {t.chips[id]}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }
 

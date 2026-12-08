@@ -4,18 +4,27 @@
 
 import type { ReactNode } from "react";
 import { headingId, type SectionId } from "@/lib/contents";
+import { InfoPopup } from "@/components/info-popup";
 import { Reveal } from "@/components/reveal";
 
 /**
  * One section of the chart page: an anchored <section> (works without JavaScript), the eyebrow, the
  * heading (focusable, so the contents panel can move focus to it) and the one-liner. Fades up once when it
  * scrolls into view (components/reveal.tsx).
+ * Phones (< 640 px, step 0.7.5.1, spec §6.13): eyebrow + heading only; with `infoLabel` the one-liner
+ * moves into an "i" beside the heading (same words, the eyebrow as its title, the button named
+ * `infoLabel`, "About this section"); without it the one-liner is simply hidden there (Life areas and
+ * Panchanga, whose one-liners were already hidden on phones, D-194, D-205). From 640 px nothing changes.
+ * `afterHeading` sits right under the heading (the chart section's phone title block). A very long name
+ * wraps inside the heading (overflow-wrap: anywhere) instead of pushing the "i" off a phone screen.
  */
 export function ChartSection({
   id,
   eyebrow,
   heading,
   intro,
+  infoLabel,
+  afterHeading,
   level = 2,
   children,
   className = "",
@@ -24,6 +33,8 @@ export function ChartSection({
   eyebrow: string;
   heading: string;
   intro?: ReactNode;
+  infoLabel?: string;
+  afterHeading?: ReactNode;
   level?: 1 | 2;
   children: ReactNode;
   className?: string;
@@ -32,10 +43,18 @@ export function ChartSection({
   return (
     <Reveal as="section" id={id} labelledBy={headingId(id)} className={`chart-section ${className}`.trim()}>
       <p className="type-label">{eyebrow}</p>
-      <H id={headingId(id)} tabIndex={-1} className={`${level === 1 ? "type-h1" : "type-h2"} section-heading mt-2`}>
-        {heading}
-      </H>
-      {intro && <p className="section-intro">{intro}</p>}
+      <div className="section-title-row mt-2">
+        <H id={headingId(id)} tabIndex={-1} className={`${level === 1 ? "type-h1" : "type-h2"} section-heading min-w-0 [overflow-wrap:anywhere]`}>
+          {heading}
+        </H>
+        {intro && infoLabel && (
+          <span className="section-info sm:hidden" data-section-info={id}>
+            <InfoPopup label={infoLabel} title={eyebrow} body={intro} align="end" />
+          </span>
+        )}
+      </div>
+      {afterHeading}
+      {intro && <p className="section-intro max-sm:hidden">{intro}</p>}
       {children}
     </Reveal>
   );

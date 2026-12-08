@@ -38,6 +38,7 @@ import type { ChartStyle } from "@/lib/chart-style";
 import { formatUtcOffset } from "@/lib/chart-format";
 import { dmsToDecimal, switchFormat, type CoordFormat, type DmsParts, type DmsValues } from "@/lib/coordinates";
 import { checkDate, checkTime, firstProblem, type DatePart, type TimePart } from "@/lib/form-checks";
+import { ErrorIcon } from "@/components/icons";
 import { shownOffsetSeconds } from "@/lib/place-offset";
 import { profileFromUrl } from "@/lib/profile-link";
 import type { BirthInputs } from "@/lib/profiles";
@@ -63,7 +64,8 @@ function ErrorText({ id, text }: { id: string; text?: string }) {
   if (!text) return null;
   return (
     <p id={id} className="field-error mt-2">
-      {text}
+      <ErrorIcon />
+      <span>{text}</span>
     </p>
   );
 }

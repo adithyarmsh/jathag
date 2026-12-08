@@ -10,17 +10,51 @@
 // Since 0.6.3.1 (spec §6.8, D-186 Q2) every row of "Planets today" opens that planet's transit card
 // through the card host: the planet name is a real button (keyboard, screen readers), the whole row is the
 // pointer / touch target (hover motion 2, a chevron at the end).
+// Phones (step 0.7.5.1, spec §6.13): "Planets today" lists the four slow planets first (Saturn, Jupiter,
+// Rahu, Ketu); "Show all 9 planets" adds the Sun, Moon, Mars, Mercury and Venus below them and then reads
+// "Show the slow planets only". "Next sign changes · 3" and "The next 10 years" are closed openers
+// (spec §3.9, aria-expanded). Nothing remembered; tablets and desktop unchanged (everything open, usual
+// order). The order needs the phone check (components/use-phone.ts); the hiding is CSS (`max-sm:hidden`).
 
-import type { MouseEvent } from "react";
+import { useId, useState, type MouseEvent, type ReactNode } from "react";
 import { fill } from "@/lib/chart-format";
 import { houseOrdinal, nextSignChanges } from "@/lib/chart-sections";
+import { nextChangesLabel, SLOW_PLANETS, slowFirst } from "@/lib/declutter";
 import type { GrahaCode, ListContext } from "@/lib/list-context";
 import { positionRows } from "@/lib/transit-view";
 import { rectOf, useCardHost } from "./card-host";
-import { ChartSection, Sep } from "./list-bits";
+import { usePhone } from "@/components/use-phone";
+import { ChartSection, Chevron, Sep } from "./list-bits";
 import { SignStrip } from "./sign-strip";
 
-export function TransitList({ ctx }: { ctx: ListContext }) {
+/**
+ * Phones: a closed opener (spec §3.9) for a block of the Transits section; its content follows it and
+ * is hidden there until opened. From 640 px the button is not shown and the content always is. The
+ * wrapper is `display: contents`, so the blocks stay items of the section's grid as before.
+ */
+function PhoneOpener({ label, name, children }: { label: string; name: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <>
+      <button type="button" className="phone-opener sm:hidden" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} data-fold-button={name}>
+        <span>{label}</span>
+        <Chevron open={open} />
+      </button>
+      <div id={id} className={open ? "contents" : "contents max-sm:hidden"} data-fold={open ? "open" : "folded"}>
+        {children}
+      </div>
+    </>
+  );
+}
+
+/** `phone` and `defaultAll` are for the render tests only (the page measures the screen; always folded). */
+export function TransitList({ ctx, phone: phoneOverride, defaultAll = false }: { ctx: ListContext; phone?: boolean; defaultAll?: boolean }) {
+  const measuredPhone = usePhone();
+  const phone = phoneOverride ?? measuredPhone;
+  const [all, setAll] = useState(defaultAll);
+  const bodyId = useId();
+  const rows = phone ? slowFirst(positionRows(ctx)) : positionRows(ctx);
   const tr = ctx.t.chartPage.transits;
   const c = ctx.t.lists.transits.columns;
   const caption = fill(ctx.t.lists.transits.positionsCaption, { date: ctx.date(ctx.result.transits.asOf) });
@@ -35,7 +69,7 @@ export function TransitList({ ctx }: { ctx: ListContext }) {
   };
 
   return (
-    <ChartSection id="transits" eyebrow={tr.eyebrow} heading={tr.heading} intro={tr.oneLiner}>
+    <ChartSection id="transits" eyebrow={tr.eyebrow} heading={tr.heading} intro={tr.oneLiner} infoLabel={ctx.t.chartPage.aboutSection}>
       <div className="transit-grid mt-6">
         <div className="card-outer p-4 lg:p-6">
           <h3 id="transit-positions-title" className="sr-only">
@@ -53,9 +87,14 @@ export function TransitList({ ctx }: { ctx: ListContext }) {
                   <td aria-hidden="true" className="transit-chevron-cell" />
                 </tr>
               </thead>
-              <tbody>
-                {positionRows(ctx).map((r) => (
-                  <tr key={r.code} className="transit-row" data-planet={r.code} onClick={rowClick(r.code)}>
+              <tbody id={bodyId}>
+                {rows.map((r) => (
+                  <tr
+                    key={r.code}
+                    className={all || SLOW_PLANETS.includes(r.code) ? "transit-row" : "transit-row max-sm:hidden"}
+                    data-planet={r.code}
+                    onClick={rowClick(r.code)}
+                  >
                     <th scope="row">
                       <button
                         type="button"
@@ -87,27 +126,34 @@ export function TransitList({ ctx }: { ctx: ListContext }) {
               </tbody>
             </table>
           </div>
+          <button type="button" className="fold-button fold-button-in-card sm:hidden" aria-expanded={all} aria-controls={bodyId} onClick={() => setAll((a) => !a)} data-fold-button="transits">
+            {all ? tr.showSlow : tr.showAll}
+          </button>
           <p className="mt-3 text-[13px] leading-5 text-muted">{caption}</p>
         </div>
 
-        <div className="card-outer p-4 lg:p-6">
-          <h3 className="type-label sub-heading">{tr.nextTitle}</h3>
-          {next.length === 0 ? (
-            <p className="mt-3 text-[15px]">{ctx.t.lists.transits.signChangesSummary}</p>
-          ) : (
-            <ul className="mt-3 space-y-3">
-              {next.map((n) => (
-                <li key={n.key} className="dated-row">
-                  <span className="dated-row-date">{n.date}</span>
-                  <Sep />
-                  <span>{n.text}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <PhoneOpener label={nextChangesLabel(next.length, tr)} name="next-changes">
+          <div className="card-outer p-4 lg:p-6">
+            <h3 className="type-label sub-heading max-sm:hidden">{tr.nextTitle}</h3>
+            {next.length === 0 ? (
+              <p className="mt-3 text-[15px] max-sm:mt-0">{ctx.t.lists.transits.signChangesSummary}</p>
+            ) : (
+              <ul className="mt-3 space-y-3 max-sm:mt-0">
+                {next.map((n) => (
+                  <li key={n.key} className="dated-row">
+                    <span className="dated-row-date">{n.date}</span>
+                    <Sep />
+                    <span>{n.text}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </PhoneOpener>
 
-        <SignStrip ctx={ctx} />
+        <PhoneOpener label={tr.strip.title} name="next-years">
+          <SignStrip ctx={ctx} titleOnPhones={false} />
+        </PhoneOpener>
       </div>
     </ChartSection>
   );

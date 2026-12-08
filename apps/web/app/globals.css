@@ -425,14 +425,14 @@ body {
    `scale` property (transform only: nothing around it moves) so it never fights a control's own
    transform. Links inside running text never grow (the line would jump); they change their underline
    instead (.footer-link, .clock-note-link). Tested in lib/hover-grow.test.ts. */
-.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .life-area-toggle { --grow: 1.02; }
+.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .life-area-toggle, .fold-button { --grow: 1.02; }
 .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .area-chip { --grow: 1.03; }
-.contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row, .life-area-tile { --grow: 1.01; }
-:where(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .life-area-toggle, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .area-chip, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row, .life-area-tile) {
+.contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row, .life-area-tile, .phone-opener { --grow: 1.01; }
+:where(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .life-area-toggle, .fold-button, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .area-chip, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row, .life-area-tile, .phone-opener) {
   transition: scale 150ms var(--ease);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .life-area-toggle, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .area-chip, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row, .life-area-tile):hover:not(:disabled, [aria-disabled="true"], [aria-checked="true"], .radio-card-off) {
+  :is(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .life-area-toggle, .fold-button, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .area-chip, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row, .life-area-tile, .phone-opener):hover:not(:disabled, [aria-disabled="true"], [aria-checked="true"], .radio-card-off) {
     scale: var(--grow);
   }
 }
@@ -503,11 +503,22 @@ body {
   color: var(--muted);
 }
 .field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
   color: var(--error);
   font-size: 13px;
   line-height: 20px;
   font-weight: 500;
 }
+/* The warning sign before the message (D-231): error-red triangle, card-coloured "!", decoration only. */
+.field-error-icon {
+  flex: none;
+  margin-top: 3px;
+}
+.field-error-icon-sign { fill: var(--error); }
+.field-error-icon-mark { fill: none; stroke: var(--card); stroke-width: 1.7; stroke-linecap: round; }
+.field-error-icon-dot { fill: var(--card); }
 .form-input {
   display: block;
   width: 100%;
@@ -3769,5 +3780,213 @@ button.house-card-link {
 @media (hover: hover) {
   .report-copy:hover {
     border-color: var(--accent);
+  }
+}
+
+/* ---------------------------------------------------------------- phone declutter (step 0.7.5.1, spec §6.13, D-244)
+   Phones only (< 640 px); tablets and desktop unchanged. Which parts fold is in the components
+   (`max-sm:hidden` on a folded item, the buttons `sm:hidden`); the looks are here. */
+
+/* The section bar: sticky under the header (60 px; the header's own 1 px line stays on top of it),
+   57 px tall, the chips in one row that scrolls sideways with no visible scrollbar (app/contents-panel.tsx). */
+.section-bar {
+  position: sticky;
+  top: 60px;
+  z-index: 30;
+  height: 57px;
+  margin: -24px -16px 0;
+  padding: 8px 0 8px 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  background-color: color-mix(in srgb, var(--bg) 96%, transparent);
+  border-bottom: 1px solid var(--line);
+}
+@media (width < 40rem) {
+  .section-bar ~ .details-sticky {
+    margin-top: 16px;
+  }
+}
+.section-bar::-webkit-scrollbar {
+  display: none;
+}
+.section-bar-list {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+  padding-right: 16px;
+}
+.section-chip {
+  min-height: 40px;
+  padding: 0 14px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+/* Jumps land with the heading 16 px under the bar: header 60 + bar 57 + 16 (lib/contents.ts reads this
+   value for the current section, so the chips follow the same line). */
+@media (width < 40rem) {
+  html:has(.section-bar) {
+    scroll-padding-top: 133px;
+  }
+}
+
+/* The heading row: the heading and, on phones, the section's "i" beside it (lib list-bits.tsx). The "i"
+   keeps its 44 px target; its drawn circle lines up with the content's right edge and the heading's first line. */
+.section-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+}
+.section-info {
+  flex: none;
+  margin: -7px -12px 0 0;
+}
+.birth-chart .section-info {
+  margin-top: -3px;
+}
+.chart-title-block {
+  margin-top: 8px;
+}
+
+/* Fold buttons: "Show all 9 periods (…)", the Sade Sati periods, "Show all 9 planets" (in its card). */
+.fold-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background-color: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  cursor: pointer;
+}
+.fold-button-in-card {
+  margin-top: 4px;
+  border: 0;
+  background-color: transparent;
+  color: var(--accent-text);
+}
+/* Closed openers (spec §3.9): "Next sign changes · 3", "The next 10 years", "Show the table". */
+.phone-opener {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background-color: var(--card);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: left;
+  cursor: pointer;
+}
+.phone-opener[aria-expanded="true"] {
+  background-color: var(--raised);
+}
+/* These rules are outside Tailwind's layers, so they would beat its `sm:hidden`: phones only, here too. */
+@media (width >= 40rem) {
+  .fold-button,
+  .phone-opener {
+    display: none;
+  }
+}
+@media (width < 40rem) {
+  .contents-fab {
+    display: none;
+  }
+}
+
+@media (width < 40rem) {
+  /* 32 px between sections: the star with 16 px above and below (was 44 + 44) */
+  .chart-divider {
+    padding: 16px 48px;
+  }
+  /* Section headings 24/30 */
+  .chart-section .section-heading.type-h2 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  /* Lagna, Moon sign, Birth star: one row of three small tiles; long values wrap, never overflow. */
+  .fact-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fact-tile {
+    padding: 10px 8px 10px 10px;
+  }
+  .fact-tile-label {
+    font-size: 11px;
+    line-height: 14px;
+  }
+  .fact-tile-value {
+    font-size: 19px;
+    line-height: 24px;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  /* Panchanga: the six tiles 2 × 3 (value Fraunces 18, plain line 12/17, the "i" in the corner). */
+  .panchanga-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+  .panchanga-tile,
+  .panchanga-tile + .panchanga-tile {
+    min-height: 0;
+    padding: 10px 10px 12px;
+    background-color: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+  .panchanga-label {
+    font-size: 11px;
+    line-height: 14px;
+  }
+  .panchanga-label::before {
+    content: "";
+    float: right;
+    width: 24px;
+    height: 14px;
+  }
+  .panchanga-value {
+    font-size: 18px;
+    line-height: 23px;
+  }
+  .panchanga-line,
+  .panchanga-extra {
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 17px;
+  }
+  /* The 44 px "i" sits 6 px out of the tile's corner (into the 8 px gap), so its drawn circle ends above
+     the value's first line and a long value ("Uttara Ashadha") never runs under it. */
+  .panchanga-info,
+  .fact-tile-info {
+    top: -6px;
+    right: -6px;
+    margin-top: 0;
+  }
+  .panchanga-value,
+  .fact-tile-value {
+    padding-right: 4px;
   }
 }

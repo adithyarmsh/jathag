@@ -87,7 +87,7 @@ describe("the chart block is the same in all four combinations", () => {
 describe("the caption: ONE line, '<date>, <time> · <place>' (D-164 item 3)", () => {
   it("R01 by searched place", () => {
     expect(chartCaption(BIRTH, en.chart)).toBe("14 Aug 1992, 6:45 AM · Chennai, Tamil Nadu, India");
-    expect(section()).toContain('<p class="chart-caption" aria-hidden="true">14 Aug 1992, 6:45 AM · Chennai, Tamil Nadu, India</p>');
+    expect(section()).toContain('<p class="chart-caption max-sm:hidden" aria-hidden="true">14 Aug 1992, 6:45 AM · Chennai, Tamil Nadu, India</p>');
   });
 
   it("typed coordinates: 'Near …' (D-144), or the coordinates when nothing is within 50 km (D-146)", () => {

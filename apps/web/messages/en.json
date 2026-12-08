@@ -544,8 +544,20 @@
         "sade-sati": "Sade Sati",
         "transits": "Transits",
         "planets": "Planet positions"
+      },
+      "barLabel": "Sections of this chart",
+      "chips": {
+        "chart": "Chart",
+        "right-now": "Now",
+        "dashas": "Dashas",
+        "life-areas": "Life areas",
+        "panchanga": "Panchanga",
+        "sade-sati": "Sade Sati",
+        "transits": "Transits",
+        "planets": "Positions"
       }
     },
+    "aboutSection": "About this section",
     "chart": {
       "eyebrow": "Birth chart",
       "headingNamed": "{name}'s chart",
@@ -658,7 +670,12 @@
       "heading": "Your life in nine chapters",
       "oneLinerTap": "The Vimshottari cycle: 120 years of planetary periods, starting from the Moon's birth star. Tap a period to open it.",
       "oneLinerClick": "The Vimshottari cycle: 120 years of planetary periods, starting from the Moon's birth star. Click a period to open it.",
-      "listLabel": "The nine Mahadashas (long-term), in order"
+      "listLabel": "The nine Mahadashas (long-term), in order",
+      "showAll": "Show all {count} periods ({parts})",
+      "partDone": "{n} done",
+      "partLater": "{n} later",
+      "partJoiner": ", ",
+      "showFewer": "Show fewer"
     },
     "lifeAreas": {
       "eyebrow": "Life areas",
@@ -788,7 +805,10 @@
       "openNext": "Open the next Sade Sati",
       "statusLabel": "{title}, {detail}. {open}: {years}",
       "rowsHintTap": "Tap a period to open it.",
-      "rowsHintClick": "Click a period to open it."
+      "rowsHintClick": "Click a period to open it.",
+      "showAll": "All {count} Sade Sati periods, birth to 120 years",
+      "showAllOne": "The Sade Sati period, birth to 120 years",
+      "hideOthers": "Hide the other periods"
     },
     "transits": {
       "eyebrow": "Transits",
@@ -797,6 +817,9 @@
       "fromMoon": "From Moon",
       "fromLagna": "From Lagna",
       "nextTitle": "Next sign changes",
+      "nextOpener": "Next sign changes · {count}",
+      "showAll": "Show all 9 planets",
+      "showSlow": "Show the slow planets only",
       "allTitle": "All sign changes, next 10 years",
       "joiner": ", ",
       "strip": {
@@ -826,7 +849,9 @@
       "heading": "The exact numbers",
       "oneLiner": "Everything the chart is drawn from, to the second.",
       "nakshatraPada": "Nakshatra · pada",
-      "combustMark": " · combust"
+      "combustMark": " · combust",
+      "showTable": "Show the table",
+      "hideTable": "Hide the table"
     }
   },
   "periodCard": {

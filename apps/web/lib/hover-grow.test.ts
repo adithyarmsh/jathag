@@ -94,7 +94,7 @@ describe("hover grow: one shared rule (D-140 item 3)", () => {
     expect(desk).toMatch(/class="contents-dashes"/);
     expect(desk).toMatch(/class="contents-item"/);
     const phone = renderToStaticMarkup(createElement(PhoneContents, { t: en.chartPage.contents, active: "chart" }));
-    expect(phone).toMatch(/class="contents-fab"/);
+    expect(phone).toMatch(/class="contents-fab max-sm:hidden"/);
     // step 0.5.4 hover audit: the wordmark link, the old-clock "i", the house card's ✕
     expect(source("components/site-header.tsx")).toMatch(/<Link href="\/" className="brand-link /);
     expect(source("app/clock-note-button.tsx")).toMatch(/className="clock-note-button"/);

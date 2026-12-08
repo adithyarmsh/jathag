@@ -333,6 +333,7 @@ describe("the Panchanga section stays within a 360 / 390 px screen (0.9.3, six t
     expect(wide).toMatch(/\.panchanga-tile \{[^}]*grid-column: span 2;/);
     expect(wide).toContain(".panchanga-tile:nth-child(4):nth-last-child(2),\n  .panchanga-tile:nth-child(5):last-child { grid-column: span 3; }");
     expect(css).not.toContain("repeat(5, minmax(0, 1fr))");
-    expect(css.match(/\.panchanga-tiles \{/g)).toHaveLength(2); // the phone card and the 40rem grid only
+    // the phone card, the 40rem grid, and since 0.7.5.1 the phones' 2 × 3 grid (spec §6.13)
+    expect(css.match(/\.panchanga-tiles \{/g)).toHaveLength(3);
   });
 });

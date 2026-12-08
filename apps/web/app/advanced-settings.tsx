@@ -17,6 +17,7 @@ import type { ClockChoiceView } from "@/lib/clock-choice";
 import type { Messages } from "@/lib/i18n";
 import { Tag } from "@/components/tag";
 import { Toggle } from "@/components/toggle";
+import { ErrorIcon } from "@/components/icons";
 
 /** A DMS problem to show: the message and the box to outline (and to focus first). */
 export interface DmsError {
@@ -187,7 +188,8 @@ export function AdvancedSettings({
                           <div aria-live="polite">
                             {error && (
                               <p id={errorId} className="field-error mt-1">
-                                {error.message}
+                                <ErrorIcon />
+                                <span>{error.message}</span>
                               </p>
                             )}
                           </div>
@@ -229,7 +231,8 @@ export function AdvancedSettings({
                           <div aria-live="polite">
                             {error && (
                               <p id={errorId} className="field-error mt-1">
-                                {error}
+                                <ErrorIcon />
+                                <span>{error}</span>
                               </p>
                             )}
                           </div>

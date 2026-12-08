@@ -14,7 +14,7 @@ const PLACES: [file: string, element: RegExp][] = [
   // Step 0.6.3.1 (spec §6.7, §9, §9.1, §9.2, §7.4): the Sade Sati rows' title (the in-place "Saturn's sign
   // changes in this period" label went with the openers), the Sade Sati card's and the transit card's
   // groups, the house card's "In today's sky" and the period cards' two new blocks
-  ["app/sade-sati-section.tsx", /<h3 id="sade-sati-all-title" className="sub-heading ss-rows-title mt-8">\s*\{card\.allTitle\}/], // "Every Sade Sati, birth to 120 years: 5 periods"
+  ["app/sade-sati-section.tsx", /<h3 id="sade-sati-all-title" className=\{`sub-heading ss-rows-title mt-8\$\{rows\.length > 0 \? " max-sm:hidden" : ""\}`\}>\s*\{card\.allTitle\}/], // "Every Sade Sati, birth to 120 years: 5 periods"
   ["app/sade-sati-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.phasesHeading\}/], // "The three phases"
   ["app/sade-sati-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.movesHeading\}/], // "Saturn's moves"
   ["app/sade-sati-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.dashasHeading\}/], // "Dasha periods during this Sade Sati"
@@ -32,9 +32,9 @@ const PLACES: [file: string, element: RegExp][] = [
   ["app/period-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.sadeSati\.heading\}/], // "Sade Sati during this period"
   ["app/period-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.toCome\.heading\}/], // "Sign changes still to come in this period"
   ["app/right-now.tsx", /<h3 className="type-label sub-heading">\{t\.lists\.rightNow\.comingUp\}<\/h3>/], // "Coming up" card
-  ["app/transit-list.tsx", /<h3 className="type-label sub-heading">\{tr\.nextTitle\}<\/h3>/], // "Next sign changes" card
+  ["app/transit-list.tsx", /<h3 className="type-label sub-heading max-sm:hidden">\{tr\.nextTitle\}<\/h3>/], // "Next sign changes" card
   // Step 0.6.3.2 (spec §6.8, D-191): the sign strip's block
-  ["app/sign-strip.tsx", /<h3 id="strip-title" className="type-label sub-heading">\s*\{s\.title\}/], // "The next 10 years"
+  ["app/sign-strip.tsx", /<h3 id="strip-title" className=\{`type-label sub-heading\$\{titleOnPhones \? "" : " max-sm:hidden"\}`\}>\s*\{s\.title\}/], // "The next 10 years"
   // Step 0.5.4 (spec §7.4): the house card's inner cards and its Now / Next labels ("Life areas" removed in
   // step 0.6.3.3, D-194: the area is the eyebrow now)
   ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.sign\.heading\}/], // "The sign here"

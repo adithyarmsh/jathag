@@ -47,7 +47,7 @@ describe("one right edge (D-140 item 1)", () => {
   it("the details bar and the sections sit in the same container", () => {
     const page = source("app/chart-page.tsx");
     const main = page.indexOf('<main className="chart-main page-frame');
-    const bar = page.indexOf('className="details-sticky"');
+    const bar = page.indexOf('"details-sticky"');
     const layout = page.indexOf('className="chart-layout"');
     const end = page.indexOf("</main>");
     expect(main).toBeGreaterThan(0);
@@ -91,7 +91,7 @@ describe("background stars in the desktop gap (D-140 item 2b)", () => {
     const desktop = rules(".gap-stars").find((b) => b.includes("overflow"))!;
     expect(desktop).toMatch(/position: absolute;[^]*height: 25px;[^]*overflow: hidden;[^]*pointer-events: none;/);
     expect(rules(".details-sticky").join(" ")).toMatch(/padding-top: 25px;[^]*background-color: var\(--bg\);/);
-    expect(source("app/chart-page.tsx")).toMatch(/className="details-sticky">\s*<GapStars \/>/);
+    expect(source("app/chart-page.tsx")).toMatch(/: "details-sticky"\}>\s*<GapStars \/>/);
   });
 
   it("moved by a transform only, read once per animation frame (no layout thrash)", () => {

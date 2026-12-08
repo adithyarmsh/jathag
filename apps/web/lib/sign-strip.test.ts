@@ -267,7 +267,9 @@ describe("the Transits section (D-191 S2 A)", () => {
     const html = renderToStaticMarkup(createElement(TransitList, { ctx }));
     expect(html.indexOf("Next sign changes")).toBeLessThan(html.indexOf("The next 10 years"));
     expect(html).toContain('<section class="card-outer strip-card" aria-labelledby="strip-title" data-strip="">');
-    expect(html).not.toContain("opener");
+    // the old "All sign changes" opener is gone; since 0.7.5.1 phones get their own closed openers (spec §6.13)
+    expect(html).not.toContain("opener-button");
+    expect([...html.matchAll(/class="phone-opener sm:hidden"/g)]).toHaveLength(2);
     const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
     expect(/\n\.strip-card \{([^}]*)\}/.exec(css)![1]).toContain("grid-column: 1 / -1;");
     expect(en.chartPage.transits).not.toHaveProperty("choice");
