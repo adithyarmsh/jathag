@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import en from "../messages/en.json";
 import { AdvancedSettings } from "../app/advanced-settings";
+import { ErrorIcon } from "../components/icons";
 import { decimalText, decimalToDms, dmsToDecimal, EMPTY_DMS, switchFormat, type DmsParts } from "./coordinates";
 import { birthFromForm, EMPTY_FORM, formFromBirth, requestFromForm, typedCoordinates, type FormValues } from "./form-values";
 import { parseProfiles, sameBirth, saveCalculated, serializeProfiles, setNear, type BirthInputs, type Profile } from "./profiles";
@@ -18,6 +19,9 @@ const value = (p: DmsParts, axis: "lat" | "lng") => {
   if (!("value" in r)) throw new Error(`not valid: ${JSON.stringify(r)}`);
   return r.value;
 };
+
+/** The warning sign before every form error (D-231, step 0.7.5.1). */
+const ERROR_ICON = renderToStaticMarkup(createElement(ErrorIcon));
 
 describe("DMS ↔ decimal", () => {
   it("28°37′00″ N, 77°13′00″ E = 28.616667, 77.216667 (the founder's reference, D-142)", () => {
@@ -257,7 +261,8 @@ describe("Advanced settings: the DMS boxes (spec §3.3, §3.4)", () => {
     expect(html.match(/<input id="lat-m"[^>]*>/)![0]).toContain('aria-invalid="true"');
     expect(html.match(/<input id="lat-m"[^>]*>/)![0]).toContain('aria-describedby="late"');
     expect(html.match(/<input id="lat-d"[^>]*>/)![0]).not.toContain("aria-invalid");
-    expect(html).toContain(`<p id="late" class="field-error mt-1">${en.missing.dmsMinutes}</p>`);
+    // Since 0.7.5.1 (D-231) the red warning sign comes first, then the unchanged message.
+    expect(html).toContain(`<p id="late" class="field-error mt-1">${ERROR_ICON}<span>${en.missing.dmsMinutes}</span></p>`);
   });
 
   it("DD shows today's decimal boxes", () => {

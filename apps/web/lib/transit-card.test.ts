@@ -156,13 +156,15 @@ describe("'Planets today' rows open the transit cards (spec §6.8)", () => {
     expect(html).toContain('aria-label="Saturn in Pisces today, open"');
     expect(html).toContain('aria-label="Mars in Leo today, open"');
     expect(html.match(/class="transit-chevron"/g)).toHaveLength(9);
-    expect(html.match(/<tr class="transit-row" data-planet="/g)).toHaveLength(9);
+    // since 0.7.5.1 the five fast planets are folded away on phones (spec §6.13)
+    expect(html.match(/<tr class="transit-row(?: max-sm:hidden)?" data-planet="/g)).toHaveLength(9);
+    expect(html.match(/<tr class="transit-row max-sm:hidden" data-planet="/g)).toHaveLength(5);
   });
 
   it("rows at least 44 px, in the shared hover-grow rule", () => {
     const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
     expect(css).toMatch(/\.data-table \.transit-row th,\n\.data-table \.transit-row td \{[^}]*height: 44px;/);
-    expect(css).toMatch(/\.ss-status, \.ss-card-link, \.transit-row, \.life-area-tile \{ --grow: 1\.01; \}/);
+    expect(css).toMatch(/\.ss-status, \.ss-card-link, \.transit-row, \.life-area-tile(?:, \.phone-opener)? \{ --grow: 1\.01; \}/);
   });
 });
 

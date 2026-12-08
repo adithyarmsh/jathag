@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.61 · 2026-12-07 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 2.68 · 2026-12-08 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -52,7 +52,7 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started. Every step table be
 | **v0.4 Design system + app shell** | Approved design system and screen mockups; real header/footer/theme; full B2 home form; saved profiles | ✅ (0.4.1–0.4.7 done; 0.4.7 D-137) |
 | **v0.5 Chart screens** | Overview, beautiful D1/D9 charts (South + North), planets table and planet pages | ✅ (0.5.1 D-141; 0.5.2 D-145, JHora D-152; 0.5.2.1 D-147; 0.5.2.2 D-149; 0.5.3 D-153; 0.5.4 D-156, live D-157; 0.5.5 D-163; 0.5.5.1 D-166, live D-167) |
 | **v0.6 Divisional charts + timing screens** | All divisional charts beside the Rasi (D-167); dasha rows and period cards; transits and Sade Sati |✅ (live D-196) |
-| **v0.7 Interpretations** | ~600 approved readings, "i" pop-ups, Sources screen, life-area pages (after v0.9, D-201; scope questions open) | ⏳ |
+| **v0.7 Interpretations** | 764 approved readings, "i" pop-ups, life-area pages (after v0.9, D-201; D-220, D-232) | 🔄 |
 | **v0.8 Approx. time, settings, downloads** | Certain/uncertain markers, settings, PNG/PDF downloads, report-an-issue | ⏳ |
 | **v0.9 Panchanga + legal** | Panchanga section; privacy, disclaimer, about, credits pages (done next, before v0.7, D-201) | 🔄 (0.9.1 ✅, pulled forward; 0.9.2 + 0.9.3 ✅, D-204; 0.9.3.1 ✅, D-207) |
 | **v1.0 Beta launch** | Quality pass; domain; Jathag (English web app) goes public | ⏳ |
@@ -171,11 +171,15 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 
 | Step | Who | What | Done when | Status |
 |---|---|---|---|---|
-| 0.7.1 | PROJECT | Content Style Guide (from the Saturn-in-7th sample) | You approve | ⏳ |
-| 0.7.2 | PROJECT | Pilot batch of 10 entries (internal basis noted, no on-screen citations, D-220); review sheet columns settled with the founder; then the phone declutter design (D-190, D-220 b) | You approve | ⏳ |
-| 0.7.3 | PROJECT | Remaining entries (about 790 in all, D-220) in batches of about 30, tracked in a Google Sheet review sheet; a separate checking agent | Batches drafted | ⏳ |
-| 0.7.4 | YOU | Risk-based review (D-220): the pilot, every sensitive reading, 1 in 10 of the rest | All approved | ⏳ |
-| 0.7.5 | CODE | Phone declutter pass first (D-220 b); content package ("© Jathag. All rights reserved." notice, D-223) + "i" pop-ups + life-area pages + timing windows on pages; no per-reading Sources screen in v1.0 (D-220) | Content-coverage test passes | ⏳ |
+| 0.7.1 | PROJECT | Content Style Guide (from the Saturn-in-7th sample), with the review sheet and a shared "how to review" guide (D-232); approved, `docs/content/style-guide.md` (D-236) | You approve | ✅ |
+| 0.7.2 | PROJECT | Pilot batch of 10 entries (internal basis noted, no on-screen citations, D-220; all 10 approved, D-235); review sheet columns settled with the founder; then the phone declutter design (D-190, D-220 b; approved D-244, design spec §6.13) | You approve | ✅ |
+| 0.7.3 | PROJECT | Remaining entries (764 in all, D-232) in batches of about 50 (D-234), tracked in a Google Sheet review sheet; a separate checking agent; all 764 written (D-241) | Batches drafted | ✅ |
+| 0.7.4 | YOU | Risk-based review (D-220): the pilot, every sensitive reading, 1 in 10 of the rest; all approved (D-242) | All approved | ✅ |
+| 0.7.5 | CODE | Phone declutter pass first (D-220 b); content package ("© Jathag. All rights reserved." notice, D-223) + "i" pop-ups (incl. one short on-screen explanation per kept term, D-236) + life-area pages + timing windows on pages; no per-reading Sources screen in v1.0 (D-220) | Content-coverage test passes | ⏳ |
+| 0.7.5.1 | CODE | Phone declutter (design spec §6.13, D-244): section bar, section intros into "i", folded lists, one title block, facts row, Panchanga grid; plus the red "!" on form errors (D-231). No readings yet (D-246) | Founder's live check on a phone | ⏳ |
+| 0.7.5.2 | PROJECT + CODE | Content package: the Project exports the 764 approved readings and the on-screen texts from the review Sheet to `docs/content/`; Claude Code builds `packages/content` with the "© Jathag. All rights reserved." notice and a coverage test (every chart factor has exactly one approved reading) (D-246) | Content-coverage test passes | ⏳ |
+| 0.7.5.3 | CODE | Readings on screen as reading blocks (§6.13): chart section, Right now, Sade Sati, Transits, period cards, house cards (planet in house, its sign and strong/weak line, "Together here", house lord, Mahadasha by house; own-sign readings as written), the new term "i" pop-ups and each reading's "i" with its factors (FR-UI-05) (D-246) | Founder's live check | ⏳ |
+| 0.7.5.4 | CODE | "Periods that touch this area" in each house card, today to the end of the next Mahadasha; no separate life-area pages; no karaka block in v1.0 (D-246) | Founder's live check; 0.7.5 ✅ | ⏳ |
 
 ## v0.8 — Approximate time, settings, downloads
 
@@ -196,7 +200,7 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.9.3 | PROJECT → CODE | Panchanga section after Life areas: five tiles with values, plain lines and "i" texts, sunrise line (D-201, design D-202) | Live; founder checks | ✅ (#48, D-203; live D-204) |
 | 0.9.3.1 | PROJECT → CODE | Sixth Panchanga tile "Month and year": masa (amanta, adhika / nija) and samvatsara in the engine and API with JHora tests, the tile and a 3 × 2 layout (D-205) | JHora reference tests match; live; founder checks | ✅ (#49, D-206; live D-207) |
 | 0.9.4 | PROJECT | Privacy, Terms of use, Disclaimer, About, FAQ, Sources and credits texts (two Google Docs, approved) + content licence (O-003: all rights reserved) + About page design (D-219 to D-227) | You decide | ✅ (D-226, D-227) |
-| 0.9.5 | CODE | One About page live (intro, FAQ, Privacy, Terms of use, Disclaimer, Sources and credits; full-text pop-ups; /faq /privacy /terms /disclaimer /sources), footer "Report an issue" pop-up, text from `docs/content/about-page.md` (D-227) | Live; founder checks | ⏳ |
+| 0.9.5 | CODE | One About page live (intro, FAQ, Privacy, Terms of use, Disclaimer, Sources and credits; full-text pop-ups; /faq /privacy /terms /disclaimer /sources), footer "Report an issue" pop-up, text from `docs/content/about-page.md` (D-227, D-228, D-229) | Live, founder checked | ✅ |
 | 0.9.6 | YOU | Decide analytics (O-005) | Logged | ⏳ |
 
 ## v1.0 — Beta launch

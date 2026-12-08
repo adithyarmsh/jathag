@@ -10,23 +10,11 @@
 // Screen readers: every block is a real button named with its full title and dates; the old merged text
 // lines of all three planets follow the strips as a visually hidden list; the drawing itself is hidden.
 
-import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { ListContext } from "@/lib/list-context";
 import { nameFits, signStripView, stripKeyTarget, visibleYears, type StripBlock } from "@/lib/sign-strip";
+import { usePhone } from "@/components/use-phone";
 import { rectOf, useCardHost } from "./card-host";
-
-const PHONE = "(width < 40rem)";
-const subscribePhone = (cb: () => void) => {
-  const mq = window.matchMedia(PHONE);
-  mq.addEventListener("change", cb);
-  return () => mq.removeEventListener("change", cb);
-};
-const usePhone = () =>
-  useSyncExternalStore(
-    subscribePhone,
-    () => window.matchMedia(PHONE).matches,
-    () => false,
-  );
 
 /** Width of the strips' track in px (null until measured: names and year labels wait for it). */
 function useTrackWidth() {
@@ -45,7 +33,17 @@ function useTrackWidth() {
   return [ref, width] as const;
 }
 
-export function SignStrip({ ctx, initialWidth = null }: { ctx: ListContext; /** For tests: a measured track width. */ initialWidth?: number | null }) {
+export function SignStrip({
+  ctx,
+  initialWidth = null,
+  titleOnPhones = true,
+}: {
+  ctx: ListContext;
+  /** For tests: a measured track width. */
+  initialWidth?: number | null;
+  /** False on the chart page since 0.7.5.1: on phones its opener button names it (spec §6.13). */
+  titleOnPhones?: boolean;
+}) {
   const s = ctx.t.chartPage.transits.strip;
   const view = useMemo(() => signStripView(ctx), [ctx]);
   const phone = usePhone();
@@ -87,11 +85,11 @@ export function SignStrip({ ctx, initialWidth = null }: { ctx: ListContext; /** 
 
   return (
     <section className="card-outer strip-card" aria-labelledby="strip-title" data-strip="">
-      <h3 id="strip-title" className="type-label sub-heading">
+      <h3 id="strip-title" className={`type-label sub-heading${titleOnPhones ? "" : " max-sm:hidden"}`}>
         {s.title}
       </h3>
 
-      <div className="strip-rows mt-4">
+      <div className={titleOnPhones ? "strip-rows mt-4" : "strip-rows mt-4 max-sm:mt-0"}>
         <div className="strip-row strip-axis-row" aria-hidden="true">
           <span className="strip-name-spacer" />
           <div className="strip-axis">

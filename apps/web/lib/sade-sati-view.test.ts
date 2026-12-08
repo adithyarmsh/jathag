@@ -51,7 +51,9 @@ describe("Sade Sati rows (test 1, spec §6.7)", () => {
     expect(text(html)).toContain("Click a period to open it.");
     // the old openers are gone (the phases are in the card)
     expect(html).not.toContain("opener-button");
-    expect(html).not.toContain("aria-expanded");
+    // the only aria-expanded: the section's "i" and the phones' fold button (0.7.5.1, spec §6.13)
+    expect([...html.matchAll(/aria-expanded/g)]).toHaveLength(2);
+    expect(html).toContain('data-fold-button="sade-sati"');
   });
 
   it("'None now' (2035): the status card names and opens the next period", () => {

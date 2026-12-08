@@ -9,9 +9,15 @@
 // - "Every Sade Sati, birth to 120 years: <n> periods": one row per period in the Dasha-row style (years,
 //   length, dates, ages, Done / Now / Next / Later; the current row gold with the only bar), each opening
 //   its Sade Sati card through the card host. The phases and Saturn's moves are in the card.
+// Phones (step 0.7.5.1, spec §6.13): the status card stays; the period rows (with their hint) fold behind a
+// full-width "All 5 Sade Sati periods, birth to 120 years" button (aria-expanded; one period: "The Sade
+// Sati period, birth to 120 years") that opens them and then reads "Hide the other periods"; the
+// small heading above the rows is not shown there (the button says it). Not remembered; tablets and desktop unchanged.
 // Dates on the clock at birth. The view is lib/sade-sati-view.ts's (rows) and lib/chart-sections.ts's (status card).
 
+import { useId, useState } from "react";
 import { fill } from "@/lib/chart-format";
+import { sadeSatiFoldLabel } from "@/lib/declutter";
 import { sadeSatiCard } from "@/lib/chart-sections";
 import type { ListContext } from "@/lib/list-context";
 import { sadeSatiRows, statusCardTarget } from "@/lib/sade-sati-view";
@@ -20,7 +26,10 @@ import { sadeSatiStatus } from "@/lib/transit-view";
 import { rectOf, useCardHost } from "./card-host";
 import { ChartSection } from "./list-bits";
 
-export function SadeSatiSection({ ctx }: { ctx: ListContext }) {
+/** `defaultOpen` is for the render tests only (the page always opens folded: not remembered). */
+export function SadeSatiSection({ ctx, defaultOpen = false }: { ctx: ListContext; defaultOpen?: boolean }) {
+  const [showAll, setShowAll] = useState(defaultOpen);
+  const rowsId = useId();
   const t = ctx.t.lists;
   const s = ctx.t.chartPage.sadeSati;
   const host = useCardHost();
@@ -73,7 +82,7 @@ export function SadeSatiSection({ ctx }: { ctx: ListContext }) {
 
   const targetYears = target !== null ? sadeSatiYears(ctx.result.transits.sadeSati.periods[target]!, ctx) : "";
   return (
-    <ChartSection id="sade-sati" eyebrow={s.eyebrow} heading={card.heading} intro={s.oneLiner}>
+    <ChartSection id="sade-sati" eyebrow={s.eyebrow} heading={card.heading} intro={s.oneLiner} infoLabel={ctx.t.chartPage.aboutSection}>
       {target === null ? (
         <div className="card-outer mt-6 p-4 lg:p-6">{body}</div>
       ) : (
@@ -93,13 +102,18 @@ export function SadeSatiSection({ ctx }: { ctx: ListContext }) {
         </button>
       )}
 
-      <h3 id="sade-sati-all-title" className="sub-heading ss-rows-title mt-8">
+      {rows.length > 0 && (
+        <button type="button" className="fold-button sm:hidden" aria-expanded={showAll} aria-controls={rowsId} onClick={() => setShowAll((o) => !o)} data-fold-button="sade-sati">
+          {showAll ? s.hideOthers : sadeSatiFoldLabel(rows.length, s)}
+        </button>
+      )}
+      <h3 id="sade-sati-all-title" className={`sub-heading ss-rows-title mt-8${rows.length > 0 ? " max-sm:hidden" : ""}`}>
         {card.allTitle}
       </h3>
       {rows.length === 0 ? (
         <p className="mt-3 text-[15px] text-muted">{t.sadeSati.none}</p>
       ) : (
-        <>
+        <div id={rowsId} className={showAll ? undefined : "max-sm:hidden"} data-fold={showAll ? "open" : "folded"}>
           <p className="mt-3 text-[14px] leading-5 text-muted">
             <span className="chart-hint-tap">{s.rowsHintTap}</span>
             <span className="chart-hint-click">{s.rowsHintClick}</span>
@@ -136,7 +150,7 @@ export function SadeSatiSection({ ctx }: { ctx: ListContext }) {
               </li>
             ))}
           </ol>
-        </>
+        </div>
       )}
     </ChartSection>
   );

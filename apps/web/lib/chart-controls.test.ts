@@ -110,7 +110,7 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
     const order = [
       'class="type-label">Birth chart',
       "section-intro",
-      'class="chart-caption"',
+      'class="chart-caption max-sm:hidden"',
       'data-chart="d1"',
       ">Rasi (D-1)</h2>",
       "<svg",
@@ -125,7 +125,7 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
       'aria-label="Birth chart format"',
       'class="chart-notes single-only"',
       'class="advanced-toggle guide-link"',
-      'class="compare-soon"',
+      'class="compare-soon max-sm:hidden"',
       'class="fact-tiles"',
     ];
     let from = 0;
@@ -134,8 +134,8 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
       expect(i, s).toBeGreaterThan(-1);
       from = i + 1;
     }
-    expect(html.match(/class="chart-caption"/g)).toHaveLength(1);
-    expect(html).toContain('<p class="chart-caption" aria-hidden="true">14 Aug 1992, 6:45 AM · Chennai, Tamil Nadu, India</p>');
+    expect(html.match(/class="chart-caption[ "]/g)).toHaveLength(1); // hidden on phones since 0.7.5.1 (spec §6.13)
+    expect(html).toContain('<p class="chart-caption max-sm:hidden" aria-hidden="true">14 Aug 1992, 6:45 AM · Chennai, Tamil Nadu, India</p>');
     expect(html).not.toMatch(/birth-chart-facts|planet-list|index-button|index-card/);
   });
 
@@ -208,7 +208,7 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
     expect(row).toMatch(/^<button type="button" class="advanced-toggle guide-link" aria-haspopup="dialog">How to read your chart<svg aria-hidden="true"[^>]*>/);
     // D-168 item 2: "Compare charts" + Coming soon + the short description, one paragraph that wraps as text
     expect(row).toMatch(
-      /<p class="compare-soon"><span class="compare-soon-name">Compare charts<\/span> <span class="[^"]*">Coming soon<\/span> <span class="compare-soon-text">two or three charts side by side, with links highlighted, like a planet in the same sign in each\.<\/span>$/,
+      /<p class="compare-soon max-sm:hidden"><span class="compare-soon-name">Compare charts<\/span> <span class="[^"]*">Coming soon<\/span> <span class="compare-soon-text">two or three charts side by side, with links highlighted, like a planet in the same sign in each\.<\/span>$/,
     );
     const compare = row.slice(row.indexOf("compare-soon"));
     expect(compare).not.toMatch(/<button|<a |tabindex|role=/); // not focusable or clickable

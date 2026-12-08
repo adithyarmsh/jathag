@@ -57,3 +57,19 @@ export function CloseIcon() {
 
 /** The gold four-point star (spec §3.6). */
 export const STAR_D = "M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z";
+
+/**
+ * The warning sign in front of every birth-form error message (D-231, step 0.7.5.1): a red filled
+ * triangle with an exclamation mark, drawn for Jathag in the error colour; the mark is the card colour
+ * (white in light mode, dark in dark mode, where the error red is light). Decoration only: the message
+ * itself says what is wrong.
+ */
+export function ErrorIcon() {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="14" height="14" className="field-error-icon" data-error-icon="">
+      <path d="M6.7 1.8a1.5 1.5 0 0 1 2.6 0l6 10.6A1.5 1.5 0 0 1 14 14.6H2a1.5 1.5 0 0 1-1.3-2.2z" className="field-error-icon-sign" />
+      <path d="M8 5.4v4.2" className="field-error-icon-mark" />
+      <circle cx="8" cy="12" r="0.95" className="field-error-icon-dot" />
+    </svg>
+  );
+}

@@ -295,7 +295,10 @@ describe("R01 on the chart page: the same values as before", () => {
     expect([...sections.dashas.matchAll(/data-status="(\w+)"/g)].map((m) => m[1])).toEqual(["done", "done", "now", "next", "later", "later", "later", "later", "later"]);
     expect(sections.dashas.match(/class="bar /g)).toHaveLength(1); // only the current row has a bar
     expect(sections.dashas).toContain('aria-label="Jupiter Mahadasha, 11 Oct 2011 to 11 Oct 2027, now, 95 percent"');
-    expect(sections.dashas).not.toMatch(/aria-expanded|antar-grid|sub-row/); // no in-place opening any more
+    expect(sections.dashas).not.toMatch(/antar-grid|sub-row/); // no in-place opening any more
+    // the only aria-expanded is the phones' fold button (0.7.5.1, spec §6.13), and the section's "i"
+    expect([...sections.dashas.matchAll(/aria-expanded/g)]).toHaveLength(2);
+    expect(sections.dashas).toContain('data-fold-button="dashas"');
   });
 
   it("life areas (step 0.6.3.3): twelve houses, the active ones (Jupiter, Rahu, Ketu) marked, no wellness line on the tile", () => {
@@ -374,7 +377,7 @@ describe("contents panel (D-138 Q1–Q3)", () => {
   });
 
   it("phone: an icon-only button named Contents (three lines of different lengths, not the ≡ menu icon) opens a labelled modal bottom panel", () => {
-    const fab = /<button type="button" aria-label="Contents" aria-expanded="true" aria-controls="[^"]+" class="contents-fab">([\s\S]*?)<\/button>/.exec(phone)!;
+    const fab = /<button type="button" aria-label="Contents" aria-expanded="true" aria-controls="[^"]+" class="contents-fab max-sm:hidden">([\s\S]*?)<\/button>/.exec(phone)!; // tablets only since 0.7.5.1 (phones: the section bar)
     expect(text(fab[1]!)).toBe(""); // no visible words
     const d = /<path d="([^"]+)"/.exec(fab[1]!)![1]!;
     const lengths = [...d.matchAll(/h(\d+)/g)].map((m) => Number(m[1]));
@@ -476,7 +479,7 @@ describe("the details bar stays fixed under the header on desktop only (D-139 it
     expect(desktop.join("")).toMatch(/html:has\(\.details-sticky\) \{\s*scroll-padding-top: calc\(69px \+ 24px \+ var\(--details-h, 90px\) \+ 32px\);/);
     expect(desktop.join("")).toMatch(/\.contents-rail \{[^}]*top: calc\(69px \+ 24px \+ var\(--details-h, 90px\) \+ 24px\);/);
     const page = readFileSync(join(WEB, "app/chart-page.tsx"), "utf8");
-    expect(page).toContain('<div ref={barRef} className="details-sticky">');
+    expect(page).toContain('<div ref={barRef} className={shown.source.kind === "sample" ? "details-sticky max-sm:hidden" : "details-sticky"}>');
     expect(page).toContain('root.style.setProperty("--details-h"');
   });
 });
@@ -509,7 +512,9 @@ describe('the "i" pop-ups (spec §3.8)', () => {
 
   it("the three fact tiles each have one, named after their question", () => {
     const labels = [...sections.chart.matchAll(/class="info-button"/g)];
-    expect(labels).toHaveLength(3);
+    // and since 0.7.5.1 the section's own "i" (phones), named "About this section"
+    expect(labels).toHaveLength(4);
+    expect([...sections.chart.matchAll(/aria-label="About this section"/g)]).toHaveLength(1);
     for (const q of ["What is the Lagna?", "What is the Moon sign?", "What is the birth star?"]) expect(sections.chart).toContain(`aria-label="${q}"`);
   });
 });

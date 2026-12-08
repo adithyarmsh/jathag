@@ -37,6 +37,11 @@
 // - South / North is the ONE remembered style ("chartStyle"), the same as the form's Chart style
 //   cards (components/chart-style-store.ts, D-143 item 1).
 // - The fact tiles are always the D1 birth facts (D-143 item 6).
+// - Phones (< 640 px, step 0.7.5.1, spec §6.13): one title block (eyebrow, h1 with the one-liner in an
+//   "i", then `titleBlock`: for the sample its date-and-place line, note and "Make your own chart"); the
+//   caption above the chart is not shown (the date and place are already in the title block or the
+//   details bar), "Compare charts · Coming soon" is not shown, and the three fact tiles sit in one row
+//   (label 11 px, value Fraunces 19, long values wrap).
 
 import { useCallback, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import type { ChartResponse } from "@jathag/api";
@@ -237,6 +242,7 @@ export function BirthChartSection({
   heading,
   place,
   t,
+  titleBlock = null,
 }: {
   result: ChartResponse;
   /** For the caption above the chart (and its screen-reader sentence): date, time and the place shown. */
@@ -245,6 +251,8 @@ export function BirthChartSection({
   /** "Chennai" for the one-liner */
   place: string;
   t: Messages;
+  /** Phones: shown right under the h1 (the sample's date line, note and "Make your own chart"). */
+  titleBlock?: ReactNode;
 }) {
   const c = t.chartPage.chart;
   const [shown, setShown] = useState<Shown>("d1");
@@ -298,9 +306,19 @@ export function BirthChartSection({
   }, [host]);
 
   return (
-    <ChartSection id="chart" level={1} eyebrow={c.eyebrow} heading={heading} intro={fill(c.oneLiner, { place })} className="birth-chart">
-      {/* The caption (each drawing's aria-label says the same, so it is hidden from screen readers). */}
-      <p className="chart-caption" aria-hidden="true">
+    <ChartSection
+      id="chart"
+      level={1}
+      eyebrow={c.eyebrow}
+      heading={heading}
+      intro={fill(c.oneLiner, { place })}
+      infoLabel={t.chartPage.aboutSection}
+      afterHeading={titleBlock}
+      className="birth-chart"
+    >
+      {/* The caption (each drawing's aria-label says the same, so it is hidden from screen readers).
+          Not on phones: the date and place are already in the title block or the details bar (0.7.5.1). */}
+      <p className="chart-caption max-sm:hidden" aria-hidden="true">
         {chartCaption(birth, t.chart)}
       </p>
       <div className="chart-pair">
@@ -385,7 +403,7 @@ export function BirthChartSection({
           </svg>
         </button>
         {/* D-168 item 2: "Compare charts" · Coming soon: two or three charts side by side … (not clickable) */}
-        <p className="compare-soon">
+        <p className="compare-soon max-sm:hidden">
           <span className="compare-soon-name">{c.compare}</span> <Tag kind="soon">{t.pages.placeholder.comingSoon}</Tag>{" "}
           <span className="compare-soon-text">{c.compareText}</span>
         </p>
@@ -394,7 +412,7 @@ export function BirthChartSection({
         {facts.map((f) => (
           <li key={f.key} className="fact-tile">
             <p className="fact-tile-label text-[12px] leading-4 font-semibold tracking-[0.06em] text-muted uppercase">{f.label}</p>
-            <p className="mt-1 font-display text-[20px] leading-7">
+            <p className="fact-tile-value mt-1 font-display text-[20px] leading-7">
               {f.value}
               {f.pada && <span className="hidden lg:inline"> {f.pada}</span>}
             </p>

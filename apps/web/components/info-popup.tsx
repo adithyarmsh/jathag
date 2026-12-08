@@ -15,7 +15,7 @@
 // panel for 100 ms, just enough to cross the gap between them (only when the mouse opened it, D-148 item 4). Opened on purpose, focus moves into the panel, and Esc
 // gives it back to the "i". Not the old-clock "i" next to the date (that one stays).
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { hoverCloser, nextPopupState, popupPosition, type PopupEvent, type PopupState } from "@/lib/info-popup";
 
 export function InfoPopup({
@@ -28,7 +28,8 @@ export function InfoPopup({
   /** The button's name: the question, e.g. "What is the Lagna?" */
   label: string;
   title: string;
-  body: string;
+  /** Text (a section's one-liner may switch "Tap" / "Click" with spans, step 0.7.5.1). */
+  body: ReactNode;
   more?: string;
   /** Line the panel up with the left ("start") or right ("end") edge of its "i". */
   align?: "start" | "end";
