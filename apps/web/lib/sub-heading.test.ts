@@ -64,7 +64,10 @@ describe("the gold underline on small sub-headings (D-148 item 2)", () => {
     expect(rule).toContain('content: "";');
     expect(rule).toContain("height: 2px;");
     expect(rule).toMatch(/margin-top: [3-6]px;/);
-    expect(rule).toContain("background: var(--accent);"); // the token, so both themes follow
+    // the token, so both themes follow; a reading of a dasha level may set its level's colour instead
+    // (0.7.5.3.1 fix round: `--sub-heading-line`, only on .reading-block-mahadasha, = --tier-1)
+    expect(rule).toContain("background: var(--sub-heading-line, var(--accent));");
+    expect([...css.matchAll(/--sub-heading-line:\s*([^;]+);/g)].map((m) => m[1])).toEqual(["var(--tier-1)"]);
     expect(css).not.toMatch(/\.sub-heading[^{]*\{[^}]*text-decoration/); // not a link look
     expect(css.match(/\.sub-heading\b[^{]*\{/g)).toHaveLength(1); // nothing per theme or per place
   });

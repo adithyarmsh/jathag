@@ -14,21 +14,38 @@
 import { useId, useState } from "react";
 import type { Messages } from "@/lib/i18n";
 import type { ReadingBlockView } from "@/lib/readings";
+import { arriveWithoutPopupEntry } from "@/lib/about-arrival";
 import { InfoPopup } from "./info-popup";
 
-export function ReadingBlock({ view, t, level = 3 }: { view: ReadingBlockView; t: Messages; level?: 3 | 4 }) {
+export function ReadingBlock({
+  view,
+  t,
+  level = 3,
+  info = true,
+  tone = null,
+}: {
+  view: ReadingBlockView;
+  t: Messages;
+  level?: 3 | 4;
+  /** The "Why am I seeing this?" pop-up; off in "Your chart in words", whose tiles already say it (D-251). */
+  info?: boolean;
+  /** A reading that belongs to a dasha level: its heading's underline in that level's colour (§6.13). */
+  tone?: "mahadasha" | null;
+}) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const r = t.readings;
   const Heading = level === 3 ? "h3" : "h4";
   if (view.pending) return <div className="reading-block reading-block-wait" aria-hidden="true" data-reading-slot={view.key} />;
   return (
-    <article className="reading-block" data-reading={view.id} data-reading-slot={view.key}>
+    <article className={tone ? `reading-block reading-block-${tone}` : "reading-block"} data-reading={view.id} data-reading-slot={view.key}>
       <div className="reading-head">
         <Heading className="sub-heading reading-title">{view.title}</Heading>
-        <span className="reading-info">
-          <InfoPopup label={r.whyLabel} title={r.whyTitle} body={view.why} link={{ href: "/sources", label: r.sources }} align="end" />
-        </span>
+        {info && (
+          <span className="reading-info">
+            <InfoPopup label={r.whyLabel} title={r.whyTitle} body={view.why} link={{ href: "/sources", label: r.sources, onClick: arriveWithoutPopupEntry }} align="end" />
+          </span>
+        )}
       </div>
       {view.nutshell ? (
         <>

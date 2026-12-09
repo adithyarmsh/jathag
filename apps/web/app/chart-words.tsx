@@ -3,7 +3,8 @@
 // "Your chart in words" (step 0.7.5.3.1, design spec §6.13, D-246 item 6, D-250): under the three fact
 // tiles of the Birth chart section, a small heading, the whole-chart line once, then three reading blocks:
 // the Lagna, the Moon in its sign, the birth star. One centred column, at most 720 px wide, on every
-// screen size; always the D1 (whatever chart is shown above, D-143). The readings load on demand
+// screen size; always the D1 (whatever chart is shown above, D-143). No "i" on these three blocks: the
+// fact tiles right above already say why (D-251). The readings load on demand
 // (lib/readings-loader.ts, CHART_WORDS); if that fails the section is left out and the facts above stay.
 
 import { useMemo } from "react";
@@ -25,7 +26,7 @@ export function ChartWords({ result, t }: { result: ChartResponse; t: Messages }
       <ReadingGroupLine text={view.reminder} pending={state.status === "loading"} />
       <div className="reading-list">
         {view.blocks.map((b) => (
-          <ReadingBlock key={b.key} view={b} t={t} />
+          <ReadingBlock key={b.key} view={b} t={t} info={false} />
         ))}
       </div>
     </section>

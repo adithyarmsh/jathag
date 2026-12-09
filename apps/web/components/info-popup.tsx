@@ -41,7 +41,7 @@ export function InfoPopup({
   body: ReactNode;
   more?: string;
   /** A small link at the end of the panel (13 px 600 accent-text, spec §3.8). */
-  link?: { href: string; label: string };
+  link?: { href: string; label: string; onClick?: () => void };
   /** Line the panel up with the left ("start") or right ("end") edge of its "i". */
   align?: "start" | "end";
 }) {
@@ -161,7 +161,7 @@ export function InfoPopup({
           {more && <p className="info-panel-more">{more}</p>}
           {link && (
             <p className="info-panel-link">
-              <Link href={link.href} className="house-card-link">
+              <Link href={link.href} className="house-card-link" onClick={link.onClick}>
                 {link.label}
               </Link>
             </p>

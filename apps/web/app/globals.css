@@ -2082,7 +2082,7 @@ body {
   height: 2px;
   margin-top: 5px;
   border-radius: 1px;
-  background: var(--accent);
+  background: var(--sub-heading-line, var(--accent));
 }
 .airy-list {
   line-height: 1.6;
@@ -4034,6 +4034,11 @@ button.house-card-link {
   text-align: left;
 }
 /* While its category loads: an empty card about as tall as a folded one, so nothing jumps much. */
+/* A reading that belongs to the Mahadasha (the house card's "Right now"): its heading's underline in the
+   Mahadasha tier colour, the same token as the Dashas section (§6.13; contrast tested in readings.test.ts). */
+.reading-block-mahadasha {
+  --sub-heading-line: var(--tier-1);
+}
 .reading-block-wait {
   min-height: 132px;
   background-color: color-mix(in srgb, var(--card) 70%, transparent);

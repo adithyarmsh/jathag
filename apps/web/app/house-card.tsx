@@ -166,9 +166,12 @@ export function HouseCardBody(props: Parameters<typeof HouseCardD1>[0]) {
  */
 export function HouseCardFacts({ view, t, titleId }: { view: HouseCardView; t: Messages; titleId: string }) {
   const c = t.houseCard;
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  // A house chosen in the dropdown starts at the top (fix round).
+  useLayoutEffect(() => scrollCardToTop(titleRef.current), []);
   return (
     <>
-      <h1 id={titleId} className="type-h1 house-card-title">
+      <h1 ref={titleRef} id={titleId} className="type-h1 house-card-title">
         {view.title}
       </h1>
       {view.chartNote && (
@@ -320,8 +323,14 @@ export function HouseCardD1({
   );
   const pending = readings?.status === "loading";
 
+  const colRef = useRef<HTMLDivElement>(null);
+  // New content: scrolled to its planet (the planet table, the lord link), to "In today's sky" (the
+  // transit chart), or else back to the top, at Summary (the dropdown, fix round).
   useLayoutEffect(() => {
-    if (!initialOpen) return;
+    if (!initialOpen) {
+      if (!initialSky) scrollCardToTop(colRef.current);
+      return;
+    }
     const li = listRef.current?.querySelector<HTMLElement>(`[data-planet="${initialOpen}"]`);
     if (li) scrollIntoCard(li);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when this content appears
@@ -347,7 +356,7 @@ export function HouseCardD1({
   );
 
   return (
-    <div className="house-col">
+    <div ref={colRef} className="house-col">
       <section className="house-part" data-card-part="summary" aria-labelledby={titleId}>
         <h1 id={titleId} className="type-h2 house-card-title" tabIndex={-1} data-part-heading="">
           {view.title}
@@ -496,7 +505,7 @@ export function HouseCardD1({
         )}
         {rv?.mahadasha && (
           <div className="reading-list mt-4">
-            <ReadingBlock view={rv.mahadasha} t={t} />
+            <ReadingBlock view={rv.mahadasha} t={t} tone="mahadasha" />
           </div>
         )}
         {view.sky && (
@@ -648,4 +657,10 @@ export function JumpChips({ t }: { t: Messages }) {
       </ul>
     </nav>
   );
+}
+
+/** The card's scrolling part back to its top (no animation): new content starts at its first line. */
+function scrollCardToTop(el: HTMLElement | null) {
+  const scroller = el?.closest<HTMLElement>(".house-card-scroll");
+  if (scroller) scroller.scrollTop = 0;
 }

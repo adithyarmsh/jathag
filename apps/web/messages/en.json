@@ -1144,7 +1144,9 @@
       "ownSign": "{planet} is at home in {sign}.",
       "together": "{planet} and {planet2} share your {house} house.",
       "houseLord": "{planet} rules your {house} house and sits in your {house2} house.",
-      "mahadasha": "You are in the {name} Mahadasha, and {planet} sits in your {house} house."
+      "mahadasha": "You are in the {name} Mahadasha, and {planet} sits in your {house} house.",
+      "mahadashaRules": "You are in the {name} Mahadasha. {Planet} rules your {house} house and sits in your {house2} house.",
+      "mahadashaRulesHere": "You are in the {name} Mahadasha, and {planet} rules and sits in your {house} house."
     }
   },
   "guide": {

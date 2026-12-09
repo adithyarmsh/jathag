@@ -47,6 +47,9 @@ const ref = (g: GrahaCode) => ({ Su: "the Sun", Mo: "the Moon" } as Record<strin
 const Ref = (g: GrahaCode) => ref(g).charAt(0).toUpperCase() + ref(g).slice(1);
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 
+/** How often each Mahadasha wording came up across the births (all three must). */
+const seen = { sits: 0, rules: 0, both: 0 };
+
 /** What a house card must show, worked out here from the chart data: [reading id, factor line] in order. */
 function expected(res: ChartResponse, house: number): [string, string][] {
   const { chart } = res;
@@ -70,7 +73,16 @@ function expected(res: ChartResponse, house: number): [string, string][] {
   const md = res.dashas.current.mahadasha?.lord;
   if (md && (md === lord || planets.includes(md))) {
     const mdIn = chart.bodies[md].house;
-    out.push([content.mahadashaByHouse(md, mdIn)!.id, `You are in the ${en.chart.bodies[md]} Mahadasha, and ${ref(md)} sits in your ${ord(mdIn)} house.`]);
+    const name = en.chart.bodies[md];
+    // fix round: three wordings, by whether the Mahadasha planet sits here, rules here, or both
+    const why =
+      md !== lord
+        ? `You are in the ${name} Mahadasha, and ${ref(md)} sits in your ${ord(mdIn)} house.`
+        : mdIn === house
+          ? `You are in the ${name} Mahadasha, and ${ref(md)} rules and sits in your ${ord(house)} house.`
+          : `You are in the ${name} Mahadasha. ${Ref(md)} rules your ${ord(house)} house and sits in your ${ord(mdIn)} house.`;
+    out.push([content.mahadashaByHouse(md, mdIn)!.id, why]);
+    seen[md !== lord ? "sits" : mdIn === house ? "both" : "rules"]++;
   }
   return out;
 }
@@ -96,6 +108,16 @@ describe("1. the D1 house cards of all 29 reference births: exactly the right re
       expect(v.together).toHaveLength((n * (n - 1)) / 2);
       expect(v.reminder).toBe(content.reminderLine());
     }
+  });
+
+  it("all three Mahadasha wordings occur across the 29 births (sits here · rules here, sits elsewhere · both)", () => {
+    for (const b of births) {
+      const res = responseOf(b);
+      for (let h = 1; h <= 12; h++) expected(res, h);
+    }
+    expect(seen.sits).toBeGreaterThan(0);
+    expect(seen.rules).toBeGreaterThan(0);
+    expect(seen.both).toBeGreaterThan(0);
   });
 
   it("a crowded house shows every pair, planet-table order (R-births, house with 3+ planets)", () => {
@@ -133,6 +155,13 @@ describe("1. the D1 house cards of all 29 reference births: exactly the right re
     const rules = sample.chart.houses.filter((h) => h.lord === "Ju").map((h) => h.house);
     expect(withMaha.sort((a, b) => a - b)).toEqual([...new Set([jupiterIn, ...rules])].sort((a, b) => a - b));
     expect(houseReadingsView(jupiterIn, sample, src, en).mahadasha!.why).toBe(`You are in the Jupiter Mahadasha, and Jupiter sits in your ${ord(jupiterIn)} house.`);
+    // Jupiter rules the 5th (Sagittarius) and the 8th (Pisces) and sits in the 1st
+    expect(houseReadingsView(5, sample, src, en).mahadasha!.why).toBe("You are in the Jupiter Mahadasha. Jupiter rules your 5th house and sits in your 1st house.");
+    expect(en.readings.why.mahadashaRules).toBe("You are in the {name} Mahadasha. {Planet} rules your {house} house and sits in your {house2} house.");
+    expect(en.readings.why.mahadashaRulesHere).toBe("You are in the {name} Mahadasha, and {planet} rules and sits in your {house} house.");
+    // the Mahadasha reading's heading line is the Mahadasha tier colour
+    expect(readFileSync(join(WEB, "app/house-card.tsx"), "utf8")).toContain('<ReadingBlock view={rv.mahadasha} t={t} tone="mahadasha" />');
+    expect(/\n\.reading-block-mahadasha \{([^}]*)\}/.exec(css)![1]).toContain("--sub-heading-line: var(--tier-1);");
   });
 
   it("the Sun and the Moon: \"the Sun\" inside a sentence, \"The Sun\" at its start; the lord heading \"Its lord, the Sun\"", () => {
@@ -161,6 +190,10 @@ describe("2. \"Your chart in words\": Lagna, the Moon in its sign, the birth sta
     expect(chartWordsView(sample.chart, src, en).blocks.map((b) => b.title)).toEqual(["Leo Lagna", "Moon in Aquarius", content.birthStar(23)!.title]);
     const section = readFileSync(join(WEB, "app/birth-chart-section.tsx"), "utf8");
     expect(section.indexOf("<ChartWords result={result} t={t} />")).toBeGreaterThan(section.indexOf('<ul className="fact-tiles">'));
+    // no "i" on these three (D-251): the tiles above already say why
+    const html = renderToStaticMarkup(createElement(ReadingBlock, { view: chartWordsView(sample.chart, src, en).blocks[0]!, t: en, info: false }));
+    expect(html).not.toContain("info-button");
+    expect(readFileSync(join(WEB, "app/chart-words.tsx"), "utf8")).toContain("<ReadingBlock key={b.key} view={b} t={t} info={false} />");
     expect(/\n\.reading-group \{([^}]*)\}/.exec(css)![1]).toContain("max-width: 720px;");
   });
 });
@@ -302,6 +335,7 @@ describe("7. widths on 360 / 390 px phones and contrast", () => {
     ["muted", "card", "the whole-chart line, tile labels"],
     ["accent-text", "card", "Read more / Show less, the Sources link"],
     ["on-accent", "accent", "the current jump chip"],
+    ["tier-1", "card", "the Mahadasha reading's heading line (3:1 needed, 4.5 held)"],
   ])("%s on %s (%s): 4.5:1 in both themes", (fg, bg) => {
     for (const i of [0, 1]) expect(contrast(token(fg)[i]!, token(bg)[i]!)).toBeGreaterThanOrEqual(4.5);
   });

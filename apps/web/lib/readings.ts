@@ -148,9 +148,16 @@ export function houseReadingsView(house: number, result: ChartResponse, src: Rea
   let mahadasha: ReadingBlockView | null = null;
   if (md && (md === lord || planets.includes(md))) {
     const mdIn = chart.bodies[md].house;
+    // Three wordings (fix round): sits here only · rules here and sits elsewhere · rules and sits here.
+    const why =
+      md !== lord
+        ? fill(w.mahadasha, { name: grahaName(md, t), planet: planetRef(md, t), house: nth(mdIn) })
+        : mdIn === house
+          ? fill(w.mahadashaRulesHere, { name: grahaName(md, t), planet: planetRef(md, t), house: nth(house) })
+          : fill(w.mahadashaRules, { name: grahaName(md, t), Planet: capitalise(planetRef(md, t)), house: nth(house), house2: nth(mdIn) });
     mahadasha = block(
       "mahadasha",
-      fill(w.mahadasha, { name: grahaName(md, t), planet: planetRef(md, t), house: nth(mdIn) }),
+      why,
       src?.mahadashaByHouse?.(md, mdIn),
       !!src?.mahadashaByHouse,
     );
