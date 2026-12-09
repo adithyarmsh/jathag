@@ -13,6 +13,8 @@
 // full-width "All 5 Sade Sati periods, birth to 120 years" button (aria-expanded; one period: "The Sade
 // Sati period, birth to 120 years") that opens them and then reads "Hide the other periods"; the
 // small heading above the rows is not shown there (the button says it). Not remembered; tablets and desktop unchanged.
+// From 0.7.5.3.2 (D-253): under the status card, in the 720 px column, "What this phase may bring" with
+// the Sade Sati term "i" and the reading of the phase running now (none running: nothing).
 // Dates on the clock at birth. The view is lib/sade-sati-view.ts's (rows) and lib/chart-sections.ts's (status card).
 
 import { useId, useState } from "react";
@@ -25,6 +27,7 @@ import { sadeSatiYears } from "@/lib/period-sky";
 import { sadeSatiStatus } from "@/lib/transit-view";
 import { rectOf, useCardHost } from "./card-host";
 import { ChartSection } from "./list-bits";
+import { SadeSatiNowReadings } from "./section-readings";
 
 /** `defaultOpen` is for the render tests only (the page always opens folded: not remembered). */
 export function SadeSatiSection({ ctx, defaultOpen = false }: { ctx: ListContext; defaultOpen?: boolean }) {
@@ -101,6 +104,8 @@ export function SadeSatiSection({ ctx, defaultOpen = false }: { ctx: ListContext
           {body}
         </button>
       )}
+
+      <SadeSatiNowReadings result={ctx.result} t={ctx.t} />
 
       {rows.length > 0 && (
         <button type="button" className="fold-button sm:hidden" aria-expanded={showAll} aria-controls={rowsId} onClick={() => setShowAll((o) => !o)} data-fold-button="sade-sati">

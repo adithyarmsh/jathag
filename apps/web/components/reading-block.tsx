@@ -22,14 +22,18 @@ export function ReadingBlock({
   level = 3,
   info = true,
   tone = null,
+  mark = null,
 }: {
   view: ReadingBlockView;
   t: Messages;
   level?: 3 | 4;
   /** The "Why am I seeing this?" pop-up; off in "Your chart in words", whose tiles already say it (D-251). */
   info?: boolean;
-  /** A reading that belongs to a dasha level: its heading's underline in that level's colour (§6.13). */
-  tone?: "mahadasha" | null;
+  /** A reading that belongs to a dasha level: its heading's underline in that level's colour (§6.13;
+   *  the Antardasha's since 0.7.5.3.2, the existing tier-2 token). */
+  tone?: "mahadasha" | "antardasha" | null;
+  /** A small status mark beside the title in the status-chip look: the Sade Sati card's running phase, "Now". */
+  mark?: string | null;
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
@@ -39,7 +43,17 @@ export function ReadingBlock({
   return (
     <article className={tone ? `reading-block reading-block-${tone}` : "reading-block"} data-reading={view.id} data-reading-slot={view.key}>
       <div className="reading-head">
-        <Heading className="sub-heading reading-title">{view.title}</Heading>
+        <Heading className="sub-heading reading-title">
+          {view.title}
+          {mark && (
+            <>
+              {" "}
+              <span className="status-chip reading-mark" data-reading-mark="">
+                {mark}
+              </span>
+            </>
+          )}
+        </Heading>
         {info && (
           <span className="reading-info">
             <InfoPopup label={r.whyLabel} title={r.whyTitle} body={view.why} align="end" />
@@ -68,4 +82,39 @@ export function ReadingGroupLine({ text, pending = false }: { text: string | nul
   if (pending) return <p className="reading-reminder reading-reminder-wait" aria-hidden="true" />;
   if (!text) return null;
   return <p className="reading-reminder">{text}</p>;
+}
+
+/** A term pop-up's texts (@jathag/content's term(id): label, title, body, more). */
+export type TermPopup = { label: string; title: string; body: string; more: string } | null;
+
+/**
+ * A heading of a group of readings with its term "i" beside it (step 0.7.5.3.2, D-253: "Mahadasha",
+ * "Antardasha", "Sade Sati"), the same InfoPopup as the Rahu and Ketu pop-ups. Without a term (still
+ * loading, or a group that has none) the heading stands alone.
+ */
+export function ReadingGroupHeading({
+  as: Tag,
+  id,
+  className,
+  text,
+  term,
+}: {
+  as: "h2" | "h3" | "h4";
+  id?: string;
+  className: string;
+  text: string;
+  term?: TermPopup;
+}) {
+  return (
+    <div className="reading-group-head">
+      <Tag id={id} className={className}>
+        {text}
+      </Tag>
+      {term && (
+        <span className="reading-group-term">
+          <InfoPopup label={term.label} title={term.title} body={term.body} more={term.more} />
+        </span>
+      )}
+    </div>
+  );
 }

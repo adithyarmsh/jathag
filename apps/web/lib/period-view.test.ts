@@ -160,8 +160,11 @@ describe("the Mahadasha card (spec §9, FR-TM-02): R01's Jupiter Mahadasha", () 
     expect(words).toContain("Tap an Antardasha to open it with its nine short Pratyantardashas.");
   });
 
-  it("What this period means: Coming soon, and nothing else interpretive; the clock note last", () => {
-    expect(words).toContain("What this period means Coming soon A plain-language reading of this period comes in a later version of Jathag.");
+  // Step 0.7.5.3.2 (D-253): the Coming soon box is gone; the readings are tested in lib/readings-rest.test.ts
+  // (rendered here without the chart response: the facts only).
+  it("What this period means: no Coming soon box any more; without the chart response no readings; the clock note last", () => {
+    expect(words).not.toContain("Coming soon");
+    expect(words).not.toContain("What this period means");
     expect(words.endsWith("Dates are shown on the clock used at birth (UTC+5:30 for this chart).")).toBe(true);
   });
 
@@ -352,7 +355,8 @@ describe("words (en.json periodCard)", () => {
     // step 0.6.3.3.1 (D-197): long-term / medium-term / short-term leave the cards
     expect(c.antarHeading).toBe("Its nine Antardashas");
     expect(c.pratyHeading).toBe("Its nine Pratyantardashas");
-    expect(c.meaningText).toBe("A plain-language reading of this period comes in a later version of Jathag.");
+    expect(c.meaningHeading).toBe("What this period means");
+    expect(c).not.toHaveProperty("meaningText"); // step 0.7.5.3.2: the Coming soon line is gone
     expect(c.healthNote).toBe("General wellness only, not medical advice.");
   });
 });

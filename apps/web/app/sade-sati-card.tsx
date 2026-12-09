@@ -13,18 +13,21 @@
 // - "Saturn's moves": one line per sign, ending with the sign after the setting sign.
 // - "Dasha periods during this Sade Sati": the overlapping Mahadashas (links to their cards) with their
 //   overlapping Antardashas as small links (each opens its Antardasha card on top).
-// - "What this Sade Sati means" Coming soon, the clock note. No fear-based words (D-031).
+// - "What this Sade Sati means" (step 0.7.5.3.2, D-253; Sade Sati term "i"): the whole-chart line, then
+//   the rising, peak and setting readings; the phase running today marked "Now" when this card's Sade Sati
+//   is the one running (app/section-readings.tsx). Then the clock note. No fear-based words (D-031).
 
 import { useId } from "react";
+import type { ChartResponse } from "@jathag/api";
 import type { Rect } from "@/lib/card-motion";
 import { fill } from "@/lib/chart-format";
 import type { Messages } from "@/lib/i18n";
 import type { PhaseBarView, SadeSatiCardView } from "@/lib/sade-sati-view";
 import { CloseIcon } from "@/components/icons";
-import { Tag } from "@/components/tag";
 import { CardFrame } from "./card-frame";
 import { PeriodCardHead } from "./period-card";
 import { ProgressBar } from "./list-bits";
+import { SadeSatiCardReadings } from "./section-readings";
 
 /** The three-part bar with the "Today" marker (decoration only: hidden from screen readers). */
 export function PhaseBar({ bar, today }: { bar: PhaseBarView; today: string }) {
@@ -46,6 +49,7 @@ export function PhaseBar({ bar, today }: { bar: PhaseBarView; today: string }) {
 
 export function SadeSatiCard({
   view,
+  result,
   t,
   top,
   closing,
@@ -58,6 +62,8 @@ export function SadeSatiCard({
   onClosed,
 }: {
   view: SadeSatiCardView;
+  /** The chart response (the readings); without it the card shows the facts only. */
+  result?: ChartResponse;
   t: Messages;
   top: number;
   closing: boolean;
@@ -92,7 +98,7 @@ export function SadeSatiCard({
         </>
       }
     >
-      <SadeSatiCardBody view={view} t={t} titleId={titleId} onHouse={onHouse} onPeriod={onPeriod} />
+      <SadeSatiCardBody view={view} result={result} t={t} titleId={titleId} onHouse={onHouse} onPeriod={onPeriod} />
     </CardFrame>
   );
 }
@@ -100,12 +106,14 @@ export function SadeSatiCard({
 /** The card's content (exported for the render tests). */
 export function SadeSatiCardBody({
   view,
+  result,
   t,
   titleId,
   onHouse,
   onPeriod,
 }: {
   view: SadeSatiCardView;
+  result?: ChartResponse;
   t: Messages;
   titleId: string;
   onHouse?: (house: number, el: HTMLElement) => void;
@@ -214,15 +222,7 @@ export function SadeSatiCardBody({
         </section>
       )}
 
-      <section className="house-card-soon mt-4" aria-labelledby={`${titleId}-meaning`}>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h2 id={`${titleId}-meaning`} className="type-h3">
-            {c.meaningHeading}
-          </h2>
-          <Tag kind="soon">{t.pages.placeholder.comingSoon}</Tag>
-        </div>
-        <p className="mt-2 text-[15px] leading-6">{c.meaningText}</p>
-      </section>
+      {result && <SadeSatiCardReadings result={result} index={view.index} t={t} titleId={titleId} />}
 
       <p className="mt-4 text-[13px] leading-5 text-muted">{view.clock}</p>
     </>

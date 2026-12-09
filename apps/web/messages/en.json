@@ -56,8 +56,7 @@
       },
       {
         "title": "Plain-language explanations",
-        "text": "Short, honest notes on what each part means. No jargon, no fear.",
-        "soon": true
+        "text": "Short, honest notes on what each part means. No jargon, no fear."
       }
     ],
     "comingSoon": "Coming soon"
@@ -900,7 +899,6 @@
     "nowSuffix": " · now",
     "beforeBirthSuffix": " · before birth",
     "meaningHeading": "What this period means",
-    "meaningText": "A plain-language reading of this period comes in a later version of Jathag.",
     "sadeSati": {
       "heading": "Sade Sati during this period",
       "allThrough": "{phase} phase all through this period: Saturn in {sign}, your {house} house.",
@@ -949,8 +947,7 @@
     "antarMany": "Antardashas inside it:",
     "antarLabel": "{planet} Antardasha in the {maha} Mahadasha, {start} to {end}",
     "nowMark": " (now)",
-    "meaningHeading": "What this Sade Sati means",
-    "meaningText": "A plain-language reading of this Sade Sati comes in a later version of Jathag."
+    "meaningHeading": "What this Sade Sati means"
   },
   "transitCard": {
     "onDate": "On {date}",
@@ -972,7 +969,6 @@
     "fast": "{planet} moves through a sign in a few weeks, so Jathag gives sign-change dates only for the slow planets: Saturn, Jupiter, Rahu and Ketu.",
     "fastMoon": "The Moon moves through a sign in about two and a half days, so Jathag gives sign-change dates only for the slow planets: Saturn, Jupiter, Rahu and Ketu.",
     "meaningHeading": "What this transit means",
-    "meaningText": "A plain-language reading of this transit comes in a later version of Jathag.",
     "rowLabel": "{planet} in {sign} today, open"
   },
   "houseCard": {
@@ -1145,8 +1141,19 @@
       "houseLord": "{planet} rules your {house} house and sits in your {house2} house.",
       "mahadasha": "You are in the {name} Mahadasha, and {planet} sits in your {house} house.",
       "mahadashaRules": "You are in the {name} Mahadasha. {Planet} rules your {house} house and sits in your {house2} house.",
-      "mahadashaRulesHere": "You are in the {name} Mahadasha, and {planet} rules and sits in your {house} house."
-    }
+      "mahadashaRulesHere": "You are in the {name} Mahadasha, and {planet} rules and sits in your {house} house.",
+      "mahadashaNow": "You are in the {name} Mahadasha.",
+      "mahadashaOf": "This is the {name} Mahadasha.",
+      "antardashaNow": "You are in the {antar} Antardasha of the {name} Mahadasha.",
+      "antardashaOf": "This is the {antar} Antardasha of the {name} Mahadasha.",
+      "transit": "{Planet} is in {sign} today, the {house} sign from your Moon sign."
+    },
+    "periodGroup": "What this period may bring",
+    "mahadashaGroup": "Mahadasha",
+    "antardashaGroup": "Antardasha",
+    "phaseGroup": "What this phase may bring",
+    "slowGroup": "The slow planets, from your Moon",
+    "openMahadasha": "Open this Mahadasha"
   },
   "guide": {
     "eyebrow": "Guide",

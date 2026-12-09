@@ -21,7 +21,8 @@
 //   the sign, strong or weak; then its "More about" opener; Rahu and Ketu with their term "i") and
 //   "Together here" (one reading per pair) → "Its lord, <planet>" (the lord link, then the house-lord
 //   reading) → "Looking at this house" → "Right now" ("When this house is active", the Mahadasha-by-house
-//   reading when the running Mahadasha planet sits in or rules this house, "In today's sky"). Phones add
+//   reading when the running Mahadasha planet sits in or rules this house, with "Open this Mahadasha →"
+//   opening that Mahadasha card on top since 0.7.5.3.2, D-253; "In today's sky"). Phones add
 //   a row of jump chips under the fixed top row (Summary · Planets here · Its lord · Right now; the
 //   current one filled, the same rules as the page's section bar). The readings load when the first D1
 //   card opens (lib/readings-loader.ts); without them (loading failed) the facts show as before.
@@ -63,6 +64,7 @@ export function HouseCard({
   onLord,
   onSadeSati,
   onTransit,
+  onMahadasha,
   onRequestClose,
   onClosed,
 }: {
@@ -91,6 +93,8 @@ export function HouseCard({
   onSadeSati: (el: HTMLElement) => void;
   /** An "In today's sky" row: that planet's transit card on top. */
   onTransit: (planet: GrahaCode, el: HTMLElement) => void;
+  /** "Open this Mahadasha" under the Mahadasha-by-house reading: the running Mahadasha's card on top (0.7.5.3.2). */
+  onMahadasha?: (el: HTMLElement) => void;
   onRequestClose: () => void;
   onClosed: () => void;
 }) {
@@ -149,6 +153,7 @@ export function HouseCard({
         onLord={onLord}
         onSadeSati={onSadeSati}
         onTransit={onTransit}
+        onMahadasha={onMahadasha}
       />
     </CardFrame>
   );
@@ -299,6 +304,7 @@ export function HouseCardD1({
   onLord,
   onSadeSati,
   onTransit,
+  onMahadasha,
 }: {
   view: HouseCardView;
   /** With both, the readings (placeholders while loading); without, the facts only (as when loading failed). */
@@ -311,6 +317,7 @@ export function HouseCardD1({
   onLord?: (house: number, planet: GrahaCode) => void;
   onSadeSati?: (el: HTMLElement) => void;
   onTransit?: (planet: GrahaCode, el: HTMLElement) => void;
+  onMahadasha?: (el: HTMLElement) => void;
 }) {
   const c = t.houseCard;
   const [open, setOpen] = useState<ReadonlySet<GrahaCode>>(() => new Set(initialOpen ? [initialOpen] : []));
@@ -506,6 +513,13 @@ export function HouseCardD1({
         {rv?.mahadasha && (
           <div className="reading-list mt-4">
             <ReadingBlock view={rv.mahadasha} t={t} tone="mahadasha" />
+            {onMahadasha && !rv.mahadasha.pending && (
+              <p className="text-[15px] leading-6" data-open-mahadasha="">
+                <button type="button" className="house-card-link text-left" onClick={(e) => onMahadasha(e.currentTarget)}>
+                  {t.readings.openMahadasha} <span aria-hidden="true">→</span>
+                </button>
+              </p>
+            )}
           </div>
         )}
         {view.sky && (

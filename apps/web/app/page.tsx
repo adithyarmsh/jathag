@@ -48,7 +48,7 @@ function Features({ t }: { t: Messages }) {
             <li key={f.title} className="feature-item">
               <h3 className="type-h3">{f.title}</h3>
               <p className="feature-text">{f.text}</p>
-              {"soon" in f && f.soon && (
+              {"soon" in f && f.soon === true && (
                 <span className="feature-tag">
                   <Tag kind="soon">{t.hero.comingSoon}</Tag>
                 </span>

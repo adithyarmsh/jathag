@@ -259,7 +259,7 @@ describe("4. loading and failure", () => {
       expect(statics, f).toHaveLength(0);
     }
     const loader = readFileSync(join(WEB, "lib/readings-loader.ts"), "utf8");
-    expect(loader.match(/import\("@jathag\/content\/[^"]+"\)/g)).toHaveLength(9);
+    expect(loader.match(/import\("@jathag\/content\/[^"]+"\)/g)).toHaveLength(13); // 9 in part 1 + mahadasha, antardasha, sade-sati, transit-from-moon (0.7.5.3.2)
   });
 });
 

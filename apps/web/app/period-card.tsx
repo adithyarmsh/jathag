@@ -12,21 +12,24 @@
 //   and "Rules your …", each opening that house card on top), "Areas of life this period touches" (D-104:
 //   one chip per linked house, "1st · Self", each opening that house card on top, step 0.6.3.3, D-194;
 //   the reason; Health's wellness line), its nine Antardashas as buttons (each opens an Antardasha
-//   card on top), "What this period means" Coming soon, the clock note.
+//   card on top), "What this period means" (step 0.7.5.3.2, D-253: the whole-chart line, the Mahadasha
+//   reading and its planet's house reading, app/section-readings.tsx), the clock note.
 // - Antardasha card: the same for the Antardasha lord, "in the <Planet> Mahadasha", and its nine
 //   Pratyantardashas as a plain list (not tappable, D-179 Q4), the current one marked with the days left.
-// No interpretation text beyond the Coming soon box (readings are v0.7). All words from en.json periodCard.
+// The Antardasha card's "What this period means" holds the Antardasha one-liner (no whole-chart line). The
+// reading texts are @jathag/content's; all other words from en.json periodCard.
 
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
+import type { ChartResponse } from "@jathag/api";
 import type { Rect } from "@/lib/card-motion";
 import { fill } from "@/lib/chart-format";
 import type { Messages } from "@/lib/i18n";
 import type { GrahaCode } from "@/lib/list-context";
 import type { HouseLinkView, PeriodCardView } from "@/lib/period-view";
 import { CloseIcon } from "@/components/icons";
-import { Tag } from "@/components/tag";
 import { CardFrame, scrollIntoCard } from "./card-frame";
 import { ProgressBar } from "./list-bits";
+import { PeriodCardReadings } from "./section-readings";
 
 /**
  * Puts nodes into a template's {placeholders}: "Rules your {first} and {second}". The words between them
@@ -48,6 +51,7 @@ function withNodes(template: string, nodes: Record<string, ReactNode>): ReactNod
 
 export function PeriodCard({
   view,
+  result,
   t,
   top,
   closing,
@@ -63,6 +67,8 @@ export function PeriodCard({
   onClosed,
 }: {
   view: PeriodCardView;
+  /** The chart response (the readings are chosen from it); without it the card shows the facts only. */
+  result?: ChartResponse;
   t: Messages;
   top: number;
   closing: boolean;
@@ -106,7 +112,7 @@ export function PeriodCard({
         </>
       }
     >
-      <PeriodCardBody view={view} t={t} titleId={titleId} focus={focus} onPeriod={onPeriod} onHouse={onHouse} onMaha={onMaha} onSadeSati={onSadeSati} />
+      <PeriodCardBody view={view} result={result} t={t} titleId={titleId} focus={focus} onPeriod={onPeriod} onHouse={onHouse} onMaha={onMaha} onSadeSati={onSadeSati} />
     </CardFrame>
   );
 }
@@ -128,6 +134,7 @@ export function PeriodCardHead({ view, titleId }: { view: { title: string; chip:
 /** The card's content (exported for the render tests). */
 export function PeriodCardBody({
   view,
+  result,
   t,
   titleId,
   focus = null,
@@ -137,6 +144,7 @@ export function PeriodCardBody({
   onSadeSati,
 }: {
   view: PeriodCardView;
+  result?: ChartResponse;
   t: Messages;
   titleId: string;
   focus?: readonly number[] | null;
@@ -379,15 +387,7 @@ export function PeriodCardBody({
         )}
       </section>
 
-      <section className="house-card-soon mt-4" aria-labelledby={`${titleId}-meaning`}>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h2 id={`${titleId}-meaning`} className="type-h3">
-            {c.meaningHeading}
-          </h2>
-          <Tag kind="soon">{t.pages.placeholder.comingSoon}</Tag>
-        </div>
-        <p className="mt-2 text-[15px] leading-6">{c.meaningText}</p>
-      </section>
+      {result && <PeriodCardReadings result={result} path={view.path} t={t} titleId={titleId} />}
 
       <p className="mt-4 text-[13px] leading-5 text-muted">{view.clock}</p>
     </>

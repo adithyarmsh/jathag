@@ -6,6 +6,8 @@
 // Sade Sati and Life areas sections. A birth after the calculation moment, or after the 120-year cycle,
 // keeps its plain line (D-113, D-114). Facts only; every date on the clock at birth (D-098).
 // From 0.6.2 (spec §6.4, §9) each tier is a button that opens the period card of that period.
+// From 0.7.5.3.2 (D-253, spec §6.13): below this layout, in the 720 px column, "What this period may
+// bring" (app/section-readings.tsx): the Mahadasha and its planet's house, then the Antardasha one-liner.
 
 import { fill } from "@/lib/chart-format";
 import { rightNowView } from "@/lib/chart-sections";
@@ -14,6 +16,7 @@ import type { DashaLevel, ListContext } from "@/lib/list-context";
 import { rectOf, useCardHost } from "./card-host";
 import { JumpLink } from "./contents-panel";
 import { ChartSection, Marker } from "./list-bits";
+import { RightNowReadings } from "./section-readings";
 
 const LEVEL_NUMBER = { mahadasha: 1, antardasha: 2, pratyantardasha: 3 } as const;
 
@@ -110,6 +113,8 @@ export function RightNow({ ctx }: { ctx: ListContext }) {
           )}
         </div>
       </div>
+
+      <RightNowReadings result={ctx.result} t={t} />
     </ChartSection>
   );
 }

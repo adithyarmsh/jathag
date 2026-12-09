@@ -118,7 +118,7 @@ describe("transit cards (test 4, spec §9.2)", () => {
     }
   });
 
-  it("the rendered Saturn card: house links (8th from today, 6th at birth with Saturn's opener), the Sade Sati card-link, Coming soon", () => {
+  it("the rendered Saturn card: house links (8th from today, 6th at birth with Saturn's opener), the Sade Sati card-link, no Coming soon (0.7.5.3.2)", () => {
     const calls: unknown[][] = [];
     const html = renderToStaticMarkup(
       createElement(TransitCardBody, {
@@ -137,7 +137,7 @@ describe("transit cards (test 4, spec §9.2)", () => {
     expect(html.match(/data-house="(\d+)"/g)).toEqual(['data-house="8"', 'data-house="6"']);
     expect(html).toContain('<button type="button" class="ss-card-link mt-4" data-sade-sati="1">');
     expect(text(html)).toContain("Part of your Sade Sati Setting phase, until 23 Feb 2028 →");
-    expect(text(html)).toContain("What this transit means Coming soon");
+    expect(text(html)).not.toContain("Coming soon");
   });
 
   it("every planet has a card; its \"On <date>\" line is the calculation moment on the birth clock", () => {

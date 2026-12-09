@@ -117,7 +117,7 @@ describe("the Sade Sati card (test 2, spec §9.1)", () => {
     expect(v.dashas[0]!.antars[4]!.label).toBe("Rahu Antardasha in the Jupiter Mahadasha, 17 May 2025 to 11 Oct 2027, now");
   });
 
-  it("the rendered card: house links, dasha buttons, the bar hidden from screen readers with its facts in words, Coming soon, clock note", () => {
+  it("the rendered card: house links, dasha buttons, the bar hidden from screen readers with its facts in words, no Coming soon (0.7.5.3.2), clock note", () => {
     const html = renderToStaticMarkup(createElement(SadeSatiCardBody, { view: v, t: en, titleId: "s", onHouse: () => {}, onPeriod: () => {} }));
     expect(html).not.toContain("<h1");
     expect(renderToStaticMarkup(createElement(PeriodCardHead, { view: v, titleId: "s" }))).toBe(
@@ -128,7 +128,7 @@ describe("the Sade Sati card (test 2, spec §9.1)", () => {
     expect(html).toContain('<p class="sr-only">Rising from 24 Jan 2020; Peak from 29 Apr 2022; Setting from 29 Mar 2025, running now.</p>');
     expect(html).toContain("ss-antar-link ss-antar-now");
     expect(text(html)).toContain("Rahu (now)");
-    expect(text(html)).toContain("What this Sade Sati means Coming soon");
+    expect(text(html)).not.toContain("Coming soon");
     expect(text(html)).toContain("Dates are shown on the clock used at birth (UTC+5:30 for this chart).");
   });
 
