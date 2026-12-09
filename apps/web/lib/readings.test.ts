@@ -212,10 +212,12 @@ describe("3. the reading block", () => {
     expect(readFileSync(join(WEB, "components/reading-block.tsx"), "utf8")).toContain("{open ? r.showLess : r.readMore}");
   });
 
-  it("the \"i\": \"Why am I seeing this?\" → \"Why this reading\", the factor line, then \"Sources and credits\" (/sources); no citations or ids", () => {
+  it("the \"i\": \"Why am I seeing this?\" → \"Why this reading\" and the factor line, nothing else (no Sources link, D-251, D-252); no citations or ids", () => {
     expect(html).toContain('aria-label="Why am I seeing this?"');
-    expect(text(html)).toContain("Why this reading Your Lagna is Leo. Sources and credits");
-    expect(html).toContain('href="/sources"');
+    const panel = /<div id="[^"]+-panel" role="dialog"[\s\S]*?<\/div><\/div>/.exec(html)![0];
+    expect(text(panel)).toBe("Why this reading Your Lagna is Leo.");
+    expect(html).not.toMatch(/<a |Sources and credits/);
+    expect(en.readings).not.toHaveProperty("sources");
     expect(html).not.toContain(">x<"); // the reading's id never shows
   });
 

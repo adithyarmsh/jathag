@@ -5,6 +5,8 @@
 // The reading's link sets this one-time flag just before it navigates; the About page then opens the
 // pop-up WITHOUT its own entry (✕ / Esc still close it in place), so one Back returns to the chart.
 // Opened directly or from the footer, nothing changes. Page memory only: nothing stored.
+// Since the second 0.7.5.3.1 fix round (D-251, D-252) the readings' "i" has no Sources link, so nothing
+// sets the flag; it is kept (with the About page's check) for a later link of the same kind.
 
 let quietArrival = false;
 

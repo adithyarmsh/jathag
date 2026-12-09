@@ -5,8 +5,8 @@
 // small gold-underlined heading (§3.12), the "In a nutshell" line (Fraunces 18/25), and the full reading (15/24) only after
 // "Read more" (a real button, aria-expanded, 44 px tall; "Show less" when open). Closed by default, never
 // remembered; opening one does not close another. A one-liner (no nutshell) shows its whole line and has
-// no button. Each block has an "i" (FR-UI-05): "Why am I seeing this?" → "Why this reading", the one factor
-// line from the chart, then a small "Sources and credits" link. While its category is still loading the
+// no button. Each block has an "i" (FR-UI-05): "Why am I seeing this?" → "Why this reading" and the one
+// factor line from the chart, nothing else (no Sources link since the 0.7.5.3.1 fix round, D-251, D-252). While its category is still loading the
 // block holds its place (an empty card about as tall as a folded one). The whole-chart line is NOT here:
 // it is shown once above a group (ReadingGroupLine).
 // The texts are @jathag/content's (lib/readings.ts); the words around them are en.json's `readings`.
@@ -14,7 +14,6 @@
 import { useId, useState } from "react";
 import type { Messages } from "@/lib/i18n";
 import type { ReadingBlockView } from "@/lib/readings";
-import { arriveWithoutPopupEntry } from "@/lib/about-arrival";
 import { InfoPopup } from "./info-popup";
 
 export function ReadingBlock({
@@ -43,7 +42,7 @@ export function ReadingBlock({
         <Heading className="sub-heading reading-title">{view.title}</Heading>
         {info && (
           <span className="reading-info">
-            <InfoPopup label={r.whyLabel} title={r.whyTitle} body={view.why} link={{ href: "/sources", label: r.sources, onClick: arriveWithoutPopupEntry }} align="end" />
+            <InfoPopup label={r.whyLabel} title={r.whyTitle} body={view.why} align="end" />
           </span>
         )}
       </div>

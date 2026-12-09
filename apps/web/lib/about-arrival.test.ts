@@ -16,8 +16,9 @@ describe("arriving at /sources from a reading", () => {
     expect(takeQuietArrival()).toBe(false);
   });
 
-  it("only the reading's link sets it, and the About page opens the pop-up without an entry only then", () => {
-    expect(readFileSync(join(WEB, "components/reading-block.tsx"), "utf8")).toContain('link={{ href: "/sources", label: r.sources, onClick: arriveWithoutPopupEntry }}');
+  it("the About page opens the pop-up without an entry only when the flag is set", () => {
+    // no link sets it now (the readings' "i" lost its Sources link, D-251, D-252)
+    expect(readFileSync(join(WEB, "components/reading-block.tsx"), "utf8")).not.toContain("arriveWithoutPopupEntry");
     const about = readFileSync(join(WEB, "app/about/about-page.tsx"), "utf8");
     expect(about).toContain("const quiet = takeQuietArrival();");
     expect(about).toContain("if (opensPopup(start)) openPopup(start, !quiet);");

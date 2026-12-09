@@ -20,7 +20,7 @@
 // panel's place is worked out on the screen as usual, kept below the card's fixed top row and above the
 // screen's bottom (it opens above its "i" when there is no room below), then moved into the card's frame.
 // Esc is caught before the card's own Esc, so it closes only the pop-up. An optional small link
-// ("Sources and credits") ends the panel.
+// (`link`, e.g. "Sources and credits") ends the panel; no pop-up uses it since the 0.7.5.3.1 fix round.
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import Link from "next/link";

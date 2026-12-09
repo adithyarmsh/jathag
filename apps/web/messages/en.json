@@ -1131,7 +1131,6 @@
     "showLess": "Show less",
     "whyLabel": "Why am I seeing this?",
     "whyTitle": "Why this reading",
-    "sources": "Sources and credits",
     "planetRef": { "Su": "the Sun", "Mo": "the Moon", "Ma": "Mars", "Me": "Mercury", "Ju": "Jupiter", "Ve": "Venus", "Sa": "Saturn", "Ra": "Rahu", "Ke": "Ketu" },
     "why": {
       "lagna": "Your Lagna is {sign}.",
