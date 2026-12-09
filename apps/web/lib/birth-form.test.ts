@@ -168,11 +168,13 @@ describe("chart style cards", () => {
 describe("home layout (spec §5.1)", () => {
   const html = renderToStaticMarkup(createElement(Home));
 
-  it('"Coming soon" only on "Plain-language explanations", inside its item', () => {
+  // Step 0.7.5.3.2 (D-253): the readings are on screen, so "Plain-language explanations" is no longer tagged
+  // "Coming soon"; the only tags left are the two switched-off time choices in Advanced settings.
+  it('no "Coming soon" on the three items (the readings are live since 0.7.5.3.2)', () => {
     const items = [...html.matchAll(/<li class="feature-item">([\s\S]*?)<\/li>/g)].map((m) => m[1]!);
     expect(items.map((i) => /<h3[^>]*>([^<]+)<\/h3>/.exec(i)![1])).toEqual(["An accurate chart", "Your life timeline", "Plain-language explanations"]);
-    expect(items.map((i) => i.includes("tag-soon"))).toEqual([false, false, true]);
-    expect([...html.matchAll(/tag-soon/g)].length).toBe(1 + 2); // + the two switched-off time choices in Advanced settings
+    expect(items.map((i) => i.includes("tag-soon"))).toEqual([false, false, false]);
+    expect([...html.matchAll(/tag-soon/g)].length).toBe(2); // the two switched-off time choices in Advanced settings
   });
 
   it("the split starts at 1024 px with 440 px / 48 px, and 480 px / 80 px from 1200 px", () => {

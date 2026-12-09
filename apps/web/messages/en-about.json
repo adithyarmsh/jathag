@@ -12,6 +12,7 @@
       "items": [
         "See your birth chart in the South or North Indian format, with the Navamsa and 18 other divisional charts beside it, and today's sky laid over your houses.",
         "Tap any house to open it: the sign there, the planets in it, which planets look at it, and when it is active in your life.",
+        "Read plain-language explanations of each part of your chart, from your Lagna, planets and houses to your periods, Sade Sati and today's transits. Each one has an \"i\" showing which part of your chart it comes from.",
         "Follow your dasha periods across your whole life, from the long Mahadashas down to the short Pratyantardashas, with the period you are in now highlighted.",
         "See your twelve life areas, and which of them your current periods bring forward.",
         "Check your Sade Sati periods and the slow planets' sign changes over the next ten years.",
@@ -22,7 +23,7 @@
     "coming": {
       "heading": "Coming",
       "items": [
-        "Plain-language explanations of what each part of your chart means.",
+        "Plain-language explanations for the Navamsa and the other divisional charts.",
         "Charts for people who know their birth time only roughly, or not at all.",
         "Downloads of your chart and report.",
         "A way to report an issue right next to each explanation.",
@@ -232,10 +233,10 @@
           },
           {
             "id": "faq-meanings",
-            "question": "When will Jathag explain what my chart means?",
+            "question": "Does Jathag explain what my chart means?",
             "blocks": [
               {
-                "p": "Plain-language explanations of each placement are coming. Until then, Jathag shows the facts of your chart and short notes on what each part is."
+                "p": "Yes. Your chart page has plain-language readings for your Lagna, Moon sign and birth star, each planet in its house and sign, each house and its lord, your Mahadasha and Antardasha, Sade Sati and today's transits. They describe tendencies, not certainties, and each one has an \"i\" showing which part of your chart it comes from. Readings for the Navamsa and the other divisional charts are coming."
               }
             ]
           }

@@ -28,6 +28,7 @@ Most astrology sites are either built on fear and clutter, or full of facts with
 
 - See your birth chart in the South or North Indian format, with the Navamsa and 18 other divisional charts beside it, and today's sky laid over your houses.
 - Tap any house to open it: the sign there, the planets in it, which planets look at it, and when it is active in your life.
+- Read plain-language explanations of each part of your chart, from your Lagna, planets and houses to your periods, Sade Sati and today's transits. Each one has an "i" showing which part of your chart it comes from.
 - Follow your dasha periods across your whole life, from the long Mahadashas down to the short Pratyantardashas, with the period you are in now highlighted.
 - See your twelve life areas, and which of them your current periods bring forward.
 - Check your Sade Sati periods and the slow planets' sign changes over the next ten years.
@@ -36,7 +37,7 @@ Most astrology sites are either built on fear and clutter, or full of facts with
 
 ## Coming
 
-- Plain-language explanations of what each part of your chart means.
+- Plain-language explanations for the Navamsa and the other divisional charts.
 - Charts for people who know their birth time only roughly, or not at all.
 - Downloads of your chart and report.
 - A way to report an issue right next to each explanation.
@@ -135,9 +136,9 @@ Jathag has twelve life areas, one for each house. An area is marked active when 
 
 The five parts of the Hindu calendar at the moment of your birth: the lunar day (tithi), the weekday (vara), the Moon's nakshatra, the yoga and the karana, plus the lunar month and the year of the 60-year cycle. The Vedic day starts at sunrise, so a birth before sunrise belongs to the previous weekday.
 
-### When will Jathag explain what my chart means?
+### Does Jathag explain what my chart means?
 
-Plain-language explanations of each placement are coming. Until then, Jathag shows the facts of your chart and short notes on what each part is.
+Yes. Your chart page has plain-language readings for your Lagna, Moon sign and birth star, each planet in its house and sign, each house and its lord, your Mahadasha and Antardasha, Sade Sati and today's transits. They describe tendencies, not certainties, and each one has an "i" showing which part of your chart it comes from. Readings for the Navamsa and the other divisional charts are coming.
 
 ## Accuracy
 

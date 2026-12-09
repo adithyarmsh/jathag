@@ -13,16 +13,19 @@
 //   Moon sign, and the other planets in the same sign today (each opens its transit card on top).
 // - "<Planet> in your birth chart": where it sits at birth (opens that house card with its opener open).
 // - Sun, Moon, Mars, Mercury, Venus: no dates (no data for them), a plain line saying why.
-// - "What this transit means" Coming soon; the clock note only when the card shows a date besides today.
+// - "What this transit means" (step 0.7.5.3.2, D-253): the planet's one-liner counted from the Moon sign
+//   (the same number as "The <nth> sign from your Moon sign"), no whole-chart line, no term "i"
+//   (app/section-readings.tsx); the clock note only when the card shows a date besides today.
 
 import { useId } from "react";
+import type { ChartResponse } from "@jathag/api";
 import type { Rect } from "@/lib/card-motion";
 import type { Messages } from "@/lib/i18n";
 import type { GrahaCode } from "@/lib/list-context";
 import type { TransitCardView } from "@/lib/transit-card";
 import { CloseIcon } from "@/components/icons";
-import { Tag } from "@/components/tag";
 import { CardFrame } from "./card-frame";
+import { TransitCardReading } from "./section-readings";
 
 export interface TransitCardActions {
   /** A house link: the house card on top (with that planet's opener open for its birth house). */
@@ -35,6 +38,7 @@ export interface TransitCardActions {
 
 export function TransitCard({
   view,
+  result,
   t,
   top,
   closing,
@@ -46,6 +50,8 @@ export function TransitCard({
   ...actions
 }: {
   view: TransitCardView;
+  /** The chart response (the reading); without it the card shows the facts only. */
+  result?: ChartResponse;
   t: Messages;
   top: number;
   closing: boolean;
@@ -77,7 +83,7 @@ export function TransitCard({
         </>
       }
     >
-      <TransitCardBody view={view} t={t} titleId={titleId} {...actions} />
+      <TransitCardBody view={view} result={result} t={t} titleId={titleId} {...actions} />
     </CardFrame>
   );
 }
@@ -92,7 +98,15 @@ export function TransitCardHead({ view, titleId }: { view: TransitCardView; titl
 }
 
 /** The card's content (exported for the render tests). */
-export function TransitCardBody({ view, t, titleId, onHouse, onTransit, onSadeSati }: { view: TransitCardView; t: Messages; titleId: string } & TransitCardActions) {
+export function TransitCardBody({
+  view,
+  result,
+  t,
+  titleId,
+  onHouse,
+  onTransit,
+  onSadeSati,
+}: { view: TransitCardView; result?: ChartResponse; t: Messages; titleId: string } & TransitCardActions) {
   const c = t.transitCard;
   return (
     <>
@@ -189,15 +203,7 @@ export function TransitCardBody({ view, t, titleId, onHouse, onTransit, onSadeSa
 
       {view.fastNote && <p className="mt-4 text-[13px] leading-5 text-muted" data-fast="">{view.fastNote}</p>}
 
-      <section className="house-card-soon mt-4" aria-labelledby={`${titleId}-meaning`}>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h2 id={`${titleId}-meaning`} className="type-h3">
-            {c.meaningHeading}
-          </h2>
-          <Tag kind="soon">{t.pages.placeholder.comingSoon}</Tag>
-        </div>
-        <p className="mt-2 text-[15px] leading-6">{c.meaningText}</p>
-      </section>
+      {result && <TransitCardReading result={result} planet={view.code} t={t} titleId={titleId} />}
 
       {view.clock && <p className="mt-4 text-[13px] leading-5 text-muted">{view.clock}</p>}
     </>

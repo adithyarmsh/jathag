@@ -4039,6 +4039,56 @@ button.house-card-link {
 .reading-block-mahadasha {
   --sub-heading-line: var(--tier-1);
 }
+/* The Antardasha one-liner: the Antardasha tier colour (0.7.5.3.2, D-253; no new colour). */
+.reading-block-antardasha {
+  --sub-heading-line: var(--tier-2);
+}
+/* The Sade Sati card's running phase: the card's "Now" in the status-chip look, beside the title. */
+.reading-mark {
+  display: inline-block;
+  margin-left: 4px;
+  vertical-align: 1px;
+}
+/* A group heading with its term "i" beside it (0.7.5.3.2): the "i" keeps its 44 px target, its circle
+   sits on the heading's text line. */
+.reading-group-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+}
+.reading-group-head > :first-child {
+  min-width: 0;
+}
+.reading-group-term {
+  flex: none;
+  margin: -10px 0 -12px;
+}
+/* The groups under Right now, Sade Sati and Transits (below each section's own layout, D-253 item 1). */
+.section-readings {
+  margin-top: 32px;
+}
+/* "Mahadasha" / "Antardasha" inside "What this period may bring": a sub-heading in its tier colour. */
+.reading-subgroup {
+  margin-top: 20px;
+}
+.reading-subgroup-title {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.reading-subgroup-mahadasha {
+  --sub-heading-line: var(--tier-1);
+}
+.reading-subgroup-antardasha {
+  --sub-heading-line: var(--tier-2);
+}
+.reading-subgroup > .reading-list {
+  margin-top: 12px;
+}
+/* "What this period / Sade Sati / transit means" inside a card: the old Coming soon box's place. */
+.card-readings > .reading-list {
+  margin-top: 12px;
+}
 .reading-block-wait {
   min-height: 132px;
   background-color: color-mix(in srgb, var(--card) 70%, transparent);

@@ -15,6 +15,9 @@
 // "Show the slow planets only". "Next sign changes · 3" and "The next 10 years" are closed openers
 // (spec §3.9, aria-expanded). Nothing remembered; tablets and desktop unchanged (everything open, usual
 // order). The order needs the phone check (components/use-phone.ts); the hiding is CSS (`max-sm:hidden`).
+// From 0.7.5.3.2 (D-250 item 4, D-253): below this layout, in the 720 px column, "The slow planets, from
+// your Moon": the Saturn, Jupiter, Rahu and Ketu one-liners (app/section-readings.tsx), on every screen
+// size and whether or not the phone table is folded.
 
 import { useId, useState, type MouseEvent, type ReactNode } from "react";
 import { fill } from "@/lib/chart-format";
@@ -26,6 +29,7 @@ import { rectOf, useCardHost } from "./card-host";
 import { usePhone } from "@/components/use-phone";
 import { ChartSection, Chevron, Sep } from "./list-bits";
 import { SignStrip } from "./sign-strip";
+import { SlowTransitReadings } from "./section-readings";
 
 /**
  * Phones: a closed opener (spec §3.9) for a block of the Transits section; its content follows it and
@@ -155,6 +159,8 @@ export function TransitList({ ctx, phone: phoneOverride, defaultAll = false }: {
           <SignStrip ctx={ctx} titleOnPhones={false} />
         </PhoneOpener>
       </div>
+
+      <SlowTransitReadings result={ctx.result} t={ctx.t} />
     </ChartSection>
   );
 }

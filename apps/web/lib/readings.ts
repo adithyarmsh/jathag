@@ -9,7 +9,14 @@
 //   for exalted, debilitated, moolatrikona or own sign; Rahu and Ketu have none); "Together here" for
 //   every pair when two or more planets share the house (D-250 item 3); the house lord in its house; the
 //   running Mahadasha planet in its house when that planet sits in or rules this house.
-// - The whole-chart line (reminderLine) once at the top of each group, never inside a card.
+// - Since 0.7.5.3.2 (D-253, spec §6.13 last paragraph): Right now (the running Mahadasha, its planet in its
+//   D1 house, the running Antardasha), the Sade Sati section (the phase running now), Transits (Saturn,
+//   Jupiter, Rahu, Ketu counted from the Moon sign), the period cards (Mahadasha: the reading and its
+//   planet's house; Antardasha: the one-liner), the Sade Sati card (the three phases, the running one
+//   marked) and the transit card (its planet, from the Moon). Each group carries its term pop-up (Mahadasha,
+//   Antardasha, Sade Sati) from the on-screen texts.
+// - The whole-chart line (reminderLine) once at the top of each group, never inside a card, and never
+//   above a group of one-liners only (Antardasha, transits; D-233, D-253).
 // Without a source yet (still loading) every block that will appear is returned with `pending: true`, so
 // the page can hold its place; the content package has a reading for every valid factor (its coverage test).
 
@@ -19,12 +26,15 @@ import { fill } from "./chart-format";
 import type { Messages } from "./i18n";
 import { GRAHA_ORDER, grahaName, signName, type GrahaCode } from "./list-context";
 
+type TermText = NonNullable<ReturnType<C["term"]>>;
+type Phase = "rising" | "peak" | "setting";
+
 type Chart = ChartResponse["chart"];
 type C = typeof Content;
 
 /** The lookups a screen may use; the loader fills in the categories it has loaded. */
 export type ReadingSource = Partial<
-  Pick<C, "lagna" | "planetInSign" | "planetInHouse" | "houseLordInHouse" | "birthStar" | "mahadashaByHouse" | "strongOrWeak" | "together" | "term" | "reminderLine">
+  Pick<C, "lagna" | "planetInSign" | "planetInHouse" | "houseLordInHouse" | "birthStar" | "mahadasha" | "mahadashaByHouse" | "antardasha" | "sadeSati" | "transitFromMoon" | "strongOrWeak" | "together" | "term" | "reminderLine">
 >;
 
 export interface ReadingBlockView {
@@ -169,4 +179,123 @@ export function houseReadingsView(house: number, result: ChartResponse, src: Rea
 /** Every block of a house card in screen order (for the tests and the "all open" checks). */
 export function houseBlocksInOrder(v: HouseReadingsView): ReadingBlockView[] {
   return [...v.planets.flatMap((p) => p.blocks), ...v.together, ...(v.lord ? [v.lord] : []), ...(v.mahadasha ? [v.mahadasha] : [])];
+}
+
+// ---------------------------------------------------------------- 0.7.5.3.2: periods, Sade Sati, transits
+
+/** A term pop-up's texts (label, title, body, more), or null until the on-screen texts are loaded. */
+export const termOf = (src: ReadingSource | null, id: "mahadasha" | "antardasha" | "sade_sati"): TermText | null => src?.term?.(id) ?? null;
+
+export interface PeriodGroupView {
+  term: TermText | null;
+  blocks: ReadingBlockView[];
+}
+
+export interface RightNowReadingsView {
+  reminder: string | null;
+  /** The Mahadasha reading, then the reading for its planet's D1 house. */
+  mahadasha: PeriodGroupView;
+  /** The Antardasha one-liner; null when no Antardasha is running. */
+  antardasha: PeriodGroupView | null;
+}
+
+/** "What this period may bring" under Right now; null when no Mahadasha is running (no group at all). */
+export function rightNowReadingsView(result: ChartResponse, src: ReadingSource | null, t: Messages): RightNowReadingsView | null {
+  const { chart, dashas } = result;
+  const md = dashas.current.mahadasha?.lord as GrahaCode | undefined;
+  if (!md) return null;
+  const w = t.readings.why;
+  const name = grahaName(md, t);
+  const mdIn = chart.bodies[md].house;
+  const mahaBlocks = [
+    block("maha", fill(w.mahadashaNow, { name }), src?.mahadasha?.(md), !!src?.mahadasha),
+    block("maha-house", fill(w.mahadasha, { name, planet: planetRef(md, t), house: ordinal(mdIn, t) }), src?.mahadashaByHouse?.(md, mdIn), !!src?.mahadashaByHouse),
+  ].filter(present);
+  const ad = dashas.current.antardasha?.lord as GrahaCode | undefined;
+  const antar = ad ? block("antar", fill(w.antardashaNow, { antar: grahaName(ad, t), name }), src?.antardasha?.(md, ad), !!src?.antardasha) : null;
+  return {
+    reminder: reminderOf(src),
+    mahadasha: { term: termOf(src, "mahadasha"), blocks: mahaBlocks },
+    antardasha: antar ? { term: termOf(src, "antardasha"), blocks: [antar] } : null,
+  };
+}
+
+export interface PeriodCardReadingsView extends PeriodGroupView {
+  level: "mahadasha" | "antardasha";
+  /** The whole-chart line: Mahadasha cards only (the Antardasha card holds a one-liner only). */
+  reminder: string | null;
+}
+
+/** "What this period means" in a period card: [m] = a Mahadasha card, [m, a] = an Antardasha card. */
+export function periodCardReadingsView(result: ChartResponse, path: readonly number[], src: ReadingSource | null, t: Messages): PeriodCardReadingsView | null {
+  const maha = path[0] === undefined ? undefined : result.dashas.vimshottari.mahadashas[path[0]];
+  if (!maha) return null;
+  const w = t.readings.why;
+  const md = maha.lord as GrahaCode;
+  const name = grahaName(md, t);
+  if (path.length === 1) {
+    const mdIn = result.chart.bodies[md].house;
+    const blocks = [
+      block("maha", fill(w.mahadashaOf, { name }), src?.mahadasha?.(md), !!src?.mahadasha),
+      block("maha-house", fill(w.planetInHouse, { planet: capitalise(planetRef(md, t)), house: ordinal(mdIn, t) }), src?.mahadashaByHouse?.(md, mdIn), !!src?.mahadashaByHouse),
+    ].filter(present);
+    return { level: "mahadasha", reminder: reminderOf(src), term: termOf(src, "mahadasha"), blocks };
+  }
+  const antar = path.length === 2 ? maha.antardashas[path[1]!] : undefined;
+  if (!antar) return null;
+  const ad = antar.lord as GrahaCode;
+  const b = block("antar", fill(w.antardashaOf, { antar: grahaName(ad, t), name }), src?.antardasha?.(md, ad), !!src?.antardasha);
+  return { level: "antardasha", reminder: null, term: termOf(src, "antardasha"), blocks: b ? [b] : [] };
+}
+
+const PHASES: readonly Phase[] = ["rising", "peak", "setting"];
+
+/** A Sade Sati phase reading; its factor line is the phase's own sentence ("Saturn in Aquarius, the sign before your Moon sign."). */
+function phaseBlock(result: ChartResponse, phase: Phase, src: ReadingSource | null, t: Messages): ReadingBlockView | null {
+  const why = fill(t.sadeSatiCard.phaseSign[phase], { sign: signName(result.transits.sadeSati.signs[phase], t) });
+  return block(`ss-${phase}`, why, src?.sadeSati?.(phase), !!src?.sadeSati);
+}
+
+export interface SadeSatiReadingsView extends PeriodGroupView {
+  reminder: string | null;
+}
+
+/** The Sade Sati section: the phase running now; null when no Sade Sati is running (nothing shown). */
+export function sadeSatiNowReadingsView(result: ChartResponse, src: ReadingSource | null, t: Messages): SadeSatiReadingsView | null {
+  const phase = result.transits.sadeSati.status.phase;
+  if (phase === "none") return null;
+  const b = phaseBlock(result, phase, src, t);
+  return { reminder: reminderOf(src), term: termOf(src, "sade_sati"), blocks: b ? [b] : [] };
+}
+
+export interface SadeSatiCardReadingsView extends SadeSatiReadingsView {
+  /** The phase running today, only when this card's Sade Sati is the one running; else null. */
+  now: Phase | null;
+}
+
+/** A Sade Sati card (any period): the three phases in order, the running one marked "Now". */
+export function sadeSatiCardReadingsView(result: ChartResponse, index: number, src: ReadingSource | null, t: Messages): SadeSatiCardReadingsView {
+  const st = result.transits.sadeSati.status;
+  const now = st.current?.index === index && st.phase !== "none" ? st.phase : null;
+  return {
+    reminder: reminderOf(src),
+    term: termOf(src, "sade_sati"),
+    blocks: PHASES.map((p) => phaseBlock(result, p, src, t)).filter(present),
+    now,
+  };
+}
+
+/** The four slow planets shown under the Transits table, in this order (D-250 item 4). */
+export const SLOW_TRANSITS: readonly GrahaCode[] = ["Sa", "Ju", "Ra", "Ke"];
+
+/** One planet's transit one-liner, counted from the Moon sign (the table's "From Moon" number). */
+export function transitReading(result: ChartResponse, planet: GrahaCode, src: ReadingSource | null, t: Messages): ReadingBlockView | null {
+  const pos = result.transits.positions[planet];
+  const why = fill(t.readings.why.transit, { Planet: capitalise(planetRef(planet, t)), sign: signName(pos.sign, t), house: ordinal(pos.houseFromMoon, t) });
+  return block(`transit-${planet}`, why, src?.transitFromMoon?.(planet, pos.houseFromMoon), !!src?.transitFromMoon);
+}
+
+/** "The slow planets, from your Moon": Saturn, Jupiter, Rahu, Ketu. */
+export function slowTransitReadings(result: ChartResponse, src: ReadingSource | null, t: Messages): ReadingBlockView[] {
+  return SLOW_TRANSITS.map((g) => transitReading(result, g, src, t)).filter(present);
 }

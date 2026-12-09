@@ -325,18 +325,23 @@ export function CardHost({ result, t, children }: { result: ChartResponse; t: Me
                 if (index !== undefined) sadeSatiOnTop(index, el);
               }}
               onTransit={transitOnTop}
+              onMahadasha={(el) => {
+                const path = result.dashas.current.mahadasha?.path;
+                if (path) periodOnTop([...path], el);
+              }}
             />
           );
         } else if (l.what === "guide") {
           card = <GuideCard {...common} source={l.source} />;
         } else if (l.what === "sadeSati") {
           const view = sadeSatiCardView(ctx, l.index);
-          if (view) card = <SadeSatiCard {...common} view={view} source={l.source} onHouse={(h, el) => houseOnTop(h, null, el)} onPeriod={periodOnTop} />;
+          if (view) card = <SadeSatiCard {...common} view={view} result={result} source={l.source} onHouse={(h, el) => houseOnTop(h, null, el)} onPeriod={periodOnTop} />;
         } else if (l.what === "transit") {
           card = (
             <TransitCard
               {...common}
               view={transitCardView(ctx, l.planet)}
+              result={result}
               source={l.source}
               onHouse={houseOnTop}
               onTransit={transitOnTop}
@@ -350,6 +355,7 @@ export function CardHost({ result, t, children }: { result: ChartResponse; t: Me
               <PeriodCard
                 {...common}
                 view={view}
+                result={result}
                 source={l.source}
                 focus={l.focus}
                 onPeriod={periodOnTop}

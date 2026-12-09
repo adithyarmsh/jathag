@@ -103,7 +103,7 @@ describe("every word of docs/content/about-page.md is on the page, once, in orde
   const pageOnly = ["FAQ", en.about.faqHeading];
 
   it("the file has the expected parts", () => {
-    expect(want.length).toBe(353);
+    expect(want.length).toBe(354); // 0.7.5.3.2: + the readings line in "What you can do today"
     expect(want[0]).toBe("About Jathag");
     expect(want).toContain("Sources and credits");
   });
