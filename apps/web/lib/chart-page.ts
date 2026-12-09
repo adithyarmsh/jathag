@@ -140,6 +140,14 @@ export function chartTitle(owner: ChartOwner, t: Messages["chartPage"]): string 
   return fill(t.titleNamed, { name: owner.name });
 }
 
+/** The chart's own name in a download (step 0.8.4.1, spec §13.3): the profile's name, "My chart" when
+ *  there is none, "Sample chart" for the sample. */
+export function chartOwnerName(owner: ChartOwner, t: Pick<Messages, "chartPage" | "profiles">): string {
+  if (owner.kind === "sample") return t.chartPage.details.sampleName;
+  if (owner.kind === "own") return t.profiles.defaultName;
+  return owner.name;
+}
+
 /** The h1 of the birth chart section and the name in the details bar. */
 export function chartHeading(owner: ChartOwner, t: Messages["chartPage"]): { heading: string; barName: string } {
   if (owner.kind === "sample") return { heading: t.chart.headingSample, barName: t.details.sampleName };

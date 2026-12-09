@@ -43,7 +43,7 @@
 //   details bar), "Compare charts · Coming soon" is not shown, and the three fact tiles sit in one row
 //   (label 11 px, value Fraunces 19, long values wrap).
 
-import { useCallback, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import type { ChartResponse } from "@jathag/api";
 import { fill } from "@/lib/chart-format";
 import {
@@ -64,6 +64,7 @@ import type { Messages } from "@/lib/i18n";
 import { richText } from "@/lib/i18n";
 import { moonFacts } from "@/lib/south-chart";
 import { setChartStyle, useChartStyle } from "@/components/chart-style-store";
+import { setShownSecond } from "@/components/second-chart-store";
 import { InfoPopup } from "@/components/info-popup";
 import { ChartWords } from "./chart-words";
 import { Notice } from "@/components/notice";
@@ -258,6 +259,8 @@ export function BirthChartSection({
   const c = t.chartPage.chart;
   const [shown, setShown] = useState<Shown>("d1");
   const [second, setSecond] = useState<SecondKind>(DEFAULT_SECOND);
+  // The download pop-up and image use the second chart shown (step 0.8.4.1; page memory only).
+  useEffect(() => setShownSecond(second), [second]);
   const style = useChartStyle();
   const host = useCardHost();
   const guideRef = useRef<HTMLButtonElement>(null);

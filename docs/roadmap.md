@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.75 · 2026-12-09 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 2.77 · 2026-12-09 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -52,8 +52,8 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started. Every step table be
 | **v0.4 Design system + app shell** | Approved design system and screen mockups; real header/footer/theme; full B2 home form; saved profiles | ✅ (0.4.1–0.4.7 done; 0.4.7 D-137) |
 | **v0.5 Chart screens** | Overview, beautiful D1/D9 charts (South + North), planets table and planet pages | ✅ (0.5.1 D-141; 0.5.2 D-145, JHora D-152; 0.5.2.1 D-147; 0.5.2.2 D-149; 0.5.3 D-153; 0.5.4 D-156, live D-157; 0.5.5 D-163; 0.5.5.1 D-166, live D-167) |
 | **v0.6 Divisional charts + timing screens** | All divisional charts beside the Rasi (D-167); dasha rows and period cards; transits and Sade Sati |✅ (live D-196) |
-| **v0.7 Interpretations** | 764 approved readings, "i" pop-ups, life-area pages (after v0.9, D-201; D-220, D-232) | 🔄 |
-| **v0.8 Approx. time, settings, downloads** | Certain/uncertain markers, settings, PNG/PDF downloads, report-an-issue | ⏳ |
+| **v0.7 Interpretations** | 764 approved readings, "i" pop-ups, life-area pages (after v0.9, D-201; D-220, D-232) | ✅ |
+| **v0.8 Approx. time, settings, downloads** | Certain/uncertain markers, settings, PNG/PDF downloads, report-an-issue | 🔄 (0.8.3 ✅, D-262; downloads next, D-258; 0.8.1 and 0.8.2 later) |
 | **v0.9 Panchanga + legal** | Panchanga section; privacy, disclaimer, about, credits pages (done next, before v0.7, D-201) | 🔄 (0.9.1 ✅, pulled forward; 0.9.2 + 0.9.3 ✅, D-204; 0.9.3.1 ✅, D-207) |
 | **v1.0 Beta launch** | Quality pass; domain; Jathag (English web app) goes public | ⏳ |
 | v1.1 | Beta feedback fixes; Compare charts; accounts (sign in, save profiles and charts); app groundwork and user-flow design | ⏳ |
@@ -175,12 +175,12 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.7.2 | PROJECT | Pilot batch of 10 entries (internal basis noted, no on-screen citations, D-220; all 10 approved, D-235); review sheet columns settled with the founder; then the phone declutter design (D-190, D-220 b; approved D-244, design spec §6.13) | You approve | ✅ |
 | 0.7.3 | PROJECT | Remaining entries (764 in all, D-232) in batches of about 50 (D-234), tracked in a Google Sheet review sheet; a separate checking agent; all 764 written (D-241) | Batches drafted | ✅ |
 | 0.7.4 | YOU | Risk-based review (D-220): the pilot, every sensitive reading, 1 in 10 of the rest; all approved (D-242) | All approved | ✅ |
-| 0.7.5 | CODE | Phone declutter pass first (D-220 b); content package ("© Jathag. All rights reserved." notice, D-223) + "i" pop-ups (incl. one short on-screen explanation per kept term, D-236) + life-area pages + timing windows on pages; no per-reading Sources screen in v1.0 (D-220) | Content-coverage test passes | 🔄 |
+| 0.7.5 | CODE | Phone declutter pass first (D-220 b); content package ("© Jathag. All rights reserved." notice, D-223) + "i" pop-ups (incl. one short on-screen explanation per kept term, D-236) + life-area pages + timing windows on pages; no per-reading Sources screen in v1.0 (D-220) | Content-coverage test passes | ✅ (D-256) |
 | 0.7.5.1 | CODE | Phone declutter (design spec §6.13, D-244): section bar, section intros into "i", folded lists, one title block, facts row, Panchanga grid; plus the red "!" on form errors (D-231). No readings yet (D-246) | Founder's live check on a phone | ✅ |
 | 0.7.5.2 | PROJECT + CODE | Content package: the Project exports the 764 approved readings and the on-screen texts from the review Sheet to `docs/content/`; Claude Code builds `packages/content` with the "© Jathag. All rights reserved." notice and a coverage test (every chart factor has exactly one approved reading) (D-246) | Content-coverage test passes | ✅ |
 | 0.7.5.3.1 | CODE | Readings on screen, part 1 (§6.13, all screen sizes, D-250): the reading block with its "i" (FR-UI-05); "Your chart in words" on the chart page; D1 house cards (planet in house, its sign, strong/weak, "Together here" for every pair, house lord, Mahadasha by house; own-sign readings as written); Rahu and Ketu "i" pop-ups; short phone labels on the fact tiles (D-248) and the "Planets today" width (D-247) | Founder's live check | ✅ |
 | 0.7.5.3.2 | CODE | Readings on screen, part 2 (D-250): Right now, Sade Sati, Transits (the four slow planets under the table), period, Sade Sati and transit cards; Mahadasha, Antardasha and Sade Sati "i" pop-ups; About and FAQ "coming" lines | Founder's live check | ✅ |
-| 0.7.5.4 | CODE | "Periods that touch this area" in each house card, today to the end of the next Mahadasha; no separate life-area pages; no karaka block in v1.0 (D-246); replaces "When this house is active" (D-255); slightly smaller phone Birth star tile text (D-255) | Founder's live check; 0.7.5 ✅ | ⏳ |
+| 0.7.5.4 | CODE | "Periods that touch this area" in each house card, today to the end of the next Mahadasha; no separate life-area pages; no karaka block in v1.0 (D-246); replaces "When this house is active" (D-255); slightly smaller phone Birth star tile text (D-255) | Founder's live check; 0.7.5 ✅ | ✅ (#59, D-256) |
 
 ## v0.8 — Approximate time, settings, downloads
 
@@ -188,8 +188,9 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 |---|---|---|---|---|
 | 0.8.1 | CODE | Approximate-time experience (certain vs uncertain markers, ranges) | You test "Morning" for a known birth | ⏳ |
 | 0.8.2 | CODE | Settings: beginner + advanced toggle, reset | Merged | ⏳ |
-| 0.8.3 | PROJECT | Download checklist + PDF layout design | You approve | ⏳ |
-| 0.8.4 | CODE | Downloads: chart-only → PNG; anything else → PDF; in-browser; the download buttons sit at the top of the chart page next to the birth details (0.5.1) and wherever else the site offers downloads | All combinations work on iPhone + Android | ⏳ |
+| 0.8.3 | PROJECT | Download pop-up, image and PDF design on the canvas page "0.8.3 Downloads" (D-259 to D-262; design spec §13) | You approve | ✅ (D-262) |
+| 0.8.4.1 | CODE | "Download" in the details bar; the pop-up with "Download image"; the PNG (1080 × 1350, Rasi + the chart shown, chosen format, tinted Lagna, 8 % watermark on top); file names; made in the browser (§13.1–§13.3, §13.5) | Live; works on iPhone + Android; founder checks | ⏳ |
+| 0.8.4.2 | CODE | The PDF part of the pop-up (rows, chips, three-state boxes, "Up to <n> pages") and the A4 PDF (watermark behind the text, readings in full, last page with settings and disclaimer) (§13.2, §13.4) | Page count never above the estimate (tested); all combinations work on iPhone + Android; founder checks | ⏳ |
 | 0.8.5 | CODE | Report-an-issue next to each reading (the footer link and pop-up come in 0.9.5, D-226) | Merged | ⏳ |
 
 ## v0.9 — Panchanga + legal
@@ -202,13 +203,16 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.9.3.1 | PROJECT → CODE | Sixth Panchanga tile "Month and year": masa (amanta, adhika / nija) and samvatsara in the engine and API with JHora tests, the tile and a 3 × 2 layout (D-205) | JHora reference tests match; live; founder checks | ✅ (#49, D-206; live D-207) |
 | 0.9.4 | PROJECT | Privacy, Terms of use, Disclaimer, About, FAQ, Sources and credits texts (two Google Docs, approved) + content licence (O-003: all rights reserved) + About page design (D-219 to D-227) | You decide | ✅ (D-226, D-227) |
 | 0.9.5 | CODE | One About page live (intro, FAQ, Privacy, Terms of use, Disclaimer, Sources and credits; full-text pop-ups; /faq /privacy /terms /disclaimer /sources), footer "Report an issue" pop-up, text from `docs/content/about-page.md` (D-227, D-228, D-229) | Live, founder checked | ✅ |
-| 0.9.6 | YOU | Decide analytics (O-005) | Logged | ⏳ |
+| 0.9.6 | YOU | Decide analytics (O-005): Vercel Web Analytics, switched on at 1.0.5 with the Privacy update (D-258) | Logged | ✅ (D-258) |
+| 0.9.7 | PROJECT → CODE | Polish sweep before the audit (D-258 e): phone type sizes and heading style (O-016), shorter "Sign changes still to come" lists (O-017), the parked polish items | Live; founder checks | ⏳ |
+| 0.9.8 | CODE | Short "why Jathag" section on the home page with a link to About (D-138 Q8, D-258 g) | Live; founder checks | ⏳ |
+| 0.9.9 | PROJECT | Research: historical clocks for births in places now in Pakistan or Bangladesh and in princely states (O-007, D-258 f); a code step only if needed | You decide | ⏳ |
 
 ## v1.0 — Beta launch
 
 | Step | Who | What | Done when | Status |
 |---|---|---|---|---|
-| 1.0.1 | CODE | Accessibility + performance audit and fixes | Report clean | ⏳ |
+| 1.0.1 | CODE | Accessibility + performance audit and fixes, likely several PRs; includes (D-258): a share preview image, sitemap and web manifest; measuring a move of the server functions to Mumbai; abuse limits on the public endpoints; real-browser tests (Playwright) | Report clean | ⏳ |
 | 1.0.2 | YOU | Real-device testing with a checklist from the Project | Done | ⏳ |
 | 1.0.3 | PROJECT | Pre-launch review against Requirements §13 | All met | ⏳ |
 | 1.0.4 | YOU | Buy the domain (optional); 5–10 beta testers lined up | Done | ⏳ |
@@ -229,6 +233,7 @@ Marketing of the English web app may start any time after 1.0.5 (D-084). SEO/AEO
 | 1.1.6 | PROJECT | Accounts plan (O-008): sign-in options (email, Google, Apple, phone number, maybe Facebook), costs, privacy and DPDP rules, what is stored | You decide | ⏳ |
 | 1.1.7 | CODE | Accounts: sign-in, profiles and charts saved and synced; moving browser-saved profiles into an account | Merged; tested on phone + desktop | ⏳ |
 | 1.1.8 | PROJECT | Plan scope for Learn (v1.4–v1.6) and Indian languages (v1.7–v1.9). **Reminder (O-011):** the founder wants Learn behind sign-in; discuss the middle path first (Learn free to read so search engines and AI answers can find it, sign-in adds the user's own chart to it) | You approve | ⏳ |
+| 1.1.9 | PROJECT → CODE | **Share button** (D-260): the Download button grows into Share: the chart's link, share as PDF, share as image (WhatsApp, email and so on) and download; links that others can open are decided with accounts (O-008) | Merged | ⏳ |
 
 ## After v1.1 (steps are detailed when we get there)
 
