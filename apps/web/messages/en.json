@@ -623,6 +623,7 @@
         "moon": "Moon sign",
         "star": "Birth star"
       },
+      "factsPhone": { "lagna": "Lagna", "moon": "Moon sign", "star": "Birth star" },
       "info": {
         "lagna": {
           "label": "What is the Lagna?",
@@ -1115,13 +1116,36 @@
       "none": "No planet is passing through this house today.",
       "rowLabelUntil": "{planet} in {sign} today, until {date}, open"
     },
-    "meaning": {
-      "heading": "What this means for you",
-      "planets": "A plain-language reading of the planets in your {house} house comes in a later version of Jathag.",
-      "sign": "A plain-language reading of the sign of your {house} house comes in a later version of Jathag."
-    },
+    "chipsLabel": "Parts of this card",
+    "chips": { "summary": "Summary", "planets": "Planets here", "lord": "Its lord", "now": "Right now" },
+    "tiles": { "sign": "Sign", "lord": "Lord", "planets": "Planets", "none": "None" },
+    "together": "Together here",
+    "lordHeading": "Its lord, {planet}",
+    "rightNow": "Right now",
     "navamsaNote": "Navamsa house meanings come with the readings in a later version of Jathag.",
     "vargaNote": "{name} house meanings come with the readings in a later version of Jathag."
+  },
+  "readings": {
+    "chartWords": "Your chart in words",
+    "readMore": "Read more",
+    "showLess": "Show less",
+    "whyLabel": "Why am I seeing this?",
+    "whyTitle": "Why this reading",
+    "sources": "Sources and credits",
+    "planetRef": { "Su": "the Sun", "Mo": "the Moon", "Ma": "Mars", "Me": "Mercury", "Ju": "Jupiter", "Ve": "Venus", "Sa": "Saturn", "Ra": "Rahu", "Ke": "Ketu" },
+    "why": {
+      "lagna": "Your Lagna is {sign}.",
+      "moonSign": "Your Moon is in {sign}.",
+      "birthStar": "Your birth star is {nakshatra}.",
+      "planetInHouse": "{planet} is in your {house} house.",
+      "planetInSign": "{planet} is in {sign}.",
+      "exalted": "{planet} is exalted in {sign}.",
+      "debilitated": "{planet} is debilitated in {sign}.",
+      "ownSign": "{planet} is at home in {sign}.",
+      "together": "{planet} and {planet2} share your {house} house.",
+      "houseLord": "{planet} rules your {house} house and sits in your {house2} house.",
+      "mahadasha": "You are in the {name} Mahadasha, and {planet} sits in your {house} house."
+    }
   },
   "guide": {
     "eyebrow": "Guide",

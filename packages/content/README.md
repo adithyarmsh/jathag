@@ -27,7 +27,9 @@ Text and lookup only: no calculation here, and no runtime dependency on the engi
   `transitFromMoon(planet, houseFromMoon)` · `sadeSati(phase)` · `strongOrWeak(planet, dignity)`
   (the engine's code: EX, DB, MT/OS → own sign (D-245); FR, NE, EN, null and Rahu/Ketu → null) ·
   `together(planetA, planetB)` (either order) · `term(id)` · `reminderLine()`.
-  Each category sits in its own module (`sideEffects: false`), so a screen only loads what it uses.
+  Each category sits in its own module (`sideEffects: false`), so a screen only loads what it uses;
+  the subpath exports `@jathag/content/readings/<file>` and `@jathag/content/on-screen` let the web app
+  load one category at a time on demand (`apps/web/lib/readings-loader.ts`, step 0.7.5.3.1).
 - `test/` — coverage from the engine's own constants (every factor exactly one reading, 764 in all),
   strong or weak against `dignity()`, all 29 reference charts, word counts, freshness of `data/en/`,
   and the already-live texts against `en.json`.

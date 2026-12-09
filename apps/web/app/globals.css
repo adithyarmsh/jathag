@@ -3990,3 +3990,240 @@ button.house-card-link {
     padding-right: 4px;
   }
 }
+
+/* ---------------------------------------------------------------- readings (step 0.7.5.3.1, spec §6.13, D-250)
+   The reading block and its group look the same on every screen size (components/reading-block.tsx). */
+.reading-group {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+.chart-words {
+  margin-top: 32px;
+}
+.reading-group-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-optical-sizing: auto;
+  font-size: 21px;
+  line-height: 28px;
+}
+/* The whole-chart line, once at the top of a group (13/20 muted, D-243); while loading, its place. */
+.reading-reminder {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.reading-reminder-wait {
+  min-height: 40px;
+}
+.reading-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.reading-group > .reading-list {
+  margin-top: 14px;
+}
+.reading-block {
+  padding: 14px 14px 4px;
+  background-color: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  text-align: left;
+}
+/* While its category loads: an empty card about as tall as a folded one, so nothing jumps much. */
+.reading-block-wait {
+  min-height: 132px;
+  background-color: color-mix(in srgb, var(--card) 70%, transparent);
+}
+.reading-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+}
+.reading-title {
+  min-width: 0;
+  padding-top: 2px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* The "i" keeps its 44 px target; its drawn circle lines up with the card's text edge. */
+.reading-info {
+  flex: none;
+  margin: -12px -12px -10px 0;
+}
+.reading-nutshell {
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: 18px;
+  line-height: 25px;
+}
+.reading-body {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 24px;
+}
+.reading-body[hidden] {
+  display: none;
+}
+.reading-one-liner {
+  padding-bottom: 10px;
+}
+.reading-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms var(--ease);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .reading-toggle:hover {
+    text-decoration-color: var(--accent);
+  }
+}
+.info-panel-link {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/* The D1 house card as one centred column (D-250): at most 720 px, the same order on every screen. */
+.house-col {
+  max-width: 720px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.house-part-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-optical-sizing: auto;
+  font-size: 21px;
+  line-height: 28px;
+  overflow-wrap: anywhere;
+}
+.house-part-title:focus,
+.house-card-title:focus {
+  outline: none;
+}
+.house-part-title:focus-visible,
+.house-card-title:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.house-part > .house-part-title + * {
+  margin-top: 10px;
+}
+/* SIGN · LORD · PLANETS (board DeclutterHouse) */
+.house-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.house-tile {
+  min-width: 0;
+  padding: 10px;
+  background-color: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.house-tile-label {
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.house-tile-value {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: 18px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+.house-planet-list > li + li {
+  margin-top: 20px;
+  padding-top: 20px;
+}
+.house-planet-name {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.house-planet-name .info-button {
+  margin-block: -8px;
+}
+.house-together {
+  margin-top: 24px;
+}
+.house-part-box {
+  background-color: var(--card);
+}
+/* Phone jump chips (spec §6.13): part of the fixed top row, on its own line under the dropdown and ✕. */
+.house-card-top.card-head:has(.card-jump) {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.card-jump {
+  flex-basis: 100%;
+  min-width: 0;
+}
+.card-jump-list {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.card-jump-list::-webkit-scrollbar {
+  display: none;
+}
+.card-jump-chip {
+  min-height: 32px;
+  padding: 0 12px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+@media (width >= 40rem) {
+  .card-jump {
+    display: none;
+  }
+}
+
+/* "Planets today" on phones (D-247, step 0.7.5.3.1): fits a 360 px screen with nothing hidden and no
+   sideways scroll, folded or opened: narrower cell padding and the two "From" headings on two lines.
+   Measured in the browser with the longest row ("Sagittarius (R)"); rules checked in lib/readings.test.ts. */
+@media (width < 40rem) {
+  .data-table.transit-table th,
+  .data-table.transit-table td {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .data-table.transit-table th:first-child,
+  .data-table.transit-table td:first-child {
+    padding-left: 0;
+  }
+  .data-table.transit-table thead th {
+    white-space: normal;
+  }
+  .data-table.transit-table .transit-chevron-cell {
+    padding: 0;
+  }
+}

@@ -40,8 +40,12 @@ const PLACES: [file: string, element: RegExp][] = [
   ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.sign\.heading\}/], // "The sign here"
   ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.planets\.heading\}/], // "Planets in this house"
   ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.looking\.heading\}/], // "Looking at this house"
-  ["app/house-card.tsx", /<h3 className="sub-heading house-card-sub">\{c\.active\.now\}<\/h3>/], // "Now"
-  ["app/house-card.tsx", /<h3 className="sub-heading house-card-sub">\{c\.active\.next\}<\/h3>/], // "Next"
+  ["app/house-card.tsx", /<h4 className="sub-heading house-card-sub">\{c\.active\.now\}<\/h4>/], // "Now" (h4 inside "Right now" since 0.7.5.3.1)
+  ["app/house-card.tsx", /<h4 className="sub-heading house-card-sub">\{c\.active\.next\}<\/h4>/], // "Next"
+  // Step 0.7.5.3.1 (spec §6.13, D-250): each reading's title, "Your chart in words" and "Together here"
+  ["components/reading-block.tsx", /<Heading className="sub-heading reading-title">\{view\.title\}<\/Heading>/], // "Leo Lagna" …
+  ["app/chart-words.tsx", /className="sub-heading reading-group-title">\s*\{t\.readings\.chartWords\}/], // "Your chart in words"
+  ["app/house-card.tsx", /<h3 className="sub-heading house-card-sub">\{c\.together\}<\/h3>/], // "Together here"
   // Step 0.5.5 (D-158, spec §7.3, §7.4): the guide card's headings (one element, mapped; since 0.5.5.1 all
   // seven, the index's "Signs" and "Planets" first, D-164 item 6) and the "More about <Planet>" opener
   // label. The 0.5.3 planet list and planet pages are gone.

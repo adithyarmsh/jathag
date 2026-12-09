@@ -208,7 +208,9 @@ describe("the house card's 'In today's sky' (test 5, spec §7.4)", () => {
     const html = renderToStaticMarkup(createElement(HouseCardBody, { view: houseCardView("d1", 1, ctx), t: en, titleId: "h", onTransit: () => {} }));
     expect(html.match(/data-sky-planet="(\w+)"/g)).toEqual(['data-sky-planet="Ma"', 'data-sky-planet="Ju"', 'data-sky-planet="Ke"']);
     expect(html.indexOf('data-sky=""')).toBeGreaterThan(html.indexOf("When this house is active"));
-    expect(html.indexOf('data-sky=""')).toBeLessThan(html.indexOf("What this means for you"));
+    // step 0.7.5.3.1: "In today's sky" ends the card's "Right now" part (no "What this means for you" box)
+    expect(html).not.toContain("What this means for you");
+    expect(html.indexOf('data-sky=""')).toBeGreaterThan(html.indexOf('data-card-part="now"'));
   });
 });
 

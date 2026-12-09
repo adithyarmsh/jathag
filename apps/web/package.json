@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@jathag/api": "workspace:*",
+    "@jathag/content": "workspace:*",
     "@jathag/engine": "workspace:*",
     "@jathag/places": "workspace:*",
     "geo-tz": "8.1.11",

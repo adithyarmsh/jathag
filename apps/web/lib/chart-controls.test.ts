@@ -264,7 +264,9 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
     expect(css).toMatch(/@media \(width >= 40rem\) \{\n  \.fact-tiles \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}\n\}/);
     expect(html.match(/<div class="fact-tile-info">/g)).toHaveLength(3);
     const v = text(html);
-    expect(v).toContain("Lagna (rising sign) Leo");
+    // step 0.7.5.3.1 (D-248): phones show "Lagna" (the other two labels are already short)
+    expect(v).toContain("Lagna (rising sign) Lagna Leo");
+    expect(html).toContain('<span class="max-sm:hidden">Lagna (rising sign)</span><span class="sm:hidden">Lagna</span>');
     expect(v).toContain("Moon sign Aquarius");
     expect(v).toContain("Birth star Dhanishta 4");
   });

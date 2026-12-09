@@ -313,6 +313,7 @@ export function CardHost({ result, t, children }: { result: ChartResponse; t: Me
             <HouseCard
               {...common}
               view={view}
+              result={result}
               source={() => l.source(l.house)}
               focusPlanet={l.planet}
               focusSky={l.sky}

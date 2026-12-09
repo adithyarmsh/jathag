@@ -136,11 +136,15 @@ describe("all 29 reference births, all 12 houses, D1 and D9 (test 1)", () => {
           if (p.code === "Ra" || p.code === "Ke") expect(p.facts).not.toMatch(/ · [A-Z][a-z]+( sign)?$|\(R\)/);
           expect(p.facts!.endsWith(" (R)")).toBe(p.code !== "Ra" && p.code !== "Ke" && bd.retrograde === true);
         }
-        expect(v.comingSoon).toBe(
-          occupants.length
-            ? `A plain-language reading of the planets in your ${ord(house)} house comes in a later version of Jathag.`
-            : `A plain-language reading of the sign of your ${ord(house)} house comes in a later version of Jathag.`,
-        );
+        // step 0.7.5.3.1 (D-250): no "Coming soon" box; the SIGN · LORD · PLANETS tiles and "Its lord, <planet>"
+        expect(v).not.toHaveProperty("comingSoon");
+        expect(v.tiles).toEqual({
+          sign: sign(s),
+          lord: name(lordOfSign(chart, s)),
+          planets: occupants.length ? GRAHA_ORDER.filter((g) => occupants.includes(g)).map(name).join(", ") : "None",
+        });
+        const lordName = lordOfSign(chart, s);
+        expect(v.lordHeading).toBe(`Its lord, ${lordName === "Su" ? "the Sun" : lordName === "Mo" ? "the Moon" : name(lordName)}`);
       }
     }
   });
@@ -297,20 +301,25 @@ describe("the card's content (R01 7th house, D1, and a D9 card)", () => {
   it("D1 in the approved order, with the lord link and the openers (no planet-page links)", () => {
     const html = renderToStaticMarkup(createElement(HouseCardBody, { view: houseCardView("d1", 7, r01ctx), t: en, titleId: "h", onLord: () => {} }));
     const words = text(html);
+    // step 0.7.5.3.1 (D-250, spec §6.13): one column: Summary (tiles, sign line) → Planets in this house →
+    // Its lord, Saturn → Looking at this house → Right now (no "What this means for you" box)
     const order = [
       "Marriage, relationships &amp; partnerships",
       en.houseCard.meanings[6]!,
       en.houseCard.descriptions[6]!,
-      "The sign here",
-      "Aquarius",
+      "Sign Aquarius",
+      "Lord Saturn",
+      "Planets Moon",
       en.houseCard.signLines[10]!,
-      "Its lord Saturn sits in your 6th house (Capricorn) →",
       "Planets in this house",
       "Moon",
       en.houseCard.natures.Mo,
       "More about Moon",
+      "Its lord, Saturn",
+      "Its lord Saturn sits in your 6th house (Capricorn) →",
       "Looking at this house",
       "Every planet looks at",
+      "Right now",
       "When this house is active",
       "Through the periods of its lord (Saturn) and of the planets in it (Moon).",
       "Now",
@@ -318,9 +327,7 @@ describe("the card's content (R01 7th house, D1, and a D9 card)", () => {
       "Next",
       "Long-term · Mahadasha",
       "Saturn Mahadasha from 11 Oct 2027, lasting 19 years",
-      "What this means for you",
-      "Coming soon",
-      "A plain-language reading of the planets in your 7th house comes in a later version of Jathag.",
+      "In today's sky",
     ];
     let at = -1;
     for (const w of order) {
@@ -328,7 +335,7 @@ describe("the card's content (R01 7th house, D1, and a D9 card)", () => {
       expect(i, w).toBeGreaterThan(at);
       at = i;
     }
-    expect(html).toContain('<h1 id="h" class="type-h2 house-card-title">Marriage, relationships &amp; partnerships</h1>');
+    expect(html).toContain('<h1 id="h" class="type-h2 house-card-title" tabindex="-1" data-part-heading="">Marriage, relationships &amp; partnerships</h1>');
     expect(html).not.toContain("7th house · Aquarius");
     expect(html).not.toMatch(/\/planet\/|<a /);
     // the lord link is a button (it switches the card in place); the opener is closed by default
@@ -347,7 +354,7 @@ describe("the card's content (R01 7th house, D1, and a D9 card)", () => {
     expect(houseCardView("d1", 5, r01ctx).title).toBe("Intelligence, education, creativity & children");
     expect(houseCardView("d1", 5, r01ctx).dialogLabel).toBe("5th house, Sagittarius: Intelligence, education, creativity & children");
     const words = text(renderToStaticMarkup(createElement(HouseCardBody, { view: v, t: en, titleId: "h" })));
-    expect(words).toContain(`Health, service, debts &amp; competition ${en.houseCard.meanings[5]} ${en.houseCard.descriptions[5]} General wellness only, not medical advice. The sign here`);
+    expect(words).toContain(`Health, service, debts &amp; competition ${en.houseCard.meanings[5]} ${en.houseCard.descriptions[5]} General wellness only, not medical advice. Sign Capricorn`);
     // no eyebrow (step 0.6.3.3.1): the dropdown is named for screen readers instead
     const src = readFileSync(join(import.meta.dirname, "../app/house-card.tsx"), "utf8");
     expect(src).not.toContain("house-card-eyebrow");
@@ -451,17 +458,16 @@ describe("0.6.3.3 fix round: no lone half-width inner card on desktop (Q2 A)", (
     expect(source).toContain("house-card-title");
   });
 
-  it("desktop: an inner card alone in its row spans both columns (D1 has three: Looking at this house spans); phones keep one column", () => {
+  it("desktop: an inner card alone in its row spans both columns (the facts-only cards); the D1 card is one column since 0.7.5.3.1", () => {
     const desktop = /@media \(min-width: 1024px\) \{\n  \.house-card-top \{[\s\S]*?\n\}/.exec(css)![0];
     expect(desktop).toMatch(/\.house-card-grid \{\n    grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\n  \}/);
     expect(desktop).toMatch(/\.house-card-grid > :last-child:nth-child\(odd\) \{\n    grid-column: 1 \/ -1;\n  \}/);
     expect(/\n\.house-card-grid \{([^}]*)\}/.exec(css)![1]).toContain("grid-template-columns: minmax(0, 1fr);");
-    // what the grid holds: D1 three cards, the last "Looking at this house"; D9 two (none spans)
-    const grid = (html: string) => /<div class="house-card-grid[^"]*">([\s\S]*?)<\/div><section class="card-inner house-card-active|<div class="house-card-grid[^"]*">([\s\S]*)$/.exec(html)!;
+    // D1 (step 0.7.5.3.1, D-250): no grid, one centred column of at most 720 px; D9 two cards (none spans)
     const d1 = renderToStaticMarkup(createElement(HouseCardBody, { view: houseCardView("d1", 5, r01ctx), t: en, titleId: "h" }));
-    const d1Grid = grid(d1)[1] ?? grid(d1)[2]!;
-    const top = [...d1Grid.matchAll(/<section class="card-inner house-card-box"[^>]*aria-labelledby="h-(\w+)"/g)].map((m) => m[1]);
-    expect(top).toEqual(["sign", "planets", "looking"]);
+    expect(d1).not.toContain("house-card-grid");
+    expect(d1.startsWith('<div class="house-col">')).toBe(true);
+    expect(/\n\.house-col \{([^}]*)\}/.exec(css)![1]).toContain("max-width: 720px;");
     const d9 = renderToStaticMarkup(createElement(HouseCardBody, { view: houseCardView("d9", 1, r01ctx), t: en, titleId: "h" }));
     expect([...d9.matchAll(/<section class="card-inner house-card-box"/g)]).toHaveLength(2);
   });
@@ -481,7 +487,7 @@ describe("step 0.5.5: the lord link, \"sits right here\" and the 1st house's Lag
     expect(v.lordText).toBe("Its lord Saturn sits right here, in your 6th house.");
     expect(v.lordHouse).toBeNull();
     const html = renderToStaticMarkup(createElement(HouseCardBody, { view: v, t: en, titleId: "h", onLord: () => {} }));
-    expect(html).toContain('<p class="mt-3 text-[15px] leading-6" data-lord="Sa">Its lord Saturn sits right here, in your 6th house.</p>');
+    expect(html).toContain('<p class="mt-2 text-[15px] leading-6" data-lord="Sa">Its lord Saturn sits right here, in your 6th house.</p>');
   });
 
   it("R01 1st house: \"Your Lagna: 8°31′ Leo · Magha, pada 3.\" (degrees cut off as in the planet table)", () => {

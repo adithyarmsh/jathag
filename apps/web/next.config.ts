@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
     },
   },
   // Workspace packages are TypeScript source (step 0.2.12).
-  transpilePackages: ["@jathag/api", "@jathag/engine", "@jathag/places"],
+  transpilePackages: ["@jathag/api", "@jathag/content", "@jathag/engine", "@jathag/places"],
   // Native Swiss Ephemeris binding: loaded by Node at run time, never bundled (D-069).
   // geo-tz (step 0.5.2.1, time zone of typed coordinates) reads its boundary data from files next to
   // its own code, so it is loaded by Node too.

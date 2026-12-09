@@ -262,7 +262,7 @@ export function cardPlace(top: number, layer: number, fit: boolean) {
  * Scrolls `el` into view inside the card's scrolling part, without touching the page behind (whose
  * scrolling is locked) and without being misled by the card's grow transform (offsets, not rectangles).
  */
-export function scrollIntoCard(el: HTMLElement, gap = 12) {
+export function scrollIntoCard(el: HTMLElement, gap = 12, behavior: ScrollBehavior = "auto") {
   const scroller = el.closest<HTMLElement>(".house-card-scroll");
   if (!scroller) return;
   let y = 0;
@@ -273,5 +273,5 @@ export function scrollIntoCard(el: HTMLElement, gap = 12) {
   }
   // A card with a fixed top row (step 0.6.3.3.1): the element lands just under the row, not behind it.
   const head = scroller.querySelector<HTMLElement>(":scope > .card-head");
-  if (n === scroller) scroller.scrollTop = Math.max(0, y - gap - (head?.offsetHeight ?? 0));
+  if (n === scroller) scroller.scrollTo({ top: Math.max(0, y - gap - (head?.offsetHeight ?? 0)), behavior });
 }

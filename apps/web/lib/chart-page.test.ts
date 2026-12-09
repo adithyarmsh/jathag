@@ -250,7 +250,7 @@ describe("R01 on the chart page: the same values as before", () => {
   it("birth chart: h1, the three facts, the Rasi notice", () => {
     const v = text(sections.chart);
     expect(sections.chart).toMatch(/<h1 id="chart-title" tabindex="-1"[^>]*>Meera&#x27;s chart<\/h1>/);
-    expect(v).toContain("Lagna (rising sign) Leo");
+    expect(v).toContain("Lagna (rising sign) Lagna Leo"); // the second "Lagna" is the phone label (D-248)
     expect(v).toContain("Moon sign Aquarius");
     expect(v).toContain("Birth star Dhanishta 4");
     expect(v).toContain("Rasi, the main chart. Where each planet stood at birth.");
