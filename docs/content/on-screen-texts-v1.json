@@ -1,0 +1,96 @@
+{
+ "notice": "© Jathag. All rights reserved. Interpretation content, not covered by the AGPL-3.0 code licence (D-223).",
+ "source": "Review sheet tab \"On-screen texts\", approved by the founder (D-243). Lagna and birth star already live in apps/web/messages/en.json (chartPage.chart.info); keep those as they are.",
+ "items": [
+  {
+   "id": "term_mahadasha",
+   "item": "Mahadasha",
+   "where": "\"i\" pop-up beside Dashas and the Mahadasha readings",
+   "label": "What is a Mahadasha?",
+   "title": "Mahadasha, a main period",
+   "body": "Vedic astrology divides life into nine main periods, each ruled by a planet and lasting 6 to 20 years. Each is said to colour its stretch of life.",
+   "more": "Your birth star decides which period you were born into.",
+   "state": "approved"
+  },
+  {
+   "id": "term_antardasha",
+   "item": "Antardasha",
+   "where": "\"i\" pop-up beside the Antardasha rows and readings",
+   "label": "What is an Antardasha?",
+   "title": "Antardasha, a sub-period",
+   "body": "Each main period (Mahadasha) is split into nine shorter sub-periods, one for each planet, lasting from a few months to just over three years.",
+   "more": "The main period sets the tone; the sub-period shows what comes forward for a while.",
+   "state": "approved"
+  },
+  {
+   "id": "term_sade_sati",
+   "item": "Sade Sati",
+   "where": "\"i\" pop-up on the Sade Sati section",
+   "label": "What is Sade Sati?",
+   "title": "Sade Sati, Saturn's seven and a half years",
+   "body": "About seven and a half years when Saturn passes through the sign before your Moon sign, your Moon sign and the sign after it, in three phases.",
+   "more": "It usually comes two or three times in a life, about 30 years apart.",
+   "state": "approved"
+  },
+  {
+   "id": "term_rahu",
+   "item": "Rahu",
+   "where": "\"i\" pop-up wherever Rahu first appears in a section",
+   "label": "What is Rahu?",
+   "title": "Rahu, the north node",
+   "body": "Rahu is not a physical planet but a point where the Moon's path crosses the Sun's path. Vedic astrology treats it as a planet, linked with desire and the new.",
+   "more": "It always sits exactly opposite Ketu.",
+   "state": "approved"
+  },
+  {
+   "id": "term_ketu",
+   "item": "Ketu",
+   "where": "\"i\" pop-up wherever Ketu first appears in a section",
+   "label": "What is Ketu?",
+   "title": "Ketu, the south node",
+   "body": "Ketu is the other crossing point of the Moon's and Sun's paths, always opposite Rahu. Vedic astrology treats it as a planet, linked with letting go and inner focus.",
+   "more": "Both move backwards through the signs, about 18 months in each.",
+   "state": "approved"
+  },
+  {
+   "id": "term_lagna",
+   "item": "Lagna",
+   "where": "\"i\" on the Lagna tile (already live)",
+   "label": "What is the Lagna?",
+   "title": "Lagna, the rising sign",
+   "body": "The sign rising on the eastern horizon at the moment of birth. It becomes your 1st house, and every other house is counted from it.",
+   "more": "It changes about every two hours, which is why the exact birth time matters.",
+   "state": "already live"
+  },
+  {
+   "id": "term_nakshatra",
+   "item": "Nakshatra (birth star)",
+   "where": "\"i\" on the Birth star tile (already live)",
+   "label": "What is the birth star?",
+   "title": "Birth star, the nakshatra",
+   "body": "The sky is divided into 27 stars, or nakshatras. Your birth star is the one the Moon was in at birth; each has four quarters called padas.",
+   "more": "It decides where your dasha periods begin.",
+   "state": "already live"
+  },
+  {
+   "id": "reminder_line",
+   "item": "Whole-chart reminder",
+   "where": "Once above each group of readings",
+   "label": null,
+   "title": null,
+   "body": "Each reading looks at one part of your chart. The parts work together, so read them as tendencies, not verdicts.",
+   "more": null,
+   "state": "approved"
+  },
+  {
+   "id": "wellness_line",
+   "item": "Wellness line",
+   "where": "Beside the 6th house and Health (already live)",
+   "label": null,
+   "title": null,
+   "body": "General wellness only, not medical advice.",
+   "more": null,
+   "state": "already live"
+  }
+ ]
+}

@@ -262,7 +262,17 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
-  packages/content: {}
+  packages/content:
+    devDependencies:
+      '@jathag/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@types/node':
+        specifier: 24.19.2
+        version: 24.19.2
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
 
   packages/engine:
     dependencies:
