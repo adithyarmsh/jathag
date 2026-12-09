@@ -85,7 +85,7 @@ export function ReadingGroupLine({ text, pending = false }: { text: string | nul
 }
 
 /** A term pop-up's texts (@jathag/content's term(id): label, title, body, more). */
-export type TermPopup = { label: string; title: string; body: string; more: string } | null;
+export type TermPopup = { label: string; title: string; body: string; more?: string } | null;
 
 /**
  * A heading of a group of readings with its term "i" beside it (step 0.7.5.3.2, D-253: "Mahadasha",

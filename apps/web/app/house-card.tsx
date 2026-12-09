@@ -20,7 +20,7 @@
 //   whole-chart line) → "Planets in this house" (each planet's facts, then its readings: in the house, in
 //   the sign, strong or weak; then its "More about" opener; Rahu and Ketu with their term "i") and
 //   "Together here" (one reading per pair) → "Its lord, <planet>" (the lord link, then the house-lord
-//   reading) → "Looking at this house" → "Right now" ("When this house is active", the Mahadasha-by-house
+//   reading) → "Looking at this house" → "Right now" ("Periods that touch this area", the Mahadasha-by-house
 //   reading when the running Mahadasha planet sits in or rules this house, with "Open this Mahadasha →"
 //   opening that Mahadasha card on top since 0.7.5.3.2, D-253; "In today's sky"). Phones add
 //   a row of jump chips under the fixed top row (Summary · Planets here · Its lord · Right now; the
@@ -32,13 +32,13 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { ChartResponse } from "@jathag/api";
 import type { Rect } from "@/lib/card-motion";
-import type { HouseCardView } from "@/lib/house-card";
+import { AREA_PERIODS_FOLDED, areaPeriodsFoldLabel, type AreaPeriodsView, type HouseCardView } from "@/lib/house-card";
 import type { Messages } from "@/lib/i18n";
 import type { GrahaCode } from "@/lib/list-context";
 import type { OpenerView } from "@/lib/planet-opener";
 import { CloseIcon } from "@/components/icons";
 import { InfoPopup } from "@/components/info-popup";
-import { ReadingBlock, ReadingGroupLine } from "@/components/reading-block";
+import { ReadingBlock, ReadingGroupHeading, ReadingGroupLine } from "@/components/reading-block";
 import { usePhone } from "@/components/use-phone";
 import { activeIndex, LINE_TOLERANCE } from "@/lib/contents";
 import { houseReadingsView, type HouseReadingsView } from "@/lib/readings";
@@ -65,6 +65,7 @@ export function HouseCard({
   onSadeSati,
   onTransit,
   onMahadasha,
+  onPeriod,
   onRequestClose,
   onClosed,
 }: {
@@ -95,6 +96,8 @@ export function HouseCard({
   onTransit: (planet: GrahaCode, el: HTMLElement) => void;
   /** "Open this Mahadasha" under the Mahadasha-by-house reading: the running Mahadasha's card on top (0.7.5.3.2). */
   onMahadasha?: (el: HTMLElement) => void;
+  /** A "Periods that touch this area" row: that Mahadasha ([m]) or Antardasha ([m, a]) card on top (0.7.5.4). */
+  onPeriod?: (path: number[], el: HTMLElement) => void;
   onRequestClose: () => void;
   onClosed: () => void;
 }) {
@@ -154,6 +157,7 @@ export function HouseCard({
         onSadeSati={onSadeSati}
         onTransit={onTransit}
         onMahadasha={onMahadasha}
+        onPeriod={onPeriod}
       />
     </CardFrame>
   );
@@ -305,6 +309,7 @@ export function HouseCardD1({
   onSadeSati,
   onTransit,
   onMahadasha,
+  onPeriod,
 }: {
   view: HouseCardView;
   /** With both, the readings (placeholders while loading); without, the facts only (as when loading failed). */
@@ -318,6 +323,7 @@ export function HouseCardD1({
   onSadeSati?: (el: HTMLElement) => void;
   onTransit?: (planet: GrahaCode, el: HTMLElement) => void;
   onMahadasha?: (el: HTMLElement) => void;
+  onPeriod?: (path: number[], el: HTMLElement) => void;
 }) {
   const c = t.houseCard;
   const [open, setOpen] = useState<ReadonlySet<GrahaCode>>(() => new Set(initialOpen ? [initialOpen] : []));
@@ -479,37 +485,7 @@ export function HouseCardD1({
 
       <section className="house-part" data-card-part="now" aria-labelledby={`${titleId}-now`}>
         {partTitle("now", c.rightNow)}
-        {view.active && (
-          <section className="card-inner house-card-active mt-3" aria-labelledby={`${titleId}-active`}>
-            <h3 id={`${titleId}-active`} className="type-h3">
-              {c.active.heading}
-            </h3>
-            <p className="mt-1 text-[15px] leading-6 text-muted">{view.active.explainer}</p>
-            <div className="house-card-when mt-4">
-              <div data-when="now">
-                <h4 className="sub-heading house-card-sub">{c.active.now}</h4>
-                {view.active.now.map((r) => (
-                  <div key={r.level} className={`tier ${r.level === "mahadasha" ? "tier-1" : "tier-2"} house-card-tier`}>
-                    <p className="tier-label">{r.label}</p>
-                    <p className="mt-0.5 text-[15px] leading-6 font-semibold tabular-nums">{r.text}</p>
-                  </div>
-                ))}
-                {view.active.notActive && <p className="mt-3 text-[15px] leading-6">{view.active.notActive}</p>}
-              </div>
-              <div data-when="next">
-                <h4 className="sub-heading house-card-sub">{c.active.next}</h4>
-                {view.active.next && (
-                  <div className={`tier ${view.active.next.level === "mahadasha" ? "tier-1" : "tier-2"} house-card-tier`}>
-                    <p className="tier-label">{view.active.next.label}</p>
-                    <p className="mt-0.5 text-[15px] leading-6 font-semibold tabular-nums">{view.active.next.text}</p>
-                  </div>
-                )}
-                {view.active.nextNone && <p className="mt-3 text-[15px] leading-6">{view.active.nextNone}</p>}
-              </div>
-            </div>
-            <p className="mt-3 text-[13px] leading-5 text-muted">{view.active.clock}</p>
-          </section>
-        )}
+        {view.periods && <AreaPeriods view={view.periods} t={t} titleId={titleId} onPeriod={onPeriod} />}
         {rv?.mahadasha && (
           <div className="reading-list mt-4">
             <ReadingBlock view={rv.mahadasha} t={t} tone="mahadasha" />
@@ -677,4 +653,86 @@ export function JumpChips({ t }: { t: Messages }) {
 function scrollCardToTop(el: HTMLElement | null) {
   const scroller = el?.closest<HTMLElement>(".house-card-scroll");
   if (scroller) scroller.scrollTop = 0;
+}
+
+/**
+ * "Periods that touch this area" (step 0.7.5.4, design spec §6.13 last paragraph, D-255, FR-LA-03): an inner
+ * card in the D1 card's "Right now" part. The heading with one term-style "i" (the rule, once), the window
+ * line, then one row button per period (lib/house-card.ts areaPeriods) in the period-row look: the level
+ * label in its tier colour, the period, its dates and the reason; the running ones marked "· now" and
+ * highlighted. Each row opens that period card on top (focus comes back to the row). Phones show the first
+ * AREA_PERIODS_FOLDED rows and a fold button "Show all <n> periods" (not remembered; the other rows are only
+ * hidden below 640 px, so tablets and desktop show all). `defaultOpen` is for the render tests only.
+ */
+export function AreaPeriods({
+  view,
+  t,
+  titleId,
+  onPeriod,
+  defaultOpen = false,
+}: {
+  view: AreaPeriodsView;
+  t: Messages;
+  titleId: string;
+  onPeriod?: (path: number[], el: HTMLElement) => void;
+  defaultOpen?: boolean;
+}) {
+  const w = t.houseCard.periods;
+  const [open, setOpen] = useState(defaultOpen);
+  const listId = useId();
+  const fold = areaPeriodsFoldLabel(view.rows.length, open, t);
+  return (
+    <section className="card-inner house-card-periods mt-3" aria-labelledby={`${titleId}-periods`} data-area-periods="">
+      <ReadingGroupHeading
+        as="h3"
+        id={`${titleId}-periods`}
+        className="type-h3"
+        text={w.heading}
+        term={{ label: w.infoLabel, title: w.infoTitle, body: w.infoBody }}
+      />
+      {view.window && <p className="mt-1 text-[14px] leading-[22px] text-muted" data-periods-window="">{view.window}</p>}
+      {view.none ? (
+        <p className="mt-3 text-[15px] leading-6" data-periods-none="">
+          {view.none}
+        </p>
+      ) : (
+        <ol id={listId} className="period-rows area-period-rows mt-3">
+          {view.rows.map((r, i) => (
+            <li key={r.key} className={open || i < AREA_PERIODS_FOLDED ? undefined : "max-sm:hidden"} data-fold={i < AREA_PERIODS_FOLDED ? "shown" : "hidden"}>
+              <button
+                type="button"
+                className={`period-row period-row-button area-period-row ${r.level === "mahadasha" ? "tier-1" : "tier-2"}${r.current ? " period-row-current" : ""}`}
+                aria-label={r.ariaLabel}
+                data-period={r.key}
+                data-level={r.level}
+                data-current={r.current ? "" : undefined}
+                onClick={(e) => onPeriod?.(r.path, e.currentTarget)}
+              >
+                <span className="area-period-main">
+                  <span className="tier-label">{r.label}</span>
+                  <span className="period-row-lord area-period-title">
+                    {r.title}
+                    {r.current && <span className="period-row-now">{t.periodCard.nowSuffix}</span>}
+                  </span>
+                  <span className="area-period-meta">
+                    <span className="period-row-dates tabular-nums">{r.range}</span>
+                    <span className="area-period-reason">{r.reasonText}</span>
+                  </span>
+                </span>
+                <span aria-hidden="true" className="period-row-arrow">
+                  ›
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
+      {fold && (
+        <button type="button" className="fold-button sm:hidden" aria-expanded={open} aria-controls={listId} onClick={() => setOpen((o) => !o)} data-fold-button="area-periods">
+          {fold}
+        </button>
+      )}
+      <p className="mt-3 text-[13px] leading-5 text-muted">{view.clock}</p>
+    </section>
+  );
 }

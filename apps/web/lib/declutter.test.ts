@@ -216,12 +216,12 @@ describe("chart section top (spec §6.13)", () => {
     expect(chart).toContain("chart-arrow-select"); // the second-chart control stays
   });
 
-  it("Lagna, Moon sign, Birth star: one row of three small tiles on phones (11 px label, Fraunces 19, long values wrap)", () => {
+  it("Lagna, Moon sign, Birth star: one row of three small tiles on phones (11 px label, Fraunces 16–19 since 0.7.5.4, long values wrap)", () => {
     expect([...chart.matchAll(/<li class="fact-tile">/g)]).toHaveLength(3);
     expect(rule(".fact-tiles", phoneCss)).toMatch(/grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
     expect(rule(".fact-tile-label", phoneCss)).toMatch(/font-size: 11px;/);
     const v = rule(".fact-tile-value", phoneCss);
-    expect(v).toMatch(/font-size: 19px;/);
+    expect(v).toMatch(/font-size: clamp\(16px, 4\.4vw, 19px\);/); // D-255: smaller on narrow phones
     expect(v).toMatch(/overflow-wrap: anywhere;/);
   });
 });

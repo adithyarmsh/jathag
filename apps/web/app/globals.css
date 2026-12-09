@@ -3283,10 +3283,32 @@ body {
   padding: 14px 16px 16px;
   background-color: var(--card);
 }
-.house-card-active {
+/* "Periods that touch this area" (0.7.5.4, spec §6.13, D-255): period-row buttons; each row = the level
+   label in its tier colour, the period, then its dates and the muted reason on one line (wrapping on
+   narrow screens), and the arrow. The running row is the period-row-current look in its tier colour. */
+.house-card-periods {
   padding: 16px;
   background-color: var(--card);
 }
+.area-period-row {
+  flex-wrap: nowrap;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.area-period-main {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+.area-period-title { overflow-wrap: anywhere; }
+.area-period-meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 12px;
+}
+.area-period-reason { font-size: 13px; line-height: 20px; color: var(--muted); }
+.area-period-meta .period-row-dates { margin-left: 0; }
 .house-card-planets > li + li {
   margin-top: 14px;
   padding-top: 14px;
@@ -3305,14 +3327,6 @@ body {
   .house-card-link:hover {
     text-decoration-color: var(--accent);
   }
-}
-.house-card-when {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-}
-.house-card-tier {
-  margin-top: 12px;
 }
 .house-card-soon {
   padding: 16px;
@@ -3339,9 +3353,6 @@ body {
      both columns, so there is no empty space beside it (0.6.3.3 fix round, founder Q2 A). */
   .house-card-grid > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
-  }
-  .house-card-when {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -3933,9 +3944,11 @@ button.house-card-link {
     font-size: 11px;
     line-height: 14px;
   }
+  /* The value shrinks with the phone (step 0.7.5.4, D-255): 16 px at 360 px, about 17 px at 390 px, back to
+     19 px from about 432 px, so "Dhanishta" stays on one line at 360 and 390 px; longer names still wrap. */
   .fact-tile-value {
-    font-size: 19px;
-    line-height: 24px;
+    font-size: clamp(16px, 4.4vw, 19px);
+    line-height: 1.26;
     overflow-wrap: anywhere;
     hyphens: auto;
   }

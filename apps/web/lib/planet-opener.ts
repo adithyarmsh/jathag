@@ -75,7 +75,6 @@ export interface OpenerView {
 export function openerPeriods(g: GrahaCode, ctx: ListContext): string[] {
   const t = ctx.t;
   const o = t.houseCard.opener;
-  const a = t.houseCard.active;
   const { dashas } = ctx.result;
   const asOf = Date.parse(dashas.asOf);
   const birth = Date.parse(dashas.vimshottari.birthUtc);
@@ -88,10 +87,10 @@ export function openerPeriods(g: GrahaCode, ctx: ListContext): string[] {
   const md = all.find((x) => x.lord === g);
   const cur = dashas.current.mahadasha;
   if (md) {
-    if (cur?.lord === g) lines.push(fill(o.now, { text: fill(a.nowMaha, { planet: name, date: ctx.date(md.end) }) }));
+    if (cur?.lord === g) lines.push(fill(o.now, { text: fill(o.nowMaha, { planet: name, date: ctx.date(md.end) }) }));
     else if (Date.parse(md.start) > asOf) {
       const next = all.find((x) => Date.parse(x.start) > asOf);
-      const text = fill(a.nextMaha, { planet: name, date: ctx.date(md.start), years: periodYears(md.start, md.end) });
+      const text = fill(o.nextMaha, { planet: name, date: ctx.date(md.start), years: periodYears(md.start, md.end) });
       lines.push(next === md ? fill(o.next, { text }) : `${text}.`);
     } else if (md.containsBirth && Date.parse(md.start) < birth) lines.push(fill(o.mahaPastBeforeBirth, { planet: name, end: year(md.end) }));
     else lines.push(fill(o.mahaPast, { planet: name, start: year(md.start), end: year(md.end) }));

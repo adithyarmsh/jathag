@@ -1,6 +1,6 @@
 # JATHAG – REQUIREMENTS DOCUMENT (WEB v1)
 
-Version 1.35 · 2026-12-09 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
+Version 1.36 · 2026-12-09 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
 
 Each requirement is tagged with the milestone that delivers it (see §14). How to read priorities: **"Must"** = required for the v1 beta launch. **"Should"** = wanted in v1, can slip to v1.1 if it blocks launch. **"Later"** = explicitly not in v1.
 
@@ -78,7 +78,7 @@ All calculations use Swiss Ephemeris (AGPL). The engine is a standalone TypeScri
 | FR-TIME-04 | Exact start and end date for every period (date precision in UI, on the birth place's clock with a short note saying so, D-097; full timestamp in data). The timeline starts at the true start of the mahadasha running at birth; periods that ended before birth are marked (D-096). | Must |
 | FR-TIME-05 | "Current period" at all three levels for the moment of calculation (passed to the engine as an input, D-096); "coming up" = the next start at each level. | Must |
 | FR-TIME-06 | Timing-window definitions: Short-term = Pratyantardasha, Medium-term = Antardasha, Long-term = Mahadasha. | Must |
-| FR-TIME-07 | Life-area windows (simple rule): a period is flagged for a life area when its ruling planet rules or occupies that area's house(s). Each flag explains itself via the "i" button. | Must |
+| FR-TIME-07 | Life-area windows (simple rule): a period is flagged for a life area when its ruling planet rules or occupies that area's house(s). Each flag says why in words ("Rules this house", "Sits in this house") and one "i" beside the list explains the rule (D-255). | Must |
 | FR-TIME-08 | Transit-combined life-area windows (e.g. dasha + Jupiter transit). | Later |
 
 ### 5.3 Transits
@@ -211,7 +211,7 @@ All calculations use Swiss Ephemeris (AGPL). The engine is a standalone TypeScri
 |---|---|---|
 | FR-LA-01 | List of the twelve life areas (one per house), each opening its house card; desktop 4 × 3 tiles, phones the active ones first with "Show all 12 areas" (D-194). No separate life-area pages: the house card is the life-area page (D-246). | Must |
 | FR-LA-02 | Each house card assembles basic blocks: house sign, house lord and where it sits, planets in the house, aspects on the house — each block with an "i" button. The karaka (natural significator) block is left out of v1.0 (no approved readings for it; possible in v1.1, D-246). | Must |
-| FR-LA-03 | Life-area timing windows (FR-TIME-07) shown on each page under "Periods that touch this area": the Mahadashas and the Antardashas inside them whose planet is linked, in the dasha level colours (gold long-term, teal medium-term; levels also told apart by label and bar height); the list runs from today to the end of the next Mahadasha (D-246); it sits in the house card (step 0.7.5.4). | Must |
+| FR-LA-03 | Life-area timing windows (FR-TIME-07) shown on each page under "Periods that touch this area": the Mahadashas and the Antardashas inside them whose planet is linked, in the dasha level colours (gold long-term, teal medium-term; levels also told apart by label); the list runs from today to the end of the next Mahadasha (D-246); it sits in the house card and replaces "When this house is active" (step 0.7.5.4, D-255). | Must |
 | FR-LA-04 | The Health area (6th house) carries the wellness disclaimer in its house card (and any later page) and avoids medical claims (D-194). | Must |
 
 ### 6.7 Timing
