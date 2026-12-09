@@ -14,23 +14,42 @@
 //   lord's house with the lord's opener open and scrolled into view. D9 cards are facts only.
 // - D1 cards since 0.6.3.1 (spec §7.4): "In today's sky", one row per planet passing through the house
 //   today, each opening its transit card on top; Saturn's Sade Sati line opens the Sade Sati card on top.
-// All words come from en.json (houseCard); the content is lib/house-card.ts's view.
+// - D1 cards since 0.7.5.3.1 (D-250, spec §6.13 "Readings on all screen sizes", board DeclutterHouse): ONE
+//   centred column (at most 720 px) in this order on every screen: Summary (title, meaning, description,
+//   the 6th's wellness line, SIGN · LORD · PLANETS tiles, the sign line, the 1st house's Lagna line, the
+//   whole-chart line) → "Planets in this house" (each planet's facts, then its readings: in the house, in
+//   the sign, strong or weak; then its "More about" opener; Rahu and Ketu with their term "i") and
+//   "Together here" (one reading per pair) → "Its lord, <planet>" (the lord link, then the house-lord
+//   reading) → "Looking at this house" → "Right now" ("When this house is active", the Mahadasha-by-house
+//   reading when the running Mahadasha planet sits in or rules this house, "In today's sky"). Phones add
+//   a row of jump chips under the fixed top row (Summary · Planets here · Its lord · Right now; the
+//   current one filled, the same rules as the page's section bar). The readings load when the first D1
+//   card opens (lib/readings-loader.ts); without them (loading failed) the facts show as before.
+// All words come from en.json (houseCard, readings); the content is lib/house-card.ts's and
+// lib/readings.ts's views; the reading texts are @jathag/content's.
 
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { ChartResponse } from "@jathag/api";
 import type { Rect } from "@/lib/card-motion";
 import type { HouseCardView } from "@/lib/house-card";
 import type { Messages } from "@/lib/i18n";
 import type { GrahaCode } from "@/lib/list-context";
 import type { OpenerView } from "@/lib/planet-opener";
 import { CloseIcon } from "@/components/icons";
+import { InfoPopup } from "@/components/info-popup";
+import { ReadingBlock, ReadingGroupLine } from "@/components/reading-block";
+import { usePhone } from "@/components/use-phone";
+import { activeIndex, LINE_TOLERANCE } from "@/lib/contents";
+import { houseReadingsView, type HouseReadingsView } from "@/lib/readings";
+import { HOUSE_CARD, useReadings, type ReadingsState } from "@/lib/readings-loader";
 import { Notice } from "@/components/notice";
-import { Tag } from "@/components/tag";
 import { richText } from "@/lib/i18n";
 import { CardFrame, scrollIntoCard } from "./card-frame";
 import { Chevron } from "./list-bits";
 
 export function HouseCard({
   view,
+  result,
   t,
   top,
   closing,
@@ -48,6 +67,8 @@ export function HouseCard({
   onClosed,
 }: {
   view: HouseCardView;
+  /** The chart response (the D1 readings are chosen from it); without it the card shows the facts only. */
+  result?: ChartResponse;
   t: Messages;
   /** Where the card starts: just under the header (px from the top of the screen). */
   top: number;
@@ -76,6 +97,9 @@ export function HouseCard({
   const titleId = useId();
   const selectId = useId();
   const c = t.houseCard;
+  const d1 = view.kind === "d1";
+  const readings = useReadings(HOUSE_CARD, d1);
+  const phone = usePhone();
   return (
     <CardFrame
       className="house-card"
@@ -109,66 +133,45 @@ export function HouseCard({
           <button type="button" className="icon-button house-card-close" aria-label={c.close} onClick={onRequestClose}>
             <CloseIcon />
           </button>
+          {d1 && phone && <JumpChips key={`${view.house}-${nonce}`} t={t} />}
         </>
       }
     >
-      <HouseCardBody key={`${view.kind}-${view.house}-${nonce}`} view={view} t={t} titleId={titleId} initialOpen={focusPlanet} initialSky={focusSky} onLord={onLord} onSadeSati={onSadeSati} onTransit={onTransit} />
+      <HouseCardBody
+        key={`${view.kind}-${view.house}-${nonce}`}
+        view={view}
+        result={result}
+        readings={readings}
+        t={t}
+        titleId={titleId}
+        initialOpen={focusPlanet}
+        initialSky={focusSky}
+        onLord={onLord}
+        onSadeSati={onSadeSati}
+        onTransit={onTransit}
+      />
     </CardFrame>
   );
 }
 
-/** The card's content (exported for the render tests). */
-export function HouseCardBody({
-  view,
-  t,
-  titleId,
-  initialOpen = null,
-  initialSky = false,
-  onLord,
-  onSadeSati,
-  onTransit,
-}: {
-  view: HouseCardView;
-  t: Messages;
-  titleId: string;
-  /** The planet whose opener is open (and scrolled into view) when this content appears. */
-  initialOpen?: GrahaCode | null;
-  /** "In today's sky" is scrolled into view when this content appears (the transit chart, D-208). */
-  initialSky?: boolean;
-  onLord?: (house: number, planet: GrahaCode) => void;
-  onSadeSati?: (el: HTMLElement) => void;
-  onTransit?: (planet: GrahaCode, el: HTMLElement) => void;
-}) {
+/** The card's content: the D1 column, or the facts only for the Navamsa and the vargas (exported for the render tests). */
+export function HouseCardBody(props: Parameters<typeof HouseCardD1>[0]) {
+  return props.view.kind === "d1" ? <HouseCardD1 {...props} /> : <HouseCardFacts view={props.view} t={props.t} titleId={props.titleId} />;
+}
+
+/**
+ * The card's content for the Navamsa and the other divisional charts (spec §7.4 D9, §7.5): facts only, as
+ * before 0.7.5.3.1: the title, the chart's gold note (vargas), the sign and where its lord sits in that
+ * chart, the planets in it, and the "house meanings come later" note.
+ */
+export function HouseCardFacts({ view, t, titleId }: { view: HouseCardView; t: Messages; titleId: string }) {
   const c = t.houseCard;
-  const [open, setOpen] = useState<ReadonlySet<GrahaCode>>(() => new Set(initialOpen ? [initialOpen] : []));
-  const listRef = useRef<HTMLUListElement>(null);
-  const skyRef = useRef<HTMLElement>(null);
-
-  // Opened for one planet (the planet table, the lord link): its row is scrolled into view in the card.
-  useLayoutEffect(() => {
-    if (!initialOpen) return;
-    const li = listRef.current?.querySelector<HTMLElement>(`[data-planet="${initialOpen}"]`);
-    if (li) scrollIntoCard(li);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when this content appears
-  }, []);
-
-  // Opened from the transit chart: its "In today's sky" block is scrolled into view (step 0.6.3.3.2).
-  useLayoutEffect(() => {
-    if (initialSky && skyRef.current) scrollIntoCard(skyRef.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when this content appears
-  }, []);
-
-  const toggle = (code: GrahaCode) =>
-    setOpen((s) => {
-      const next = new Set(s);
-      if (next.has(code)) next.delete(code);
-      else next.add(code);
-      return next;
-    });
-
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  // A house chosen in the dropdown starts at the top (fix round).
+  useLayoutEffect(() => scrollCardToTop(titleRef.current), []);
   return (
     <>
-      <h1 id={titleId} className={view.kind === "d1" ? "type-h2 house-card-title" : "type-h1 house-card-title"}>
+      <h1 ref={titleRef} id={titleId} className="type-h1 house-card-title">
         {view.title}
       </h1>
       {view.chartNote && (
@@ -180,15 +183,8 @@ export function HouseCardBody({
           ))}
         </Notice>
       )}
-      {view.meaning && <p className="type-body-lg mt-3">{view.meaning}</p>}
-      {view.description && <p className="mt-2 text-[15px] leading-6 text-muted">{view.description}</p>}
-      {view.healthNote && (
-        <p className="mt-2 text-[13px] leading-5 text-muted" data-health-note="">
-          {view.healthNote}
-        </p>
-      )}
 
-      <div className={view.kind === "d1" ? "house-card-grid mt-6" : "house-card-grid house-card-grid-d9 mt-6"}>
+      <div className="house-card-grid house-card-grid-d9 mt-6">
         <section className="card-inner house-card-box" aria-labelledby={`${titleId}-sign`}>
           <h2 id={`${titleId}-sign`} className="sub-heading house-card-sub">
             {c.sign.heading}
@@ -196,19 +192,8 @@ export function HouseCardBody({
           <p className="mt-3 font-display text-[22px] leading-7">{view.signName}</p>
           <p className="mt-1 text-[15px] leading-6 text-muted">{view.signLine}</p>
           <p className="mt-3 text-[15px] leading-6" data-lord={view.lord}>
-            {view.lordHouse !== null && onLord ? (
-              <button type="button" className="house-card-link text-left" onClick={() => onLord(view.lordHouse!, view.lord)}>
-                {view.lordText} <span aria-hidden="true">→</span>
-              </button>
-            ) : (
-              view.lordText
-            )}
+            {view.lordText}
           </p>
-          {view.lagnaLine && (
-            <p className="mt-2 text-[15px] leading-6" data-lagna="">
-              {view.lagnaLine}
-            </p>
-          )}
         </section>
 
         <section className="card-inner house-card-box" aria-labelledby={`${titleId}-planets`}>
@@ -216,16 +201,10 @@ export function HouseCardBody({
             {c.planets.heading}
           </h2>
           {view.planets.length ? (
-            <ul ref={listRef} className="house-card-planets mt-3">
+            <ul className="house-card-planets mt-3">
               {view.planets.map((p) => (
                 <li key={p.code} data-planet={p.code}>
                   <p className="font-display text-[20px] leading-7">{p.name}</p>
-                  {p.nature && <p className="text-[14px] leading-[22px] text-muted">{p.nature}</p>}
-                  {p.facts && <p className="mt-0.5 text-[14px] leading-[22px]">{p.facts}</p>}
-                  {p.combust && <p className="text-[14px] leading-[22px] text-muted">{p.combust}</p>}
-                  {p.opener && (
-                    <PlanetOpener opener={p.opener} t={t} id={`${titleId}-${p.code}`} open={open.has(p.code)} onToggle={() => toggle(p.code)} onSadeSati={onSadeSati} />
-                  )}
                 </li>
               ))}
             </ul>
@@ -233,100 +212,7 @@ export function HouseCardBody({
             <p className="mt-3 text-[15px] leading-6 text-muted">{c.planets.none}</p>
           )}
         </section>
-
-        {view.looking && (
-          <section className="card-inner house-card-box" aria-labelledby={`${titleId}-looking`}>
-            <h2 id={`${titleId}-looking`} className="sub-heading house-card-sub">
-              {c.looking.heading}
-            </h2>
-            {view.looking.lines.map((l) => (
-              <p key={l} className="mt-3 text-[15px] leading-6" data-looking="">
-                {l}
-              </p>
-            ))}
-            {view.looking.none && <p className="mt-3 text-[15px] leading-6">{view.looking.none}</p>}
-            <p className="mt-2 text-[13px] leading-5 text-muted">{c.looking.explainer}</p>
-          </section>
-        )}
-
       </div>
-
-      {view.active && (
-        <section className="card-inner house-card-active mt-4" aria-labelledby={`${titleId}-active`}>
-          <h2 id={`${titleId}-active`} className="type-h3">
-            {c.active.heading}
-          </h2>
-          <p className="mt-1 text-[15px] leading-6 text-muted">{view.active.explainer}</p>
-          <div className="house-card-when mt-4">
-            <div data-when="now">
-              <h3 className="sub-heading house-card-sub">{c.active.now}</h3>
-              {view.active.now.map((r) => (
-                <div key={r.level} className={`tier ${r.level === "mahadasha" ? "tier-1" : "tier-2"} house-card-tier`}>
-                  <p className="tier-label">{r.label}</p>
-                  <p className="mt-0.5 text-[15px] leading-6 font-semibold tabular-nums">{r.text}</p>
-                </div>
-              ))}
-              {view.active.notActive && <p className="mt-3 text-[15px] leading-6">{view.active.notActive}</p>}
-            </div>
-            <div data-when="next">
-              <h3 className="sub-heading house-card-sub">{c.active.next}</h3>
-              {view.active.next && (
-                <div className={`tier ${view.active.next.level === "mahadasha" ? "tier-1" : "tier-2"} house-card-tier`}>
-                  <p className="tier-label">{view.active.next.label}</p>
-                  <p className="mt-0.5 text-[15px] leading-6 font-semibold tabular-nums">{view.active.next.text}</p>
-                </div>
-              )}
-              {view.active.nextNone && <p className="mt-3 text-[15px] leading-6">{view.active.nextNone}</p>}
-            </div>
-          </div>
-          <p className="mt-3 text-[13px] leading-5 text-muted">{view.active.clock}</p>
-        </section>
-      )}
-
-      {view.sky && (
-        <section ref={skyRef} className="card-inner house-card-box house-card-sky mt-4" aria-labelledby={`${titleId}-sky`} data-sky="">
-          <h2 id={`${titleId}-sky`} className="sub-heading house-card-sub">
-            {c.sky.heading}
-          </h2>
-          {view.sky.none ? (
-            <p className="mt-3 text-[15px] leading-6">{view.sky.none}</p>
-          ) : (
-            <>
-              <p className="mt-3 text-[14px] leading-[22px] text-muted">{view.sky.intro}</p>
-              <ul className="period-rows mt-2">
-                {view.sky.rows.map((r) => (
-                  <li key={r.code}>
-                    <button
-                      type="button"
-                      className="period-row period-row-button"
-                      aria-label={r.label}
-                      data-sky-planet={r.code}
-                      onClick={(e) => onTransit?.(r.code, e.currentTarget)}
-                    >
-                      <span className="period-row-lord">{r.name}</span>
-                      <span className="period-row-dates tabular-nums">
-                        {r.note} <span aria-hidden="true">→</span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </section>
-      )}
-
-      {view.comingSoon && (
-        <section className="house-card-soon mt-4" aria-labelledby={`${titleId}-meaning`}>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h2 id={`${titleId}-meaning`} className="type-h3">
-              {c.meaning.heading}
-            </h2>
-            <Tag kind="soon">{t.pages.placeholder.comingSoon}</Tag>
-          </div>
-          <p className="mt-2 text-[15px] leading-6">{view.comingSoon}</p>
-        </section>
-      )}
 
       {view.navamsaNote && <p className="house-card-soon mt-4 text-[15px] leading-6">{view.navamsaNote}</p>}
     </>
@@ -393,4 +279,388 @@ export function PlanetOpener({
       )}
     </div>
   );
+}
+
+// ---------------------------------------------------------------- the D1 card (step 0.7.5.3.1)
+
+/** The four parts of a D1 card, in order; the phone jump chips name them. */
+export const CARD_PARTS = ["summary", "planets", "lord", "now"] as const;
+type CardPart = (typeof CARD_PARTS)[number];
+
+/** The D1 card's content: one centred column (exported for the render tests). */
+export function HouseCardD1({
+  view,
+  result,
+  readings,
+  t,
+  titleId,
+  initialOpen = null,
+  initialSky = false,
+  onLord,
+  onSadeSati,
+  onTransit,
+}: {
+  view: HouseCardView;
+  /** With both, the readings (placeholders while loading); without, the facts only (as when loading failed). */
+  result?: ChartResponse;
+  readings?: ReadingsState;
+  t: Messages;
+  titleId: string;
+  initialOpen?: GrahaCode | null;
+  initialSky?: boolean;
+  onLord?: (house: number, planet: GrahaCode) => void;
+  onSadeSati?: (el: HTMLElement) => void;
+  onTransit?: (planet: GrahaCode, el: HTMLElement) => void;
+}) {
+  const c = t.houseCard;
+  const [open, setOpen] = useState<ReadonlySet<GrahaCode>>(() => new Set(initialOpen ? [initialOpen] : []));
+  const listRef = useRef<HTMLUListElement>(null);
+  const skyRef = useRef<HTMLElement>(null);
+  // The readings: placeholders while loading, nothing when loading failed (the facts still show).
+  const rv: HouseReadingsView | null = useMemo(
+    () => (!result || !readings || readings.status === "failed" ? null : houseReadingsView(view.house, result, readings.src, t)),
+    [readings, view.house, result, t],
+  );
+  const pending = readings?.status === "loading";
+
+  const colRef = useRef<HTMLDivElement>(null);
+  // New content: scrolled to its planet (the planet table, the lord link), to "In today's sky" (the
+  // transit chart), or else back to the top, at Summary (the dropdown, fix round).
+  useLayoutEffect(() => {
+    if (!initialOpen) {
+      if (!initialSky) scrollCardToTop(colRef.current);
+      return;
+    }
+    const li = listRef.current?.querySelector<HTMLElement>(`[data-planet="${initialOpen}"]`);
+    if (li) scrollIntoCard(li);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when this content appears
+  }, []);
+  useLayoutEffect(() => {
+    if (initialSky && skyRef.current) scrollIntoCard(skyRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when this content appears
+  }, []);
+
+  const toggle = (code: GrahaCode) =>
+    setOpen((s) => {
+      const next = new Set(s);
+      if (next.has(code)) next.delete(code);
+      else next.add(code);
+      return next;
+    });
+  const blocksOf = (code: GrahaCode) => rv?.planets.find((p) => p.code === code)?.blocks ?? [];
+  const term = (code: GrahaCode) => (code === "Ra" || code === "Ke" ? (readings?.src?.term?.(code === "Ra" ? "rahu" : "ketu") ?? null) : null);
+  const partTitle = (part: CardPart, text: string) => (
+    <h2 id={`${titleId}-${part}`} className="house-part-title" tabIndex={-1} data-part-heading="">
+      {text}
+    </h2>
+  );
+
+  return (
+    <div ref={colRef} className="house-col">
+      <section className="house-part" data-card-part="summary" aria-labelledby={titleId}>
+        <h1 id={titleId} className="type-h2 house-card-title" tabIndex={-1} data-part-heading="">
+          {view.title}
+        </h1>
+        {view.meaning && <p className="type-body-lg mt-3">{view.meaning}</p>}
+        {view.description && <p className="mt-2 text-[15px] leading-6 text-muted">{view.description}</p>}
+        {view.healthNote && (
+          <p className="mt-2 text-[13px] leading-5 text-muted" data-health-note="">
+            {view.healthNote}
+          </p>
+        )}
+        {view.tiles && (
+          <dl className="house-tiles mt-4">
+            {(
+              [
+                ["sign", c.tiles.sign, view.tiles.sign],
+                ["lord", c.tiles.lord, view.tiles.lord],
+                ["planets", c.tiles.planets, view.tiles.planets],
+              ] as const
+            ).map(([key, label, value]) => (
+              <div key={key} className="house-tile" data-tile={key}>
+                <dt className="house-tile-label">{label}</dt>
+                <dd className="house-tile-value">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        <p className="mt-3 text-[15px] leading-6 text-muted">{view.signLine}</p>
+        {view.lagnaLine && (
+          <p className="mt-2 text-[15px] leading-6" data-lagna="">
+            {view.lagnaLine}
+          </p>
+        )}
+        {rv && <ReadingGroupLine text={rv.reminder} pending={pending} />}
+      </section>
+
+      <section className="house-part" data-card-part="planets" aria-labelledby={`${titleId}-planets`}>
+        {partTitle("planets", c.planets.heading)}
+        {view.planets.length ? (
+          <ul ref={listRef} className="house-card-planets house-planet-list">
+            {view.planets.map((p) => {
+              const info = term(p.code);
+              return (
+                <li key={p.code} data-planet={p.code}>
+                  <div className="house-planet-name">
+                    <h3 className="font-display text-[20px] leading-7 font-normal">{p.name}</h3>
+                    {info && <InfoPopup label={info.label} title={info.title} body={info.body} more={info.more} />}
+                  </div>
+                  {p.nature && <p className="text-[14px] leading-[22px] text-muted">{p.nature}</p>}
+                  {p.facts && <p className="mt-0.5 text-[14px] leading-[22px]">{p.facts}</p>}
+                  {p.combust && <p className="text-[14px] leading-[22px] text-muted">{p.combust}</p>}
+                  {blocksOf(p.code).length > 0 && (
+                    <div className="reading-list mt-3">
+                      {blocksOf(p.code).map((b) => (
+                        <ReadingBlock key={b.key} view={b} t={t} level={4} />
+                      ))}
+                    </div>
+                  )}
+                  {p.opener && (
+                    <PlanetOpener opener={p.opener} t={t} id={`${titleId}-${p.code}`} open={open.has(p.code)} onToggle={() => toggle(p.code)} onSadeSati={onSadeSati} />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="mt-3 text-[15px] leading-6 text-muted">{c.planets.none}</p>
+        )}
+        {rv && rv.together.length > 0 && (
+          <div className="house-together" data-together="">
+            <h3 className="sub-heading house-card-sub">{c.together}</h3>
+            <div className="reading-list mt-3">
+              {rv.together.map((b) => (
+                <ReadingBlock key={b.key} view={b} t={t} level={4} />
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section className="house-part" data-card-part="lord" aria-labelledby={`${titleId}-lord`}>
+        {partTitle("lord", view.lordHeading ?? "")}
+        <p className="mt-2 text-[15px] leading-6" data-lord={view.lord}>
+          {view.lordHouse !== null && onLord ? (
+            <button type="button" className="house-card-link text-left" onClick={() => onLord(view.lordHouse!, view.lord)}>
+              {view.lordText} <span aria-hidden="true">→</span>
+            </button>
+          ) : (
+            view.lordText
+          )}
+        </p>
+        {rv?.lord && (
+          <div className="reading-list mt-3">
+            <ReadingBlock view={rv.lord} t={t} />
+          </div>
+        )}
+      </section>
+
+      {view.looking && (
+        <section className="card-inner house-card-box house-part-box" aria-labelledby={`${titleId}-looking`}>
+          <h2 id={`${titleId}-looking`} className="sub-heading house-card-sub">
+            {c.looking.heading}
+          </h2>
+          {view.looking.lines.map((l) => (
+            <p key={l} className="mt-3 text-[15px] leading-6" data-looking="">
+              {l}
+            </p>
+          ))}
+          {view.looking.none && <p className="mt-3 text-[15px] leading-6">{view.looking.none}</p>}
+          <p className="mt-2 text-[13px] leading-5 text-muted">{c.looking.explainer}</p>
+        </section>
+      )}
+
+      <section className="house-part" data-card-part="now" aria-labelledby={`${titleId}-now`}>
+        {partTitle("now", c.rightNow)}
+        {view.active && (
+          <section className="card-inner house-card-active mt-3" aria-labelledby={`${titleId}-active`}>
+            <h3 id={`${titleId}-active`} className="type-h3">
+              {c.active.heading}
+            </h3>
+            <p className="mt-1 text-[15px] leading-6 text-muted">{view.active.explainer}</p>
+            <div className="house-card-when mt-4">
+              <div data-when="now">
+                <h4 className="sub-heading house-card-sub">{c.active.now}</h4>
+                {view.active.now.map((r) => (
+                  <div key={r.level} className={`tier ${r.level === "mahadasha" ? "tier-1" : "tier-2"} house-card-tier`}>
+                    <p className="tier-label">{r.label}</p>
+                    <p className="mt-0.5 text-[15px] leading-6 font-semibold tabular-nums">{r.text}</p>
+                  </div>
+                ))}
+                {view.active.notActive && <p className="mt-3 text-[15px] leading-6">{view.active.notActive}</p>}
+              </div>
+              <div data-when="next">
+                <h4 className="sub-heading house-card-sub">{c.active.next}</h4>
+                {view.active.next && (
+                  <div className={`tier ${view.active.next.level === "mahadasha" ? "tier-1" : "tier-2"} house-card-tier`}>
+                    <p className="tier-label">{view.active.next.label}</p>
+                    <p className="mt-0.5 text-[15px] leading-6 font-semibold tabular-nums">{view.active.next.text}</p>
+                  </div>
+                )}
+                {view.active.nextNone && <p className="mt-3 text-[15px] leading-6">{view.active.nextNone}</p>}
+              </div>
+            </div>
+            <p className="mt-3 text-[13px] leading-5 text-muted">{view.active.clock}</p>
+          </section>
+        )}
+        {rv?.mahadasha && (
+          <div className="reading-list mt-4">
+            <ReadingBlock view={rv.mahadasha} t={t} tone="mahadasha" />
+          </div>
+        )}
+        {view.sky && (
+          <section ref={skyRef} className="card-inner house-card-box house-card-sky mt-4" aria-labelledby={`${titleId}-sky`} data-sky="">
+            <h3 id={`${titleId}-sky`} className="sub-heading house-card-sub">
+              {c.sky.heading}
+            </h3>
+            {view.sky.none ? (
+              <p className="mt-3 text-[15px] leading-6">{view.sky.none}</p>
+            ) : (
+              <>
+                <p className="mt-3 text-[14px] leading-[22px] text-muted">{view.sky.intro}</p>
+                <ul className="period-rows mt-2">
+                  {view.sky.rows.map((r) => (
+                    <li key={r.code}>
+                      <button
+                        type="button"
+                        className="period-row period-row-button"
+                        aria-label={r.label}
+                        data-sky-planet={r.code}
+                        onClick={(e) => onTransit?.(r.code, e.currentTarget)}
+                      >
+                        <span className="period-row-lord">{r.name}</span>
+                        <span className="period-row-dates tabular-nums">
+                          {r.note} <span aria-hidden="true">→</span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
+        )}
+      </section>
+    </div>
+  );
+}
+
+/** No scroll event for this long: a jump's own scroll has ended (where there is no scrollend). */
+const SCROLL_IDLE_MS = 150;
+
+/**
+ * The phone jump chips (spec §6.13, board DeclutterHouse): under the fixed top row and part of it, one
+ * small chip per part of the card; the current part's chip is filled. The same rules as the page's section
+ * bar (app/contents-panel.tsx, lib/contents.ts): the current part is the last one whose top has reached the
+ * line where jumps land (just under the fixed rows), the last one at the end of the card; a chosen chip is
+ * current at once and stays so until the reader scrolls by hand; the jump is smooth (instant with reduced
+ * motion) and moves focus to the part's heading, which lands just under the fixed rows.
+ */
+export function JumpChips({ t }: { t: Messages }) {
+  const c = t.houseCard;
+  const navRef = useRef<HTMLElement>(null);
+  const [active, setActive] = useState<CardPart>("summary");
+  const chosen = useRef<{ pin: (p: CardPart) => void } | null>(null);
+
+  useEffect(() => {
+    const scroller = navRef.current?.closest<HTMLElement>(".house-card-scroll");
+    if (!scroller) return;
+    let frame = 0;
+    let pinned: CardPart | null = null;
+    let jumping = false;
+    let idle: number | undefined;
+    const parts = () => CARD_PARTS.map((p) => scroller.querySelector<HTMLElement>(`[data-card-part="${p}"]`));
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (pinned) return setActive(pinned);
+        const head = scroller.querySelector<HTMLElement>(":scope > .card-head");
+        const line = scroller.getBoundingClientRect().top + (head?.offsetHeight ?? 0) + 12 + LINE_TOLERANCE;
+        const tops = parts().map((e) => (e ? e.getBoundingClientRect().top : Number.POSITIVE_INFINITY));
+        const atEnd = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4;
+        setActive(CARD_PARTS[activeIndex(tops, line, atEnd)]!);
+      });
+    };
+    const jumpEnded = () => {
+      jumping = false;
+    };
+    const waitForEnd = () => {
+      window.clearTimeout(idle);
+      idle = window.setTimeout(jumpEnded, SCROLL_IDLE_MS);
+    };
+    const onScroll = () => {
+      if (jumping) waitForEnd();
+      else pinned = null;
+      measure();
+    };
+    chosen.current = {
+      pin: (p) => {
+        pinned = p;
+        jumping = true;
+        waitForEnd();
+        setActive(p);
+      },
+    };
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    scroller.addEventListener("scrollend", jumpEnded);
+    window.addEventListener("resize", measure);
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    const body = scroller.querySelector(".house-card-body");
+    if (body) ro?.observe(body);
+    measure();
+    return () => {
+      scroller.removeEventListener("scroll", onScroll);
+      scroller.removeEventListener("scrollend", jumpEnded);
+      window.removeEventListener("resize", measure);
+      ro?.disconnect();
+      cancelAnimationFrame(frame);
+      window.clearTimeout(idle);
+      chosen.current = null;
+    };
+  }, []);
+
+  // The current chip stays in view as the row scrolls sideways (as the section bar's).
+  useEffect(() => {
+    const list = navRef.current?.querySelector<HTMLElement>(".card-jump-list");
+    const chip = list?.querySelector<HTMLElement>(`[data-part="${active}"]`);
+    if (!list || !chip) return;
+    const left = chip.offsetLeft - list.offsetLeft;
+    const right = left + chip.offsetWidth;
+    let to: number | null = null;
+    if (left - 8 < list.scrollLeft) to = left - 8;
+    else if (right + 8 > list.scrollLeft + list.clientWidth) to = right + 8 - list.clientWidth;
+    if (to === null) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    list.scrollTo({ left: Math.max(0, to), behavior: reduce ? "auto" : "smooth" });
+  }, [active]);
+
+  const go = (p: CardPart) => {
+    const scroller = navRef.current?.closest<HTMLElement>(".house-card-scroll");
+    const part = scroller?.querySelector<HTMLElement>(`[data-card-part="${p}"]`);
+    if (!scroller || !part) return;
+    chosen.current?.pin(p);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scrollIntoCard(part, 12, reduce ? "auto" : "smooth");
+    part.querySelector<HTMLElement>("[data-part-heading]")?.focus({ preventScroll: true });
+  };
+
+  return (
+    <nav ref={navRef} aria-label={c.chipsLabel} className="card-jump">
+      <ul className="card-jump-list">
+        {CARD_PARTS.map((p) => (
+          <li key={p}>
+            <button type="button" className="chip card-jump-chip" data-part={p} aria-current={active === p ? "true" : undefined} onClick={() => go(p)}>
+              {c.chips[p]}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** The card's scrolling part back to its top (no animation): new content starts at its first line. */
+function scrollCardToTop(el: HTMLElement | null) {
+  const scroller = el?.closest<HTMLElement>(".house-card-scroll");
+  if (scroller) scroller.scrollTop = 0;
 }

@@ -18,6 +18,7 @@
 // - `start` (the address): /about = the top; /faq = the FAQ; /privacy, /terms, /disclaimer, /sources =
 //   that part with its full text open; closing leaves the visitor at that part.
 
+import { takeQuietArrival } from "@/lib/about-arrival";
 import { Fragment, useCallback, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { CloseIcon } from "@/components/icons";
@@ -145,8 +146,10 @@ export function AboutPage({ start = "about" }: { start?: AboutStart }) {
   const pushed = useRef(false);
   const links = useRef<Partial<Record<LegalId, HTMLButtonElement | null>>>({});
 
-  const openPopup = useCallback((id: LegalId) => {
+  /** `entry: false` (arriving from a reading's link): no history entry of its own, so one Back leaves. */
+  const openPopup = useCallback((id: LegalId, entry = true) => {
     setPopup({ id, top: headerBottom(), closing: false });
+    if (!entry) return;
     window.history.pushState({ ...window.history.state, [ABOUT_STATE]: id }, "");
     pushed.current = true;
   }, []);
@@ -185,6 +188,9 @@ export function AboutPage({ start = "about" }: { start?: AboutStart }) {
     // Just after this first paint (a timer, cleared if the effect is undone, so the pop-up and its history
     // entry are never opened twice).
     const timer = window.setTimeout(() => {
+      // From a reading's "Sources and credits" (lib/about-arrival.ts): the pop-up opens without its own
+      // history entry, so one Back returns to the chart.
+      const quiet = takeQuietArrival();
       const q = questionFromHash(window.location.hash);
       if (q) {
         setOpenQ(q);
@@ -192,7 +198,7 @@ export function AboutPage({ start = "about" }: { start?: AboutStart }) {
         return;
       }
       if (start !== "about" && !window.location.hash) document.getElementById(PART_ANCHOR[start])?.scrollIntoView({ block: "start" });
-      if (opensPopup(start)) openPopup(start);
+      if (opensPopup(start)) openPopup(start, !quiet);
     }, 0);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival

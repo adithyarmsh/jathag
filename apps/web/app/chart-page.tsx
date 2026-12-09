@@ -51,6 +51,7 @@ import type { BodyCode } from "@/lib/drawn-chart";
 import { formFromBirth } from "@/lib/form-values";
 import type { Messages } from "@/lib/i18n";
 import { listContext } from "@/lib/list-context";
+import { CHART_WORDS, loadReadings } from "@/lib/readings-loader";
 import type { BirthInputs } from "@/lib/profiles";
 import { Button } from "@/components/button";
 import { leaveHandoff, takeHandoff, updateHandoff } from "@/components/chart-handoff";
@@ -95,6 +96,11 @@ export function ChartPage({ t }: { t: Messages }) {
     if (!keeper) editDrafts.set(id, (keeper = draftKeeper<FormDraft>()));
     return keeper;
   };
+  // "Your chart in words" is needed as soon as the chart shows: its readings start loading with the
+  // calculation (on demand, never in the first load; lib/readings-loader.ts). A failure here is shown there.
+  useEffect(() => {
+    loadReadings(CHART_WORDS).catch(() => {});
+  }, []);
   /** The address this page last loaded (React may keep the page alive while hidden and show it again). */
   const loadedFor = useRef<string | null>(null);
   /** Only the latest request may fill the page (an older answer arriving late is dropped). */

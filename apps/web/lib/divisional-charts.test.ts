@@ -129,7 +129,7 @@ describe("house cards from every box of each new chart: facts only (test 5)", ()
         expect(v.lordText).toBe(`Its lord ${en.chart.bodies[lord]} sits in your ${name} ${ord(lordHouse)} house (${signName(signIn(chart, lord, k))})`);
         expect(v.planets.map((p) => p.code)).toEqual(GRAHA_ORDER.filter((g) => signIn(chart, g, k) === sign));
         for (const p of v.planets) expect([p.nature, p.facts, p.combust, p.opener]).toEqual([null, null, null, null]);
-        expect([v.meaning, v.description, v.looking, v.area, v.healthNote, v.active, v.comingSoon, v.lagnaLine, v.lordHouse]).toEqual([null, null, null, null, null, null, null, null, null]);
+        expect([v.meaning, v.description, v.looking, v.area, v.healthNote, v.active, v.tiles, v.lordHeading, v.lagnaLine, v.lordHouse]).toEqual([null, null, null, null, null, null, null, null, null, null]);
         expect(v.navamsaNote).toBe(`${name} house meanings come with the readings in a later version of Jathag.`);
         // the dropdown inside the card stays within this chart
         expect(v.options.map((o) => o.label)).toEqual(Array.from({ length: 12 }, (_, i) => `${ord(i + 1)} · ${signName(((la - 1 + i) % 12) + 1)}`));

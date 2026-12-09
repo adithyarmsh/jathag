@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.69 · 2026-12-09 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 2.71 · 2026-12-09 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -177,8 +177,9 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.7.4 | YOU | Risk-based review (D-220): the pilot, every sensitive reading, 1 in 10 of the rest; all approved (D-242) | All approved | ✅ |
 | 0.7.5 | CODE | Phone declutter pass first (D-220 b); content package ("© Jathag. All rights reserved." notice, D-223) + "i" pop-ups (incl. one short on-screen explanation per kept term, D-236) + life-area pages + timing windows on pages; no per-reading Sources screen in v1.0 (D-220) | Content-coverage test passes | 🔄 |
 | 0.7.5.1 | CODE | Phone declutter (design spec §6.13, D-244): section bar, section intros into "i", folded lists, one title block, facts row, Panchanga grid; plus the red "!" on form errors (D-231). No readings yet (D-246) | Founder's live check on a phone | ✅ |
-| 0.7.5.2 | PROJECT + CODE | Content package: the Project exports the 764 approved readings and the on-screen texts from the review Sheet to `docs/content/`; Claude Code builds `packages/content` with the "© Jathag. All rights reserved." notice and a coverage test (every chart factor has exactly one approved reading) (D-246) | Content-coverage test passes | ⏳ |
-| 0.7.5.3 | CODE | Readings on screen as reading blocks (§6.13): chart section, Right now, Sade Sati, Transits, period cards, house cards (planet in house, its sign and strong/weak line, "Together here", house lord, Mahadasha by house; own-sign readings as written), the new term "i" pop-ups and each reading's "i" with its factors (FR-UI-05); short phone labels on the three fact tiles (D-248) and the "Planets today" table width on phones (D-247) (D-246) | Founder's live check | ⏳ |
+| 0.7.5.2 | PROJECT + CODE | Content package: the Project exports the 764 approved readings and the on-screen texts from the review Sheet to `docs/content/`; Claude Code builds `packages/content` with the "© Jathag. All rights reserved." notice and a coverage test (every chart factor has exactly one approved reading) (D-246) | Content-coverage test passes | ✅ |
+| 0.7.5.3.1 | CODE | Readings on screen, part 1 (§6.13, all screen sizes, D-250): the reading block with its "i" (FR-UI-05); "Your chart in words" on the chart page; D1 house cards (planet in house, its sign, strong/weak, "Together here" for every pair, house lord, Mahadasha by house; own-sign readings as written); Rahu and Ketu "i" pop-ups; short phone labels on the fact tiles (D-248) and the "Planets today" width (D-247) | Founder's live check | ⏳ |
+| 0.7.5.3.2 | CODE | Readings on screen, part 2 (D-250): Right now, Sade Sati, Transits (the four slow planets under the table), period, Sade Sati and transit cards; Mahadasha, Antardasha and Sade Sati "i" pop-ups; About and FAQ "coming" lines | Founder's live check | ⏳ |
 | 0.7.5.4 | CODE | "Periods that touch this area" in each house card, today to the end of the next Mahadasha; no separate life-area pages; no karaka block in v1.0 (D-246) | Founder's live check; 0.7.5 ✅ | ⏳ |
 
 ## v0.8 — Approximate time, settings, downloads

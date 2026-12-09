@@ -196,6 +196,9 @@ importers:
       '@jathag/api':
         specifier: workspace:*
         version: link:../../packages/api
+      '@jathag/content':
+        specifier: workspace:*
+        version: link:../../packages/content
       '@jathag/engine':
         specifier: workspace:*
         version: link:../../packages/engine

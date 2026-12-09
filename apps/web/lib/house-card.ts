@@ -8,8 +8,10 @@
 //   0.6.3.3.1, D-197 Q3 A: no eyebrow, no "<nth> house · <Sign>" title; the dialog is named
 //   "<nth> house, <Sign>: <area>"), the house meaning and description (the 6th with the wellness line), the sign and its lord, the planets in the
 //   house, the planets looking at it (graha drishti, D-012, inverted from chart.aspects),
-//   "When this house is active" (D-155), "In today's sky" (step 0.6.3.1: the planets whose sign today is
-//   this house's sign, lib/transit-card.ts) and the "Coming soon" reading line.
+//   "When this house is active" (D-155) and "In today's sky" (step 0.6.3.1: the planets whose sign today is
+//   this house's sign, lib/transit-card.ts). Since 0.7.5.3.1 (D-250) the D1 card is one column with the
+//   readings (lib/readings.ts): the SIGN · LORD · PLANETS tiles and "Its lord, <planet>" are here; the
+//   "What this means for you · Coming soon" box is gone.
 // - D9 (facts only, D-154 item 3): houses counted from the Navamsa Lagna; the sign, its lord (the same lord
 //   table as the D1 houses: chart.houses holds every sign once) and where that lord sits in the D9, the
 //   planets in it, and the Navamsa note.
@@ -24,6 +26,7 @@ import { chartNumber, chartSigns, houseFromLagna, isVarga, signIn, signOfHouse, 
 import type { Messages } from "./i18n";
 import { GRAHA_ORDER, grahaName, LIFE_AREA_ORDER, signName, type DashaLevel, type GrahaCode, type LifeAreaId, type ListContext } from "./list-context";
 import { lookedAtBy, planetOpener, type OpenerView } from "./planet-opener";
+import { planetRef } from "./readings";
 import { houseSky, type HouseSkyView } from "./transit-card";
 
 type Chart = ChartResponse["chart"];
@@ -209,8 +212,10 @@ export interface HouseCardView {
   active: ActiveView | null;
   /** D1 only (step 0.6.3.1, spec §7.4): the planets passing through this house today. */
   sky: HouseSkyView | null;
-  /** "A plain-language reading of …" (D1) */
-  comingSoon: string | null;
+  /** D1 only (0.7.5.3.1): the three small tiles under the description: sign, lord, the planets or "None". */
+  tiles: { sign: string; lord: string; planets: string } | null;
+  /** D1 only: "Its lord, the Sun" / "Its lord, Mars". */
+  lordHeading: string | null;
   /** D9 and the vargas: "<Name> house meanings come with the readings in a later version of Jathag." */
   navamsaNote: string | null;
   /** Vargas only (spec §7.5): the chart's gold note, shown at the top ("[Dasamsa (D-10).] Each sign …"). */
@@ -277,7 +282,8 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
       healthNote: null,
       active: null,
       sky: null,
-      comingSoon: null,
+      tiles: null,
+      lordHeading: null,
       navamsaNote: c.navamsaNote,
       chartNote: null,
     };
@@ -295,7 +301,8 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
       healthNote: null,
       active: null,
       sky: null,
-      comingSoon: null,
+      tiles: null,
+      lordHeading: null,
       navamsaNote: fill(c.vargaNote, { name }),
       chartNote: t.chartPage.chart.vargaNotices[kind],
     };
@@ -322,7 +329,12 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
     healthNote: house === 6 ? c.healthNote : null,
     active: houseActive(house, ctx),
     sky: houseSky(ctx, house),
-    comingSoon: fill(occupants.length ? c.meaning.planets : c.meaning.sign, { house: ordinal(house, t) }),
+    tiles: {
+      sign: signName(sign, t),
+      lord: grahaName(lord, t),
+      planets: occupants.length ? GRAHA_ORDER.filter((g) => occupants.includes(g)).map((g) => grahaName(g, t)).join(", ") : c.tiles.none,
+    },
+    lordHeading: fill(c.lordHeading, { planet: planetRef(lord, t) }),
     navamsaNote: null,
     chartNote: null,
   };

@@ -65,6 +65,7 @@ import { richText } from "@/lib/i18n";
 import { moonFacts } from "@/lib/south-chart";
 import { setChartStyle, useChartStyle } from "@/components/chart-style-store";
 import { InfoPopup } from "@/components/info-popup";
+import { ChartWords } from "./chart-words";
 import { Notice } from "@/components/notice";
 import { Tag } from "@/components/tag";
 import { Toggle } from "@/components/toggle";
@@ -270,9 +271,9 @@ export function BirthChartSection({
   const moon = moonFacts(chart, t.chart);
   const lagna = t.chart.signs[chart.bodies.La.sign - 1]!;
   const facts = [
-    { key: "lagna", label: c.facts.lagna, value: lagna, info: c.info.lagna, align: "start" as const },
-    { key: "moon", label: c.facts.moon, value: moon.sign, info: c.info.moon, align: "start" as const },
-    { key: "star", label: c.facts.star, value: moon.nakshatra, pada: moon.pada, info: c.info.star, align: "end" as const },
+    { key: "lagna", label: c.facts.lagna, short: c.factsPhone.lagna, value: lagna, info: c.info.lagna, align: "start" as const },
+    { key: "moon", label: c.facts.moon, short: c.factsPhone.moon, value: moon.sign, info: c.info.moon, align: "start" as const },
+    { key: "star", label: c.facts.star, short: c.factsPhone.star, value: moon.nakshatra, pada: moon.pada, info: c.info.star, align: "end" as const },
   ];
 
   const shownKind: ChartKind = shown === "d1" ? "d1" : second;
@@ -411,7 +412,17 @@ export function BirthChartSection({
       <ul className="fact-tiles">
         {facts.map((f) => (
           <li key={f.key} className="fact-tile">
-            <p className="fact-tile-label text-[12px] leading-4 font-semibold tracking-[0.06em] text-muted uppercase">{f.label}</p>
+            <p className="fact-tile-label text-[12px] leading-4 font-semibold tracking-[0.06em] text-muted uppercase">
+              {/* Phones: the short labels (D-248). */}
+              {f.short === f.label ? (
+                f.label
+              ) : (
+                <>
+                  <span className="max-sm:hidden">{f.label}</span>
+                  <span className="sm:hidden">{f.short}</span>
+                </>
+              )}
+            </p>
             <p className="fact-tile-value mt-1 font-display text-[20px] leading-7">
               {f.value}
               {f.pada && <span className="hidden lg:inline"> {f.pada}</span>}
@@ -423,6 +434,7 @@ export function BirthChartSection({
           </li>
         ))}
       </ul>
+      <ChartWords result={result} t={t} />
     </ChartSection>
   );
 }

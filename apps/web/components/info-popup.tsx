@@ -14,15 +14,24 @@
 // focus outside, the trigger again (when opened on purpose), or the mouse being off both the "i" and the
 // panel for 100 ms, just enough to cross the gap between them (only when the mouse opened it, D-148 item 4). Opened on purpose, focus moves into the panel, and Esc
 // gives it back to the "i". Not the old-clock "i" next to the date (that one stays).
+//
+// Inside a frosted card (step 0.7.5.3.1: the readings' "Why am I seeing this?" in the house card) the card
+// is the panel's frame (its backdrop blur makes it the box that position: fixed is measured from), so the
+// panel's place is worked out on the screen as usual, kept below the card's fixed top row and above the
+// screen's bottom (it opens above its "i" when there is no room below), then moved into the card's frame.
+// Esc is caught before the card's own Esc, so it closes only the pop-up. An optional small link
+// (`link`, e.g. "Sources and credits") ends the panel; no pop-up uses it since the 0.7.5.3.1 fix round.
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { hoverCloser, nextPopupState, popupPosition, type PopupEvent, type PopupState } from "@/lib/info-popup";
+import Link from "next/link";
+import { floatingPosition, hoverCloser, nextPopupState, popupPosition, type PopupEvent, type PopupState } from "@/lib/info-popup";
 
 export function InfoPopup({
   label,
   title,
   body,
   more,
+  link,
   align = "start",
 }: {
   /** The button's name: the question, e.g. "What is the Lagna?" */
@@ -31,6 +40,8 @@ export function InfoPopup({
   /** Text (a section's one-liner may switch "Tap" / "Click" with spans, step 0.7.5.1). */
   body: ReactNode;
   more?: string;
+  /** A small link at the end of the panel (13 px 600 accent-text, spec §3.8). */
+  link?: { href: string; label: string; onClick?: () => void };
   /** Line the panel up with the left ("start") or right ("end") edge of its "i". */
   align?: "start" | "end";
 }) {
@@ -59,7 +70,18 @@ export function InfoPopup({
     if (!open) return;
     const placeIt = () => {
       const b = buttonRef.current?.getBoundingClientRect();
-      if (b) setPlace(popupPosition(b, document.documentElement.clientWidth, align));
+      if (!b) return;
+      const vw = document.documentElement.clientWidth;
+      const card = wrapRef.current?.closest<HTMLElement>(".house-card");
+      if (!card) return setPlace(popupPosition(b, vw, align));
+      // In a card: measured at its width first, then placed on the screen and moved into the card's frame.
+      const panel = panelRef.current;
+      const width = popupPosition(b, vw, align).width;
+      if (panel) panel.style.width = `${width}px`;
+      const head = card.querySelector<HTMLElement>(".card-head")?.getBoundingClientRect();
+      const at = floatingPosition(b, { width: vw, height: window.innerHeight }, panel?.offsetHeight ?? 0, { align, minTop: head ? head.bottom + 4 : 0 });
+      const frame = card.getBoundingClientRect();
+      setPlace({ top: at.top - frame.top - card.clientTop, left: at.left - frame.left - card.clientLeft, width: at.width });
     };
     placeIt();
     window.addEventListener("scroll", placeIt, { passive: true, capture: true });
@@ -88,11 +110,12 @@ export function InfoPopup({
       if (wrapRef.current && e.target instanceof Node && !wrapRef.current.contains(e.target)) send("outside");
     };
     document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
+    // Capture: before a card's own Esc (app/card-frame.tsx), which then sees it handled.
+    document.addEventListener("keydown", onKey, true);
     document.addEventListener("focusin", onFocus);
     return () => {
       document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey, true);
       document.removeEventListener("focusin", onFocus);
     };
   }, [open, state, send]);
@@ -136,6 +159,13 @@ export function InfoPopup({
         <div className="info-panel-body">
           <p>{body}</p>
           {more && <p className="info-panel-more">{more}</p>}
+          {link && (
+            <p className="info-panel-link">
+              <Link href={link.href} className="house-card-link" onClick={link.onClick}>
+                {link.label}
+              </Link>
+            </p>
+          )}
         </div>
       </div>
     </span>

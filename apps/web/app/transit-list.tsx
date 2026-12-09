@@ -76,7 +76,7 @@ export function TransitList({ ctx, phone: phoneOverride, defaultAll = false }: {
             {ctx.t.lists.transits.positionsTitle}
           </h3>
           <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-labelledby="transit-positions-title">
-            <table className="data-table w-full border-collapse text-left">
+            <table className="data-table transit-table w-full border-collapse text-left">
               <caption className="sr-only">{caption}</caption>
               <thead>
                 <tr>
