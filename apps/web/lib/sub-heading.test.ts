@@ -35,13 +35,12 @@ const PLACES: [file: string, element: RegExp][] = [
   ["app/transit-list.tsx", /<h3 className="type-label sub-heading max-sm:hidden">\{tr\.nextTitle\}<\/h3>/], // "Next sign changes" card
   // Step 0.6.3.2 (spec §6.8, D-191): the sign strip's block
   ["app/sign-strip.tsx", /<h3 id="strip-title" className=\{`type-label sub-heading\$\{titleOnPhones \? "" : " max-sm:hidden"\}`\}>\s*\{s\.title\}/], // "The next 10 years"
-  // Step 0.5.4 (spec §7.4): the house card's inner cards and its Now / Next labels ("Life areas" removed in
+  // Step 0.5.4 (spec §7.4): the house card's inner cards ("Life areas" removed in
   // step 0.6.3.3, D-194: the area is the eyebrow now)
   ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.sign\.heading\}/], // "The sign here"
   ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.planets\.heading\}/], // "Planets in this house"
   ["app/house-card.tsx", /className="sub-heading house-card-sub">\s*\{c\.looking\.heading\}/], // "Looking at this house"
-  ["app/house-card.tsx", /<h4 className="sub-heading house-card-sub">\{c\.active\.now\}<\/h4>/], // "Now" (h4 inside "Right now" since 0.7.5.3.1)
-  ["app/house-card.tsx", /<h4 className="sub-heading house-card-sub">\{c\.active\.next\}<\/h4>/], // "Next"
+  // (the house card's "Now" / "Next" labels went with D-155's now / next block in 0.7.5.4, D-255)
   // Step 0.7.5.3.1 (spec §6.13, D-250): each reading's title, "Your chart in words" and "Together here"
   ["components/reading-block.tsx", /<Heading className="sub-heading reading-title">\s*\{view\.title\}/], // "Leo Lagna" … (+ the Sade Sati card's "Now" mark since 0.7.5.3.2)
   ["app/chart-words.tsx", /className="sub-heading reading-group-title">\s*\{t\.readings\.chartWords\}/], // "Your chart in words"

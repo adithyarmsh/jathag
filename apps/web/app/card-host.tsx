@@ -329,6 +329,7 @@ export function CardHost({ result, t, children }: { result: ChartResponse; t: Me
                 const path = result.dashas.current.mahadasha?.path;
                 if (path) periodOnTop([...path], el);
               }}
+              onPeriod={periodOnTop}
             />
           );
         } else if (l.what === "guide") {

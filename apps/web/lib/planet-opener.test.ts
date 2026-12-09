@@ -126,8 +126,8 @@ describe("Its periods (test 2; R01 at 30 Nov 2026, dates on the clock at birth, 
     expect(openerPeriods("Ma", r01ctx)[0]).toBe("Mars Mahadasha ran from before birth until 1993.");
     expect(openerPeriods("Me", r01ctx)[0]).toBe("Mercury Mahadasha from 11 Oct 2046, lasting 17 years.");
   });
-  it("the same dates as the house card's \"When this house is active\" (R01 7th: next Saturn Mahadasha)", () => {
-    expect(houseCardView("d1", 7, r01ctx).active!.next!.text).toBe("Saturn Mahadasha from 11 Oct 2027, lasting 19 years");
+  it("the same dates as the house card's \"Periods that touch this area\" (R01 7th: the Saturn Mahadasha)", () => {
+    expect(houseCardView("d1", 7, r01ctx).periods!.rows[0]!.range).toBe("11 Oct 2027 – 11 Oct 2046");
   });
 });
 

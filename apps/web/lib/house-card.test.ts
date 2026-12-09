@@ -1,8 +1,8 @@
 // The house card (step 0.5.4, D-154, D-155, spec §7.4): for all 29 reference births, all 12 houses, D1 and
 // D9, the card's sign, lord and where it sits, planets, "looking at" (inverted from chart.aspects; Rahu and
 // Ketu never look) and life areas equal the chart data (re-derived here, independently of the engine where
-// it is simple); "When this house is active" follows D-155 (R01 7th: next Saturn Mahadasha from
-// 11 Oct 2027), with hand-made cases; the sign lines' lords agree with chart.houses; the approved words are
+// it is simple); "Periods that touch this area" (step 0.7.5.4, which replaced D-155's now / next block) is
+// tested in area-periods.test.ts; the sign lines' lords agree with chart.houses; the approved words are
 // in en.json exactly; the card's motion maths; the frosted surface's text contrast in both themes.
 // Step 0.5.5 (D-158): the planet-page links are gone; the lord link switches the card ("sits right here"
 // when the lord is in the house); the 1st house's Lagna line; D9 cards have no openers. The openers'
@@ -19,9 +19,8 @@ import tokens from "../../../docs/design/tokens.json";
 import { HouseCardBody } from "../app/house-card";
 import { boxOnScreen, FADE_MS, GROW_MS, growTransform } from "./card-motion";
 import { contrast } from "./contrast";
-import { dateOnBirthClock } from "./date-format";
 import { chartSigns, signIn } from "./drawn-chart";
-import { activeLords, houseActive, houseCardView, houseOptions, lordOfSign } from "./house-card";
+import { houseCardView, houseOptions, lordOfSign } from "./house-card";
 import { GRAHA_ORDER, LIFE_AREA_ORDER, listContext, type GrahaCode } from "./list-context";
 import type { BodyCode } from "./drawn-chart";
 
@@ -97,7 +96,7 @@ describe("all 29 reference births, all 12 houses, D1 and D9 (test 1)", () => {
           expect([v.area, v.healthNote]).toEqual([null, null]);
           expect(v.selectLabel).toBe("Navamsa house");
           expect(v.dialogLabel).toBe(v.title);
-          expect(v.active).toBeNull();
+          expect(v.periods).toBeNull();
           expect(v.meaning).toBeNull();
           expect(v.navamsaNote).toBe(en.houseCard.navamsaNote);
           for (const p of v.planets) expect([p.nature, p.facts, p.combust, p.opener]).toEqual([null, null, null, null]);
@@ -155,95 +154,6 @@ describe("the dropdown: twelve houses in house order, '1st · Leo' … '12th · 
     const d1 = houseOptions(r01.chart, "d1", en);
     expect(d1.map((o) => o.label)).toEqual(["1st · Leo", "2nd · Virgo", "3rd · Libra", "4th · Scorpio", "5th · Sagittarius", "6th · Capricorn", "7th · Aquarius", "8th · Pisces", "9th · Aries", "10th · Taurus", "11th · Gemini", "12th · Cancer"]);
     expect(houseOptions(r01.chart, "d9", en)[0]!.label).toBe("1st · Gemini"); // the D9 Lagna (D-152)
-  });
-});
-
-describe("When this house is active (D-155, test 2)", () => {
-  it("R01 7th house: not active now (Jupiter Mahadasha, Rahu Antardasha), next the Saturn Mahadasha from 11 Oct 2027 for 19 years", () => {
-    const a = houseActive(7, r01ctx);
-    expect(a.explainer).toBe("Through the periods of its lord (Saturn) and of the planets in it (Moon).");
-    expect(a.now).toEqual([]);
-    expect(a.notActive).toBe("Not active now: you are in Jupiter Mahadasha, Rahu Antardasha.");
-    // the Saturn Mahadasha and its own first Antardasha start together: the Mahadasha is shown
-    expect(a.next).toEqual({ level: "mahadasha", label: "Long-term · Mahadasha", text: "Saturn Mahadasha from 11 Oct 2027, lasting 19 years" });
-    expect(a.nextNone).toBeNull();
-    expect(a.clock).toBe("Dates use the clock at birth (UTC+5:30).");
-  });
-
-  it("a house whose lord's Mahadasha runs now, with its occupant's Antardasha (R01 5th, Sagittarius: lord Jupiter, Rahu in it)", () => {
-    const a = houseActive(5, r01ctx); // Sagittarius: lord Jupiter, Rahu in it
-    expect(activeLords(r01.chart, 5)).toEqual(["Ju", "Ra"]);
-    expect(a.now.map((r) => r.text)).toEqual(["Jupiter Mahadasha until 11 Oct 2027", "Rahu Antardasha in the Jupiter Mahadasha until 11 Oct 2027"]);
-    expect(a.now.map((r) => r.label)).toEqual(["Long-term · Mahadasha", "Medium-term · Antardasha"]);
-    expect(a.notActive).toBeNull();
-  });
-
-  it("the 1st house check from the review list: Now = Jupiter Mahadasha until 11 Oct 2027", () => {
-    const a = houseActive(1, r01ctx); // Leo: lord Sun; Jupiter and Venus in it
-    expect(a.explainer).toBe("Through the periods of its lord (Sun) and of the planets in it (Jupiter and Venus).");
-    expect(a.now.map((r) => r.text)).toEqual(["Jupiter Mahadasha until 11 Oct 2027"]);
-  });
-
-  it("a house whose occupant's Antardasha runs now, its lord's Mahadasha not (hand-made: R01 at another date)", () => {
-    // 2033-06-01: Saturn Mahadasha (from 2027), Mercury Antardasha. R01's 12th house = Cancer: lord Moon,
-    // Sun and Mercury in it.
-    const res = responseOf(R01, "2033-06-01T00:00:00Z");
-    expect([res.dashas.current.mahadasha!.lord, res.dashas.current.antardasha!.lord]).toEqual(["Sa", "Me"]);
-    const a = houseActive(12, listContext(res, en));
-    expect(activeLords(res.chart, 12)).toEqual(["Mo", "Su", "Me"]);
-    expect(a.now).toHaveLength(1);
-    expect(a.now[0]!.level).toBe("antardasha");
-    expect(a.now[0]!.text).toMatch(/^Mercury Antardasha in the Saturn Mahadasha until \d{1,2} [A-Z][a-z]{2} \d{4}$/);
-  });
-
-  it("an empty house: the lord only (R01 3rd, Libra: lord Venus, no planets)", () => {
-    const a = houseActive(3, r01ctx);
-    expect(activeLords(r01.chart, 3)).toEqual(["Ve"]);
-    expect(a.explainer).toBe("Through the periods of its lord (Venus).");
-    const venus = r01.dashas.vimshottari.mahadashas.flatMap((m) => m.antardashas.filter((x) => x.lord === "Ve").map((x) => ({ m, x })));
-    const next = venus.find(({ x }) => Date.parse(x.start) > Date.parse(r01.dashas.asOf))!;
-    expect(a.next!.text).toBe(`Venus Antardasha in the ${name(next.m.lord)} Mahadasha from ${r01ctx.date(next.x.start)}`);
-  });
-
-  it("dates are on the clock at birth (D-098): the same instants, the birth place's calendar day", () => {
-    const sat = r01.dashas.vimshottari.mahadashas.find((m) => m.lord === "Sa")!;
-    const d = dateOnBirthClock(sat.start, r01.clock.utcOffsetSeconds);
-    expect(`${d.day} ${en.lists.monthsShort[d.month - 1]} ${d.year}`).toBe("11 Oct 2027");
-    // a birth on another clock: its dates follow its own offset, not the server's or UTC
-    const west = births.find((b) => b.utc_offset < -3)!;
-    const res = responseOf(west);
-    const ctx = listContext(res, en);
-    for (let h = 1; h <= 12; h++) {
-      const a = houseActive(h, ctx);
-      if (!a.next) continue;
-      const m = /from (\d{1,2} [A-Z][a-z]{2} \d{4})/.exec(a.next.text)!;
-      const starts = res.dashas.vimshottari.mahadashas.flatMap((x) => [x, ...x.antardashas]).map((x) => ctx.date(x.start));
-      expect(starts).toContain(m[1]);
-    }
-  });
-
-  it("the next period is the earliest future start among the lords, never one that started already", () => {
-    for (const b of births) {
-      const res = responseOf(b);
-      const ctx = listContext(res, en);
-      const asOf = Date.parse(res.dashas.asOf);
-      for (let h = 1; h <= 12; h++) {
-        const lords = new Set(activeLords(res.chart, h));
-        const starts = res.dashas.vimshottari.mahadashas
-          .flatMap((m) => [m, ...m.antardashas])
-          .filter((p) => lords.has(p.lord) && Date.parse(p.start) > asOf)
-          .map((p) => Date.parse(p.start));
-        const a = houseActive(h, ctx);
-        if (!starts.length) {
-          expect(a.next).toBeNull();
-          expect(a.nextNone).toBe(en.houseCard.active.nextNone);
-          continue;
-        }
-        const first = Math.min(...starts);
-        const firstDate = ctx.date(new Date(first).toISOString().replace(/\.000Z$/, "Z"));
-        expect(a.next!.text).toContain(`from ${firstDate}`);
-      }
-    }
   });
 });
 
@@ -320,13 +230,12 @@ describe("the card's content (R01 7th house, D1, and a D9 card)", () => {
       "Looking at this house",
       "Every planet looks at",
       "Right now",
-      "When this house is active",
-      "Through the periods of its lord (Saturn) and of the planets in it (Moon).",
-      "Now",
-      "Not active now: you are in Jupiter Mahadasha, Rahu Antardasha.",
-      "Next",
+      "Periods that touch this area",
+      "From today to 11 Oct 2046, the end of the Saturn Mahadasha.",
       "Long-term · Mahadasha",
-      "Saturn Mahadasha from 11 Oct 2027, lasting 19 years",
+      "Saturn Mahadasha",
+      "11 Oct 2027 – 11 Oct 2046",
+      "Rules this house",
       "In today's sky",
     ];
     let at = -1;
@@ -342,7 +251,7 @@ describe("the card's content (R01 7th house, D1, and a D9 card)", () => {
     expect(html).toContain('<button type="button" class="house-card-link text-left">Its lord Saturn sits in your 6th house (Capricorn) <span aria-hidden="true">→</span></button>');
     expect(html).toMatch(/<button type="button" class="opener-button planet-opener-button" aria-expanded="false" aria-controls="h-Mo"><span class="planet-opener-label sub-heading">More about Moon<\/span>/);
     expect(html).not.toContain('id="h-Mo"');
-    expect(html).toMatch(/class="tier tier-1 house-card-tier"/);
+    expect(html).toMatch(/class="period-row period-row-button area-period-row tier-1"/);
     // step 0.6.3.3 (D-194): no "Life areas" block (the area is the title), no wellness line on the 7th
     expect(words).not.toContain("Life areas");
     expect(html).not.toContain("data-health-note");

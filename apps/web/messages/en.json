@@ -1061,6 +1061,8 @@
         "sadeSati": "Sade Sati"
       },
       "your": "Your {houses}.",
+      "nowMaha": "{planet} Mahadasha until {date}",
+      "nextMaha": "{planet} Mahadasha from {date}, lasting {years} years",
       "houseItem": "{house} house ({sign})",
       "houseWith": "{item} with {planets}",
       "lastAnd": ", and ",
@@ -1089,19 +1091,22 @@
       "explainer": "Every planet looks at the house 7 places from its own; Mars, Jupiter and Saturn look at two more."
     },
     "healthNote": "General wellness only, not medical advice.",
-    "active": {
-      "heading": "When this house is active",
-      "explainer": "Through the periods of its lord ({lord}) and of the planets in it ({planets}).",
-      "explainerLord": "Through the periods of its lord ({lord}).",
-      "now": "Now",
-      "next": "Next",
-      "nowMaha": "{planet} Mahadasha until {date}",
-      "nowAntar": "{planet} Antardasha in the {maha} Mahadasha until {date}",
-      "notActive": "Not active now: you are in {maha} Mahadasha, {antar} Antardasha.",
-      "notActiveNoPeriod": "Not active now: no Mahadasha is running at this date.",
-      "nextMaha": "{planet} Mahadasha from {date}, lasting {years} years",
-      "nextAntar": "{planet} Antardasha in the {maha} Mahadasha from {date}",
-      "nextNone": "No further period of these planets in the 120-year cycle."
+    "periods": {
+      "heading": "Periods that touch this area",
+      "infoLabel": "What are these periods?",
+      "infoTitle": "Periods that touch this area",
+      "infoBody": "A period shows here when its planet rules this house or sits in it. The list runs from today to the end of the next Mahadasha.",
+      "window": "From today to {date}, the end of the {planet} Mahadasha.",
+      "rules": "Rules this house",
+      "sits": "Sits in this house",
+      "rulesAndSits": "Rules this house and sits in it",
+      "antarTitle": "{planet} Antardasha in the {maha} Mahadasha",
+      "showAll": "Show all {n} periods",
+      "showFewer": "Show fewer periods",
+      "none": "No period of its lord or of the planets in it falls in this stretch.",
+      "noMahadasha": "No Mahadasha is running at this date.",
+      "rowLabel": "{period}, {start} to {end}, {reason}, open",
+      "rowLabelNow": "{period}, now, {start} to {end}, {reason}, open"
     },
     "sky": {
       "heading": "In today's sky",

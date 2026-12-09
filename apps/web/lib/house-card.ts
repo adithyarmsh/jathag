@@ -8,7 +8,7 @@
 //   0.6.3.3.1, D-197 Q3 A: no eyebrow, no "<nth> house · <Sign>" title; the dialog is named
 //   "<nth> house, <Sign>: <area>"), the house meaning and description (the 6th with the wellness line), the sign and its lord, the planets in the
 //   house, the planets looking at it (graha drishti, D-012, inverted from chart.aspects),
-//   "When this house is active" (D-155) and "In today's sky" (step 0.6.3.1: the planets whose sign today is
+//   "Periods that touch this area" (step 0.7.5.4, D-255; it replaced D-155's now / next block) and "In today's sky" (step 0.6.3.1: the planets whose sign today is
 //   this house's sign, lib/transit-card.ts). Since 0.7.5.3.1 (D-250) the D1 card is one column with the
 //   readings (lib/readings.ts): the SIGN · LORD · PLANETS tiles and "Its lord, <planet>" are here; the
 //   "What this means for you · Coming soon" box is gone.
@@ -21,7 +21,6 @@
 
 import type { ChartResponse } from "@jathag/api";
 import { degreeInSign, fill, tableRows } from "./chart-format";
-import { periodYears } from "./chart-sections";
 import { chartNumber, chartSigns, houseFromLagna, isVarga, signIn, signOfHouse, vargaName, type BodyCode, type ChartKind, type VargaKind } from "./drawn-chart";
 import type { Messages } from "./i18n";
 import { GRAHA_ORDER, grahaName, LIFE_AREA_ORDER, signName, type DashaLevel, type GrahaCode, type LifeAreaId, type ListContext } from "./list-context";
@@ -79,88 +78,133 @@ export function houseOptions(chart: Chart, kind: ChartKind, t: Messages): { hous
   }));
 }
 
-// ---------------------------------------------------------------- "When this house is active" (D-155)
+// ---------------------------------------------------------------- "Periods that touch this area" (0.7.5.4)
 
-export interface ActiveRow {
+/** Why a period shows: its planet rules the house, sits in it, or both. */
+export type PeriodReason = "rules" | "sits" | "rulesAndSits";
+
+export interface AreaPeriodRow {
+  /** "3" (a Mahadasha) / "3-2" (an Antardasha): positions in the timeline, as the period cards' paths. */
+  key: string;
+  path: number[];
   level: Extract<DashaLevel, "mahadasha" | "antardasha">;
-  /** "Long-term · Mahadasha" (the Right now tier label) */
+  lord: GrahaCode;
+  /** "Long-term · Mahadasha" / "Medium-term · Antardasha" (the Right now tier labels). */
   label: string;
-  text: string;
+  /** "Saturn Mahadasha" / "Jupiter Antardasha in the Saturn Mahadasha" */
+  title: string;
+  /** "11 Oct 2027 – 11 Oct 2046" on the clock at birth */
+  range: string;
+  reason: PeriodReason;
+  /** "Rules this house" / "Sits in this house" / "Rules this house and sits in it" */
+  reasonText: string;
+  /** Running at the calculation moment (the API's `dashas.current`). */
+  current: boolean;
+  /** The row button's name: "Saturn Mahadasha, 11 Oct 2027 to 11 Oct 2046, rules this house, open". */
+  ariaLabel: string;
 }
 
-export interface ActiveView {
-  /** "Through the periods of its lord (Saturn) and of the planets in it (Moon)." */
-  explainer: string;
-  /** The running periods whose lord is the house lord or an occupant (Mahadasha first). */
-  now: ActiveRow[];
-  /** "Not active now: you are in Jupiter Mahadasha, Rahu Antardasha." when `now` is empty. */
-  notActive: string | null;
-  next: ActiveRow | null;
-  nextNone: string | null;
-  /** "Dates on the clock at birth (UTC+5:30)." */
+export interface AreaPeriodsView {
+  /** "From today to 11 Oct 2046, the end of the Saturn Mahadasha."; null when no Mahadasha is running. */
+  window: string | null;
+  rows: AreaPeriodRow[];
+  /** The plain line when there is no row: no Mahadasha running, or nothing in the window. */
+  none: string | null;
+  /** "Dates use the clock at birth (UTC+5:30)." */
   clock: string;
 }
 
-/** The lords whose periods make a house active: its lord, then the planets in it (Rahu/Ketu count). */
+/** Phones show this many rows before "Show all <n> periods" (spec §6.13, D-255). */
+export const AREA_PERIODS_FOLDED = 5;
+
+/** The planets whose periods touch a house: its lord, then the planets in it (Rahu/Ketu count; D-155). */
 export function activeLords(chart: Chart, house: number): GrahaCode[] {
   const h = chart.houses[house - 1]!;
   const lord = h.lord as GrahaCode;
   return [lord, ...(h.occupants as GrahaCode[]).filter((g) => g !== lord)];
 }
 
-export function houseActive(house: number, ctx: ListContext): ActiveView {
-  const t = ctx.t;
-  const a = t.houseCard.active;
-  const { chart, dashas } = ctx.result;
+/** Why a planet's period touches a house, or null when it does not. */
+export function periodReason(chart: Chart, house: number, g: GrahaCode): PeriodReason | null {
   const h = chart.houses[house - 1]!;
-  const lords = new Set(activeLords(chart, house));
-  const occupants = h.occupants as GrahaCode[];
-  const explainer = occupants.length
-    ? fill(a.explainer, { lord: grahaName(h.lord as GrahaCode, t), planets: joinNames(occupants.map((g) => grahaName(g, t)), t) })
-    : fill(a.explainerLord, { lord: grahaName(h.lord as GrahaCode, t) });
-  const label = (level: ActiveRow["level"]) => fill(t.lists.tierLabel, { term: t.lists.termsTitle[level], level: t.lists.levels[level] });
+  const rules = h.lord === g;
+  const sits = (h.occupants as GrahaCode[]).includes(g);
+  return rules && sits ? "rulesAndSits" : rules ? "rules" : sits ? "sits" : null;
+}
 
-  const md = dashas.current.mahadasha;
-  const ad = dashas.current.antardasha;
-  const now: ActiveRow[] = [];
-  if (md && lords.has(md.lord)) now.push({ level: "mahadasha", label: label("mahadasha"), text: fill(a.nowMaha, { planet: grahaName(md.lord, t), date: ctx.date(md.end) }) });
-  if (md && ad && lords.has(ad.lord))
-    now.push({
-      level: "antardasha",
-      label: label("antardasha"),
-      text: fill(a.nowAntar, { planet: grahaName(ad.lord, t), maha: grahaName(md.lord, t), date: ctx.date(ad.end) }),
-    });
-  const notActive = now.length
-    ? null
-    : md && ad
-      ? fill(a.notActive, { maha: grahaName(md.lord, t), antar: grahaName(ad.lord, t) })
-      : a.notActiveNoPeriod;
+const samePath = (a: readonly number[] | undefined, b: readonly number[]) =>
+  a !== undefined && a.length === b.length && a.every((x, i) => x === b[i]);
 
-  // Next: the earliest start after asOf of a Mahadasha or an Antardasha led by one of them. A Mahadasha
-  // and its own first Antardasha start together: the Mahadasha is shown (it comes first in this scan and
-  // a later candidate replaces it only when it starts strictly earlier).
+/**
+ * The D1 house card's "Periods that touch this area" (step 0.7.5.4, D-246, D-255, FR-LA-03, FR-TIME-07):
+ * from the calculation moment to the end of the Mahadasha after the running one (the running one's end
+ * when it is the last), every Mahadasha whose lord touches the house and every Antardasha (inside any
+ * Mahadasha of that stretch) whose lord does; ended periods left out, the running ones marked. One flat
+ * list, earlier start first, a Mahadasha before an Antardasha that starts with it. Nothing is worked out
+ * here: the periods are the API's, the rule is activeLords'.
+ */
+export function areaPeriods(house: number, ctx: ListContext): AreaPeriodsView {
+  const t = ctx.t;
+  const w = t.houseCard.periods;
+  const { chart, dashas } = ctx.result;
+  const clock = fill(t.lists.clockPointer, { offset: ctx.offset });
+  const running = dashas.current.mahadasha;
+  if (!running) return { window: null, rows: [], none: w.noMahadasha, clock };
+
+  const all = dashas.vimshottari.mahadashas;
+  const mi = running.path[0]!;
+  const last = Math.min(mi + 1, all.length - 1);
   const asOf = Date.parse(dashas.asOf);
-  let next: { at: number; row: ActiveRow } | null = null;
-  const consider = (at: number, row: () => ActiveRow) => {
-    if (at > asOf && (!next || at < next.at)) next = { at, row: row() };
+  const label = (level: AreaPeriodRow["level"]) => fill(t.lists.tierLabel, { term: t.lists.termsTitle[level], level: t.lists.levels[level] });
+
+  const linked = new Set(activeLords(chart, house));
+  const found: { at: number; row: AreaPeriodRow }[] = [];
+  const add = (level: AreaPeriodRow["level"], path: number[], p: { lord: GrahaCode; start: string; end: string }, title: string) => {
+    if (!linked.has(p.lord) || Date.parse(p.end) <= asOf) return;
+    const reason = periodReason(chart, house, p.lord)!;
+    const start = ctx.date(p.start);
+    const end = ctx.date(p.end);
+    const current = samePath(dashas.current[level]?.path, path);
+    const reasonText = w[reason];
+    const lower = reasonText.charAt(0).toLocaleLowerCase("en") + reasonText.slice(1);
+    found.push({
+      at: Date.parse(p.start),
+      row: {
+        key: path.join("-"),
+        path,
+        level,
+        lord: p.lord,
+        label: label(level),
+        title,
+        range: fill(t.lists.dateRange, { start, end }),
+        reason,
+        reasonText,
+        current,
+        ariaLabel: fill(current ? w.rowLabelNow : w.rowLabel, { period: title, start, end, reason: lower }),
+      },
+    });
   };
-  for (const m of dashas.vimshottari.mahadashas) {
-    if (lords.has(m.lord))
-      consider(Date.parse(m.start), () => ({
-        level: "mahadasha",
-        label: label("mahadasha"),
-        text: fill(a.nextMaha, { planet: grahaName(m.lord, t), date: ctx.date(m.start), years: periodYears(m.start, m.end) }),
-      }));
-    for (const x of m.antardashas)
-      if (lords.has(x.lord))
-        consider(Date.parse(x.start), () => ({
-          level: "antardasha",
-          label: label("antardasha"),
-          text: fill(a.nextAntar, { planet: grahaName(x.lord, t), maha: grahaName(m.lord, t), date: ctx.date(x.start) }),
-        }));
+  for (let i = mi; i <= last; i++) {
+    const m = all[i]!;
+    const maha = grahaName(m.lord, t);
+    add("mahadasha", [i], m, fill(t.periodCard.mahaTitle, { planet: maha }));
+    m.antardashas.forEach((a, ai) => add("antardasha", [i, ai], a, fill(w.antarTitle, { planet: grahaName(a.lord, t), maha })));
   }
-  const found = next as { at: number; row: ActiveRow } | null;
-  return { explainer, now, notActive, next: found?.row ?? null, nextNone: found ? null : a.nextNone, clock: fill(t.lists.clockPointer, { offset: ctx.offset }) };
+  // Stable sort: at the same start the Mahadasha (added first) stays before its first Antardasha.
+  const rows = found.sort((a, b) => a.at - b.at).map((f) => f.row);
+  const end = all[last]!;
+  return {
+    window: fill(w.window, { date: ctx.date(end.end), planet: grahaName(end.lord, t) }),
+    rows,
+    none: rows.length ? null : w.none,
+    clock,
+  };
+}
+
+/** "Show all 12 periods" / "Show fewer periods"; null with AREA_PERIODS_FOLDED rows or fewer (no button). */
+export function areaPeriodsFoldLabel(count: number, open: boolean, t: Messages): string | null {
+  if (count <= AREA_PERIODS_FOLDED) return null;
+  return open ? t.houseCard.periods.showFewer : fill(t.houseCard.periods.showAll, { n: count });
 }
 
 // ---------------------------------------------------------------- the card
@@ -209,7 +253,8 @@ export interface HouseCardView {
   area: LifeAreaId | null;
   /** D1 6th house: "General wellness only, not medical advice." (FR-LA-04), else null. */
   healthNote: string | null;
-  active: ActiveView | null;
+  /** D1 only (step 0.7.5.4): "Periods that touch this area". */
+  periods: AreaPeriodsView | null;
   /** D1 only (step 0.6.3.1, spec §7.4): the planets passing through this house today. */
   sky: HouseSkyView | null;
   /** D1 only (0.7.5.3.1): the three small tiles under the description: sign, lord, the planets or "None". */
@@ -280,7 +325,7 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
       looking: null,
       area: null,
       healthNote: null,
-      active: null,
+      periods: null,
       sky: null,
       tiles: null,
       lordHeading: null,
@@ -299,7 +344,7 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
       looking: null,
       area: null,
       healthNote: null,
-      active: null,
+      periods: null,
       sky: null,
       tiles: null,
       lordHeading: null,
@@ -327,7 +372,7 @@ export function houseCardView(kind: ChartKind, house: number, ctx: ListContext):
     looking: { lines, none: lines.length ? null : c.looking.none },
     area: LIFE_AREA_ORDER[house - 1]!,
     healthNote: house === 6 ? c.healthNote : null,
-    active: houseActive(house, ctx),
+    periods: areaPeriods(house, ctx),
     sky: houseSky(ctx, house),
     tiles: {
       sign: signName(sign, t),
