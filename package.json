@@ -9,8 +9,9 @@
     "lint": "pnpm --filter @jathag/web lint",
     "test": "vitest run",
     "reference:convert": "node tests/reference/scripts/convert.mjs",
-    "typecheck": "pnpm --filter @jathag/engine --filter @jathag/places --filter @jathag/api typecheck",
-    "places:build": "node data/places/build-index.mjs"
+    "typecheck": "pnpm --filter @jathag/engine --filter @jathag/places --filter @jathag/api --filter @jathag/content typecheck",
+    "places:build": "node data/places/build-index.mjs",
+    "content:build": "node packages/content/scripts/build.mjs"
   },
   "engines": {
     "node": ">=24"
