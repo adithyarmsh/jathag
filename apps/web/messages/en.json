@@ -529,6 +529,18 @@
       "heading": "Edit details",
       "text": "Change anything and press Update chart. This chart is updated in this browser."
     },
+    "download": {
+      "button": "Download",
+      "heading": "Download",
+      "note": "Made on your device. Nothing is sent anywhere.",
+      "imageTitle": "Chart image",
+      "imageText": "Rasi and {chart} in one picture, ready to share.",
+      "imageButton": "Download image",
+      "making": "Making the image…",
+      "failed": "The image could not be made. Please try again.",
+      "index": "La Lagna · Su Sun · Mo Moon · Ma Mars · Me Mercury · Ju Jupiter · Ve Venus · Sa Saturn · Ra Rahu · Ke Ketu · (R) retrograde. Houses count from the Lagna, the 1st house.",
+      "bottom": "jathag.vercel.app · Sidereal · Lahiri · Whole-sign houses · Beta"
+    },
     "contents": {
       "button": "Contents",
       "title": "Contents",

@@ -71,6 +71,7 @@ import { GapStars } from "./gap-stars";
 import { RightNow } from "./right-now";
 import { SadeSatiSection } from "./sade-sati-section";
 import { EditDetailsButton, NewChartButton } from "./profiles/new-chart";
+import { DownloadButton } from "./download-button";
 import { draftKeeper, type DraftKeeper } from "@/lib/form-draft";
 import { TransitList } from "./transit-list";
 
@@ -320,6 +321,7 @@ export function ChartPage({ t }: { t: Messages }) {
                   />
                 )
               )}
+              {ready && owner && <DownloadButton result={ready} birth={shown.birth} owner={owner} t={t} />}
             </div>
           </section>
         </div>
@@ -367,8 +369,9 @@ export function ChartPage({ t }: { t: Messages }) {
                     <div className="chart-title-block sm:hidden">
                       <p className="text-[14px] leading-[22px] text-muted">{detailsLine(shown.birth, t)}</p>
                       <p className="mt-1 text-[13px] leading-5 text-muted">{p.details.sampleNote}</p>
-                      <div className="mt-3">
+                      <div className="mt-3 flex flex-wrap gap-2">
                         <NewChartButton t={t} label={p.details.makeOwn} onDone={openOwnChart} />
+                        {owner && <DownloadButton result={ready} birth={shown.birth} owner={owner} t={t} />}
                       </div>
                     </div>
                   ) : null

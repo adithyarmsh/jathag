@@ -202,7 +202,7 @@ describe("chart section top (spec §6.13)", () => {
     const page = source("app/chart-page.tsx");
     expect(page).toContain('<div className="chart-title-block sm:hidden">');
     expect(page).toContain('shown.source.kind === "sample" ? "details-sticky max-sm:hidden" : "details-sticky"');
-    expect(page).toMatch(/chart-title-block sm:hidden">\s*<p[^>]*>\{detailsLine\(shown\.birth, t\)\}<\/p>\s*<p[^>]*>\{p\.details\.sampleNote\}<\/p>\s*<div className="mt-3">\s*<NewChartButton/);
+    expect(page).toMatch(/chart-title-block sm:hidden">\s*<p[^>]*>\{detailsLine\(shown\.birth, t\)\}<\/p>\s*<p[^>]*>\{p\.details\.sampleNote\}<\/p>\s*<div className="mt-3 flex flex-wrap gap-2">\s*<NewChartButton/);
   });
 
   it("a saved chart keeps its details bar; on phones its name is not shown twice (the h1 has it)", () => {

@@ -37,7 +37,7 @@ const headerBottom = () =>
 type PopupState = { top: number; closing: boolean } | null;
 
 /** Open / close state of one pop-up; the page behind does not scroll while it is open. */
-function usePopup(startOpen = false) {
+export function usePopup(startOpen = false) {
   const [state, setState] = useState<PopupState>(() => (startOpen ? { top: headerBottom(), closing: false } : null));
   /** What to do once the pop-up has finished closing (opening the chart after a successful submit). */
   const after = useRef<(() => void) | null>(null);

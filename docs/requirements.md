@@ -1,6 +1,6 @@
 # JATHAG – REQUIREMENTS DOCUMENT (WEB v1)
 
-Version 1.36 · 2026-12-09 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
+Version 1.37 · 2026-12-09 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
 
 Each requirement is tagged with the milestone that delivers it (see §14). How to read priorities: **"Must"** = required for the v1 beta launch. **"Should"** = wanted in v1, can slip to v1.1 if it blocks launch. **"Later"** = explicitly not in v1.
 
@@ -247,10 +247,14 @@ Transits and Sade Sati are two sections of the chart page, not separate pages (D
 
 | ID | Requirement | Priority |
 |---|---|---|
-| FR-DL-01 | A "Download" button opens a checklist: ☐ Birth chart (Rasi/Navamsa, chosen style) ☐ Planet positions ☐ Planet interpretations ☐ Life areas ☐ Dasha timeline ☐ Transits & Sade Sati ☐ Settings used. | Must |
-| FR-DL-02 | Only "Birth chart" ticked → image download (PNG). Anything else ticked → a single PDF containing the selected sections. | Must |
+| FR-DL-01 | A "Download" button in the birth details bar opens a pop-up with two separate actions: **"Download image"** (always the chart picture, whatever is ticked) and **"Download PDF"** (a report of what is ticked). PDF rows: Your chart in words · Houses (choose houses) · Dasha periods (choose Mahadashas) · Sade Sati · Transits · Panchanga · Planet positions; the birth charts, settings used and disclaimer are always included. Ticked at first: Your chart in words, and Sade Sati when one is running now (D-259 to D-261; design spec §13). | Must |
+| FR-DL-02 | The image is one PNG (1080 × 1350 px) with the Rasi and the second chart currently shown, in the chosen chart format; the PDF is one A4 file containing the selected sections, readings in full. | Must |
 | FR-DL-03 | Generated in the browser (no birth data sent anywhere for the download). | Must |
-| FR-DL-04 | Downloads carry Jathag branding, settings used, engine version, date generated, beta notice and disclaimer. | Must |
+| FR-DL-04 | Downloads carry Jathag branding, a diagonal "Jathag" watermark at 8 % (on top of the image; behind the text on every PDF page), the settings used, engine version, date and time made (with the UTC offset), Beta notice and disclaimer. Always the light theme. | Must |
+| FR-DL-05 | File names `jathag_<name>_<ddmmyyyy>.png` / `.pdf` (name in small letters, letters and digits of any script only; empty → `mychart`; sample → `sample`; birth date). Not shown in the pop-up. | Must |
+| FR-DL-06 | The pop-up shows "Up to <n> pages" for the PDF; <n> is never lower than the real page count (tested on the 29 reference births and many tick combinations). | Must |
+| FR-DL-07 | Works on iPhone Safari and Android Chrome (real-device check) and desktop browsers (NFR-BRW-01). | Must |
+| FR-DL-08 | **Share (v1.1, D-260):** the Download button grows into Share: the chart's link, share as PDF, share as image (WhatsApp, email and so on) and download. A link that opens the chart for someone else needs the chart stored on a server: decided with accounts (O-008). | Later (v1.1) |
 
 ### 6.10 Settings
 
@@ -387,7 +391,7 @@ Accounts and sync (v1.1) · payments and ads · offline mode · tarot · compati
 | v0.8 Approximate time, settings, downloads | Certain/uncertain UX; beginner/advanced settings; PNG/PDF downloads; report-an-issue | FR-APX-04, FR-SET-*, FR-ST-*, FR-DL-*, FR-UI-06 |
 | v0.9 Panchanga + legal | Panchanga calc + card; privacy, disclaimer, about, FAQ, credits, content licence | FR-CALC-11, FR-PAN-01, FR-UI-15, NFR-PRIV-*, NFR-LEG-* |
 | v1.0 Beta launch | Quality pass; domain; `noindex` removed (public launch, English web app) | NFR-ACC-01, NFR-PERF-01, NFR-BRW-01, §13 |
-| v1.1 | Beta feedback fixes; Compare charts; accounts (sign-in, saved profiles and charts); app groundwork and user-flow design | FR-CH-11, FR-PROF-05 |
+| v1.1 | Beta feedback fixes; Compare charts; accounts (sign-in, saved profiles and charts); Share button; app groundwork and user-flow design | FR-CH-11, FR-PROF-05, FR-DL-08 |
 | v1.2 | Mobile test build (founder's phone); framework decided; more calculation options | FR-SET-04 |
 | v1.3 | Mobile test version for a few friends | — |
 | v1.4 | Basic Learn | FR-CONT-08 |

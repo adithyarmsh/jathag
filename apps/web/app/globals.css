@@ -3364,6 +3364,86 @@ body {
     right: max(24px, calc((100% - 640px) / 2));
   }
 }
+/* The download pop-up (step 0.8.4.1, spec §3.11, §13.2; boards DownloadPhone, DownloadDesktop): the
+   birth-form pop-ups' floating frame, only as tall as its content; phones a bottom sheet with a grab
+   handle, from 1024 px floating in the middle of the window at 560 px. */
+@media (min-width: 1024px) {
+  .guide-card.download-card {
+    left: max(24px, calc((100% - 560px) / 2));
+    right: max(24px, calc((100% - 560px) / 2));
+  }
+}
+.download-top {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px 12px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.sheet-handle {
+  align-self: center;
+  width: 40px;
+  height: 4px;
+  margin: 0 0 6px -8px;
+  border-radius: 999px;
+  background-color: var(--line);
+}
+@media (min-width: 1024px) {
+  .sheet-handle {
+    display: none;
+  }
+  .download-top {
+    padding: 16px 16px 12px 24px;
+  }
+}
+.house-card-scroll.download-body {
+  padding: 16px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 1024px) {
+  .house-card-scroll.download-body {
+    padding: 20px 24px 24px;
+  }
+}
+.download-part {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+/* The two-square thumbnail: decoration only. */
+.download-thumb {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 46px;
+  height: 58px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background-color: var(--bg);
+}
+.download-thumb span {
+  display: block;
+  width: 24px;
+  height: 18px;
+  border: 1px solid var(--field-border);
+}
+/* "Download image": full width, outlined gold, 48 px. */
+.btn.download-image-button {
+  width: 100%;
+  min-height: 48px;
+  background-color: var(--card);
+  border: 1.5px solid var(--accent);
+  color: var(--accent-text);
+}
+.btn.download-image-button:disabled {
+  opacity: 1;
+  cursor: wait;
+}
 .guide-card-title {
   margin-top: 4px;
   overflow-wrap: anywhere;
