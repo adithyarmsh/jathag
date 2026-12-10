@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.83 · 2026-12-10 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 2.85 · 2026-12-10 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -193,7 +193,9 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.8.4.2 | CODE | The PDF part of the pop-up (rows, chips, three-state boxes, the exact "<n> pages" count) and the A4 PDF (watermark behind the text, readings in full, last page with settings and disclaimer) (§13.2, §13.4); library chosen by the founder after Claude Code's check (D-266) | Page count equals the real PDF (tested); all combinations work on iPhone + Android; founder checks | ✅ (#61, D-267, D-270) |
 | 0.8.4.2.A | CODE | Founder polish (D-268): Saved charts page (one "Saved charts" heading, no "New chart" when empty, "Make a chart" opens the pop-up); home without the "What you'll discover" label, new "Good to know" section (five questions + link to the FAQ), no solid box behind the hero text (stars and shooting star show behind it); no FAQ in the header; jathagapp@gmail.com everywhere (legal "Last updated" = merge date); gold hover on "Edit details" / "Download" | Live; founder checks | ✅ (#62, D-268 to D-270) |
 | 0.8.5 | CODE | About and Privacy text fixes (D-271): no per-reading "Report an issue" (footer only, supersedes D-035); Privacy names Gmail (Google) for emails, a row for emails, downloads made on the device; About and FAQ no longer say downloads are coming; each legal part keeps its own "Last updated" date | Live; founder checks | ✅ (#63, D-272) |
-| 0.8.5.A | CODE | Domain update (D-273): the site address jathag.com in the image and PDF lines, the PDF's disclaimer pointer, Privacy §1, README and CLAUDE.md | Live; founder checks | ⏳ |
+| 0.8.5.A | CODE | Domain update (D-273): the site address jathag.com in the image and PDF lines, the PDF's disclaimer pointer, Privacy §1, README and CLAUDE.md | Live; founder checks | ✅ (#64, D-274) |
+| 0.8.5.B | CODE | Open up (D-275): open to search engines (robots allow, sitemap, canonical https://www.jathag.com, jathag.vercel.app forwarded in code; /chart, /profiles, /settings noindex); "Beta" removed everywhere (band, header pill, meta description, image and PDF lines, PDF note, About/Terms/Disclaimer wording) | Live; founder checks | ⏳ |
+| 0.8.5.C | PROJECT → CODE | Logo (D-275): redrawn as a vector on the canvas, then everywhere: tab and home-screen icons, header, footer, section-divider star, image and PDF, share preview image | Founder approves the canvas; live; founder checks | ⏳ |
 
 ## v0.9 — Panchanga + legal
 
@@ -218,7 +220,7 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 1.0.2 | YOU | Real-device testing with a checklist from the Project | Done | ⏳ |
 | 1.0.3 | PROJECT | Pre-launch review against Requirements §13 | All met | ⏳ |
 | 1.0.4 | YOU | Buy the domain (done early: jathag.com, D-273); 5–10 beta testers lined up | Done | ⏳ |
-| 1.0.5 | CODE | Public launch: remove `noindex` and the work-in-progress notice (the domain is already connected, D-273); send jathag.vercel.app on to www.jathag.com | Live and listed | ⏳ |
+| 1.0.5 | CODE | Public launch: announce it and switch on analytics with the Privacy update (D-258); `noindex`, the Beta notice and the vercel.app forwarding were done early in 0.8.5.B (D-275) | Live and announced | ⏳ |
 | 1.0.6 | YOU + PROJECT | Collect beta feedback; plan v1.1 | Done | ⏳ |
 
 Marketing of the English web app may start any time after 1.0.5 (D-084). SEO/AEO and social media (Instagram) are planned in a separate, parallel chat after v1.0 (O-009); their technical groundwork goes into v0.4 and the 1.0.1 audit.
