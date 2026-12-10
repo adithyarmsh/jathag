@@ -220,7 +220,8 @@
     "INTERNAL_ERROR": "Something went wrong on our side. Please try again in a moment.",
     "network": "We couldn't reach Jathag. Please check your internet connection and try again.",
     "unknown": "Something went wrong. Please try again in a moment.",
-    "search": "Place search isn't working just now. Please try again in a moment."
+    "search": "Place search isn't working just now. Please try again in a moment.",
+    "RATE_LIMITED": "Too many requests. Please wait a few minutes and try again."
   },
   "clockNote": {
     "buttonLabel": "About the clock used for this date",

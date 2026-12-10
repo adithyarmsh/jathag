@@ -26,7 +26,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type FocusEvent } from "react";
 import type { ChartResponse, PlaceSuggestion } from "@jathag/api";
-import { errorFor, type FieldError, type FormField } from "@/lib/api-errors";
+import { chartAnswerProblem, readChartAnswer, type FieldError, type FormField } from "@/lib/api-errors";
 import { earlyClockNote } from "@/lib/clock-note";
 import { chosenClockNote, clockChoiceView, effectiveClock } from "@/lib/clock-choice";
 import type { ClockId } from "@/lib/clock-rule";
@@ -447,8 +447,9 @@ export function BirthFormCard({
         body: JSON.stringify(body),
         cache: "no-store",
       });
-      const data = await res.json().catch(() => null);
-      if (res.ok && data?.chart) {
+      const answer = await readChartAnswer(res);
+      if (answer.kind === "chart") {
+        const data = answer.data;
         setChartStyle(chartStyle);
         // Kept as a saved profile, in this browser only (D-136): the inputs, never the results.
         const birth = birthFromForm(values, clockView, repeatedTime)!;
@@ -459,7 +460,8 @@ export function BirthFormCard({
         onDone({ id: saved.id, name: saved.name, birth, result: data as ChartResponse, style: chartStyle });
         return;
       } else {
-        problem = errorFor(data?.error?.code, t.errors);
+        // A 429 from Vercel's Firewall (D-281) gives errors.RATE_LIMITED here, its body never read.
+        problem = chartAnswerProblem(answer, t.errors);
         // With typed coordinates, place problems belong to the coordinates, not the (unused) search box.
         if (manualOn && problem.field === "place") problem = { ...problem, field: "form" };
       }
@@ -724,6 +726,7 @@ export function BirthFormCard({
             <PlaceSearch
               t={f.place}
               searchError={t.errors.search}
+              rateLimitedError={t.errors.RATE_LIMITED}
               inputId={ids.place}
               place={place}
               initialText={placeText}

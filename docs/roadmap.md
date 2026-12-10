@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.88 · 2026-12-10 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 2.90 · 2026-12-10 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -195,7 +195,8 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.8.5 | CODE | About and Privacy text fixes (D-271): no per-reading "Report an issue" (footer only, supersedes D-035); Privacy names Gmail (Google) for emails, a row for emails, downloads made on the device; About and FAQ no longer say downloads are coming; each legal part keeps its own "Last updated" date | Live; founder checks | ✅ (#63, D-272) |
 | 0.8.5.A | CODE | Domain update (D-273): the site address jathag.com in the image and PDF lines, the PDF's disclaimer pointer, Privacy §1, README and CLAUDE.md | Live; founder checks | ✅ (#64, D-274) |
 | 0.8.5.B | CODE | Open up (D-275): open to search engines (robots allow, sitemap, canonical https://www.jathag.com, jathag.vercel.app forwarded in code; /chart, /profiles, /settings noindex); "Beta" removed everywhere (band, header pill, meta description, image and PDF lines, PDF note, About/Terms/Disclaimer wording); founder fixes: home gap halved, 2 px header line, PDF note under the disclaimer | Live; founder checks | ✅ (#65, 6feade2, D-276, D-277) |
-| 0.8.5.C | PROJECT → CODE | Logo (D-275, D-278): redrawn as a vector on the canvas (approved, D-278), then everywhere: tab and apple-touch icons, header, footer, section-divider star, logo beside the image and PDF titles (text watermark kept), share preview image; logo files © Jathag, Terms §7 "Name and logo" | Founder approves the canvas ✅; live; founder checks | ⏳ |
+| 0.8.5.C | PROJECT → CODE | Logo (D-275, D-278): redrawn as a vector on the canvas (approved, D-278), then everywhere: tab and apple-touch icons, header, footer, section-divider star, logo beside the image and PDF titles (text watermark kept), share preview image; logo files © Jathag, Terms §7 "Name and logo" | Founder approves the canvas ✅; live; founder checks | ✅ (#66, a46de37, D-279, D-280) |
+| 0.8.6 | PROJECT → CODE | Abuse limits (D-281, NFR-SEC-02): the Vercel Firewall rule (Project, live 10 Dec 2026: `/api/` 300 per 10 min per IP → 429); code: the friendly message on 429 everywhere a request can fail, `/api/chart/range` off (404) until 0.8.1, the CPU time per chart measured and reported with what the free plan's 4 CPU-hours a month allow | Rule live ✅; PR merged; founder checks; Project reviews the limit with the measurement | 🔄 |
 
 ## v0.9 — Panchanga + legal
 
@@ -216,7 +217,7 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 
 | Step | Who | What | Done when | Status |
 |---|---|---|---|---|
-| 1.0.1 | CODE | Accessibility + performance audit and fixes, likely several PRs; includes (D-258): a web manifest (the share preview image moved to 0.8.5.C and the sitemap to 0.8.5.B, D-275, D-278); measuring a move of the server functions to Mumbai; abuse limits on the public endpoints; real-browser tests (Playwright) | Report clean | ⏳ |
+| 1.0.1 | CODE | Accessibility + performance audit and fixes, likely several PRs; includes (D-258): a web manifest (the share preview image moved to 0.8.5.C and the sitemap to 0.8.5.B, D-275, D-278); measuring a move of the server functions to Mumbai; real-browser tests (Playwright) | Report clean | ⏳ |
 | 1.0.2 | YOU | Real-device testing with a checklist from the Project | Done | ⏳ |
 | 1.0.3 | PROJECT | Pre-launch review against Requirements §13 | All met | ⏳ |
 | 1.0.4 | YOU | Buy the domain (done early: jathag.com, D-273); 5–10 beta testers lined up | Done | ⏳ |

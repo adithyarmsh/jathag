@@ -33,7 +33,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["sweph", "geo-tz"],
   // Trace files from the monorepo root, and copy each endpoint's data files into ITS function only:
   // the 21 MB place index goes to the place function (search + nearest), the 1.7 MB ephemeris files and
-  // geo-tz's "all" boundary data (31 MB, step 0.5.2.1) to the chart and range functions.
+  // geo-tz's "all" boundary data (31 MB, step 0.5.2.1) to the chart function.
   outputFileTracingRoot: path.join(__dirname, "..", ".."),
   outputFileTracingIncludes: {
     "/api/chart": [
@@ -43,12 +43,8 @@ const nextConfig: NextConfig = {
       // geo-tz/all reads this file in slices at run time (the tracer sees only its index).
       "../../node_modules/.pnpm/geo-tz@*/node_modules/geo-tz/data/timezones.geojson.*",
     ],
-    // The range scan (step 0.3.6) is its own function and needs the same files as the chart.
-    "/api/chart/range": [
-      "../../packages/engine/ephe/*.se1",
-      "../../node_modules/.pnpm/sweph@*/node_modules/sweph/prebuilds/linux-*/sweph.node",
-      "../../node_modules/.pnpm/geo-tz@*/node_modules/geo-tz/data/timezones.geojson.*",
-    ],
+    // The range scan (step 0.3.6) is switched off until 0.8.1 (D-281): its route answers 404 and needs
+    // no files. Re-enable in 0.8.1 by putting back the chart's three lines under "/api/chart/range".
     // Place search and nearest place (step 0.5.2): one route, /api/places/[action], one function.
     "/api/places/*": ["../../data/places/index/places.tsv.gz"],
   },

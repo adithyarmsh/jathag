@@ -24,7 +24,7 @@ describe('error messages', () => {
     expect(errorFor(code, en.errors).message).toBe(msg);
   });
   it('no message for a code that does not exist', () => {
-    const extra = Object.keys(en.errors).filter((k) => !CODES.includes(k) && !['network', 'unknown', 'search'].includes(k));
+    const extra = Object.keys(en.errors).filter((k) => !CODES.includes(k) && !['network', 'unknown', 'search', 'RATE_LIMITED'].includes(k));
     expect(extra).toEqual([]);
   });
   it('messages go next to the right field', () => {
