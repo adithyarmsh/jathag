@@ -133,13 +133,13 @@ describe("e-mail: jathagapp@gmail.com (D-268 item 4c)", () => {
     expect(hits.split("\n").filter((l) => l && l !== "apps/web/lib/founder-polish.test.ts")).toEqual(["docs/decisions-log.md"]);
     expect(en.footer.report.email).toBe("jathagapp@gmail.com");
     const all = JSON.stringify(about);
-    expect(all.match(/jathagapp@gmail\.com/g)!.length).toBe(11);
+    expect(all.match(/jathagapp@gmail\.com/g)!.length).toBe(12); // 0.8.5: + Privacy §8, the Google (Gmail) bullet
     // yoloadithya.com stays where it is a link to the maker's site
     expect(all).toContain("yoloadithya.com");
   });
 
-  it("\"Last updated\" on Privacy, Terms of use, Disclaimer and Sources and credits = the merge date of 0.8.4.2.A", () => {
-    expect(en.about.lastUpdatedDate).toBe("10 December 2026");
+  it("\"Last updated\" on Terms of use, Disclaimer and Sources and credits = the merge date of 0.8.4.2.A (their own dates since 0.8.5, D-271)", () => {
+    for (const id of ["terms", "disclaimer", "sources"] as const) expect(en.about.lastUpdatedDates[id]).toBe("10 December 2026");
     for (const part of about.legal) expect(part.lastUpdated).toContain("{date}");
   });
 });

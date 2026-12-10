@@ -31,7 +31,7 @@ import {
   PART_ANCHOR,
   questionFromHash,
   toggleQuestion,
-  withDate,
+  updatedLine,
   type AboutStart,
   type LegalId,
   type LegalPart,
@@ -53,7 +53,7 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
 export function LegalFullText({ part, newTab }: { part: LegalPart; newTab: string }) {
   return (
     <div className="about-full">
-      <p className="about-updated">{withDate(part.lastUpdated)}</p>
+      <p className="about-updated">{updatedLine(part)}</p>
       {part.sections.map((s) => (
         <section key={s.heading} className="about-full-section">
           <h3 className="sub-heading about-sub">{s.heading}</h3>
@@ -282,7 +282,7 @@ function LegalSection({
       <h2 id={titleId} className="about-h2" tabIndex={-1}>
         {part.heading}
       </h2>
-      <p className="about-updated">{withDate(part.lastUpdated)}</p>
+      <p className="about-updated">{updatedLine(part)}</p>
       <div className="about-short">
         <p className="about-short-label">{part.inShortLabel}</p>
         <ul className="about-list">
