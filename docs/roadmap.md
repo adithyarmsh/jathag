@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.77 · 2026-12-09 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 2.78 · 2026-12-10 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -53,7 +53,7 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started. Every step table be
 | **v0.5 Chart screens** | Overview, beautiful D1/D9 charts (South + North), planets table and planet pages | ✅ (0.5.1 D-141; 0.5.2 D-145, JHora D-152; 0.5.2.1 D-147; 0.5.2.2 D-149; 0.5.3 D-153; 0.5.4 D-156, live D-157; 0.5.5 D-163; 0.5.5.1 D-166, live D-167) |
 | **v0.6 Divisional charts + timing screens** | All divisional charts beside the Rasi (D-167); dasha rows and period cards; transits and Sade Sati |✅ (live D-196) |
 | **v0.7 Interpretations** | 764 approved readings, "i" pop-ups, life-area pages (after v0.9, D-201; D-220, D-232) | ✅ |
-| **v0.8 Approx. time, settings, downloads** | Certain/uncertain markers, settings, PNG/PDF downloads, report-an-issue | 🔄 (0.8.3 ✅, D-262; downloads next, D-258; 0.8.1 and 0.8.2 later) |
+| **v0.8 Approx. time, settings, downloads** | Certain/uncertain markers, settings, PNG/PDF downloads, report-an-issue | 🔄 (0.8.3 ✅, D-262; 0.8.4.1 ✅, D-263, D-264; 0.8.4.2 next, D-266; 0.8.1 and 0.8.2 later) |
 | **v0.9 Panchanga + legal** | Panchanga section; privacy, disclaimer, about, credits pages (done next, before v0.7, D-201) | 🔄 (0.9.1 ✅, pulled forward; 0.9.2 + 0.9.3 ✅, D-204; 0.9.3.1 ✅, D-207) |
 | **v1.0 Beta launch** | Quality pass; domain; Jathag (English web app) goes public | ⏳ |
 | v1.1 | Beta feedback fixes; Compare charts; accounts (sign in, save profiles and charts); app groundwork and user-flow design | ⏳ |
@@ -189,8 +189,8 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.8.1 | CODE | Approximate-time experience (certain vs uncertain markers, ranges) | You test "Morning" for a known birth | ⏳ |
 | 0.8.2 | CODE | Settings: beginner + advanced toggle, reset | Merged | ⏳ |
 | 0.8.3 | PROJECT | Download pop-up, image and PDF design on the canvas page "0.8.3 Downloads" (D-259 to D-262; design spec §13) | You approve | ✅ (D-262) |
-| 0.8.4.1 | CODE | "Download" in the details bar; the pop-up with "Download image"; the PNG (1080 × 1350, Rasi + the chart shown, chosen format, tinted Lagna, 8 % watermark on top); file names; made in the browser (§13.1–§13.3, §13.5) | Live; works on iPhone + Android; founder checks | ⏳ |
-| 0.8.4.2 | CODE | The PDF part of the pop-up (rows, chips, three-state boxes, "Up to <n> pages") and the A4 PDF (watermark behind the text, readings in full, last page with settings and disclaimer) (§13.2, §13.4) | Page count never above the estimate (tested); all combinations work on iPhone + Android; founder checks | ⏳ |
+| 0.8.4.1 | CODE | "Download" in the details bar; the pop-up with "Download image"; the PNG (1080 × 1350, Rasi + the chart shown, chosen format, tinted Lagna, 8 % watermark on top); file names; made in the browser (§13.1–§13.3, §13.5) | Live; works on iPhone + Android; founder checks | ✅ (#60, D-263, D-264) |
+| 0.8.4.2 | CODE | The PDF part of the pop-up (rows, chips, three-state boxes, the exact "<n> pages" count) and the A4 PDF (watermark behind the text, readings in full, last page with settings and disclaimer) (§13.2, §13.4); library chosen by the founder after Claude Code's check (D-266) | Page count equals the real PDF (tested); all combinations work on iPhone + Android; founder checks | ⏳ |
 | 0.8.5 | CODE | Report-an-issue next to each reading (the footer link and pop-up come in 0.9.5, D-226) | Merged | ⏳ |
 
 ## v0.9 — Panchanga + legal

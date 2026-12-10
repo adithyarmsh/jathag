@@ -426,13 +426,13 @@ body {
    transform. Links inside running text never grow (the line would jump); they change their underline
    instead (.footer-link, .clock-note-link). Tested in lib/hover-grow.test.ts. */
 .btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .life-area-toggle, .fold-button { --grow: 1.02; }
-.chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .area-chip { --grow: 1.03; }
+.chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .area-chip, .download-chip { --grow: 1.03; }
 .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row, .life-area-tile, .phone-opener { --grow: 1.01; }
-:where(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .life-area-toggle, .fold-button, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .area-chip, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row, .life-area-tile, .phone-opener) {
+:where(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .life-area-toggle, .fold-button, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .area-chip, .download-chip, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row, .life-area-tile, .phone-opener) {
   transition: scale 150ms var(--ease);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .life-area-toggle, .fold-button, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .area-chip, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row, .life-area-tile, .phone-opener):hover:not(:disabled, [aria-disabled="true"], [aria-checked="true"], .radio-card-off) {
+  :is(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .life-area-toggle, .fold-button, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .area-chip, .download-chip, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row, .life-area-tile, .phone-opener):hover:not(:disabled, [aria-disabled="true"], [aria-checked="true"], .radio-card-off) {
     scale: var(--grow);
   }
 }
@@ -3441,6 +3441,234 @@ body {
   color: var(--accent-text);
 }
 .btn.download-image-button:disabled {
+  opacity: 1;
+  cursor: wait;
+}
+/* The PDF part (step 0.8.4.2, spec §13.2, D-261; board DownloadSheet): the "PDF report" sub-heading
+   (§3.12), the intro, seven rows (radius 12, 12 px padding; on = gold edge + accent-soft tint, partly =
+   gold edge without tint), the chips (40 px, chosen = accent fill), and a footer fixed under the scrolling
+   rows with the page count and "Download PDF" (50 px). */
+.download-pdf {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+.download-pdf-heading {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.download-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.download-row {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background-color: var(--card);
+  color: var(--ink);
+  text-align: left;
+}
+.download-row[data-state="some"],
+.download-row[data-state="all"] {
+  border-color: var(--accent);
+}
+.download-row[data-state="all"] {
+  background-color: var(--accent-soft);
+}
+.download-row-simple {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.download-row-top {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.download-box-button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px -6px -6px -6px;
+  border-radius: var(--radius-sm);
+}
+.download-check {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--field-border);
+  border-radius: 5px;
+  background-color: var(--card);
+  color: var(--on-accent);
+}
+.download-row-simple .download-check {
+  margin-top: 0;
+}
+.download-check[data-state="some"] {
+  border-color: var(--accent);
+}
+.download-check[data-state="all"] {
+  border-color: var(--accent);
+  background-color: var(--accent);
+}
+.download-dash {
+  display: block;
+  width: 10px;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--accent);
+}
+.download-row-open {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  min-width: 0;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+.download-row-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.download-row-title {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.download-row-detail {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+.download-clock {
+  flex: none;
+}
+.download-chevron {
+  flex: none;
+  margin-top: 3px;
+  color: var(--muted);
+  transition: transform 150ms var(--ease);
+}
+.download-row-open[aria-expanded="true"] .download-chevron {
+  transform: rotate(180deg);
+}
+.download-chips-part {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0 2px 26px;
+}
+.download-chips-part[hidden] {
+  display: none;
+}
+.download-chips-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.download-all {
+  flex: none;
+  min-height: 32px;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.download-chips {
+  display: grid;
+  gap: 6px;
+}
+.download-chips-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.download-chips-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.download-chip {
+  min-height: 40px;
+  padding: 6px 4px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 18px;
+  text-align: center;
+}
+.download-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.download-chip-maha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.download-chip-name {
+  font-weight: 600;
+}
+.download-chip-sub {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.download-chip[aria-pressed="true"] .download-chip-sub {
+  color: var(--on-accent);
+}
+.download-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background-color: var(--card);
+}
+@media (min-width: 1024px) {
+  .download-foot {
+    padding: 12px 24px 20px;
+    border-radius: 0 0 16px 16px;
+  }
+}
+.download-pages {
+  min-height: 20px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.btn.download-pdf-button {
+  width: 100%;
+  min-height: 50px;
+  font-size: 16px;
+}
+.btn.download-pdf-button:disabled {
   opacity: 1;
   cursor: wait;
 }

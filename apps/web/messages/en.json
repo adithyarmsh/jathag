@@ -539,7 +539,126 @@
       "making": "Making the image…",
       "failed": "The image could not be made. Please try again.",
       "index": "La Lagna · Su Sun · Mo Moon · Ma Mars · Me Mercury · Ju Jupiter · Ve Venus · Sa Saturn · Ra Rahu · Ke Ketu · (R) retrograde. Houses count from the Lagna, the 1st house.",
-      "bottom": "jathag.vercel.app · Sidereal · Lahiri · Whole-sign houses · Beta"
+      "bottom": "jathag.vercel.app · Sidereal · Lahiri · Whole-sign houses · Beta",
+      "pdf": {
+        "heading": "PDF report",
+        "intro": "Always included: your birth charts, the settings used and the disclaimer. Tick anything else you want.",
+        "rows": {
+          "words": {
+            "title": "Your chart in words",
+            "detail": "Lagna, Moon sign and birth star"
+          },
+          "houses": {
+            "title": "Houses",
+            "detail": "Planets, lord and readings for each house"
+          },
+          "dashas": {
+            "title": "Dasha periods",
+            "detail": "Mahadashas you choose, with their Antardashas"
+          },
+          "sadeSati": {
+            "title": "Sade Sati",
+            "now": "Now: {phase} phase, until {date}",
+            "none": "Not running now · next from {year}"
+          },
+          "transits": {
+            "title": "Transits",
+            "detail": "Today's sky and the next 10 years"
+          },
+          "panchanga": {
+            "title": "Panchanga",
+            "detail": "Your birth day in the Hindu calendar"
+          },
+          "positions": {
+            "title": "Planet positions",
+            "detail": "The full table with degrees"
+          }
+        },
+        "housesCount": "{n} of 12 houses",
+        "dashasCount": "{n} of 9. Each prints with its readings and its nine Antardashas.",
+        "selectAll": "Select all",
+        "clear": "Clear",
+        "chipYears": "{start}–{end}",
+        "chipSuffix": {
+          "done": " · done",
+          "now": " · now",
+          "next": " · next"
+        },
+        "pages": "{n} pages",
+        "page": "1 page",
+        "counting": "Counting pages…",
+        "button": "Download PDF",
+        "making": "Making the PDF…",
+        "failed": "The PDF could not be made. Please try again."
+      },
+      "report": {
+        "eyebrow": "BIRTH CHART REPORT",
+        "calculatedOn": "Calculated on {date}, {time} ({offset}). \"Now\" in this report means that moment.",
+        "contents": "In this report",
+        "contentsHousesAll": "Houses, 1st to 12th",
+        "contentsHousesSome": "Houses: {houses}",
+        "contentsDashas": "Dasha periods: {planets} Mahadashas",
+        "contentsDasha": "Dasha periods: {planet} Mahadasha",
+        "contentsEnd": "Settings used, Beta notice and disclaimer",
+        "running": "Jathag · {name}",
+        "footer": "© Jathag. All rights reserved. · Beta · jathag.vercel.app",
+        "page": "Page {i} of {n}",
+        "tiles": {
+          "lagnaValue": "{sign} {degree}",
+          "lagnaSub": "{nakshatra}, pada {pada}",
+          "moonSub": "Rasi",
+          "starSub": "Pada {pada}"
+        },
+        "house": {
+          "eyebrow": "{house} house · {sign}",
+          "lordTile": "{planet}, in the {house}",
+          "planetsHere": "Planets here",
+          "lookedAt": "Looked at by"
+        },
+        "dasha": {
+          "eyebrow": "Mahadasha · {status}",
+          "through": "{summary} · {percent}% through",
+          "rulesSits": "{Planet} rules your {houses} and sits in your {house} house.",
+          "sits": "{Planet} sits in your {house} house.",
+          "housesOne": "{first} house",
+          "housesTwo": "{first} and {second} houses",
+          "antarHeading": "Antardashas in the {planet} Mahadasha"
+        },
+        "settingsRunning": "Settings and notes",
+        "settings": {
+          "heading": "Settings used",
+          "zodiac": "Zodiac",
+          "sidereal": "Sidereal",
+          "ayanamsa": "Ayanamsa",
+          "ayanamsas": {
+            "lahiri": "Lahiri"
+          },
+          "houses": "Houses",
+          "houseSystems": {
+            "whole-sign": "Whole sign"
+          },
+          "nodes": "Rahu and Ketu",
+          "nodeTypes": {
+            "mean": "Mean node",
+            "true": "True node"
+          },
+          "dashas": "Dashas",
+          "dashasValue": "Vimshottari, {days}-day year",
+          "calculations": "Calculations",
+          "calculationsValue": "Swiss Ephemeris · Jathag engine {version}",
+          "place": "Place",
+          "placeValue": "{place} · {coordinates}",
+          "clock": "Clock at birth",
+          "clockValue": "{clock}. All dates in this report use it.",
+          "calculatedOn": "Calculated on",
+          "calculatedOnValue": "{date}, {time} ({offset})"
+        },
+        "betaHeading": "Jathag is in beta",
+        "betaText": "Every calculation is checked against independent reference charts, but this is an early version. If something looks wrong, please tell us at yoloadithya@gmail.com.",
+        "disclaimerHeading": "Disclaimer, in short",
+        "disclaimerPointer": "The full Privacy policy, Terms of use and Disclaimer are at jathag.vercel.app/about.",
+        "closing": "The readings in this report are © Jathag. All rights reserved. Jathag's code is open source (AGPL-3.0). This report was made on your device; your birth details were not sent anywhere to make it."
+      }
     },
     "contents": {
       "button": "Contents",

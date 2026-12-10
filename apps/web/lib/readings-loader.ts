@@ -46,6 +46,8 @@ export const PERIODS: readonly ReadingPart[] = ["mahadasha", "mahadashaByHouse",
 export const SADE_SATI: readonly ReadingPart[] = ["sadeSati", "onScreen"];
 /** Transits (the four slow planets) and the transit cards (no whole-chart line, no term pop-up). */
 export const TRANSITS: readonly ReadingPart[] = ["transitFromMoon"];
+/** The PDF report (step 0.8.4.2): every category, loaded when the download pop-up's PDF part is first used. */
+export const PDF_REPORT: readonly ReadingPart[] = Object.keys(LOADERS) as ReadingPart[];
 
 const pending = new Map<ReadingPart, Promise<ReadingSource>>();
 const loaded = new Map<ReadingPart, ReadingSource>();
