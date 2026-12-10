@@ -6,7 +6,7 @@ Approved by the founder on 2026-12-07 (D-226), from the Google Docs "Jathag – 
 
 - Title: Report an issue
 - Text: Found a mistake, or have a concern or complaint? Email us and we'll reply within 30 days.
-- Address (mailto link): yoloadithya@gmail.com
+- Address (mailto link): jathagapp@gmail.com
 - Button: Copy email address (after copying: "Copied")
 
 ## Full-text pop-up links (D-222)
@@ -50,7 +50,7 @@ Planet positions come from the Swiss Ephemeris, a standard astronomical source u
 
 ## Who makes Jathag
 
-Jathag is made by Adithya in India, as an independent project. It is in beta: it is being built in the open, step by step, and changes often. The source code is public on GitHub. If something looks wrong, or you have an idea, write to yoloadithya@gmail.com.
+Jathag is made by Adithya in India, as an independent project. It is in beta: it is being built in the open, step by step, and changes often. The source code is public on GitHub. If something looks wrong, or you have an idea, write to jathagapp@gmail.com.
 
 # Frequently asked questions
 
@@ -152,7 +152,7 @@ Apps use different settings. Jathag uses the Lahiri ayanamsa, the mean node for 
 
 ### I found a mistake. How do I report it?
 
-Use "Report an issue" at the bottom of every page, or email yoloadithya@gmail.com with what you saw and, if you are happy to, the details needed to check it.
+Use "Report an issue" at the bottom of every page, or email jathagapp@gmail.com with what you saw and, if you are happy to, the details needed to check it.
 
 ## Your charts and privacy
 
@@ -192,7 +192,7 @@ The code is: it is public on GitHub under the GNU Affero General Public License 
 
 ### Who makes Jathag?
 
-Adithya, in India. You can write to yoloadithya@gmail.com.
+Adithya, in India. You can write to jathagapp@gmail.com.
 
 # Privacy policy
 
@@ -205,12 +205,12 @@ Last updated: [the date it goes live]
 - Your saved charts and settings live only in your own browser. Clearing your browser data deletes them.
 - Currently, Jathag has no accounts, no ads, no cookies and no analytics. We don’t sell or share your data.
 - Our hosting company, Vercel, briefly handles basic technical data, such as your IP address, to run and protect the site.
-- Questions or requests: yoloadithya@gmail.com.
+- Questions or requests: jathagapp@gmail.com.
 
 ## 1. Who we are
 
 Jathag is a Vedic birth chart website, currently free to use, at jathag.vercel.app ("Jathag", "we", "us"). It is made and run by Adithya, an individual based in India. Under India's Digital Personal Data Protection Act, 2023 ("DPDP Act"), we are the "Data Fiduciary": we decide why and how personal data is processed on Jathag. Under the EU and UK General Data Protection Regulation ("GDPR"), the same role is called the "controller".
-You can reach us at **yoloadithya@gmail.com** about anything in this policy.
+You can reach us at **jathagapp@gmail.com** about anything in this policy.
 
 ## 2. What this policy covers
 
@@ -298,7 +298,7 @@ If we ever learn of a breach that affects personal data we handle, we will tell 
 
 **In the EU, UK and many other places**, you also have the right to access, correct or erase your data, to restrict or object to its use, to receive it in a portable form, and to complain to your local data protection authority.
 **In practice:** we keep no birth details or charts on our server, so for most requests the honest answer will be that we hold nothing about you. Everything Jathag keeps about you is in your own browser, where you can see and delete it yourself.
-**How to ask:** email yoloadithya@gmail.com. It is free. We reply within 30 days.
+**How to ask:** email jathagapp@gmail.com. It is free. We reply within 30 days.
 
 ## 13. Children and teenagers
 
@@ -322,7 +322,7 @@ When we change this policy, we update the date at the top. If a change affects w
 
 ## 18. Contact and complaints
 
-Grievance Officer: Adithya, Jathag. Email: yoloadithya@gmail.com (please write "Privacy" in the subject). We reply within 30 days. If you are in India and not satisfied with our answer, you can complain to the Data Protection Board of India.
+Grievance Officer: Adithya, Jathag. Email: jathagapp@gmail.com (please write "Privacy" in the subject). We reply within 30 days. If you are in India and not satisfied with our answer, you can complain to the Data Protection Board of India.
 
 # Terms of use
 
@@ -343,7 +343,7 @@ These terms are an agreement between you and Jathag about using the website. By 
 
 ## 2. Who we are
 
-Jathag is made and run by Adithya, an individual based in India. Contact: yoloadithya@gmail.com.
+Jathag is made and run by Adithya, an individual based in India. Contact: jathagapp@gmail.com.
 
 ## 3. Who may use Jathag
 
@@ -372,7 +372,7 @@ When using Jathag, you agree not to:
 - use Jathag to harass, frighten, pressure or exploit anyone, for example by using someone's chart against them in decisions about marriage, money, work or health;
 - remove or hide the credits and notices on Jathag.
 
-If you find a security problem, please tell us privately at yoloadithya@gmail.com instead of exploiting it. We are grateful for such reports.
+If you find a security problem, please tell us privately at jathagapp@gmail.com instead of exploiting it. We are grateful for such reports.
 Jathag currently runs on hosting with limited capacity. We may limit or block access that harms the service for others.
 
 ## 7. Ownership and licences
@@ -430,7 +430,7 @@ These terms are governed by the laws of India. The courts in Bengaluru, Karnatak
 
 ## 18. Contact
 
-Adithya, Jathag. Email: yoloadithya@gmail.com.
+Adithya, Jathag. Email: jathagapp@gmail.com.
 
 # Disclaimer
 
@@ -497,7 +497,7 @@ Sections 10 and 11 of our Terms of use apply to everything on Jathag.
 
 ## 10. Contact
 
-Adithya, Jathag. Email: yoloadithya@gmail.com.
+Adithya, Jathag. Email: jathagapp@gmail.com.
 
 # Sources and credits
 

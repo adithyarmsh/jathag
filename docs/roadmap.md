@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.78 · 2026-12-10 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 2.79 · 2026-12-10 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -191,6 +191,7 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.8.3 | PROJECT | Download pop-up, image and PDF design on the canvas page "0.8.3 Downloads" (D-259 to D-262; design spec §13) | You approve | ✅ (D-262) |
 | 0.8.4.1 | CODE | "Download" in the details bar; the pop-up with "Download image"; the PNG (1080 × 1350, Rasi + the chart shown, chosen format, tinted Lagna, 8 % watermark on top); file names; made in the browser (§13.1–§13.3, §13.5) | Live; works on iPhone + Android; founder checks | ✅ (#60, D-263, D-264) |
 | 0.8.4.2 | CODE | The PDF part of the pop-up (rows, chips, three-state boxes, the exact "<n> pages" count) and the A4 PDF (watermark behind the text, readings in full, last page with settings and disclaimer) (§13.2, §13.4); library chosen by the founder after Claude Code's check (D-266) | Page count equals the real PDF (tested); all combinations work on iPhone + Android; founder checks | ⏳ |
+| 0.8.4.2.A | CODE | Founder polish (D-268): Saved charts page (one "Saved charts" heading, no "New chart" when empty, "Make a chart" opens the pop-up); home without the "What you'll discover" label, new "Good to know" section (five questions + link to the FAQ), no solid box behind the hero text (stars and shooting star show behind it); no FAQ in the header; jathagapp@gmail.com everywhere (legal "Last updated" = merge date); gold hover on "Edit details" / "Download" | Live; founder checks | ⏳ |
 | 0.8.5 | CODE | Report-an-issue next to each reading (the footer link and pop-up come in 0.9.5, D-226) | Merged | ⏳ |
 
 ## v0.9 — Panchanga + legal
