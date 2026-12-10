@@ -33,7 +33,7 @@ Most astrology sites are either built on fear and clutter, or full of facts with
 - See your twelve life areas, and which of them your current periods bring forward.
 - Check your Sade Sati periods and the slow planets' sign changes over the next ten years.
 - Read the Panchanga of your birth day: tithi, weekday, nakshatra, yoga, karana, and the lunar month and year.
-- Download your chart as an image, or as a PDF report with the parts you choose.
+- Download or share your chart as an image or as a PDF report with the parts you choose, or send someone a link to it.
 - Save charts for yourself, family and friends in your own browser, with no account.
 
 ## Coming
@@ -169,7 +169,7 @@ Yes, as many as you like. Please only use someone's details if they are happy fo
 
 ### Can I download or print my chart?
 
-Yes. Press "Download" above your chart to save it as an image, or to make a PDF report with the parts you choose. Both are made on your own device, and you can print the PDF.
+Yes. Press "Share" above your chart to save it as an image, or to make a PDF report with the parts you choose. Both are made on your own device, and you can print the PDF. The same button gives you a link to the chart that you can send to someone.
 
 ## About the project
 
@@ -200,7 +200,8 @@ Last updated: [the date it goes live]
 **In short**
 
 - To draw your chart, your birth date, time and place are sent to our server, used for that calculation and then discarded. They are not saved on the server and not written to our logs.
-- The name you give a chart never leaves your device.
+- The name you give a chart stays on your device, unless you include it in a chart link you share.
+- A chart link you share carries that chart's birth details inside the link itself. We store nothing, and a link cannot be taken back.
 - Your saved charts and settings live only in your own browser. Clearing your browser data deletes them.
 - Currently, Jathag has no accounts, no ads, no cookies and no analytics. We don’t sell or share your data.
 - Our hosting company, Vercel, briefly handles basic technical data, such as your IP address, to run and protect the site.
@@ -227,7 +228,7 @@ Here is every kind of personal data Jathag touches, where it goes, why, and how 
 | Your answers to "Which clock?" (for some births in India before 1956) and "first or second time?" (when clocks went back) | Sent to our server | To use the clock your birth time was written in | Only while the calculation runs. Not stored. |
 | The letters you type in the place search (from the third letter onward) | Sent to our server | To suggest matching places | Only while the search runs. Not stored. |
 | Coordinates you type in yourself | Sent to our server a second time | To show the name of the nearest known place, for example "Near Chennai" | Only while the lookup runs. Not stored on the server. The place name is saved with your chart in your browser. |
-| The name you give a chart | Stays on your device | To label your saved charts | Until you delete the chart or clear your browser data |
+| The name you give a chart | Stays on your device, and in any chart link you share with "Include name" ticked | To label your saved charts | Until you delete the chart or clear your browser data |
 | Saved charts: the name and the birth details you entered, and when each chart was made and last opened | Your browser's storage on your device | So you can open your charts again without retyping | Until you delete the chart or clear your browser data |
 | Settings: light or dark mode, South or North Indian chart style | Your browser's storage on your device | To remember your choices | Until you change them or clear your browser data |
 | Technical data: your IP address, browser and device type, the address of the page requested, and the time | Handled by our hosting company, Vercel | To deliver the pages, keep the site secure and find errors | Kept briefly in Vercel's logs. On our plan these logs are kept for one hour. |
@@ -242,6 +243,7 @@ When you press "Generate my chart", your browser sends the birth details to Jath
 Our own code never writes birth details to any log. If something goes wrong on the server, only the type of error is recorded, never what you entered.
 While you move around a chart, your browser keeps the result in the open page's memory, so the chart does not have to be calculated again. This copy disappears when you close or reload the tab, and after 30 minutes. Details you type into a pop-up form are also kept only while you stay on that page.
 Downloads (the chart image and the PDF report) are made by your browser on your device; nothing is sent to us when you download.
+**Sharing a chart's link.** When you share a chart's link, its birth details, its chart settings and, if you leave "Include name" ticked, its name are packed into the link itself, after the "#". Browsers do not send that part of a link to any server, so Jathag never receives or stores the link. When someone opens it, their browser sends the birth details to our server to calculate the chart, exactly as above, and nothing is kept. Anyone who has the link can open the chart, and a link cannot be taken back once sent: share it only with people you trust with those details, and ask before you share someone else's chart.
 Jathag's source code is public, so anyone can check how it handles data: https://github.com/adithyarmsh/jathag.
 
 ## 5. What is stored on your device
