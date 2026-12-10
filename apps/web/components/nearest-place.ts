@@ -9,6 +9,7 @@
 // The answer is saved with the profile (lib/profiles.ts setNear, through profiles-store.ts) so a saved chart needs no second
 // request; with blocked storage it lives only in this memory, for this visit.
 
+import { isRateLimited } from "@/lib/api-errors";
 import { saveNear } from "./profiles-store";
 
 /** label = found; null = no place within 50 km; undefined = the lookup failed (try again next time). */
@@ -29,7 +30,9 @@ export function lookupNearest(lat: number, lng: number): Promise<NearAnswer> {
         body: JSON.stringify({ lat, lng }),
         cache: "no-store",
       });
-      if (!res.ok) return undefined;
+      // A 429 from Vercel's Firewall (step 0.8.6, D-281) is a failure like any other here: silent, the
+      // body never read, tried again next time. Nothing on screen waits for this lookup.
+      if (isRateLimited(res) || !res.ok) return undefined;
       const data = (await res.json()) as { nearest?: { label?: unknown } | null };
       if (data.nearest === null) return null;
       return typeof data.nearest?.label === "string" && data.nearest.label ? data.nearest.label : undefined;

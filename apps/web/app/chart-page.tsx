@@ -26,7 +26,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ChartResponse } from "@jathag/api";
-import { errorFor } from "@/lib/api-errors";
+import { chartPageMessage, readChartAnswer } from "@/lib/api-errors";
 import {
   birthPlaceLabel,
   chartDateTime,
@@ -122,10 +122,11 @@ export function ChartPage({ t }: { t: Messages }) {
         body: JSON.stringify(body),
         cache: "no-store",
       });
-      const data = await res.json().catch(() => null);
+      const answer = await readChartAnswer(res);
       if (mine !== latest.current) return;
-      if (res.ok && data?.chart) setStatus({ kind: "ready", result: data as ChartResponse });
-      else setStatus({ kind: "error", message: data ? errorFor(data?.error?.code, t.errors).message : null });
+      if (answer.kind === "chart") setStatus({ kind: "ready", result: answer.data as ChartResponse });
+      // A 429 from Vercel's Firewall (D-281) gives errors.RATE_LIMITED, its body never read.
+      else setStatus({ kind: "error", message: chartPageMessage(answer, t.errors) });
     } catch {
       if (mine === latest.current) setStatus({ kind: "error", message: null });
     }

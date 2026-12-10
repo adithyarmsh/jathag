@@ -1,12 +1,14 @@
 # @jathag/api
 
-Server-side logic of the calculation API (step 0.2.12): the two endpoints the form calls, the range endpoint (step 0.3.6, no screen yet), and the "Which clock?" rule for old Indian births. No UI and no page text: errors are **codes**, results are **stable IDs** (D-063). The Next.js route files in `apps/web/app/api/` only call `handleChartRequest` and `handleRangeRequest` (from `@jathag/api`) and `handleSearchRequest` / `handleNearestRequest` (from `@jathag/api/search-endpoint` and `@jathag/api/nearest-endpoint`, which never import the engine: the place function has no Swiss Ephemeris binary; `test/imports.test.ts` and `test/nearest.test.ts` check this), so everything here is tested without a server.
+Server-side logic of the calculation API (step 0.2.12): the two endpoints the form calls, the range endpoint (step 0.3.6, no screen yet; switched off on the website until 0.8.1, D-281), and the "Which clock?" rule for old Indian births. No UI and no page text: errors are **codes**, results are **stable IDs** (D-063). The Next.js route files in `apps/web/app/api/` only call `handleChartRequest` (and, from 0.8.1, `handleRangeRequest` again; from `@jathag/api`) and `handleSearchRequest` / `handleNearestRequest` (from `@jathag/api/search-endpoint` and `@jathag/api/nearest-endpoint`, which never import the engine: the place function has no Swiss Ephemeris binary; `test/imports.test.ts` and `test/nearest.test.ts` check this), so everything here is tested without a server.
 
 **Privacy (FR-API-02, D-014):** nothing here logs, stores or caches a request. Errors never contain any part of the request. Every response has `Cache-Control: no-store`. An unexpected failure logs only the error's class name and code (never its message).
 
 ## The endpoints
 
-All are `POST` with a JSON body, so birth details and search text never appear in a URL (URLs can end up in hosting logs). They are separate server functions on Vercel: only the place function (search and nearest place, one route `apps/web/app/api/places/[action]/route.ts`, step 0.5.2) carries and loads the 21 MB place index, once per server instance; the chart and range functions carry the ephemeris files.
+All are `POST` with a JSON body, so birth details and search text never appear in a URL (URLs can end up in hosting logs). They are separate server functions on Vercel: only the place function (search and nearest place, one route `apps/web/app/api/places/[action]/route.ts`, step 0.5.2) carries and loads the 21 MB place index, once per server instance; the chart function carries the ephemeris files (the range function too once it is switched back on in 0.8.1).
+
+**Rate limit (step 0.8.6, D-281):** a Vercel Firewall rule set in the Vercel dashboard (not in code or `vercel.json`), "API rate limit (0.8.6)": every request whose path starts with `/api/` counts, fixed window, 300 requests per 10 minutes per IP address, then Vercel itself answers `429 Too Many Requests` (its body is Vercel's, not this package's JSON). The website never reads that body: on a 429 it shows `errors.RATE_LIMITED` (`apps/web/lib/api-errors.ts`).
 
 ### `POST /api/places/search`
 
@@ -110,7 +112,7 @@ Response (shortened):
 
 ### `POST /api/chart/range` (step 0.3.6, D-111)
 
-The approximate-time scan for a local from–to range. Nothing on the site calls it yet (lists in 0.3.7, the screen in 0.8.1).
+The approximate-time scan for a local from–to range. **Switched off on the website since step 0.8.6 (D-281):** the web route `apps/web/app/api/chart/range` answers 404 (`Cache-Control: no-store`) to every request and does no work, until the screen arrives in 0.8.1. `handleRangeRequest` below and its tests are unchanged and ready to be wired back in.
 
 ```json
 { "date": "2001-10-27", "fromTime": "20:00", "toTime": "06:00",

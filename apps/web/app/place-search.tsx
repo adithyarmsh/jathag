@@ -12,6 +12,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { PlaceSuggestion as PlaceSearchResult } from "@jathag/api";
+import { readSearchAnswer } from "@/lib/api-errors";
 import { fill } from "@/lib/chart-format";
 import { formatCoordinateShort } from "@/lib/coordinates";
 import { alsoKnownAsLine } from "@/lib/place-suggestion";
@@ -20,11 +21,12 @@ import type { Messages } from "@/lib/i18n";
 const MIN_CHARS = 3;
 const DEBOUNCE_MS = 250;
 
-type Status = "idle" | "searching" | "done" | "error";
+type Status = "idle" | "searching" | "done" | "error" | "rateLimited";
 
 export function PlaceSearch({
   t,
   searchError,
+  rateLimitedError,
   inputId,
   place,
   offset,
@@ -39,6 +41,8 @@ export function PlaceSearch({
 }: {
   t: Messages["form"]["place"];
   searchError: string;
+  /** Shown in place of searchError when the answer is a 429 (step 0.8.6, D-281). */
+  rateLimitedError: string;
   /** Id of the text box (the form moves focus here when no place is chosen). */
   inputId: string;
   place: PlaceSearchResult | null;
@@ -100,10 +104,16 @@ export function PlaceSearch({
       cache: "no-store",
     })
       .then(async (res) => {
-        if (!res.ok) throw new Error("search failed");
-        const data = (await res.json()) as { results: PlaceSearchResult[] };
+        const answer = await readSearchAnswer<PlaceSearchResult>(res);
         if (controller.signal.aborted) return;
-        setResults(data.results);
+        if (answer.kind === "rateLimited") {
+          // 429 from Vercel's Firewall (D-281): its own words in place of "Place search isn't working…".
+          setResults([]);
+          setStatus("rateLimited");
+          setOpen(false);
+          return;
+        }
+        setResults(answer.results);
         setActive(-1);
         setStatus("done");
         setOpen(true);
@@ -179,6 +189,8 @@ export function PlaceSearch({
       ? t.searching
       : status === "error"
         ? searchError
+        : status === "rateLimited"
+          ? rateLimitedError
         : status === "done" && results.length === 0
           ? t.noResults
           : status === "done"
@@ -188,7 +200,7 @@ export function PlaceSearch({
             : "";
   // Visible status: searching / search failed (the result count is for screen readers only); "no
   // places found" is shown with its "Enter coordinates yourself" link below.
-  const visibleStatus = status === "searching" || status === "error";
+  const visibleStatus = status === "searching" || status === "error" || status === "rateLimited";
   const noResults = status === "done" && results.length === 0;
 
   const describedBy = [hintId, hint2Id, place ? chosenId : null, disabled ? asideId : null, error ? errorId : null]
