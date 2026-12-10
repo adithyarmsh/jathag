@@ -13,6 +13,7 @@ import {
   PROFILES_KEY,
   readProfiles,
   saveCalculated,
+  saveReceived,
   setNear,
   touchProfile,
   writeProfiles,
@@ -86,6 +87,17 @@ export function saveFromForm(birth: BirthInputs, name: string, editingId: string
   const stored = write(profiles);
   // Blocked storage while editing: nothing was kept, so the page keeps the id it already has.
   if (!stored && editingId) return { id: editingId, name: name.trim() || fallbackName || defaultName };
+  return { id, name: profiles.find((p) => p.id === id)!.name };
+}
+
+/**
+ * "Save to my charts" on a received chart (0.8.7a): the saved chart's id and name (an identical chart
+ * already saved is used instead of a duplicate). With blocked storage nothing is kept; the id is still
+ * returned, so the page can carry on in memory (components/chart-handoff.ts).
+ */
+export function saveShared(birth: BirthInputs, name: string, defaultName: string): { id: string; name: string } {
+  const { profiles, id } = saveReceived(readProfiles(storage()), { birth, name, now: new Date().toISOString(), newId: makeProfileId, defaultName });
+  write(profiles);
   return { id, name: profiles.find((p) => p.id === id)!.name };
 }
 

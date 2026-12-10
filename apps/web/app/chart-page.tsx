@@ -18,6 +18,14 @@
 //    Edit: a successful "Update chart" has already saved the same profile; the page shows the new result,
 //    closes the pop-up and goes back to the top of the chart. ✕, Esc or a click outside close it unchanged
 //    (what was typed is kept while the page is open).
+// 4. A received chart link (step 0.8.7a, D-284, FR-DL-09, FR-DL-10): "/chart#v1.<code>" carries the chart
+//    in the fragment (lib/share-link.ts). It is read and checked here; a link that cannot be read shows
+//    "This link doesn't work" and asks the calculator nothing. A good one is calculated like any chart
+//    (the chart style is the viewer's own) and shown with the "Shared chart" tag and "Save to my charts"
+//    in place of "Edit details". NOTHING is saved until that is pressed; then it becomes an ordinary saved
+//    chart (an identical saved chart is used instead of a duplicate), the toast "Saved to your charts."
+//    shows, and the address becomes its own "?profile=<id>" (replacing this entry, no Back step). The
+//    fragment stays while it is a received chart, so a reload shows it again; section jumps leave it.
 // The title is set here ("Meera's chart · Jathag"); no birth detail is ever in the title or the address.
 // The result stays in this tab's memory (lib/chart-memory.ts), so coming back to this page within 30
 // minutes in the same tab (e.g. from "Your charts") needs no new request. The frosted house and guide cards (app/card-host.tsx, step 0.5.5) are opened from the drawn
@@ -53,11 +61,12 @@ import type { Messages } from "@/lib/i18n";
 import { listContext } from "@/lib/list-context";
 import { CHART_WORDS, loadReadings } from "@/lib/readings-loader";
 import type { BirthInputs } from "@/lib/profiles";
-import { Button } from "@/components/button";
+import { Button, ButtonLink } from "@/components/button";
 import { leaveHandoff, takeHandoff, updateHandoff } from "@/components/chart-handoff";
 import { Divider } from "@/components/divider";
 import { nearestForProfile } from "@/components/nearest-place";
-import { findProfile, markOpened } from "@/components/profiles-store";
+import { findProfile, markOpened, saveShared } from "@/components/profiles-store";
+import { isShareHash } from "@/lib/share-link";
 import { BirthChartSection } from "./birth-chart-section";
 import type { FormDone, FormDraft } from "./birth-form";
 import { CardHost, useCardHost } from "./card-host";
@@ -84,9 +93,19 @@ interface Shown {
 
 type Status = { kind: "loading" } | { kind: "error"; message: string | null } | { kind: "ready"; result: ChartResponse };
 
+/** The address part this page is about: the query, plus a chart link's fragment (not a section's "#transits"). */
+function addressKey(): string {
+  const hash = window.location.hash;
+  return window.location.search + (isShareHash(hash) ? hash : "");
+}
+
 export function ChartPage({ t }: { t: Messages }) {
   const router = useRouter();
   const [shown, setShown] = useState<Shown | null>(null);
+  /** A chart link that cannot be read (0.8.7a): the broken-link page. */
+  const [broken, setBroken] = useState(false);
+  /** "Saved to your charts." (0.8.7a), shown for a few seconds after "Save to my charts". */
+  const [toast, setToast] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>({ kind: "loading" });
   /** The profile whose "Edit details" pop-up opens on arrival (Saved profiles' "Edit", `&edit`). */
   const [editOnArrival, setEditOnArrival] = useState<string | null>(null);
@@ -137,9 +156,18 @@ export function ChartPage({ t }: { t: Messages }) {
   // (step 0.6.3.3, D-188) moves this page to the new profile in place, and Back / Forward move between them.
   function loadFromAddress() {
     const search = window.location.search;
-    if (loadedFor.current === search) return;
-    loadedFor.current = search;
-    const source = chartSourceFromUrl(search);
+    const key = addressKey();
+    if (loadedFor.current === key) return;
+    loadedFor.current = key;
+    const source = chartSourceFromUrl(search, window.location.hash);
+    if (source?.kind === "broken") {
+      // Never calculated, never saved: only the broken-link page.
+      latest.current++;
+      setShown(null);
+      setBroken(true);
+      return;
+    }
+    setBroken(false);
     const picked = pickBirth(source, { handoff: takeHandoff, profile: findProfile });
     if (!source || !picked) {
       loadedFor.current = null;
@@ -148,11 +176,11 @@ export function ChartPage({ t }: { t: Messages }) {
     }
     if (picked.fromStorage && picked.id) markOpened(picked.id);
     const next: Shown = { source, id: picked.id, name: picked.name, birth: picked.birth };
-    const result = picked.result ?? recallChart(sourceKey(source), picked.birth);
+    const result = picked.result ?? recallChart(sourceKey(source.kind === "shared" ? { kind: "shared", code: source.code } : source), picked.birth);
     // "&edit" (Edit on /profiles) opens the "Edit details" pop-up once and leaves the address.
     if (source.kind === "profile" && source.edit) {
       window.history.replaceState(window.history.state, "", chartHref(source.id) + window.location.hash);
-      loadedFor.current = window.location.search;
+      loadedFor.current = addressKey();
     }
     setShown(next);
     setEditOnArrival(source.kind === "profile" && source.edit ? picked.id : null);
@@ -169,7 +197,12 @@ export function ChartPage({ t }: { t: Messages }) {
     // so they are ignored by the check at the top of loadFromAddress).
     const onPop = () => loadFromAddress();
     window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
+    // Another chart link pasted into this tab changes only the fragment (no new page load).
+    window.addEventListener("hashchange", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("hashchange", onPop);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per address (re-run when a kept page is shown again)
   }, []);
 
@@ -181,11 +214,33 @@ export function ChartPage({ t }: { t: Messages }) {
     window.scrollTo(0, 0);
   };
 
+  /**
+   * "Save to my charts" on a received chart: kept like a new chart (or the identical saved one is used),
+   * the toast, and the address becomes the saved chart's own (replacing this entry). The result on screen
+   * stays (no new request).
+   */
+  function saveReceived() {
+    if (!shown || shown.source.kind !== "shared") return;
+    const saved = saveShared(shown.birth, shown.name, t.profiles.defaultName);
+    // Also in memory, so the page works when storage is blocked (nothing kept then).
+    leaveHandoff({ id: saved.id, name: saved.name, birth: shown.birth, result: status.kind === "ready" ? status.result : null });
+    const href = chartHref(saved.id);
+    window.history.replaceState(window.history.state, "", href);
+    loadedFor.current = addressKey();
+    setShown({ source: { kind: "profile", id: saved.id, edit: false }, id: saved.id, name: saved.name, birth: shown.birth });
+    setToast(t.chartPage.share.saved);
+  }
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
   const owner = shown ? chartOwner(shown.source, shown.name, t.profiles.defaultName) : null;
 
   // The tab title: the name is the user's own label, shown only in their browser (D-138). After an
   // in-app move here, Next.js writes the page's default title once more; keep ours while on this page.
-  const title = owner ? chartTitle(owner, t.chartPage) : null;
+  const title = broken ? t.chartPage.share.brokenTitle : owner ? chartTitle(owner, t.chartPage) : null;
   useEffect(() => {
     if (!title) return;
     const apply = () => {
@@ -228,7 +283,15 @@ export function ChartPage({ t }: { t: Messages }) {
   const active = useActiveSection(ctx);
 
   // The result stays in this tab's memory (no new request when the page is shown again soon).
-  const key = shown ? sourceKey(shown.source.kind === "sample" ? shown.source : { kind: "profile", id: shown.id ?? shown.source.id }) : null;
+  const key = shown
+    ? sourceKey(
+        shown.source.kind === "sample"
+          ? shown.source
+          : shown.source.kind === "shared"
+            ? { kind: "shared", code: shown.source.code }
+            : { kind: "profile", id: shown.id ?? (shown.source.kind === "profile" ? shown.source.id : "") },
+      )
+    : null;
   useEffect(() => {
     if (ready && shown && key) keepChart(key, shown.birth, ready);
   }, [ready, shown, key]);
@@ -296,8 +359,16 @@ export function ChartPage({ t }: { t: Messages }) {
           <GapStars />
           <section aria-label={p.details.label} className="details-bar card-outer">
             <div className="min-w-0">
-              {/* Phones: the name is the chart section's h1 right below, so it is not shown twice (0.7.5.1) */}
-              <p className="font-display text-[22px] leading-7 break-words max-sm:sr-only">{names.barName}</p>
+              {/* Phones: the name is the chart section's h1 right below, so it is not shown twice (0.7.5.1);
+                  a received chart's "Shared chart" tag stays visible there, above that name (0.8.7a) */}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <p className="font-display text-[22px] leading-7 break-words max-sm:sr-only">{names.barName}</p>
+                {shown.source.kind === "shared" && owner?.kind === "named" && (
+                  <span className="shared-tag max-sm:mb-1" data-shared-tag="">
+                    {p.share.tag}
+                  </span>
+                )}
+              </div>
               <p className="mt-1 text-[14px] leading-[22px] text-muted break-words max-sm:mt-0">
                 {detailsLine(shown.birth, t)}
                 {ready && <span className="hidden lg:inline"> · {coordinatesLine(ready, p)}</span>}
@@ -308,6 +379,10 @@ export function ChartPage({ t }: { t: Messages }) {
             <div className="flex shrink-0 flex-wrap gap-2">
               {shown.source.kind === "sample" ? (
                 <NewChartButton t={t} label={p.details.makeOwn} onDone={openOwnChart} />
+              ) : shown.source.kind === "shared" ? (
+                <Button variant="primary" onClick={saveReceived} data-save-shared="">
+                  {p.share.save}
+                </Button>
               ) : (
                 shown.id &&
                 editStart && (
@@ -329,9 +404,34 @@ export function ChartPage({ t }: { t: Messages }) {
         </div>
       )}
 
+      {/* A chart link that cannot be read (0.8.7a, spec §13.6) */}
+      {broken && (
+        <section className="broken-link card-outer" aria-labelledby="broken-link-heading" data-broken-link="">
+          <h1 id="broken-link-heading" className="font-display text-[28px] leading-[34px]">
+            {p.share.brokenHeading}
+          </h1>
+          <p className="mt-3 text-[15px] leading-6 text-muted">{p.share.brokenText}</p>
+          <ButtonLink href="/" className="mt-6">
+            {p.share.brokenButton}
+          </ButtonLink>
+        </section>
+      )}
+
+      {/* "Saved to your charts." after "Save to my charts" (0.8.7a) */}
+      <div role="status" aria-live="polite">
+        {toast && (
+          <p className="toast" data-toast="">
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+              <path d="M3.5 9.4l3.6 3.6 7.4-8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>{toast}</span>
+          </p>
+        )}
+      </div>
+
       {/* State B: calculating (spec §6.12) */}
       <div aria-live="polite">
-        {status.kind === "loading" && (
+        {status.kind === "loading" && !broken && (
           <div className="card-outer mt-6 p-4 lg:p-6">
             <p className="text-[15px] leading-6 font-semibold">{t.form.calculating.title}</p>
             <div className="busy-bar mt-2" />

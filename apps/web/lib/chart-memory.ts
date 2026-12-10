@@ -11,10 +11,10 @@ import type { BirthInputs } from "./profiles";
 
 export const KEEP_MS = 30 * 60_000;
 
-type Source = { kind: "sample" } | { kind: "profile"; id: string };
+type Source = { kind: "sample" } | { kind: "profile"; id: string } | { kind: "shared"; code: string };
 
 /** "sample" or "profile:<id>": which birth a page shows. */
-export const sourceKey = (s: Source) => (s.kind === "sample" ? "sample" : `profile:${s.id}`);
+export const sourceKey = (s: Source) => (s.kind === "sample" ? "sample" : s.kind === "shared" ? `shared:${s.code}` : `profile:${s.id}`);
 
 interface Kept {
   key: string;

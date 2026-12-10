@@ -17,7 +17,8 @@ export const OWN_FILE_NAME = "mychart";
 /** The name part: small letters, letters / marks / digits of any script only. */
 export function fileNamePart(owner: ChartOwner): string {
   if (owner.kind === "sample") return SAMPLE_FILE_NAME;
-  if (owner.kind === "own") return OWN_FILE_NAME;
+  // A received chart without a name (0.8.7a) follows the "no name" rule.
+  if (owner.kind === "own" || owner.kind === "shared") return OWN_FILE_NAME;
   const kept = owner.name.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
   return kept || OWN_FILE_NAME;
 }

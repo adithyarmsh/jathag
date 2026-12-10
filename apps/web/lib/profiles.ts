@@ -241,6 +241,23 @@ export function saveCalculated(profiles: readonly Profile[], input: SaveInput): 
 }
 
 /**
+ * "Save to my charts" on a received chart (step 0.8.7a, D-284, FR-DL-10): when a chart with the same birth
+ * (and so the same settings) is already saved, that one is used (moved to the top, its name unchanged)
+ * instead of a duplicate; otherwise the received chart is added as a new profile with the name as received
+ * (the default name when it came without one).
+ */
+export function saveReceived(
+  profiles: readonly Profile[],
+  input: Omit<SaveInput, "editingId">,
+): { profiles: Profile[]; id: string; existed: boolean } {
+  const same = profiles.find((p) => sameBirth(p.birth, input.birth));
+  if (same) return { profiles: touchProfile(profiles, same.id, input.now), id: same.id, existed: true };
+  const id = input.newId();
+  const made: Profile = { id, name: input.name.trim() || input.defaultName, createdAt: input.now, lastUsedAt: input.now, birth: input.birth };
+  return { profiles: [...profiles, made], id, existed: false };
+}
+
+/**
  * The same typed coordinates keep the nearest place already looked up (D-144 item 5: once per profile),
  * unless the new birth brings its own.
  */

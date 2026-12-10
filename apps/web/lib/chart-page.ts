@@ -2,8 +2,10 @@
 // of its details bar and title. Pure functions, tested in chart-page.test.ts.
 //
 // The address only ever carries the profile's random id ("/chart?profile=<id>") or "sample" (the
-// made-up reference birth R01), never a birth detail (D-138). "&edit" opens the edit panel once (Edit on
-// /profiles); the page takes it out of the address again.
+// made-up reference birth R01), never a birth detail in its path or query (D-138). "&edit" opens the edit
+// panel once (Edit on /profiles); the page takes it out of the address again. A shared chart link
+// (step 0.8.7a, D-284) carries the chart in the fragment only ("/chart#v1.<code>", lib/share-link.ts),
+// which the browser never sends to a server.
 
 import type { ChartResponse } from "@jathag/api";
 import { fill, formatUtcOffset } from "./chart-format";
@@ -13,19 +15,31 @@ import { formatCoordinateShort, parseCoordinate } from "./coordinates";
 import { formDate, formFromBirth, requestFromForm } from "./form-values";
 import type { Messages } from "./i18n";
 import type { BirthInputs, Profile } from "./profiles";
+import { decodeShareHash, isShareHash, type SharedChart } from "./share-link";
 import { to12hText, to24h, withSeconds } from "./time-12h";
 
 /** A profile id is made by crypto.randomUUID (or the fallback): letters, digits and dashes only. */
 const ID = /^[A-Za-z0-9-]{1,64}$/;
 
-export type ChartSource = { kind: "sample" } | { kind: "profile"; id: string; edit: boolean };
+export type ChartSource =
+  | { kind: "sample" }
+  | { kind: "profile"; id: string; edit: boolean }
+  /** A received chart link (0.8.7a): `code` is the whole fragment without "#", `chart` what it carries. */
+  | { kind: "shared"; code: string; chart: SharedChart }
+  /** A chart link that cannot be read: the page shows "This link doesn't work" and asks nothing. */
+  | { kind: "broken" };
 
-/** What "/chart?…" asks for; null = nothing usable (the page then goes home). */
-export function chartSourceFromUrl(search: string): ChartSource | null {
+/** What "/chart?…" (and its "#v1.…" fragment) asks for; null = nothing usable (the page then goes home). */
+export function chartSourceFromUrl(search: string, hash = ""): ChartSource | null {
   const q = new URLSearchParams(search);
   if (q.has("sample")) return { kind: "sample" };
   const id = q.get("profile");
   if (id && ID.test(id)) return { kind: "profile", id, edit: q.has("edit") };
+  // Other query words (e.g. "?fbclid=…" added by an app the link went through) are ignored.
+  if (isShareHash(hash)) {
+    const chart = decodeShareHash(hash);
+    return chart ? { kind: "shared", code: hash.replace(/^#/, ""), chart } : { kind: "broken" };
+  }
   return null;
 }
 
@@ -85,7 +99,8 @@ export function pickBirth(
   source: ChartSource | null,
   find: { handoff: (id: string) => HandoffLike | null; profile: (id: string) => Profile | null },
 ): PickedBirth | null {
-  if (!source) return null;
+  if (!source || source.kind === "broken") return null;
+  if (source.kind === "shared") return { id: null, name: source.chart.name, birth: source.chart.birth, result: null, fromStorage: false };
   if (source.kind === "sample") return { id: null, name: "", birth: SAMPLE_BIRTH, result: null, fromStorage: false };
   const h = find.handoff(source.id);
   if (h) return { id: h.id, name: h.name, birth: h.birth, result: h.result, fromStorage: false };
@@ -124,12 +139,17 @@ export function birthPlaceLabel(birth: BirthInputs, t: Pick<Messages, "chart">):
   return fill(t.chart.manualPlace, { lat: formatCoordinateShort(lat, "lat"), lng: formatCoordinateShort(lng, "lng") });
 }
 
-/** Which kind of name the page shows: a person's, "Your chart" (the default "My chart") or the sample. */
-export type ChartOwner = { kind: "sample" } | { kind: "own" } | { kind: "named"; name: string };
+/**
+ * Which kind of name the page shows: a person's, "Your chart" (the default "My chart"), the sample, or a
+ * received chart sent without a name ("Shared chart", 0.8.7a).
+ */
+export type ChartOwner = { kind: "sample" } | { kind: "own" } | { kind: "shared" } | { kind: "named"; name: string };
 
 export function chartOwner(source: ChartSource, name: string, defaultName: string): ChartOwner {
   if (source.kind === "sample") return { kind: "sample" };
   const n = name.trim();
+  // A received chart shows the name exactly as sent (even "My chart"); none → "Shared chart".
+  if (source.kind === "shared") return n ? { kind: "named", name: n } : { kind: "shared" };
   return !n || n === defaultName ? { kind: "own" } : { kind: "named", name: n };
 }
 
@@ -137,6 +157,7 @@ export function chartOwner(source: ChartSource, name: string, defaultName: strin
 export function chartTitle(owner: ChartOwner, t: Messages["chartPage"]): string {
   if (owner.kind === "sample") return t.titleSample;
   if (owner.kind === "own") return t.titleOwn;
+  if (owner.kind === "shared") return t.share.titleUntitled;
   return fill(t.titleNamed, { name: owner.name });
 }
 
@@ -145,6 +166,7 @@ export function chartTitle(owner: ChartOwner, t: Messages["chartPage"]): string 
 export function chartOwnerName(owner: ChartOwner, t: Pick<Messages, "chartPage" | "profiles">): string {
   if (owner.kind === "sample") return t.chartPage.details.sampleName;
   if (owner.kind === "own") return t.profiles.defaultName;
+  if (owner.kind === "shared") return t.chartPage.share.untitled;
   return owner.name;
 }
 
@@ -152,6 +174,7 @@ export function chartOwnerName(owner: ChartOwner, t: Pick<Messages, "chartPage" 
 export function chartHeading(owner: ChartOwner, t: Messages["chartPage"]): { heading: string; barName: string } {
   if (owner.kind === "sample") return { heading: t.chart.headingSample, barName: t.details.sampleName };
   if (owner.kind === "own") return { heading: t.chart.headingOwn, barName: t.chart.headingOwn };
+  if (owner.kind === "shared") return { heading: t.share.untitled, barName: t.share.untitled };
   return { heading: fill(t.chart.headingNamed, { name: owner.name }), barName: owner.name };
 }
 

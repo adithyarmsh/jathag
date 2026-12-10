@@ -24,6 +24,7 @@
 // puts the section in the address (replaceState: Back still goes to the page before). The chosen item is
 // current at once; otherwise the current item follows the scroll (useActiveSection, lib/contents.ts).
 
+import { isShareHash } from "@/lib/share-link";
 import { useCallback, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import type { Messages } from "@/lib/i18n";
 import { activeIndex, headingId, readingLine, SECTIONS, type SectionId } from "@/lib/contents";
@@ -118,7 +119,8 @@ export function goToSection(id: SectionId, { instant = false, focus = true }: { 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   section.scrollIntoView({ behavior: instant || reduce ? "auto" : "smooth", block: "start" });
   if (focus) document.getElementById(headingId(id))?.focus({ preventScroll: true });
-  window.history.replaceState(window.history.state, "", `#${id}`);
+  // A received chart keeps its "#v1.…" link in the address (so a reload shows it again, 0.8.7a).
+  if (!isShareHash(window.location.hash)) window.history.replaceState(window.history.state, "", `#${id}`);
 }
 
 function ContentsList({ t, active, onChoose }: { t: Text; active: SectionId; onChoose: (id: SectionId, e: MouseEvent) => void }) {
