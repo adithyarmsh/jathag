@@ -76,7 +76,8 @@ export default function Home() {
         {/* Left on desktop. On phones and tablets the hero box itself dissolves (CSS) so the intro comes
             first and "What you'll get" goes last (D-064). No solid fill since 0.8.4.2.A (D-268): the stars, their
             twinkles and the shooting star show behind the hero text, in front of the sky colour. */}
-        <section aria-labelledby="hero-title" className="hero lg:pt-6">
+        {/* data-star-through: not a block the shooting star avoids on wide screens (D-269), so it may fly behind this text */}
+        <section aria-labelledby="hero-title" className="hero lg:pt-6" data-star-through="">
           <div className="hero-intro pt-2 lg:pt-0">
             <ul
               aria-label={t.hero.nativeWordsLabel}

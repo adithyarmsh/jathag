@@ -14,6 +14,8 @@ import Home from "../app/page";
 import { GoodToKnow } from "../app/good-to-know";
 import { faqIds, toggleQuestion } from "./about";
 import { goodToKnowQuestions } from "./good-to-know";
+import { blocksFrom, inFreeSpace, planFlight, STAR_THROUGH, type Block } from "./shooting-star";
+import { seeded } from "./pdf/test-env";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {}, replace: () => {} }), usePathname: () => "/" }));
 
@@ -126,8 +128,9 @@ describe("details bar buttons: gold on hover (D-268 item 4f)", () => {
 
 describe("e-mail: jathagapp@gmail.com (D-268 item 4c)", () => {
   it("no yoloadithya@ anywhere in apps/web; the Report an issue address and the About texts use the new one", () => {
-    const hits = execSync("git grep -l yoloadithya@ -- . || true", { cwd: WEB, encoding: "utf8" }).trim();
-    expect(hits.split("\n").filter((l) => l && l !== "lib/founder-polish.test.ts")).toEqual([]);
+    // The whole repository: only the decisions log (history) may still name it (and this test's own words).
+    const hits = execSync("git grep -l yoloadithya@ || true", { cwd: join(WEB, "../.."), encoding: "utf8" }).trim();
+    expect(hits.split("\n").filter((l) => l && l !== "apps/web/lib/founder-polish.test.ts")).toEqual(["docs/decisions-log.md"]);
     expect(en.footer.report.email).toBe("jathagapp@gmail.com");
     const all = JSON.stringify(about);
     expect(all.match(/jathagapp@gmail\.com/g)!.length).toBe(11);
@@ -138,5 +141,70 @@ describe("e-mail: jathagapp@gmail.com (D-268 item 4c)", () => {
   it("\"Last updated\" on Privacy, Terms of use, Disclaimer and Sources and credits = the merge date of 0.8.4.2.A", () => {
     expect(en.about.lastUpdatedDate).toBe("10 December 2026");
     for (const part of about.legal) expect(part.lastUpdated).toContain("{date}");
+  });
+});
+
+describe("the shooting star may cross the home hero on wide screens (D-269 item 4)", () => {
+  /** The element (by its opening tag's position) and where it closes, counting nested tags of the same name. */
+  const closeOf = (html: string, start: number, tag: string) => {
+    const re = new RegExp(`<${tag}\\b|</${tag}>`, "g");
+    re.lastIndex = start;
+    let depth = 0;
+    for (let m = re.exec(html); m; m = re.exec(html)) {
+      depth += m[0].startsWith("</") ? -1 : 1;
+      if (depth === 0) return m.index;
+    }
+    return -1;
+  };
+  const heroStart = home.indexOf(`<section aria-labelledby="hero-title"`);
+  const heroEnd = closeOf(home, heroStart, "section");
+
+  it("only the hero is marked: the form card, \"Good to know\" and the rest stay blocks", () => {
+    expect(home.match(new RegExp(`${STAR_THROUGH}=`, "g"))).toHaveLength(1);
+    expect(home.slice(heroStart, home.indexOf(">", heroStart))).toContain(`${STAR_THROUGH}=""`);
+    // the form card and "Good to know" are outside the hero, so not inside a marked part
+    for (const mark of ["card-outer", 'aria-labelledby="good-to-know-title"']) {
+      const at = home.indexOf(mark);
+      expect(at, mark).toBeGreaterThan(heroEnd);
+    }
+    // the hero's own sections ("What you'll discover") are inside it: left out with it
+    expect(home.indexOf('class="hero-features"')).toBeGreaterThan(heroStart);
+    expect(home.indexOf('class="hero-features"')).toBeLessThan(heroEnd);
+    expect(src("app/shooting-star.tsx")).toContain("el.closest(`[${STAR_THROUGH}]`) !== null");
+    expect(src("app/shooting-star.tsx")).toContain('export const BLOCK_SELECTOR = "header, footer, main section, .card-outer, .details-sticky, .beta-band";');
+  });
+
+  // The home page at 1280 × 900, roughly as measured in the browser (px in the viewport).
+  const header: Block = { left: 0, top: 0, right: 1280, bottom: 69 };
+  const beta: Block = { left: 0, top: 69, right: 1280, bottom: 109 };
+  const hero: Block = { left: 56, top: 173, right: 600, bottom: 860 };
+  const features: Block = { left: 56, top: 510, right: 600, bottom: 860 };
+  const form: Block = { left: 704, top: 173, right: 1224, bottom: 1100 };
+  const items = [
+    { rect: header, starThrough: false },
+    { rect: beta, starThrough: false },
+    { rect: hero, starThrough: true },
+    { rect: features, starThrough: true },
+    { rect: form, starThrough: false },
+  ];
+
+  it("the hero is not among the blocks passed to the planner; the form card still is", () => {
+    expect(blocksFrom(items)).toEqual([header, beta, form]);
+  });
+
+  it("a flight crossing the hero area counts as free space; the form card does not", () => {
+    const blocks = blocksFrom(items);
+    expect(inFreeSpace(300, 400, blocks)).toBe(true); // behind the hero text
+    expect(inFreeSpace(900, 400, blocks)).toBe(false); // the form card
+    const rnd = seeded(42);
+    const inHero = (x: number, y: number) => x >= hero.left && x <= hero.right && y >= hero.top && y <= hero.bottom;
+    let crossing = 0;
+    for (let i = 0; i < 200; i++) {
+      const f = planFlight(1280, 900, rnd, blocks);
+      if (inHero((f.x1 + f.x2) / 2, (f.y1 + f.y2) / 2)) crossing++;
+      // never through the form card (start, middle and end all outside it, as before)
+      for (const [x, y] of [[f.x1, f.y1], [(f.x1 + f.x2) / 2, (f.y1 + f.y2) / 2], [f.x2, f.y2]] as const) expect(inFreeSpace(x, y, [form])).toBe(true);
+    }
+    expect(crossing).toBeGreaterThan(0);
   });
 });

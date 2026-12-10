@@ -144,7 +144,7 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started · ⛔ blocked · �
 - 🔄 0.8.4 Downloads, split into two PRs (D-262):
   - ✅ 0.8.4.1 Download button and chart image (§3.11, §13.1–§13.3, §13.5): merged (PR #60, ad947fe), live; the founder checked it on iPhone (saved to Files), Android (saved to Downloads) and laptop (D-263, D-264); PNG only, no JPEG option (D-265).
   - ✅ 0.8.4.2 PDF report (§13.2, §13.4, D-266, D-267, D-268): merged (PR #61, cca2d76) and live; the founder checked the preview on his devices (D-267, D-268), incl. the fix round ("Calculated on", "My chart" for names the fonts cannot print); live check pending.
-  - 🔄 0.8.4.2.A Founder polish (D-268, spec §5.4): in review. Saved charts page (one "Saved charts" heading, no "New chart" while empty, "Make a chart" opens the pop-up there); home without the visible "What you'll discover" label, the new "Good to know" section (the About FAQ's five Getting started questions + "More questions and answers ›"), no solid fill behind the hero text; no FAQ in the header or phone menu; jathagapp@gmail.com everywhere (legal "Last updated" 10 December 2026); gold hover on the details bar's "Edit details" / "Download".
+  - 🔄 0.8.4.2.A Founder polish (D-268, D-269, spec §5.4): in review. Fix round (D-269): on wide screens the home hero is no longer a block the shooting star avoids, so it may fly behind the hero text (the form card and every other block stay avoided). Saved charts page (one "Saved charts" heading, no "New chart" while empty, "Make a chart" opens the pop-up there); home without the visible "What you'll discover" label, the new "Good to know" section (the About FAQ's five Getting started questions + "More questions and answers ›"), no solid fill behind the hero text; no FAQ in the header or phone menu; jathagapp@gmail.com everywhere (legal "Last updated" 10 December 2026); gold hover on the details bar's "Edit details" / "Download".
 - ⏳ 0.8.5 Report an issue
 
 ### v0.9 — Panchanga + legal
@@ -184,6 +184,7 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started · ⛔ blocked · �
 
 | Date | Step | PR | What happened |
 |---|---|---|---|
+| 2026-12-10 | 0.8.4.2.A | #62 | Fix round (D-269): the shooting star may cross behind the home hero text on wide screens; the e-mail test now checks the whole repository (only the decisions log may name the old address); still in review |
 | 2026-12-10 | 0.8.4.2.A | #62 | Founder polish (D-268): Saved charts page, "Good to know" on the home page, stars behind the hero text, no FAQ in the header, jathagapp@gmail.com, gold hover on "Edit details" / "Download"; in review |
 | 2026-12-10 | 0.8.4.2 | #61 | Merged (cca2d76) after the Project's review of the fix round and the founder's preview check (D-268); live, footer v0.8.4.2 · cca2d76 |
 | 2026-12-10 | 0.8.4.2 | #61 | Fix round (D-267): "Calculated on" (the moment the chart was calculated, the same one Right now and the transits use) replaces "Made on" on page 1 and the last page; names the PDF's fonts cannot print show "My chart" in the PDF (cover, running line, title), the file name unchanged; still in review |

@@ -39,6 +39,17 @@ export interface Block {
   bottom: number;
 }
 
+/**
+ * The attribute that takes a part of the page off the avoid list (D-269 item 4): the home page's hero
+ * (and everything inside it) is not a block, so a flight may pass behind its text. Every other block stays.
+ */
+export const STAR_THROUGH = "data-star-through";
+
+/** The blocks the planner gets: every page block on the screen except those inside a STAR_THROUGH part. */
+export function blocksFrom(items: readonly { rect: Block; starThrough: boolean }[]): Block[] {
+  return items.filter((i) => !i.starThrough).map((i) => i.rect);
+}
+
 /** True when the point is outside every block. */
 export function inFreeSpace(x: number, y: number, blocks: readonly Block[]): boolean {
   return !blocks.some((b) => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom);
