@@ -1,6 +1,6 @@
 # JATHAG – REQUIREMENTS DOCUMENT (WEB v1)
 
-Version 1.41 · 2026-12-10 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
+Version 1.42 · 2026-12-10 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
 
 Each requirement is tagged with the milestone that delivers it (see §14). How to read priorities: **"Must"** = required for the v1 beta launch. **"Should"** = wanted in v1, can slip to v1.1 if it blocks launch. **"Later"** = explicitly not in v1.
 
@@ -389,7 +389,7 @@ Accounts and sync (v1.1) · payments and ads · offline mode · tarot · compati
 | v0.5 Chart screens | Chart page in the new order; D1/D9 charts in both styles with index; planets table; house cards with planet details; guide card | FR-OV-*, FR-CH-01…04, FR-CH-06…10, FR-CH-12, FR-PL-* |
 | v0.6 Divisional charts + timing screens | All divisional charts (D2–D60 and D5, D6, D8, D11); dasha timeline; transits and Sade Sati | FR-CALC-10, FR-CH-05, FR-TM-*, FR-TR-* |
 | v0.7 Interpretations | Style guide; 764 approved entries; "i" pop-ups; life-area pages | FR-CONT-*, FR-UI-05, FR-SRC-*, FR-LA-* |
-| v0.8 Approximate time, settings, downloads | Certain/uncertain UX; beginner/advanced settings; PNG/PDF downloads; report-an-issue | FR-APX-04, FR-SET-*, FR-ST-*, FR-DL-*, FR-UI-06 |
+| v0.8 Approximate time, settings, downloads | Certain/uncertain UX; beginner/advanced settings; PNG/PDF downloads; About and Privacy text fixes (report-an-issue stays in the footer, D-271) | FR-APX-04, FR-SET-*, FR-ST-*, FR-DL-*, FR-UI-06 |
 | v0.9 Panchanga + legal | Panchanga calc + card; privacy, disclaimer, about, FAQ, credits, content licence | FR-CALC-11, FR-PAN-01, FR-UI-15, NFR-PRIV-*, NFR-LEG-* |
 | v1.0 Beta launch | Quality pass; domain; `noindex` removed (public launch, English web app) | NFR-ACC-01, NFR-PERF-01, NFR-BRW-01, §13 |
 | v1.1 | Beta feedback fixes; Compare charts; accounts (sign-in, saved profiles and charts); Share button; app groundwork and user-flow design | FR-CH-11, FR-PROF-05, FR-DL-08 |

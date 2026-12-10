@@ -209,7 +209,7 @@ Last updated: [the date it goes live]
 
 ## 1. Who we are
 
-Jathag is a Vedic birth chart website, currently free to use, at jathag.vercel.app ("Jathag", "we", "us"). It is made and run by Adithya, an individual based in India. Under India's Digital Personal Data Protection Act, 2023 ("DPDP Act"), we are the "Data Fiduciary": we decide why and how personal data is processed on Jathag. Under the EU and UK General Data Protection Regulation ("GDPR"), the same role is called the "controller".
+Jathag is a Vedic birth chart website, currently free to use, at jathag.com ("Jathag", "we", "us"). It is made and run by Adithya, an individual based in India. Under India's Digital Personal Data Protection Act, 2023 ("DPDP Act"), we are the "Data Fiduciary": we decide why and how personal data is processed on Jathag. Under the EU and UK General Data Protection Regulation ("GDPR"), the same role is called the "controller".
 You can reach us at **jathagapp@gmail.com** about anything in this policy.
 
 ## 2. What this policy covers

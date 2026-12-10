@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.81 · 2026-12-10 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 2.83 · 2026-12-10 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -53,8 +53,8 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started. Every step table be
 | **v0.5 Chart screens** | Overview, beautiful D1/D9 charts (South + North), planets table and planet pages | ✅ (0.5.1 D-141; 0.5.2 D-145, JHora D-152; 0.5.2.1 D-147; 0.5.2.2 D-149; 0.5.3 D-153; 0.5.4 D-156, live D-157; 0.5.5 D-163; 0.5.5.1 D-166, live D-167) |
 | **v0.6 Divisional charts + timing screens** | All divisional charts beside the Rasi (D-167); dasha rows and period cards; transits and Sade Sati |✅ (live D-196) |
 | **v0.7 Interpretations** | 764 approved readings, "i" pop-ups, life-area pages (after v0.9, D-201; D-220, D-232) | ✅ |
-| **v0.8 Approx. time, settings, downloads** | Certain/uncertain markers, settings, PNG/PDF downloads, About and Privacy text fixes | 🔄 (0.8.3 ✅, D-262; 0.8.4.1 ✅, D-263, D-264; 0.8.4.2 ✅ and 0.8.4.2.A ✅, D-270; 0.8.5 next, D-271; 0.8.1 and 0.8.2 later) |
-| **v0.9 Panchanga + legal** | Panchanga section; privacy, disclaimer, about, credits pages (done next, before v0.7, D-201) | 🔄 (0.9.1 ✅, pulled forward; 0.9.2 + 0.9.3 ✅, D-204; 0.9.3.1 ✅, D-207; 0.9.4 ✅, D-227; 0.9.5 ✅, D-229; 0.9.6 ✅, D-258; 0.9.7 to 0.9.9 left) |
+| **v0.8 Approx. time, settings, downloads** | Certain/uncertain markers, settings, PNG/PDF downloads, About and Privacy text fixes | 🔄 (0.8.3 ✅, D-262; 0.8.4.1 ✅, D-263, D-264; 0.8.4.2 ✅ and 0.8.4.2.A ✅, D-270; 0.8.5 ✅, D-271, D-272; 0.8.1 and 0.8.2 later) |
+| **v0.9 Panchanga + legal** | Panchanga section; privacy, disclaimer, about, credits pages (done next, before v0.7, D-201) | 🔄 (0.9.1 ✅, pulled forward; 0.9.2 + 0.9.3 ✅, D-204; 0.9.3.1 ✅, D-207; 0.9.4 ✅, D-227; 0.9.5 ✅, D-229; 0.9.6 ✅, D-258; 0.9.9 ⏭ skipped, D-272; 0.9.7 and 0.9.8 left) |
 | **v1.0 Beta launch** | Quality pass; domain; Jathag (English web app) goes public | ⏳ |
 | v1.1 | Beta feedback fixes; Compare charts; accounts (sign in, save profiles and charts); app groundwork and user-flow design | ⏳ |
 | v1.2 | Mobile test build on your own phone | ⏳ |
@@ -192,7 +192,8 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.8.4.1 | CODE | "Download" in the details bar; the pop-up with "Download image"; the PNG (1080 × 1350, Rasi + the chart shown, chosen format, tinted Lagna, 8 % watermark on top); file names; made in the browser (§13.1–§13.3, §13.5) | Live; works on iPhone + Android; founder checks | ✅ (#60, D-263, D-264) |
 | 0.8.4.2 | CODE | The PDF part of the pop-up (rows, chips, three-state boxes, the exact "<n> pages" count) and the A4 PDF (watermark behind the text, readings in full, last page with settings and disclaimer) (§13.2, §13.4); library chosen by the founder after Claude Code's check (D-266) | Page count equals the real PDF (tested); all combinations work on iPhone + Android; founder checks | ✅ (#61, D-267, D-270) |
 | 0.8.4.2.A | CODE | Founder polish (D-268): Saved charts page (one "Saved charts" heading, no "New chart" when empty, "Make a chart" opens the pop-up); home without the "What you'll discover" label, new "Good to know" section (five questions + link to the FAQ), no solid box behind the hero text (stars and shooting star show behind it); no FAQ in the header; jathagapp@gmail.com everywhere (legal "Last updated" = merge date); gold hover on "Edit details" / "Download" | Live; founder checks | ✅ (#62, D-268 to D-270) |
-| 0.8.5 | CODE | About and Privacy text fixes (D-271): no per-reading "Report an issue" (footer only, supersedes D-035); Privacy names Gmail (Google) for emails, a row for emails, downloads made on the device; About and FAQ no longer say downloads are coming; each legal part keeps its own "Last updated" date | Live; founder checks | ⏳ |
+| 0.8.5 | CODE | About and Privacy text fixes (D-271): no per-reading "Report an issue" (footer only, supersedes D-035); Privacy names Gmail (Google) for emails, a row for emails, downloads made on the device; About and FAQ no longer say downloads are coming; each legal part keeps its own "Last updated" date | Live; founder checks | ✅ (#63, D-272) |
+| 0.8.5.A | CODE | Domain update (D-273): the site address jathag.com in the image and PDF lines, the PDF's disclaimer pointer, Privacy §1, README and CLAUDE.md | Live; founder checks | ⏳ |
 
 ## v0.9 — Panchanga + legal
 
@@ -207,7 +208,7 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.9.6 | YOU | Decide analytics (O-005): Vercel Web Analytics, switched on at 1.0.5 with the Privacy update (D-258) | Logged | ✅ (D-258) |
 | 0.9.7 | PROJECT → CODE | Polish sweep before the audit (D-258 e): phone type sizes and heading style (O-016), shorter "Sign changes still to come" lists (O-017), the parked polish items | Live; founder checks | ⏳ |
 | 0.9.8 | CODE | Short "why Jathag" section on the home page with a link to About (D-138 Q8, D-258 g) | Live; founder checks | ⏳ |
-| 0.9.9 | PROJECT | Research: historical clocks for births in places now in Pakistan or Bangladesh and in princely states (O-007, D-258 f); a code step only if needed | You decide | ⏳ |
+| 0.9.9 | PROJECT | Research: historical clocks for births in places now in Pakistan or Bangladesh and in princely states (O-007, D-258 f); a code step only if needed | You decide | ⏭ skipped by the founder (D-272); O-007 parked until a user reports it |
 
 ## v1.0 — Beta launch
 
@@ -216,8 +217,8 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 1.0.1 | CODE | Accessibility + performance audit and fixes, likely several PRs; includes (D-258): a share preview image, sitemap and web manifest; measuring a move of the server functions to Mumbai; abuse limits on the public endpoints; real-browser tests (Playwright) | Report clean | ⏳ |
 | 1.0.2 | YOU | Real-device testing with a checklist from the Project | Done | ⏳ |
 | 1.0.3 | PROJECT | Pre-launch review against Requirements §13 | All met | ⏳ |
-| 1.0.4 | YOU | Buy the domain (optional); 5–10 beta testers lined up | Done | ⏳ |
-| 1.0.5 | CODE | Public launch: remove `noindex` and the work-in-progress notice; connect the domain | Live and listed | ⏳ |
+| 1.0.4 | YOU | Buy the domain (done early: jathag.com, D-273); 5–10 beta testers lined up | Done | ⏳ |
+| 1.0.5 | CODE | Public launch: remove `noindex` and the work-in-progress notice (the domain is already connected, D-273); send jathag.vercel.app on to www.jathag.com | Live and listed | ⏳ |
 | 1.0.6 | YOU + PROJECT | Collect beta feedback; plan v1.1 | Done | ⏳ |
 
 Marketing of the English web app may start any time after 1.0.5 (D-084). SEO/AEO and social media (Instagram) are planned in a separate, parallel chat after v1.0 (O-009); their technical groundwork goes into v0.4 and the 1.0.1 audit.

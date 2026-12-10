@@ -4,12 +4,12 @@ Jathag is a calm, precise Vedic astrology web app. It aims to give people accura
 
 ## Status
 
-**Coming soon (beta).** The live site at https://jathag.vercel.app shows a Coming Soon page and is hidden from search engines until the v1.0 launch. Build status: [PROGRESS.md](PROGRESS.md).
+**Beta.** The beta runs at https://www.jathag.com (also served at jathag.vercel.app until the v1.0 launch) and is hidden from search engines until the v1.0 launch. Build status: [PROGRESS.md](PROGRESS.md).
 
 ## Folder structure
 
 ```
-apps/web/            Next.js website (currently the Coming Soon page; page text in apps/web/messages/)
+apps/web/            Next.js website (page text in apps/web/messages/)
 packages/engine/     Calculation engine (Swiss Ephemeris, AGPL). No UI code. v0.2 (step 0.2.8).
 packages/content/    Interpretation content as data. © Jathag. All rights reserved. (see Licence)
 data/places/         GeoNames place index scripts. v0.2 (step 0.2.11).

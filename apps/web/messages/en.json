@@ -540,7 +540,7 @@
       "making": "Making the image…",
       "failed": "The image could not be made. Please try again.",
       "index": "La Lagna · Su Sun · Mo Moon · Ma Mars · Me Mercury · Ju Jupiter · Ve Venus · Sa Saturn · Ra Rahu · Ke Ketu · (R) retrograde. Houses count from the Lagna, the 1st house.",
-      "bottom": "jathag.vercel.app · Sidereal · Lahiri · Whole-sign houses · Beta",
+      "bottom": "jathag.com · Sidereal · Lahiri · Whole-sign houses · Beta",
       "pdf": {
         "heading": "PDF report",
         "intro": "Always included: your birth charts, the settings used and the disclaimer. Tick anything else you want.",
@@ -602,7 +602,7 @@
         "contentsDasha": "Dasha periods: {planet} Mahadasha",
         "contentsEnd": "Settings used, Beta notice and disclaimer",
         "running": "Jathag · {name}",
-        "footer": "© Jathag. All rights reserved. · Beta · jathag.vercel.app",
+        "footer": "© Jathag. All rights reserved. · Beta · jathag.com",
         "page": "Page {i} of {n}",
         "tiles": {
           "lagnaValue": "{sign} {degree}",
@@ -657,7 +657,7 @@
         "betaHeading": "Jathag is in beta",
         "betaText": "Every calculation is checked against independent reference charts, but this is an early version. If something looks wrong, please tell us at jathagapp@gmail.com.",
         "disclaimerHeading": "Disclaimer, in short",
-        "disclaimerPointer": "The full Privacy policy, Terms of use and Disclaimer are at jathag.vercel.app/about.",
+        "disclaimerPointer": "The full Privacy policy, Terms of use and Disclaimer are at jathag.com/about.",
         "closing": "The readings in this report are © Jathag. All rights reserved. Jathag's code is open source (AGPL-3.0). This report was made on your device; your birth details were not sent anywhere to make it."
       }
     },
