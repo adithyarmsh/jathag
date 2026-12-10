@@ -24,7 +24,7 @@
 7. **Never merge a pull request with failing checks**, and only merge when Adithya says so.
 8. **Health-related content is general wellness only**, with a disclaimer. Never medical advice.
 9. **Zero budget:** no paid services, analytics, trackers, or cookies without explicit approval.
-10. **Merged steps go live on https://jathag.vercel.app straight away** (Decisions D-060). Until the v1.0 launch keep the whole site `noindex` + `robots.txt` disallow, and (from v0.2) show a "Beta — work in progress" notice. Only merge steps whose tests pass.
+10. **Merged steps go live on https://www.jathag.com straight away** (Decisions D-060; also served at jathag.vercel.app until 1.0.5, D-273). Printed and on-screen text names the site "jathag.com"; links use https://www.jathag.com. Until the v1.0 launch keep the whole site `noindex` + `robots.txt` disallow, and (from v0.2) show a "Beta — work in progress" notice. Only merge steps whose tests pass.
 
 ## Where things are
 - `PROGRESS.md` — live build status (read first, update last)

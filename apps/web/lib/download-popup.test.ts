@@ -174,7 +174,7 @@ describe("the download pop-up", () => {
       making: "Making the image…",
       failed: "The image could not be made. Please try again.",
       index: "La Lagna · Su Sun · Mo Moon · Ma Mars · Me Mercury · Ju Jupiter · Ve Venus · Sa Saturn · Ra Rahu · Ke Ketu · (R) retrograde. Houses count from the Lagna, the 1st house.",
-      bottom: "jathag.vercel.app · Sidereal · Lahiri · Whole-sign houses · Beta",
+      bottom: "jathag.com · Sidereal · Lahiri · Whole-sign houses · Beta",
     });
   });
 });

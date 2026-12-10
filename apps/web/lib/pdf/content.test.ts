@@ -182,7 +182,7 @@ describe("every page", () => {
       expect(tags.includes("running")).toBe(i > 0);
       if (i > 0) expect(p.ops.map(textOf)).toContain("Jathag · Asha");
     });
-    expect(texts(l.pages)).toContain("© Jathag. All rights reserved. · Beta · jathag.vercel.app");
+    expect(texts(l.pages)).toContain("© Jathag. All rights reserved. · Beta · jathag.com");
   });
 
   it("always the light colours (the design tokens' light values), whatever the site's theme", () => {
@@ -299,7 +299,7 @@ describe("only the site's own words, from en.json", () => {
     expect(en.chartPage.download.report.calculatedOn).toBe('Calculated on {date}, {time} ({offset}). "Now" in this report means that moment.');
     expect(en.chartPage.download.report.settings.calculatedOn).toBe("Calculated on");
     expect(en.chartPage.download.note).toBe("Made on your device. Nothing is sent anywhere.");
-    expect(en.chartPage.download.report.footer).toBe("© Jathag. All rights reserved. · Beta · jathag.vercel.app");
+    expect(en.chartPage.download.report.footer).toBe("© Jathag. All rights reserved. · Beta · jathag.com");
     expect(en.chartPage.download.report.page).toBe("Page {i} of {n}");
   });
 

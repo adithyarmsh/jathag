@@ -191,7 +191,7 @@ describe("the image's words and layout", () => {
   it("index and bottom lines, word for word; the file name", () => {
     const m = modelFor(sample);
     expect(m.index).toBe("La Lagna · Su Sun · Mo Moon · Ma Mars · Me Mercury · Ju Jupiter · Ve Venus · Sa Saturn · Ra Rahu · Ke Ketu · (R) retrograde. Houses count from the Lagna, the 1st house.");
-    expect(m.bottom).toBe("jathag.vercel.app · Sidereal · Lahiri · Whole-sign houses · Beta");
+    expect(m.bottom).toBe("jathag.com · Sidereal · Lahiri · Whole-sign houses · Beta");
     expect(m.fileName).toBe("jathag_sample_14081992.png");
     const ops = chartImageOps(m);
     expect(tagged(ops, "index:0").length + tagged(ops, "index:1").length).toBeGreaterThanOrEqual(1);
