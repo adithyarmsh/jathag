@@ -39,9 +39,15 @@ export function opensPopup(start: AboutStart): start is LegalId {
   return (LEGAL_IDS as readonly string[]).includes(start);
 }
 
-/** "Last updated: {date}" with the date (en.json `about.lastUpdatedDate`: the merge date of the last change to the legal texts, 0.8.4.2.A). */
-export function withDate(text: string, date: string = en.about.lastUpdatedDate): string {
-  return text.replaceAll("{date}", date);
+/** Each legal part's own "Last updated" date (en.json `about.lastUpdatedDates`: the merge date of the last
+ *  change to that part's text, D-271 item 3). */
+export function updatedDate(id: LegalId): string {
+  return en.about.lastUpdatedDates[id];
+}
+
+/** The part's "Last updated: {date}" line with its own date (the section and its full-text pop-up). */
+export function updatedLine(part: LegalPart): string {
+  return part.lastUpdated.replaceAll("{date}", updatedDate(part.id as LegalId));
 }
 
 export function legalPart(id: LegalId, texts: AboutTexts = about): LegalPart {

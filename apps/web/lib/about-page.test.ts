@@ -27,7 +27,8 @@ import {
   plainText,
   questionFromHash,
   toggleQuestion,
-  withDate,
+  updatedDate,
+  updatedLine,
   type AboutStart,
 } from "./about";
 import { nextPopupState, type PopupEvent, type PopupState } from "./info-popup";
@@ -35,7 +36,8 @@ import { nextPopupState, type PopupEvent, type PopupState } from "./info-popup";
 const ROOT = join(import.meta.dirname, "../../..");
 const WEB = join(import.meta.dirname, "..");
 const md = readFileSync(join(ROOT, "docs/content/about-page.md"), "utf8");
-const DATE = en.about.lastUpdatedDate;
+/** The legal parts' own "Last updated" dates, in file order (Privacy, Terms of use, Disclaimer, Sources; D-271 item 3). */
+const DATES = LEGAL_IDS.map((id) => updatedDate(id));
 
 const decode = (s: string) =>
   s
@@ -52,6 +54,7 @@ const decode = (s: string) =>
 function mdBlocks(): string[] {
   const body = md.split(/^---$/m)[1]!;
   const out: string[] = [];
+  let dated = 0;
   for (const raw of body.split("\n")) {
     const line = raw.trim();
     if (!line || /^\|\s*:?-+/.test(line)) continue;
@@ -64,7 +67,7 @@ function mdBlocks(): string[] {
           .trim()
           .replaceAll("**", "")
           .replace(/(?<![A-Za-z0-9])\*(\S[^*]*?)\*(?![A-Za-z0-9])/g, "$1")
-          .replace("[the date it goes live]", DATE)
+          .replace("[the date it goes live]", () => DATES[dated++]!)
           .replace(/ \(top of the page\)$/, ""),
       );
   }
@@ -98,12 +101,12 @@ describe("every word of docs/content/about-page.md is on the page, once, in orde
   // The pop-ups repeat their part's "Last updated" line under their title, and each pop-up's title repeats
   // the part's heading (spec §14); the FAQ's level-1 heading in the file is shown as the spec's "FAQ"
   // eyebrow and the h2 "Questions people ask".
-  const popupRepeats = new Set([...LEGAL_IDS.map((id) => withDate(legalPart(id).lastUpdated)), ...LEGAL_IDS.map((id) => legalPart(id).heading)]);
+  const popupRepeats = new Set([...LEGAL_IDS.map((id) => updatedLine(legalPart(id))), ...LEGAL_IDS.map((id) => legalPart(id).heading)]);
   const notShown = new Set(["Frequently asked questions"]);
   const pageOnly = ["FAQ", en.about.faqHeading];
 
   it("the file has the expected parts", () => {
-    expect(want.length).toBe(354); // 0.7.5.3.2: + the readings line in "What you can do today"
+    expect(want.length).toBe(360); // 0.8.5 (D-271): + download line, − two "Coming" lines, + Privacy "In short" line, + §3 row (4 cells), + §4 line, + §8 bullet
     expect(want[0]).toBe("About Jathag");
     expect(want).toContain("Sources and credits");
   });
@@ -131,8 +134,10 @@ describe("every word of docs/content/about-page.md is on the page, once, in orde
     expect(strings.filter((s) => s.includes("["))).toEqual([]);
     expect(decode(html)).not.toContain("[");
     expect(Object.values(en.about).flatMap((v) => (typeof v === "string" ? [v] : Object.values(v))).join(" ")).not.toContain("[");
-    expect(decode(html)).toContain(`Last updated: ${DATE}`);
-    expect(DATE).toMatch(/^\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d$/);
+    for (const date of DATES) {
+      expect(decode(html)).toContain(`Last updated: ${date}`);
+      expect(date).toMatch(/^\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d$/);
+    }
   });
 
   it("the footer pop-up and the four link words are the file's own", () => {
@@ -173,7 +178,7 @@ describe("inline marks (lib/about.ts)", () => {
   it("every external link opens in a new tab and says so", () => {
     const html = renderedHtml();
     const ext = [...html.matchAll(/<a href="(https:[^"]+)"([^>]*)>([\s\S]*?)<\/a>/g)];
-    expect(ext.map((m) => m[1])).toEqual(["https://github.com/adithyarmsh/jathag", "https://vercel.com/legal/privacy-notice", "https://github.com/adithyarmsh/jathag", "https://github.com/adithyarmsh/jathag"]);
+    expect(ext.map((m) => m[1])).toEqual(["https://github.com/adithyarmsh/jathag", "https://vercel.com/legal/privacy-notice", "https://policies.google.com/privacy", "https://github.com/adithyarmsh/jathag", "https://github.com/adithyarmsh/jathag"]);
     for (const m of ext) {
       expect(m[2]).toContain('target="_blank" rel="noopener noreferrer"');
       expect(m[3]).toContain(en.about.newTab);
@@ -245,7 +250,7 @@ describe("the page's parts and jump chips", () => {
   it("each legal part: h2, Last updated, In short box, then its Read link opening a dialog", () => {
     for (const id of LEGAL_IDS) {
       const part = html.slice(html.indexOf(`<section id="${id}"`), html.indexOf("</section>", html.indexOf(`<section id="${id}"`)));
-      const order = [`<h2 id="${id}-title"`, `Last updated: ${DATE}`, 'class="about-short"', "In short", `aria-haspopup="dialog" class="advanced-toggle about-read">${en.about.readFull[id].replace("›", "›")}</button>`];
+      const order = [`<h2 id="${id}-title"`, `Last updated: ${updatedDate(id)}`, 'class="about-short"', "In short", `aria-haspopup="dialog" class="advanced-toggle about-read">${en.about.readFull[id].replace("›", "›")}</button>`];
       const at = order.map((s) => part.indexOf(s));
       expect(at.every((x) => x >= 0), id).toBe(true);
       expect([...at].sort((a, b) => a - b), id).toEqual(at);
@@ -256,8 +261,8 @@ describe("the page's parts and jump chips", () => {
     const full = renderToStaticMarkup(createElement(LegalFullText, { part: legalPart("privacy"), newTab: en.about.newTab }));
     expect(full.match(/<table /g)).toHaveLength(1);
     expect([...full.matchAll(/<th scope="col" role="columnheader">([^<]+)<\/th>/g)].map((m) => m[1])).toEqual(["What", "Where it goes", "Why", "How long"]);
-    expect(full.match(/<tr role="row">/g)).toHaveLength(10);
-    expect(full.match(/<td data-label="(What|Where it goes|Why|How long)" role="cell">/g)).toHaveLength(36);
+    expect(full.match(/<tr role="row">/g)).toHaveLength(11);
+    expect(full.match(/<td data-label="(What|Where it goes|Why|How long)" role="cell">/g)).toHaveLength(40);
   });
 });
 

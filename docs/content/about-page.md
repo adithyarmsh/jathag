@@ -33,14 +33,13 @@ Most astrology sites are either built on fear and clutter, or full of facts with
 - See your twelve life areas, and which of them your current periods bring forward.
 - Check your Sade Sati periods and the slow planets' sign changes over the next ten years.
 - Read the Panchanga of your birth day: tithi, weekday, nakshatra, yoga, karana, and the lunar month and year.
+- Download your chart as an image, or as a PDF report with the parts you choose.
 - Save charts for yourself, family and friends in your own browser, with no account.
 
 ## Coming
 
 - Plain-language explanations for the Navamsa and the other divisional charts.
 - Charts for people who know their birth time only roughly, or not at all.
-- Downloads of your chart and report.
-- A way to report an issue right next to each explanation.
 - Comparing two or three charts side by side.
 - Later: apps for iPhone and Android, optional accounts, and Indian languages.
 
@@ -170,7 +169,7 @@ Yes, as many as you like. Please only use someone's details if they are happy fo
 
 ### Can I download or print my chart?
 
-Downloads are coming. Until then, you can use your browser's print option or take a screenshot.
+Yes. Press "Download" above your chart to save it as an image, or to make a PDF report with the parts you choose. Both are made on your own device, and you can print the PDF.
 
 ## About the project
 
@@ -205,6 +204,7 @@ Last updated: [the date it goes live]
 - Your saved charts and settings live only in your own browser. Clearing your browser data deletes them.
 - Currently, Jathag has no accounts, no ads, no cookies and no analytics. We don’t sell or share your data.
 - Our hosting company, Vercel, briefly handles basic technical data, such as your IP address, to run and protect the site.
+- If you email us, your message is kept in our mailbox at Gmail (run by Google) for at most 12 months.
 - Questions or requests: jathagapp@gmail.com.
 
 ## 1. Who we are
@@ -231,8 +231,9 @@ Here is every kind of personal data Jathag touches, where it goes, why, and how 
 | Saved charts: the name and the birth details you entered, and when each chart was made and last opened | Your browser's storage on your device | So you can open your charts again without retyping | Until you delete the chart or clear your browser data |
 | Settings: light or dark mode, South or North Indian chart style | Your browser's storage on your device | To remember your choices | Until you change them or clear your browser data |
 | Technical data: your IP address, browser and device type, the address of the page requested, and the time | Handled by our hosting company, Vercel | To deliver the pages, keep the site secure and find errors | Kept briefly in Vercel's logs. On our plan these logs are kept for one hour. |
+| Emails you send us: your email address and what you write (including any birth details you choose to add) | Our mailbox, run by Google (Gmail) | To answer you | As long as needed to answer you, then deleted, at most 12 months |
 
-**What we do not collect:** no account, email address, phone number or password; no payment details; no location from your device's GPS; no photos, contacts or files; nothing from your social media.
+**What we do not collect:** no account, phone number or password; no email address unless you write to us; no payment details; no location from your device's GPS; no photos, contacts or files; nothing from your social media.
 A birth date, time and place can identify a person, and the readings may touch on sensitive topics such as health or relationships. That is one reason we keep nothing on our server.
 
 ## 4. What happens when you make a chart
@@ -240,6 +241,7 @@ A birth date, time and place can identify a person, and the readings may touch o
 When you press "Generate my chart", your browser sends the birth details to Jathag's server over an encrypted (HTTPS) connection. The server calculates the chart, sends the result back to your browser and keeps nothing. Our responses tell browsers and networks not to keep a copy (they are marked "no-store").
 Our own code never writes birth details to any log. If something goes wrong on the server, only the type of error is recorded, never what you entered.
 While you move around a chart, your browser keeps the result in the open page's memory, so the chart does not have to be calculated again. This copy disappears when you close or reload the tab, and after 30 minutes. Details you type into a pop-up form are also kept only while you stay on that page.
+Downloads (the chart image and the PDF report) are made by your browser on your device; nothing is sent to us when you download.
 Jathag's source code is public, so anyone can check how it handles data: https://github.com/adithyarmsh/jathag.
 
 ## 5. What is stored on your device
@@ -266,9 +268,10 @@ If we add cookies, analytics or advertising in the future, we will update this p
 
 - **Vercel Inc.** (United States) hosts the website and runs our server. It processes the requests your browser sends and the technical data in section 3, under its own terms and privacy notice: https://vercel.com/legal/privacy-notice.
 - **GitHub** (owned by Microsoft) hosts our public source code. It only gets data from you if you visit the code yourself.
+- **Google** (Gmail) holds our mailbox, jathagapp@gmail.com. If you email us, your message is stored there under Google's privacy policy: https://policies.google.com/privacy.
 
 Currently, nobody else. We do not sell, rent or trade personal data, and we do not share it with advertisers or data brokers. If we add a new service that handles personal data, for example for advertising or payments, we will name it here before it goes live.
-If a court or authority lawfully asks us for information, we will follow the law. Because we keep no birth details, there would be none to hand over.
+If a court or authority lawfully asks us for information, we will follow the law. Because we keep no birth details on our server, there would be none to hand over, apart from any you chose to put in an email to us.
 
 ## 9. Where your data is processed
 
@@ -314,7 +317,7 @@ Jathag links to a few other sites, such as our source code on GitHub and yoloadi
 
 ## 16. Features still to come
 
-Some features are planned but not built yet, such as downloads of your chart, optional accounts to keep charts across devices, paid subscriptions or paid features, and advertising. Before any of them goes live, we will update this policy to say exactly what it collects and how it is used. Accounts in particular would mean storing some details on a server, and we will ask for your permission first.
+Some features are planned but not built yet, such as optional accounts to keep charts across devices, paid subscriptions or paid features, and advertising. Before any of them goes live, we will update this policy to say exactly what it collects and how it is used. Accounts in particular would mean storing some details on a server, and we will ask for your permission first.
 
 ## 17. Changes to this policy
 
