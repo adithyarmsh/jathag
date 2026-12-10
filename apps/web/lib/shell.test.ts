@@ -54,14 +54,15 @@ describe("header (one line)", () => {
       ["New chart", "/"],
       ["Saved charts", "/profiles"],
       ["About", "/about"],
-      ["FAQ", "/faq"],
     ]);
+    // No FAQ in the header since 0.8.4.2.A (D-268); /faq still opens the About page at the FAQ.
+    expect(nav).not.toMatch(/FAQ/);
     // Settings is a button after the nav that opens the settings menu (D-181), not a link.
     expect(controls(nav).some((c) => c.name === "Settings")).toBe(false);
     expect(nav).not.toMatch(/Learn/);
   });
 
-  it.each(["newChart", "profiles", "settings", "about", "faq"] as const)("current page %s has aria-current, the others not", (p) => {
+  it.each(["newChart", "profiles", "settings", "about"] as const)("current page %s has aria-current, the others not", (p) => {
     // The header's Settings opens a menu since 0.6.2.A (D-181), so only the phone menu marks the Settings page.
     for (const html of p === "settings" ? [menu(p)] : [bar(p), menu(p)]) {
       const current = controls(html).filter((c) => c.attr("aria-current") === "page");
@@ -138,9 +139,11 @@ describe("header (one line)", () => {
 describe("phone menu", () => {
   const html = menu("about");
 
-  it("rows: New chart · Saved charts · Settings · About · FAQ, each with its sub-line", () => {
+  it("rows: New chart · Saved charts · Settings · About (no FAQ since 0.8.4.2.A, D-268), each with its sub-line", () => {
     const rows = controls(/<nav aria-label="Menu"[\s\S]*?<\/nav>/.exec(html)![0]);
     expect(rows.map((r) => r.attr("href"))).toEqual(MENU_ROWS.map((p) => SHELL_HREF[p]));
+    expect(rows.map((r) => r.attr("href"))).toEqual(["/", "/profiles", "/settings", "/about"]);
+    expect(html).not.toMatch(/FAQ|Common questions/);
     expect(rows[0]!.text).toBe("New chartYour birth details");
     expect(rows[1]!.text).toBe("Saved chartsKept in this browser");
   });
@@ -173,7 +176,7 @@ describe("footer", () => {
       ["a", "Source code", SOURCE_URL],
     ]);
     const links = controls(html).filter((c) => c.tag === "a");
-    expect(links.map((l) => l.attr("href"))).toEqual(["/about", "mailto:yoloadithya@gmail.com", SOURCE_URL, "https://yoloadithya.com"]);
+    expect(links.map((l) => l.attr("href"))).toEqual(["/about", "mailto:jathagapp@gmail.com", SOURCE_URL, "https://yoloadithya.com"]);
     expect(html).toContain("<p>Open source (AGPL-3.0).</p>");
     expect(html).not.toContain("Free and open source");
     expect(html.replace(/<[^>]+>/g, "")).toContain(`v${STEP} · 7e5a8dc · Made by Adithya`);
@@ -272,7 +275,7 @@ describe("shell rules", () => {
     ["/profiles/", "profiles"],
     ["/settings", "settings"],
     ["/about", "about"],
-    ["/faq", "faq"],
+    ["/faq", null],
     ["/disclaimer", null],
     ["/nope", null],
     [null, null],

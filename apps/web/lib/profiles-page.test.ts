@@ -11,7 +11,7 @@ import { describe, expect, it, vi } from "vitest";
 import en from "../messages/en.json";
 import ProfilesPage, { generateMetadata } from "../app/profiles/page";
 import { EditDetailsButton } from "../app/profiles/new-chart";
-import { ProfileEdit, profileIds, ProfilesBoard, ProfilesEmpty } from "../app/profiles/profile-list";
+import { MAKE_CHART_ID, ProfileEdit, profileIds, ProfilesBoard, ProfilesEmpty, TopNewChartFor } from "../app/profiles/profile-list";
 import { draftKeeper } from "./form-draft";
 import type { FormDraft } from "../app/birth-form";
 import { PhoneMenu } from "../components/site-header";
@@ -67,16 +67,12 @@ function elements(node: ReactNode): ReactElement<Record<string, unknown>>[] {
 describe("/profiles: the server-rendered page", () => {
   const html = renderToStaticMarkup(createElement(ProfilesPage));
 
-  it("eyebrow, h1, New chart, the exact FR-PROF-03 notice, own title and description", () => {
-    expect(text(/class="type-label">([\s\S]*?)<\/p>/.exec(html)![1]!)).toBe("Saved charts");
-    expect(text(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)![1]!)).toBe("Your charts");
+  it("one heading \"Saved charts\" (no eyebrow, D-268), the exact FR-PROF-03 notice, own title and description", () => {
+    expect([...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => text(m[1]!))).toEqual(["Saved charts"]);
+    expect(html).toMatch(/<h1 class="type-h1">/);
+    expect(html).not.toContain("type-label");
+    expect(html).not.toContain("Your charts");
     expect(html).toContain("Profiles are saved only in this browser. Clearing browser data removes them.");
-    // Since 0.6.2.A (D-181) a button that opens the birth form in a pop-up (no longer a link home).
-    const newChart = controls(html).find((c) => c.name === "New chart")!;
-    expect(newChart.tag).toBe("button");
-    expect(newChart.attrs).toContain('aria-haspopup="dialog"');
-    expect(newChart.attrs).toContain('id="profiles-new-chart"');
-    expect(newChart.attrs).toContain("btn-primary");
     const meta = generateMetadata();
     expect(meta.title).toBe(en.pages.profiles.title);
     expect(meta.description).toBe(en.pages.profiles.description);
@@ -91,14 +87,40 @@ describe("/profiles: the server-rendered page", () => {
   });
 });
 
+describe("the top \"New chart\" (D-268): only with at least one saved chart", () => {
+  const top = (count: number | null) => renderToStaticMarkup(createElement(TopNewChartFor, { t: en, id: "profiles-new-chart", count }));
+  it("hidden with no saved chart, and before storage is read (the server render shows none)", () => {
+    expect(top(0)).toBe("");
+    expect(top(null)).toBe("");
+    expect(controls(renderToStaticMarkup(createElement(ProfilesPage))).some((c) => c.name === "New chart")).toBe(false);
+  });
+  it.each([1, 3])("with %i saved: the button that opens the birth form in a pop-up (D-181)", (n) => {
+    const newChart = controls(top(n)).find((c) => c.name === "New chart")!;
+    expect(newChart.tag).toBe("button");
+    expect(newChart.attrs).toContain('aria-haspopup="dialog"');
+    expect(newChart.attrs).toContain('id="profiles-new-chart"');
+    expect(newChart.attrs).toContain("btn-primary");
+  });
+});
+
 describe("state A: no saved charts yet", () => {
-  const html = renderToStaticMarkup(createElement(ProfilesEmpty, { t: en.profiles }));
-  it("gold star, h2, the line and a primary Make a chart", () => {
+  const html = renderToStaticMarkup(createElement(ProfilesEmpty, { t: en.profiles, messages: en }));
+  it("gold star, h2, the line and a primary Make a chart that opens the New chart pop-up here (D-268)", () => {
     expect(html).toMatch(/<svg aria-hidden="true"[^>]*class="profile-empty-star"/);
     expect(text(/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(html)![1]!)).toBe("No saved charts yet");
     expect(html).toContain("Every chart you make is kept here, in this browser only.");
-    expect(controls(html).map((c) => [c.name, /href="([^"]*)"/.exec(c.attrs)?.[1]])).toEqual([["Make a chart", "/"]]);
-    expect(controls(html)[0]!.attrs).toContain("btn-primary");
+    const c = controls(html);
+    expect(c.map((x) => x.name)).toEqual(["Make a chart"]);
+    // A button opening the pop-up on this page: no link, so no navigation home.
+    expect(c[0]!.tag).toBe("button");
+    expect(c[0]!.attrs).not.toContain("href");
+    expect(c[0]!.attrs).toContain('aria-haspopup="dialog"');
+    expect(c[0]!.attrs).toContain(`id="${MAKE_CHART_ID}"`);
+    expect(c[0]!.attrs).toContain("btn-primary");
+    // The same button as the top "New chart" (the same pop-up), only with its own words.
+    const src = readFileSync(join(import.meta.dirname, "../app/profiles/profile-list.tsx"), "utf8");
+    expect(src).toMatch(/<NewChartButton t=\{messages\} id=\{MAKE_CHART_ID\} label=\{t\.empty\.action\}/);
+    expect(src).not.toMatch(/href="\/"/);
   });
 });
 
@@ -178,8 +200,8 @@ describe("every control has a name and is at least 44 px high", () => {
   const minHeight = (cls: string) => Number(new RegExp(`\\n\\.${cls} \\{[^}]*min-height: (\\d+)px`).exec(css)?.[1] ?? 0);
 
   it.each([
-    ["page", renderToStaticMarkup(createElement(ProfilesPage))],
-    ["empty", renderToStaticMarkup(createElement(ProfilesEmpty, { t: en.profiles }))],
+    ["top New chart", renderToStaticMarkup(createElement(TopNewChartFor, { t: en, id: "profiles-new-chart", count: 1 }))],
+    ["empty", renderToStaticMarkup(createElement(ProfilesEmpty, { t: en.profiles, messages: en }))],
     ["three cards", renderToStaticMarkup(board(null))],
     ["delete check open", renderToStaticMarkup(board("m"))],
   ])("%s", (_n, html) => {
@@ -224,7 +246,7 @@ describe("/profiles stays within a 360 / 390 px screen", () => {
   it.each([
     ["page", renderToStaticMarkup(createElement(ProfilesPage))],
     ["three cards, one delete check open", renderToStaticMarkup(board("m"))],
-    ["empty", renderToStaticMarkup(createElement(ProfilesEmpty, { t: en.profiles }))],
+    ["empty", renderToStaticMarkup(createElement(ProfilesEmpty, { t: en.profiles, messages: en }))],
   ])("%s: no fixed or minimum width wider than a phone", (_n, html) => {
     const widths = [...html.matchAll(/(?<![\w-])(?:min-)?w-\[(\d+(?:\.\d+)?)(px|rem)\]/g)].map((m) => Number(m[1]) * (m[2] === "rem" ? 16 : 1));
     const inline = [...html.matchAll(/style="[^"]*(?<![\w-])(?:min-)?width:\s*(\d+)px/g)].map((m) => Number(m[1]));

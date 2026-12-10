@@ -318,10 +318,11 @@ export function ChartPage({ t }: { t: Messages }) {
                     draft={editDraft(shown.id)}
                     startOpen={editOnArrival === shown.id}
                     onDone={edited}
+                    className="details-btn"
                   />
                 )
               )}
-              {ready && owner && <DownloadButton result={ready} birth={shown.birth} owner={owner} t={t} />}
+              {ready && owner && <DownloadButton result={ready} birth={shown.birth} owner={owner} t={t} className="details-btn" />}
             </div>
           </section>
         </div>
@@ -371,7 +372,7 @@ export function ChartPage({ t }: { t: Messages }) {
                       <p className="mt-1 text-[13px] leading-5 text-muted">{p.details.sampleNote}</p>
                       <div className="mt-3 flex flex-wrap gap-2">
                         <NewChartButton t={t} label={p.details.makeOwn} onDone={openOwnChart} />
-                        {owner && <DownloadButton result={ready} birth={shown.birth} owner={owner} t={t} />}
+                        {owner && <DownloadButton result={ready} birth={shown.birth} owner={owner} t={t} className="details-btn" />}
                       </div>
                     </div>
                   ) : null

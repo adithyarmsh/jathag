@@ -2,7 +2,9 @@ import { Divider } from "@/components/divider";
 import { STAR_D } from "@/components/icons";
 import { Tag } from "@/components/tag";
 import { getMessages, richText, type Messages } from "@/lib/i18n";
+import { goodToKnowQuestions } from "@/lib/good-to-know";
 import { BirthForm } from "./birth-form";
+import { GoodToKnow } from "./good-to-know";
 
 // "Birth chart" in Indian languages, ordered by number of first-language
 // speakers (Census of India 2011). These stay the same in every page language.
@@ -16,7 +18,8 @@ const nativeWords = [
 ];
 
 /**
- * "What you'll get" (rendered once, D-094 item 10a; spec §5.1). Desktop: three plain items under a
+ * "What you'll get" (rendered once, D-094 item 10a; spec §5.1; since 0.8.4.2.A (D-268) its label
+ * "What you'll discover" is a heading for screen readers only, and no solid fill hides the stars). Desktop: three plain items under a
  * short star divider in the left column (h3 + one line, no cards). Phones and tablets: after a divider,
  * three inner cards below the form (D-064). The "Coming soon" tag is only on
  * "Plain-language explanations" (D-133): next to its heading on desktop, under its text on phones.
@@ -35,11 +38,11 @@ function Features({ t }: { t: Messages }) {
         </svg>
         <span className="divider-line" />
       </div>
-      <div className="bg-bg pt-6 lg:pt-6">
-        <h2 id="features-title" className="type-label">
+      <div className="pt-6 lg:pt-6">
+        <h2 id="features-title" className="sr-only">
           {t.hero.featuresLabel}
         </h2>
-        <p className="mt-2 max-w-[520px] text-[15px] leading-6 text-pretty text-muted" data-features-intro="">
+        <p className="max-w-[520px] text-[15px] leading-6 text-pretty text-muted" data-features-intro="">
           {t.hero.featuresIntro}
         </p>
         {/* Inner cards on phones: plain border, no hover highlight (D-066), no numbers (D-067) */}
@@ -71,9 +74,10 @@ export default function Home() {
           itself opens on its own page, /chart (step 0.5.1, D-138). */}
       <main className="home-grid page-frame grid w-full max-w-[1168px] flex-1 grid-cols-1 items-start gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:py-16">
         {/* Left on desktop. On phones and tablets the hero box itself dissolves (CSS) so the intro comes
-            first and "What you'll get" goes last (D-064). Solid background: no star behind the text. */}
-        <section aria-labelledby="hero-title" className="hero bg-bg lg:pt-6">
-          <div className="hero-intro bg-bg pt-2 lg:pt-0">
+            first and "What you'll get" goes last (D-064). No solid fill since 0.8.4.2.A (D-268): the stars, their
+            twinkles and the shooting star show behind the hero text, in front of the sky colour. */}
+        <section aria-labelledby="hero-title" className="hero lg:pt-6">
+          <div className="hero-intro pt-2 lg:pt-0">
             <ul
               aria-label={t.hero.nativeWordsLabel}
               className="flex flex-wrap gap-x-3.5 gap-y-1 text-[14px] leading-[22px] text-muted lg:gap-x-[18px] lg:text-base lg:leading-6"
@@ -109,6 +113,9 @@ export default function Home() {
 
         {/* Right on desktop: the birth form; "See my chart" opens /chart */}
         <BirthForm t={t} />
+
+        {/* Last, above the footer (D-268): full width under both columns; phones and tablets after the three items. */}
+        <GoodToKnow heading={t.hero.goodToKnow} more={t.hero.moreQuestions} newTab={t.about.newTab} questions={goodToKnowQuestions()} />
       </main>
     </>
   );

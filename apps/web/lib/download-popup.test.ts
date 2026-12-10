@@ -44,7 +44,7 @@ describe("the Download button", () => {
     const bar = page.slice(page.indexOf('className="details-bar card-outer"'), page.indexOf("{/* State B"));
     expect(bar.indexOf("<DownloadButton")).toBeGreaterThan(bar.indexOf("<EditDetailsButton"));
     expect(bar.indexOf("<DownloadButton")).toBeGreaterThan(bar.indexOf("<NewChartButton"));
-    expect(bar).toContain("{ready && owner && <DownloadButton result={ready} birth={shown.birth} owner={owner} t={t} />}");
+    expect(bar).toContain('{ready && owner && <DownloadButton result={ready} birth={shown.birth} owner={owner} t={t} className="details-btn" />}');
     const block = page.slice(page.indexOf('className="chart-title-block sm:hidden"'));
     expect(block.indexOf("<DownloadButton")).toBeGreaterThan(block.indexOf("<NewChartButton"));
     // the second chart shown comes from the Birth chart section (its state, starting on Navamsa), through

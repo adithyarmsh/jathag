@@ -19,12 +19,11 @@
 //   that part with its full text open; closing leaves the visitor at that part.
 
 import { takeQuietArrival } from "@/lib/about-arrival";
-import { Fragment, useCallback, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { CloseIcon } from "@/components/icons";
 import { getMessages } from "@/lib/i18n";
 import {
-  inlineParts,
   JUMPS,
   legalPart,
   LEGAL_IDS,
@@ -39,7 +38,9 @@ import {
   type TextBlock,
 } from "@/lib/about";
 import texts from "../../messages/en-about.json";
+import type { FaqQuestion } from "@/lib/about-text";
 import { CardFrame } from "../card-frame";
+import { Blocks, FaqItem, Rich } from "./about-text";
 import { rectOf } from "../card-host";
 
 /** The flag in the full-text pop-up's history entry: which part is open. */
@@ -47,79 +48,6 @@ export const ABOUT_STATE = "jathagAboutText";
 
 const headerBottom = () => Math.max(0, Math.round(document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0));
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** A line of approved text: **bold**, *italic*, web addresses (new tab) and the e-mail address (mailto:) drawn. */
-export function Rich({ text, newTab }: { text: string; newTab: string }) {
-  return (
-    <>
-      {inlineParts(text).map((p, i) => {
-        let node: ReactNode = p.text;
-        if (p.href) {
-          const external = p.href.startsWith("https:");
-          node = (
-            <a href={p.href} className="about-link" {...(external && { target: "_blank", rel: "noopener noreferrer" })}>
-              {p.text}
-              {external && <span className="sr-only"> {newTab}</span>}
-            </a>
-          );
-        }
-        if (p.em) node = <em>{node}</em>;
-        if (p.strong) node = <strong className="font-semibold">{node}</strong>;
-        return <Fragment key={i}>{node}</Fragment>;
-      })}
-    </>
-  );
-}
-
-/** Paragraphs, lists and tables of the approved text. A table is a real table from 48rem, label/value rows below. */
-export function Blocks({ blocks, newTab }: { blocks: TextBlock[]; newTab: string }) {
-  return (
-    <>
-      {blocks.map((b, i) => {
-        if ("p" in b)
-          return (
-            <p key={i} className="about-p">
-              <Rich text={b.p} newTab={newTab} />
-            </p>
-          );
-        if ("ul" in b)
-          return (
-            <ul key={i} className="about-list">
-              {b.ul.map((item, j) => (
-                <li key={j}>
-                  <Rich text={item} newTab={newTab} />
-                </li>
-              ))}
-            </ul>
-          );
-        return (
-          <table key={i} className="about-table" role="table">
-            <thead role="rowgroup">
-              <tr role="row">
-                {b.table.head.map((h, j) => (
-                  <th key={j} scope="col" role="columnheader">
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody role="rowgroup">
-              {b.table.rows.map((row, j) => (
-                <tr key={j} role="row">
-                  {row.map((cell, k) => (
-                    <td key={k} data-label={b.table.head[k]} role="cell">
-                      <Rich text={cell} newTab={newTab} />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        );
-      })}
-    </>
-  );
-}
 
 /** The full text of a legal part (inside its pop-up): "Last updated", then every section. */
 export function LegalFullText({ part, newTab }: { part: LegalPart; newTab: string }) {
@@ -326,31 +254,12 @@ function FaqSection({ t, open, onToggle }: { t: AboutWords; open: string | null;
           <h3 className="sub-heading about-sub">{g.heading}</h3>
           <div className="faq-box">
             {g.questions.map((q) => (
-              <FaqItem key={q.id} q={q} open={open === q.id} onToggle={() => onToggle(q.id)} newTab={t.newTab} />
+              <FaqItem key={q.id} q={q as FaqQuestion} open={open === q.id} onToggle={() => onToggle(q.id)} newTab={t.newTab} level={4} />
             ))}
           </div>
         </div>
       ))}
     </section>
-  );
-}
-
-function FaqItem({ q, open, onToggle, newTab }: { q: (typeof texts.faq.groups)[number]["questions"][number]; open: boolean; onToggle: () => void; newTab: string }) {
-  const answerId = `${q.id}-answer`;
-  return (
-    <div id={q.id} className="faq-item" data-open={open || undefined}>
-      <h4 className="faq-q">
-        <button type="button" aria-expanded={open} aria-controls={answerId} onClick={onToggle} className="faq-button">
-          <span>{q.question}</span>
-          <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" className="faq-chevron">
-            <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
-      </h4>
-      <div id={answerId} className="faq-answer" hidden={!open}>
-        <Blocks blocks={q.blocks as TextBlock[]} newTab={newTab} />
-      </div>
-    </div>
   );
 }
 

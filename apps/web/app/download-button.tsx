@@ -56,13 +56,13 @@ export interface DownloadProps {
   t: Messages;
 }
 
-export function DownloadButton(props: DownloadProps) {
+export function DownloadButton({ className, ...props }: DownloadProps & { className?: string }) {
   const popup = usePopup();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const d = props.t.chartPage.download;
   return (
     <>
-      <button ref={buttonRef} type="button" aria-haspopup="dialog" className={buttonClass("quiet", false)} onClick={popup.open} data-download-button="">
+      <button ref={buttonRef} type="button" aria-haspopup="dialog" className={buttonClass("quiet", false, className)} onClick={popup.open} data-download-button="">
         {d.button}
       </button>
       {popup.state && (
