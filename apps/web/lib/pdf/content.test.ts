@@ -324,7 +324,7 @@ describe("only the site's own words, from en.json", () => {
     expect(en.chartPage.download.pdf.dashasCount).toBe("{n} of 9. Each prints with its readings and its nine Antardashas.");
     expect(en.chartPage.download.report.calculatedOn).toBe('Calculated on {date}, {time} ({offset}). "Now" in this report means that moment.');
     expect(en.chartPage.download.report.settings.calculatedOn).toBe("Calculated on");
-    expect(en.chartPage.download.note).toBe("Made on your device. Nothing is sent anywhere.");
+    expect(en.chartPage.download.note).toBe("The image and PDF are made on your device."); // 0.8.7a, D-284
     expect(en.chartPage.download.report.footer).toBe("© Jathag. All rights reserved. · jathag.com");
     expect(en.chartPage.download.report.page).toBe("Page {i} of {n}");
   });

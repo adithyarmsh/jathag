@@ -34,9 +34,9 @@ const popup = (second: SecondKind = "d9") => {
 };
 
 describe("the Download button", () => {
-  it("one quiet button 'Download' that opens a dialog (same style and size as Edit details)", () => {
+  it("one quiet button 'Share' (called 'Download' before 0.8.7a) that opens a dialog (same style and size as Edit details)", () => {
     const html = renderToStaticMarkup(createElement(DownloadButton, props));
-    expect(html).toBe('<button type="button" aria-haspopup="dialog" class="btn btn-quiet" data-download-button="">Download</button>');
+    expect(html).toBe('<button type="button" aria-haspopup="dialog" class="btn btn-quiet" data-download-button="">Share</button>');
   });
 
   it("in the details bar after Edit details / Make your own chart, and in the sample's phone title block; only with a ready result", () => {
@@ -60,7 +60,7 @@ describe("the download pop-up", () => {
     const html = popup();
     const m = /role="dialog" aria-modal="true" aria-labelledby="([^"]+)"[^>]*class="house-card guide-card download-card card-float card-dim"[^>]*data-download=""/.exec(html);
     expect(m).not.toBeNull();
-    expect(html).toContain(`<h2 id="${m![1]}" class="font-display text-[24px] leading-[30px]">Download</h2>`);
+    expect(html).toContain(`<h2 id="${m![1]}" class="font-display text-[24px] leading-[30px]">Share</h2>`);
     expect(html).toContain('class="house-card-backdrop card-scrim"'); // the page dims (FR-UI-17)
     expect(html).toContain('<span class="sheet-handle" aria-hidden="true"></span>');
     const css = source("app/globals.css");
@@ -68,10 +68,10 @@ describe("the download pop-up", () => {
     expect(css).toMatch(/@media \(min-width: 1024px\) \{\n  \.sheet-handle \{\n    display: none;/);
   });
 
-  it("content, top to bottom: Download + ✕ (Close), the note, the Chart image card, the PDF report part, the footer", () => {
+  it("content, top to bottom: Share + ✕ (Close), the note, the link part (0.8.7a), the Chart image card, the PDF report part, the footer", () => {
     const words = text(popup());
     expect(words).toBe(
-      "Download Made on your device. Nothing is sent anywhere. Chart image Rasi and Navamsa in one picture, ready to share. Download image " +
+      "Share The image and PDF are made on your device. Link to this chart Anyone with the link can open this chart and see its birth details. Copy link WhatsApp Email Chart image Rasi and Navamsa in one picture, ready to share. Download image " +
         "PDF report Always included: your birth charts, the settings used and the disclaimer. Tick anything else you want. " +
         "Your chart in words Lagna, Moon sign and birth star " +
         "Houses Planets, lord and readings for each house 0 of 12 houses Select all 1st 2nd 3rd 4th 5th 6th 7th 8th 9th 10th 11th 12th " +
@@ -155,7 +155,7 @@ describe("the download pop-up", () => {
   it("while making: 'Making the image…', not pressable again; on failure the short message, nothing saved", () => {
     const f = source("app/download-button.tsx");
     expect(f).toContain("disabled={making}");
-    expect(f).toContain("{making ? d.making : d.imageButton}");
+    expect(f).toContain("{making && !files.image ? d.making : d.imageButton}");
     expect(f).toContain("if (busy.current) return;");
     expect(f.indexOf("saveBlob(blob, model.fileName)")).toBeLessThan(f.indexOf("} catch {"));
     expect(en.chartPage.download.making).toBe("Making the image…");
@@ -165,9 +165,9 @@ describe("the download pop-up", () => {
   it("the new words, exactly (0.8.4.1; the PDF words of 0.8.4.2 are in lib/pdf/content.test.ts)", () => {
     const image = Object.fromEntries(Object.entries(en.chartPage.download).filter(([k]) => k !== "pdf" && k !== "report"));
     expect(image).toEqual({
-      button: "Download",
-      heading: "Download",
-      note: "Made on your device. Nothing is sent anywhere.",
+      button: "Share",
+      heading: "Share",
+      note: "The image and PDF are made on your device.",
       imageTitle: "Chart image",
       imageText: "Rasi and {chart} in one picture, ready to share.",
       imageButton: "Download image",

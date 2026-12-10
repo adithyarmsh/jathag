@@ -8,7 +8,7 @@ Server-side logic of the calculation API (step 0.2.12): the two endpoints the fo
 
 All are `POST` with a JSON body, so birth details and search text never appear in a URL (URLs can end up in hosting logs). They are separate server functions on Vercel: only the place function (search and nearest place, one route `apps/web/app/api/places/[action]/route.ts`, step 0.5.2) carries and loads the 21 MB place index, once per server instance; the chart function carries the ephemeris files (the range function too once it is switched back on in 0.8.1).
 
-**Rate limit (step 0.8.6, D-281):** a Vercel Firewall rule set in the Vercel dashboard (not in code or `vercel.json`), "API rate limit (0.8.6)": every request whose path starts with `/api/` counts, fixed window, 300 requests per 10 minutes per IP address, then Vercel itself answers `429 Too Many Requests` (its body is Vercel's, not this package's JSON). The website never reads that body: on a 429 it shows `errors.RATE_LIMITED` (`apps/web/lib/api-errors.ts`).
+**Rate limit (step 0.8.6, D-281):** a Vercel Firewall rule set in the Vercel dashboard (not in code or `vercel.json`), "API rate limit (0.8.6)": every request whose path starts with `/api/` counts, fixed window, 150 requests per 10 minutes per IP address (lowered from 300 on 10 Dec 2026, D-282), then Vercel itself answers `429 Too Many Requests` (its body is Vercel's, not this package's JSON). The website never reads that body: on a 429 it shows `errors.RATE_LIMITED` (`apps/web/lib/api-errors.ts`).
 
 ### `POST /api/places/search`
 

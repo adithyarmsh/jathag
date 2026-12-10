@@ -24,9 +24,10 @@ const text = (v: unknown) => JSON.stringify(v);
 describe("About: what you can do today and what is coming (D-271 item 2)", () => {
   const { today, coming } = about.intro;
 
-  it("\"What you can do today\" has the download line, on the page", () => {
-    expect(today.items).toContain("Download your chart as an image, or as a PDF report with the parts you choose.");
-    expect(page).toContain("Download your chart as an image, or as a PDF report with the parts you choose.");
+  it("\"What you can do today\" has the download and share line (0.8.7a, D-284), on the page", () => {
+    const line = "Download or share your chart as an image or as a PDF report with the parts you choose, or send someone a link to it.";
+    expect(today.items).toContain(line);
+    expect(page).toContain(line);
   });
 
   it("\"Coming\" no longer lists downloads or a report link next to each explanation", () => {
@@ -35,10 +36,10 @@ describe("About: what you can do today and what is coming (D-271 item 2)", () =>
     expect(page).not.toContain("report an issue right next to each explanation");
   });
 
-  it("the FAQ download answer is the new text", () => {
+  it("the FAQ download answer is the new text (0.8.7a: \"Share\" and the link, D-284)", () => {
     const q = about.faq.groups.flatMap((g) => g.questions).find((x) => x.id === "faq-download")!;
     expect(q.blocks).toEqual([
-      { p: 'Yes. Press "Download" above your chart to save it as an image, or to make a PDF report with the parts you choose. Both are made on your own device, and you can print the PDF.' },
+      { p: 'Yes. Press "Share" above your chart to save it as an image, or to make a PDF report with the parts you choose. Both are made on your own device, and you can print the PDF. The same button gives you a link to the chart that you can send to someone.' },
     ]);
   });
 });

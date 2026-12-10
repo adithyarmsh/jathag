@@ -106,7 +106,7 @@ describe("every word of docs/content/about-page.md is on the page, once, in orde
   const pageOnly = ["FAQ", en.about.faqHeading];
 
   it("the file has the expected parts", () => {
-    expect(want.length).toBe(360); // 0.8.5 (D-271): + download line, − two "Coming" lines, + Privacy "In short" line, + §3 row (4 cells), + §4 line, + §8 bullet
+    expect(want.length).toBe(362); // 0.8.5 (D-271): + download line, − two "Coming" lines, + Privacy "In short" line, + §3 row (4 cells), + §4 line, + §8 bullet; 0.8.7a (D-284): + Privacy "In short" line, + §4 "Sharing a chart's link"
     expect(want[0]).toBe("About Jathag");
     expect(want).toContain("Sources and credits");
   });
