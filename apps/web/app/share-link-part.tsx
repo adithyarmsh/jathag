@@ -15,7 +15,7 @@ import type { Messages } from "@/lib/i18n";
 import type { BirthInputs } from "@/lib/profiles";
 import type { ShareMode } from "@/lib/share-ability";
 import { isCancelledShare } from "@/lib/share-ability";
-import { emailHref, sampleShareLink, shareLink, whatsAppHref } from "@/lib/share-link";
+import { emailHref, pageShareSite, sampleShareLink, shareLink, whatsAppHref } from "@/lib/share-link";
 
 export const COPIED_MS = 2000;
 
@@ -44,7 +44,11 @@ export function ShareLinkPart({
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const link = useMemo(
-    () => (sample ? sampleShareLink() : (shareLink(birth, withName && name ? name : null) ?? sampleShareLink())),
+    () => {
+      // On www.jathag.com / jathag.com the live address; on a preview or localhost the page's own origin.
+      const site = pageShareSite();
+      return sample ? sampleShareLink(site) : (shareLink(birth, withName && name ? name : null, site) ?? sampleShareLink(site));
+    },
     [birth, sample, name, withName],
   );
   useEffect(() => {

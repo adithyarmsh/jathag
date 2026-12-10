@@ -77,6 +77,27 @@ function time24(birth: BirthInputs): string | null {
   return base ? withSeconds(base, t.second) : null;
 }
 
+/**
+ * The site a share link points at: on the live site (www.jathag.com or jathag.com) always
+ * https://www.jathag.com; anywhere else (a Vercel preview, localhost) the page's own origin, so a link
+ * made there opens there. No origin (drawn on the server) → https://www.jathag.com.
+ */
+export function shareSite(origin?: string | null): string {
+  if (!origin) return SITE_URL;
+  try {
+    const u = new URL(origin);
+    if (u.hostname === "www.jathag.com" || u.hostname === "jathag.com") return SITE_URL;
+    return u.origin;
+  } catch {
+    return SITE_URL;
+  }
+}
+
+/** The page's own share site (browser only; https://www.jathag.com on the server). */
+export function pageShareSite(): string {
+  return shareSite(typeof window === "undefined" ? null : window.location?.origin);
+}
+
 /** The fragment's code (without "v1.") for a birth and, when given, a name. Null for an unusable birth. */
 export function encodeShareCode(birth: BirthInputs, name?: string | null): string | null {
   const t = time24(birth);

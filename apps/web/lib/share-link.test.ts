@@ -15,6 +15,7 @@ import {
   isShareHash,
   sampleShareLink,
   shareLink,
+  shareSite,
   shareMessage,
   whatsAppHref,
 } from "./share-link";
@@ -98,6 +99,25 @@ describe("share link round trip", () => {
     const typed = shareLink(variants(BIRTHS[0]!, 0)[0]!, "")!;
     console.log(`Typical chart link: ${link.length} characters (searched place, name) · ${typed.length} (typed coordinates, no name)\n${link}`);
     expect(link.length).toBeLessThan(300);
+  });
+});
+
+describe("which site a link points at", () => {
+  it("on the live site (www.jathag.com or jathag.com): always https://www.jathag.com", () => {
+    for (const o of ["https://www.jathag.com", "https://jathag.com", "http://jathag.com"]) expect(shareSite(o)).toBe("https://www.jathag.com");
+    expect(shareSite(null)).toBe("https://www.jathag.com"); // drawn on the server
+    expect(shareLink(SAMPLE_BIRTH, "", shareSite("https://jathag.com"))!.startsWith("https://www.jathag.com/chart#v1.")).toBe(true);
+    expect(sampleShareLink(shareSite("https://jathag.com"))).toBe("https://www.jathag.com/chart?sample");
+  });
+  it("anywhere else (a Vercel preview, localhost): the page's own origin, for chart links and the sample", () => {
+    const preview = "https://jathag-git-0-8-7a-share-adithyarmsh.vercel.app";
+    expect(shareSite(preview)).toBe(preview);
+    expect(shareSite("http://localhost:3001")).toBe("http://localhost:3001");
+    expect(shareSite("https://jathag.vercel.app")).toBe("https://jathag.vercel.app");
+    const link = shareLink(SAMPLE_BIRTH, "Meera", shareSite(preview))!;
+    expect(link.startsWith(`${preview}/chart#v1.`)).toBe(true);
+    expect(decodeShareHash(new URL(link).hash)!.name).toBe("Meera");
+    expect(sampleShareLink(shareSite("http://localhost:3001"))).toBe("http://localhost:3001/chart?sample");
   });
 });
 
