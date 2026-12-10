@@ -160,12 +160,12 @@ describe("inline marks (lib/about.ts)", () => {
       { text: "https://github.com/adithyarmsh/jathag", href: "https://github.com/adithyarmsh/jathag" },
       { text: "." },
     ]);
-    expect(inlineParts("You can reach us at **yoloadithya@gmail.com** about")).toEqual([
+    expect(inlineParts("You can reach us at **jathagapp@gmail.com** about")).toEqual([
       { text: "You can reach us at " },
-      { text: "yoloadithya@gmail.com", strong: true, href: "mailto:yoloadithya@gmail.com" },
+      { text: "jathagapp@gmail.com", strong: true, href: "mailto:jathagapp@gmail.com" },
       { text: " about" },
     ]);
-    expect(plainText("Email: yoloadithya@gmail.com (please write \"Privacy\" in the subject).")).toBe('Email: yoloadithya@gmail.com (please write "Privacy" in the subject).');
+    expect(plainText("Email: jathagapp@gmail.com (please write \"Privacy\" in the subject).")).toBe('Email: jathagapp@gmail.com (please write "Privacy" in the subject).');
     // a plain site name is not made a link
     expect(inlineParts("or yoloadithya.com.").every((p) => !p.href)).toBe(true);
   });
@@ -283,10 +283,11 @@ describe("addresses (D-222 S2, spec §14)", () => {
     expect(en.form.privacy).toBe("Your privacy matters. Your birth details are used for chart calculations and aren't saved on our servers.");
   });
 
-  it("the header keeps About and FAQ, FAQ going to /faq", () => {
+  it("the header keeps About but no FAQ since 0.8.4.2.A (D-268); /faq still opens the About page at the FAQ", () => {
     expect(en.header.links.about).toBe("About");
-    expect(en.header.links.faq).toBe("FAQ");
-    expect(readFileSync(join(WEB, "lib/shell.ts"), "utf8")).toContain('faq: "/faq"');
+    expect("faq" in en.header.links).toBe(false);
+    expect(readFileSync(join(WEB, "lib/shell.ts"), "utf8")).not.toContain('"/faq"');
+    expect(readFileSync(join(WEB, "app/faq/page.tsx"), "utf8")).toMatch(/<AboutPage start="faq"/);
   });
 });
 
@@ -316,7 +317,7 @@ describe("Report an issue (D-226, spec §4, §3.8)", () => {
     expect(html).toContain('<p id="');
     expect(html).toContain(">Report an issue</p>");
     expect(html).toContain("Found a mistake, or have a concern or complaint? Email us and we&#x27;ll reply within 30 days.");
-    expect(html).toContain('<a href="mailto:yoloadithya@gmail.com" class="report-mail">yoloadithya@gmail.com</a>');
+    expect(html).toContain('<a href="mailto:jathagapp@gmail.com" class="report-mail">jathagapp@gmail.com</a>');
     expect(html).toContain('class="info-panel report-panel"'); // the "i" pop-up's panel: floats, no scrim
     expect(html).not.toContain("card-scrim");
   });

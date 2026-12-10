@@ -442,6 +442,24 @@ body {
     border-color: var(--accent);
   }
 }
+/* The details bar's "Edit details" and "Download" (also the sample's "Download"), D-268, spec §5.4: on hover
+   they fill like "Generate my chart" (accent, on-accent text), fading in and out over 0.3 s; pointer devices
+   only (a tap never leaves one gold); at once with reduced motion. Focus keeps the site's focus ring. */
+.btn.details-btn {
+  transition: scale 150ms var(--ease), background-color 300ms var(--ease), border-color 300ms var(--ease), color 300ms var(--ease);
+}
+@media (hover: hover) {
+  .btn.details-btn:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn.details-btn {
+    transition: none;
+  }
+}
 
 /* Toggle (segmented, spec §3.3): the selected option's fill slides (motion 3) */
 .toggle {
@@ -1010,6 +1028,27 @@ body {
   .home-grid {
     grid-template-columns: minmax(0, 1fr) 480px;
     column-gap: 80px;
+  }
+}
+/* "Good to know" (0.8.4.2.A, D-268, spec §5.4): the last home section, under both columns from 1024 px and
+   after the three items below that. The About FAQ's openers (.faq-box, .faq-item …); a solid page-colour
+   block like the About page's parts, so its text never sits on a star. */
+.good-to-know {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 720px;
+  margin-top: 16px;
+  background-color: var(--bg);
+}
+@media (width < 64rem) {
+  .good-to-know {
+    order: 2;
+  }
+}
+@media (width >= 64rem) {
+  .good-to-know {
+    grid-column: 1 / -1;
   }
 }
 /* One feature: an inner card on phones (heading, line, then the tag), a plain item on desktop

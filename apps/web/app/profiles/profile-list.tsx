@@ -8,7 +8,7 @@
 //
 // Delete asks inside the card (role="alertdialog"): focus starts on "Keep it", Esc = Keep it (focus
 // back on that card's Delete), and after deleting focus moves to the next card (or the one before),
-// or to the "New chart" button when none is left.
+// or to the empty card's "Make a chart" when none is left (the top "New chart" is hidden then, D-268).
 // Since 0.6.2.A (D-181): a click or tap on a card's upper part (name, date · time, place) opens the chart
 // like Open (no extra tab stop: keyboard users use Open); Delete has the red `danger` accent on hover and
 // focus; in the check "Keep it" is the filled button and Delete the plain one with the same accent; a
@@ -28,11 +28,11 @@ import type { Profile } from "@/lib/profiles";
 import { formFromBirth } from "@/lib/form-values";
 import { profileHref } from "@/lib/profile-link";
 import { focusAfterDelete, profileCardView, type ProfileCardView } from "@/lib/profiles-view";
-import { Button, buttonClass, ButtonLink } from "@/components/button";
+import { Button, buttonClass } from "@/components/button";
 import { STAR_D } from "@/components/icons";
-import { removeProfile, useProfiles } from "@/components/profiles-store";
+import { removeProfile, useProfileCount, useProfiles } from "@/components/profiles-store";
 import type { FormDraft } from "../birth-form";
-import { EditDetailsButton } from "./new-chart";
+import { EditDetailsButton, NewChartButton } from "./new-chart";
 
 type ProfilesText = Messages["profiles"];
 
@@ -46,8 +46,24 @@ export const profileIds = {
   keep: (id: string) => `profile-${id}-keep`,
 };
 
-/** State A (spec §6.12): gold star, heading, one line, "Make a chart". */
-export function ProfilesEmpty({ t }: { t: ProfilesText }) {
+/** The empty card's "Make a chart" (focus goes there when the last chart is deleted). */
+export const MAKE_CHART_ID = "profiles-make-chart";
+
+/** The top "New chart": only once storage is read and at least one chart is saved (D-268). */
+export function TopNewChart({ t, id }: { t: Messages; id: string }) {
+  return <TopNewChartFor t={t} id={id} count={useProfileCount()} />;
+}
+
+/** The same for a known count (null = storage not read yet): shown only from one saved chart up. */
+export function TopNewChartFor({ t, id, count }: { t: Messages; id: string; count: number | null }) {
+  return count ? <NewChartButton t={t} id={id} /> : null;
+}
+
+/**
+ * State A (spec §6.12): gold star, heading, one line, "Make a chart". Since 0.8.4.2.A (D-268) "Make a chart"
+ * opens the "New chart" pop-up on this page, as the top button does, instead of going home.
+ */
+export function ProfilesEmpty({ t, messages }: { t: ProfilesText; messages: Messages }) {
   return (
     <section aria-labelledby="profiles-empty-title" className="card-outer flex flex-col items-center gap-2.5 px-5 py-8 text-center">
       <svg aria-hidden="true" focusable="false" width="28" height="28" viewBox="0 0 24 24" className="profile-empty-star">
@@ -57,9 +73,7 @@ export function ProfilesEmpty({ t }: { t: ProfilesText }) {
         {t.empty.heading}
       </h2>
       <p className="text-[14px] leading-[22px] text-muted">{t.empty.text}</p>
-      <ButtonLink href="/" className="mt-1.5">
-        {t.empty.action}
-      </ButtonLink>
+      <NewChartButton t={messages} id={MAKE_CHART_ID} label={t.empty.action} className="mt-1.5" />
     </section>
   );
 }
@@ -185,7 +199,7 @@ export function ProfileEdit({ messages, profile, draft }: { messages: Messages; 
   );
 }
 
-export function ProfileList({ t, messages, newChartId }: { t: ProfilesText; messages: Messages; newChartId: string }) {
+export function ProfileList({ t, messages }: { t: ProfilesText; messages: Messages }) {
   const profiles = useProfiles();
   const cards = useMemo(() => profiles?.map((p) => profileCardView(p, messages)) ?? null, [profiles, messages]);
   const [confirmId, setConfirmId] = useState<string | null>(null);
@@ -238,7 +252,7 @@ export function ProfileList({ t, messages, newChartId }: { t: ProfilesText; mess
         {announce}
       </p>
       {cards.length === 0 ? (
-        <ProfilesEmpty t={t} />
+        <ProfilesEmpty t={t} messages={messages} />
       ) : (
         <ProfilesBoard
           t={t}
@@ -262,7 +276,7 @@ export function ProfileList({ t, messages, newChartId }: { t: ProfilesText; mess
             setConfirmId(null);
             removeProfile(id);
             setAnnounce(fill(t.deleted, { name }));
-            focusNext.current = next ? profileIds.open(next) : newChartId;
+            focusNext.current = next ? profileIds.open(next) : MAKE_CHART_ID;
           }}
         />
       )}

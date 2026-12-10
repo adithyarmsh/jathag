@@ -8,10 +8,13 @@
 import about from "../messages/en-about.json";
 import en from "../messages/en.json";
 
+// The pieces that need no texts (inline marks, one-open-at-a-time) live in lib/about-text.ts, so the home
+// page's "Good to know" can use them without loading every About text (0.8.4.2.A).
+export { inlineParts, plainText, toggleQuestion, type InlinePart, type TextBlock } from "./about-text";
+
 export type AboutTexts = typeof about;
 export type LegalId = "privacy" | "terms" | "disclaimer" | "sources";
 export type LegalPart = AboutTexts["legal"][number];
-export type TextBlock = { p: string } | { ul: string[] } | { table: { head: string[]; rows: string[][] } };
 
 export const LEGAL_IDS: readonly LegalId[] = ["privacy", "terms", "disclaimer", "sources"];
 
@@ -36,7 +39,7 @@ export function opensPopup(start: AboutStart): start is LegalId {
   return (LEGAL_IDS as readonly string[]).includes(start);
 }
 
-/** "Last updated: {date}" with the date (en.json `about.lastUpdatedDate`, the 0.9.5 merge date). */
+/** "Last updated: {date}" with the date (en.json `about.lastUpdatedDate`: the merge date of the last change to the legal texts, 0.8.4.2.A). */
 export function withDate(text: string, date: string = en.about.lastUpdatedDate): string {
   return text.replaceAll("{date}", date);
 }
@@ -56,56 +59,4 @@ export function faqIds(texts: AboutTexts = about): string[] {
 export function questionFromHash(hash: string, texts: AboutTexts = about): string | null {
   const id = decodeURIComponent(hash.replace(/^#/, ""));
   return faqIds(texts).includes(id) ? id : null;
-}
-
-/** One answer open at a time (spec §14): pressing a question opens it and closes any other; pressing the open one closes it. */
-export function toggleQuestion(open: string | null, pressed: string): string | null {
-  return open === pressed ? null : pressed;
-}
-
-/** A piece of a line of text, as drawn: plain, bold, italic, and/or a link. */
-export interface InlinePart {
-  text: string;
-  strong?: boolean;
-  em?: boolean;
-  href?: string;
-}
-
-const LINKS = /(https:\/\/[^\s]+?)(?=[.,;:)]?(?:\s|$))|([A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[a-z]{2,})/g;
-
-function links(text: string, style: Omit<InlinePart, "text">): InlinePart[] {
-  const out: InlinePart[] = [];
-  let at = 0;
-  for (const m of text.matchAll(LINKS)) {
-    const i = m.index ?? 0;
-    if (i > at) out.push({ text: text.slice(at, i), ...style });
-    out.push({ text: m[0], ...style, href: m[1] ? m[1] : `mailto:${m[2]}` });
-    at = i + m[0].length;
-  }
-  if (at < text.length) out.push({ text: text.slice(at), ...style });
-  return out;
-}
-
-/**
- * A line of the approved text as pieces: **bold** and *italic* marks become styles (the marks themselves
- * are not shown), web addresses and the e-mail address become links. The words are never changed.
- */
-export function inlineParts(text: string): InlinePart[] {
-  const out: InlinePart[] = [];
-  for (const [i, chunk] of text.split("**").entries()) {
-    const strong = i % 2 === 1;
-    for (const [j, piece] of chunk.split(/(?<![A-Za-z0-9])\*(?=\S)|(?<=\S)\*(?![A-Za-z0-9])/).entries()) {
-      if (!piece) continue;
-      const em = j % 2 === 1;
-      out.push(...links(piece, { ...(strong && { strong }), ...(em && { em }) }));
-    }
-  }
-  return out;
-}
-
-/** The words a reader sees for a line (marks removed). */
-export function plainText(text: string): string {
-  return inlineParts(text)
-    .map((p) => p.text)
-    .join("");
 }

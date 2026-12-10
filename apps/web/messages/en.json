@@ -9,7 +9,7 @@
     "beta": "Beta",
     "homeLabel": "(home page)",
     "navLabel": "Main",
-    "links": { "newChart": "New chart", "profiles": "Saved charts", "settings": "Settings", "about": "About", "faq": "FAQ" },
+    "links": { "newChart": "New chart", "profiles": "Saved charts", "settings": "Settings", "about": "About" },
     "theme": {
       "label": "Theme",
       "light": "Light",
@@ -32,8 +32,7 @@
       "newChart": "Your birth details",
       "profiles": "Kept in this browser",
       "settings": "Chart format, advanced options",
-      "about": "What Jathag is",
-      "faq": "Common questions"
+      "about": "What Jathag is"
     },
     "moreLabel": "More about Jathag",
     "profilesCountOne": "1 in this browser",
@@ -59,7 +58,9 @@
         "text": "Short, honest notes on what each part means. No jargon, no fear."
       }
     ],
-    "comingSoon": "Coming soon"
+    "comingSoon": "Coming soon",
+    "goodToKnow": "Good to know",
+    "moreQuestions": "More questions and answers ›"
   },
   "form": {
     "srTitle": "Your birth details",
@@ -654,7 +655,7 @@
           "calculatedOnValue": "{date}, {time} ({offset})"
         },
         "betaHeading": "Jathag is in beta",
-        "betaText": "Every calculation is checked against independent reference charts, but this is an early version. If something looks wrong, please tell us at yoloadithya@gmail.com.",
+        "betaText": "Every calculation is checked against independent reference charts, but this is an early version. If something looks wrong, please tell us at jathagapp@gmail.com.",
         "disclaimerHeading": "Disclaimer, in short",
         "disclaimerPointer": "The full Privacy policy, Terms of use and Disclaimer are at jathag.vercel.app/about.",
         "closing": "The readings in this report are © Jathag. All rights reserved. Jathag's code is open source (AGPL-3.0). This report was made on your device; your birth details were not sent anywhere to make it."
@@ -1357,7 +1358,7 @@
     "report": {
       "title": "Report an issue",
       "text": "Found a mistake, or have a concern or complaint? Email us and we'll reply within 30 days.",
-      "email": "yoloadithya@gmail.com",
+      "email": "jathagapp@gmail.com",
       "copy": "Copy email address",
       "copied": "Copied"
     },
@@ -1367,7 +1368,7 @@
     "newTab": "(opens in a new tab)"
   },
   "about": {
-    "lastUpdatedDate": "7 December 2026",
+    "lastUpdatedDate": "10 December 2026",
     "faqEyebrow": "FAQ",
     "faqHeading": "Questions people ask",
     "jumpsLabel": "On this page",
@@ -1392,8 +1393,7 @@
     "profiles": {
       "title": "Saved charts · Jathag",
       "description": "Your saved birth charts, kept only in this browser. Open, edit or delete them.",
-      "eyebrow": "Saved charts",
-      "heading": "Your charts"
+      "heading": "Saved charts"
     },
     "settings": {
       "title": "Settings · Jathag",

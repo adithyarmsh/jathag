@@ -1,19 +1,21 @@
 // App shell rules that are plain logic (no React), so they can be tested without a browser.
 
-/** The header's places (design spec §4). Learn stays hidden until v1.4 (FR-UI-07). */
-export type ShellPage = "newChart" | "profiles" | "settings" | "about" | "faq";
+/**
+ * The header's places (design spec §4, §5.4). Learn stays hidden until v1.4 (FR-UI-07). No FAQ since
+ * 0.8.4.2.A (D-268): /faq still opens the About page at the FAQ, and like /privacy … it marks no place.
+ */
+export type ShellPage = "newChart" | "profiles" | "settings" | "about";
 
 export const SHELL_HREF: Record<ShellPage, string> = {
   newChart: "/",
   profiles: "/profiles",
   settings: "/settings",
   about: "/about",
-  faq: "/faq",
 };
 
 /** Desktop nav links (Settings is the round icon button after them) and the phone menu rows. */
-export const DESKTOP_LINKS: readonly ShellPage[] = ["newChart", "profiles", "about", "faq"];
-export const MENU_ROWS: readonly ShellPage[] = ["newChart", "profiles", "settings", "about", "faq"];
+export const DESKTOP_LINKS: readonly ShellPage[] = ["newChart", "profiles", "about"];
+export const MENU_ROWS: readonly ShellPage[] = ["newChart", "profiles", "settings", "about"];
 
 /** Footer links, in order (FR-UI-04, from 0.9.5: D-226, D-227). Source code is the AGPL source on GitHub;
  * "Report an issue" is a text button opening its pop-up (components/report-issue.tsx), not a link. FAQ,

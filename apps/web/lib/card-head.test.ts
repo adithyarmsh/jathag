@@ -275,9 +275,9 @@ describe("wording (test 4, spec §5.3)", () => {
     expect(en.header.links.about).toBe("About");
     expect(en.footer.links.about).toBe("About Jathag");
     expect(en.pages.profiles.title).toBe("Saved charts · Jathag");
-    expect(en.pages.profiles.eyebrow).toBe("Saved charts");
+    expect(en.pages.profiles.heading).toBe("Saved charts"); // one heading, no eyebrow since 0.8.4.2.A (D-268)
     expect(en.hero.intro).toBe("Traditional calculations, presented with [modern clarity]. Enter your birth details and get an [accurate Vedic birth chart] in seconds.");
-    expect(en.hero.featuresLabel).toBe("What you'll discover");
+    expect(en.hero.featuresLabel).toBe("What you'll discover"); // a screen-reader heading since 0.8.4.2.A (D-268)
     expect(en.hero.featuresIntro).toBe("No complicated terminology. No dramatic predictions. Just a clear look at what your chart shows.");
     expect(en.form.place.hintAbove).toBe("Enter the city or town where you were born.");
     expect(en.form.place.hintBelow).toBe("To narrow it down, add the state or country after a comma: Hyderabad, Telangana.");

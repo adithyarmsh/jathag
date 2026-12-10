@@ -136,7 +136,19 @@ function BirthFormPopup({
  * `onDone` (the sample chart, already on /chart): what to do with the saved profile and its result instead
  * of the home page's hand-off and move to /chart (which would stay on the same page there).
  */
-export function NewChartButton({ t, id, label, onDone }: { t: Messages; id?: string; label?: string; onDone?: (done: FormDone) => void }) {
+export function NewChartButton({
+  t,
+  id,
+  label,
+  className,
+  onDone,
+}: {
+  t: Messages;
+  id?: string;
+  label?: string;
+  className?: string;
+  onDone?: (done: FormDone) => void;
+}) {
   const popup = usePopup();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const n = t.profiles.newChartDialog;
@@ -145,7 +157,7 @@ export function NewChartButton({ t, id, label, onDone }: { t: Messages; id?: str
 
   return (
     <>
-      <button ref={buttonRef} id={id} type="button" aria-haspopup="dialog" className={buttonClass("primary", false)} onClick={popup.open}>
+      <button ref={buttonRef} id={id} type="button" aria-haspopup="dialog" className={buttonClass("primary", false, className)} onClick={popup.open}>
         {label ?? t.profiles.newChart}
       </button>
       {popup.state && (
