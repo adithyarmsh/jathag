@@ -9,14 +9,14 @@
 import type { Metadata } from "next";
 import { Notice } from "@/components/notice";
 import { getMessages } from "@/lib/i18n";
-import { NOINDEX } from "@/lib/site";
+import { NOINDEX, SHARE_IMAGE } from "@/lib/site";
 import { ProfileList, TopNewChart } from "./profile-list";
 
 const NEW_CHART_ID = "profiles-new-chart";
 
 export function generateMetadata(): Metadata {
   const p = getMessages().pages.profiles;
-  return { title: p.title, description: p.description, robots: NOINDEX, openGraph: { title: p.title, description: p.description } };
+  return { title: p.title, description: p.description, robots: NOINDEX, openGraph: { title: p.title, description: p.description, images: [SHARE_IMAGE] } };
 }
 
 export default function ProfilesPage() {

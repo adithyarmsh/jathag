@@ -24,6 +24,7 @@ import {
   chartForKind,
   chartImageModel,
   chartImageOps,
+  estimateWidth,
   fontsUsed,
   IMAGE_COLOURS,
   IMAGE_HEIGHT,
@@ -37,6 +38,7 @@ import {
 } from "./chart-image";
 import { chartCentreName, type ChartKind, type ChartStyleName, type SecondKind } from "./drawn-chart";
 import { CELL } from "./south-chart";
+import { MARK_PATH, markPaths } from "./logo";
 import type { BirthInputs } from "./profiles";
 
 const WEB = join(import.meta.dirname, "..");
@@ -62,7 +64,8 @@ const unescape = (s: string) => s.replace(/&#x27;/g, "'").replace(/&amp;/g, "&")
 
 /** The drawing steps of one chart in the image (between its translate/scale and its restore). */
 function chartOps(ops: ImageOp[], index: number): ImageOp[] {
-  const starts = ops.flatMap((o, i) => (o.op === "scale" ? [i] : []));
+  // The charts' scale (480 / 400); the logo's Mark at the top has its own (30 / 120).
+  const starts = ops.flatMap((o, i) => (o.op === "scale" && o.k === IMAGE_LAYOUT.chartSize / 400 ? [i] : []));
   const from = starts[index]!;
   let depth = 1;
   let i = from + 1;
@@ -210,14 +213,34 @@ describe("the image's words and layout", () => {
     for (const t of ["details:0", "index:0", "bottom"]) expect(tagged(ops, t)[0]!.colour).toBe("muted");
     const translates = ops.filter((o) => o.op === "translate" && o.x === 300) as { y: number }[];
     expect(translates.map((t) => t.y)).toEqual([202, 706]);
-    expect(ops.filter((o) => o.op === "scale").map((o) => (o as { k: number }).k)).toEqual([1.2, 1.2]);
+    expect(ops.filter((o) => o.op === "scale").map((o) => (o as { k: number }).k)).toEqual([0.25, 1.2, 1.2]);
     expect(tagged(ops, "bottom")[0]!.y).toBeLessThan(IMAGE_HEIGHT - 40);
-    for (const o of texts(ops)) if (o.tag && /^(brand|name|details|index|bottom)/.test(o.tag)) expect([o.x, o.align]).toEqual([540, "center"]);
+    for (const o of texts(ops)) if (o.tag && /^(name|details|index|bottom)/.test(o.tag)) expect([o.x, o.align]).toEqual([540, "center"]);
     // A long place takes a second details line and everything moves down, still inside the image.
     const long: BirthInputs = { ...SAMPLE_BIRTH, where: { kind: "place", place: { ...(SAMPLE_BIRTH.where as Extract<BirthInputs["where"], { kind: "place" }>).place, label: "Thiruvananthapuram Cantonment Village Panchayat, Thiruvananthapuram District, Kerala, India" } } };
     const opsLong = chartImageOps(modelFor(sample, long));
     expect(tagged(opsLong, "details:1")).toHaveLength(1);
     expect(tagged(opsLong, "bottom")[0]!.y).toBeLessThan(IMAGE_HEIGHT - 20);
+  });
+
+  it("the logo lockup (D-278): the Mark 30 px from lib/logo.ts, then \"Jathag\" Fraunces 30, both accent, centred as a pair, before the name", () => {
+    const ops = chartImageOps(modelFor(sample));
+    const brand = tagged(ops, "brand")[0]!;
+    const markAt = ops.findIndex((o) => o.op === "fillPath" && o.d === MARK_PATH);
+    // save · translate · scale · five filled shapes (the star, four dots) · restore, then the word
+    expect(ops.slice(markAt - 3, markAt)).toEqual([{ op: "save" }, { op: "translate", x: expect.any(Number), y: expect.any(Number) }, { op: "scale", k: 30 / 120 }]);
+    expect(ops.slice(markAt, markAt + 5)).toEqual(markPaths().map((d) => ({ op: "fillPath", d, colour: "accent" })));
+    expect(ops[markAt + 5]).toEqual({ op: "restore" });
+    expect(ops.indexOf(brand)).toBe(markAt + 6);
+    expect(ops.indexOf(brand)).toBeLessThan(ops.indexOf(tagged(ops, "name")[0]!));
+    const at = ops[markAt - 2] as { x: number; y: number };
+    const w = estimateWidth("Jathag", "display", 30, 400);
+    expect(brand).toMatchObject({ font: "display", size: 30, colour: "accent", align: "left", x: at.x + 30 + 10 });
+    // Centred as a pair: Mark + gap + word around the middle.
+    expect(at.x + (30 + 10 + w) / 2).toBeCloseTo(540, 6);
+    // The Mark sits in the word's 36 px line, vertically centred; the watermark is still last.
+    expect(at.y).toBe(IMAGE_LAYOUT.top + (36 - 30) / 2);
+    expect(texts(ops).at(-1)!.tag).toBe("watermark");
   });
 
   it("the watermark: last, on top of everything; Fraunces ~330 px, accent at 8 %, along the diagonal bottom left → top right", () => {

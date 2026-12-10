@@ -2,9 +2,9 @@
 // long name, a Tamil and a Devanagari name, names the fonts cannot print (Arabic, Chinese, mixed, an
 // emoji), typed coordinates, North and South, with the defaults and
 // with everything (the 29 reference births are in page-count-1/2/3.test.ts).
-import { beforeAll, describe, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import type { ChartOwner } from "../chart-page";
-import { initialChoices } from "./choices";
+import { ALL_HOUSES, initialChoices } from "./choices";
 import { check, everything, t } from "./page-count-cases";
 import { sampleResult, SAMPLE_BIRTH, serveFonts } from "./test-env";
 
@@ -32,4 +32,9 @@ describe("the page count equals the real PDF's page count", () => {
         for (const birth of [SAMPLE_BIRTH, typed])
           for (const choices of [initialChoices(sampleResult), everything()]) await check({ result: sampleResult, birth, owner, second: "transits", style, t, choices });
   }, 120_000);
+
+  it("the logo on the cover (0.8.5.C, D-278) moves nothing: the sample with Houses ticked is still 15 pages", async () => {
+    const choices = { ...initialChoices(sampleResult), houses: [...ALL_HOUSES] };
+    expect(await check({ result: sampleResult, birth: SAMPLE_BIRTH, owner: { kind: "sample" }, second: "d9", style: "south", t, choices })).toBe(15);
+  }, 60_000);
 });

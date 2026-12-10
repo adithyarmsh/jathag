@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#0b1026"/>
-  <path d="M16 6 L18.2 13.8 L26 16 L18.2 18.2 L16 26 L13.8 18.2 L6 16 L13.8 13.8 Z" fill="#c9a961"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+<!-- The Jathag logo. © Jathag. All rights reserved. Not covered by the AGPL-3.0. Made by apps/web/scripts/logo-images.mjs. -->
+<rect width="120" height="120" rx="26.4" fill="#0F1322"/>
+<path transform="translate(16.8 16.8) scale(0.72)" fill="#D4AE5A" d="M60 4L71 40L88.3 31.7L80 49L116 60L80 71L88.3 88.3L71 80L60 116L49 80L31.7 88.3L40 71L4 60L40 49L31.7 31.7L49 40Z"/>
 </svg>

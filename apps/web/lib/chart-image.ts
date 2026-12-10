@@ -2,7 +2,8 @@
 // one PNG of exactly 1080 × 1350 px, always in the LIGHT theme, made in the browser from the chart result
 // already on the page (nothing is sent anywhere, FR-DL-03).
 //
-// Centred, top to bottom (board "ChartImage"): "Jathag" (Fraunces 30, accent) · the chart's name (Fraunces
+// Centred, top to bottom (board "ChartImage"): the logo lockup, Mark 30 px + "Jathag" (Fraunces 30), both
+// accent and centred as a pair (since 0.8.5.C, D-278) · the chart's name (Fraunces
 // 44: the profile's name, "My chart" when there is none, "Sample chart" for the sample) · the details line
 // exactly as the details bar shows it (20 px muted) · the Rasi (D1) at 480 px · 24 px · the second chart
 // currently shown at 480 px · the index line (16 px muted) · the bottom line (15 px muted). A large
@@ -24,6 +25,7 @@ import { chartOwnerName, detailsLine, typedOffsetLine, type ChartOwner } from ".
 import { downloadFileName } from "./download-name";
 import { chartCentreName, textWidthEm, transitChart, vargaName, type Chart, type ChartKind, type ChartStyleName, type SecondKind } from "./drawn-chart";
 import type { Messages } from "./i18n";
+import { LOGO_GRID, markPaths } from "./logo";
 import { NORTH_FIRST_HOUSE, NORTH_LINES, NORTH_SIGN_FONT, NORTH_SIZE, northChartHouses, type NorthHouse } from "./north-chart";
 import type { BirthInputs } from "./profiles";
 import { CELL, CHART_SIZE, centreLineYs, centreNameLayout, HOUSE_FONT, HOUSE_POS, LAGNA_MARK, SIGN_FONT, SIGN_POS, southChartBoxes, type CentreNameLayout, type ChartBox } from "./south-chart";
@@ -52,6 +54,8 @@ export type ImageColour = keyof typeof IMAGE_COLOURS;
 export const IMAGE_LAYOUT = {
   top: 48,
   brand: { size: 30, line: 36 },
+  /** The logo's Mark left of "Jathag" (D-278): the word's size, a third of it apart. */
+  mark: { size: 30, gap: 10 },
   name: { size: 44, line: 52 },
   details: { size: 20, line: 26 },
   /** Gap between the brand, name and details lines. */
@@ -227,7 +231,11 @@ export function chartImageOps(model: ChartImageModel, measure: Measure = estimat
     ops.push({ op: "text", text, x: cx, y: baselineIn(top, box.line, box.size), font, size: box.size, weight: 400, colour, align: "center", baseline: "alphabetic", maxWidth, tag });
 
   let y: number = L.top;
-  line(model.brand, y, L.brand, "display", "accent", "brand");
+  // The logo lockup (spec §13.3, D-278): the Mark, then "Jathag", both accent, centred as a pair.
+  const brandW = measure(model.brand, "display", L.brand.size, 400);
+  const lockupLeft = cx - (L.mark.size + L.mark.gap + brandW) / 2;
+  ops.push(...placedMark(lockupLeft, y + (L.brand.line - L.mark.size) / 2, L.mark.size, "accent"));
+  ops.push({ op: "text", text: model.brand, x: lockupLeft + L.mark.size + L.mark.gap, y: baselineIn(y, L.brand.line, L.brand.size), font: "display", size: L.brand.size, weight: 400, colour: "accent", align: "left", baseline: "alphabetic", tag: "brand" });
   y += L.brand.line + L.headGap;
   line(model.name, y, L.name, "display", "ink", "name", L.textWidth);
   y += L.name.line + L.headGap;
@@ -273,6 +281,25 @@ export function chartImageOps(model: ChartImageModel, measure: Measure = estimat
  */
 export function chartDrawingOps(c: ImageChart, index: number): ImageOp[] {
   return c.style === "south" ? southOps(c, index) : northOps(c, index);
+}
+
+/**
+ * The logo's Mark (lib/logo.ts, the only copy of its shapes) as drawing steps: `size` px square with its
+ * top left at (x, y). The PDF cover draws the same steps (step 0.8.5.C, D-278).
+ */
+export function placedMark(x: number, y: number, size: number, colour: ImageColour): ImageOp[] {
+  return [
+    { op: "save" },
+    { op: "translate", x, y },
+    { op: "scale", k: size / LOGO_GRID },
+    ...markOps(colour),
+    { op: "restore" },
+  ];
+}
+
+/** The Mark on its 120 × 120 grid: the star and the four dots, filled. */
+export function markOps(colour: ImageColour): ImageOp[] {
+  return markPaths().map((d) => ({ op: "fillPath" as const, d, colour }));
 }
 
 /** The image's diagonal, bottom left to top right (radians; negative = turned anticlockwise). */

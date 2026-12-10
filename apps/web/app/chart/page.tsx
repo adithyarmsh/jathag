@@ -5,12 +5,12 @@
 
 import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n";
-import { NOINDEX } from "@/lib/site";
+import { NOINDEX, SHARE_IMAGE } from "@/lib/site";
 import { ChartPage } from "../chart-page";
 
 export function generateMetadata(): Metadata {
   const p = getMessages().chartPage;
-  return { title: p.titleOwn, description: p.description, robots: NOINDEX, openGraph: { title: p.titleOwn, description: p.description } };
+  return { title: p.titleOwn, description: p.description, robots: NOINDEX, openGraph: { title: p.titleOwn, description: p.description, images: [SHARE_IMAGE] } };
 }
 
 export default function Chart() {

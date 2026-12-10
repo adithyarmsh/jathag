@@ -1,12 +1,12 @@
 "use client";
 
-// Section divider (design spec §3.6, FR-UI-14): a hairline on each side of one 14 px gold four-point
-// star, decoration only (aria-hidden). 44 px above and below on phones, 64 px on desktop; `inGrid`
+// Section divider (design spec §3.6, FR-UI-14): a hairline on each side of the logo's Star (lib/logo.ts) at
+// 16 px in gold (since 0.8.5.C, D-278; was a 14 px four-point star), decoration only (aria-hidden). 44 px above and below on phones, 64 px on desktop; `inGrid`
 // subtracts the gap of a grid it sits in (24 / 40 px), so the distance stays 44 / 64. Fades in once when it scrolls into view
 // (motion 1); the server HTML is visible, the fade is only added by script, never with reduced motion.
 
 import { useEffect, useRef } from "react";
-import { STAR_D } from "./icons";
+import { LogoShape } from "./logo";
 
 export function Divider({ inGrid = false, className = "" }: { inGrid?: boolean; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -30,9 +30,7 @@ export function Divider({ inGrid = false, className = "" }: { inGrid?: boolean; 
   return (
     <div ref={ref} aria-hidden="true" className={["divider", inGrid ? "divider-in-grid" : "", className].filter(Boolean).join(" ")}>
       <span className="divider-line" />
-      <svg viewBox="0 0 24 24" className="divider-star" focusable="false">
-        <path d={STAR_D} />
-      </svg>
+      <LogoShape kind="star" size={16} className="divider-star" />
       <span className="divider-line" />
     </div>
   );

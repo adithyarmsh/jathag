@@ -1347,6 +1347,7 @@
   },
   "footer": {
     "label": "Footer",
+    "wordmark": "Jathag",
     "links": {
       "about": "About Jathag",
       "report": "Report an issue",
