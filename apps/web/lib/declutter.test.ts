@@ -95,7 +95,7 @@ describe("section bar (spec §6.13, §3.10)", () => {
   it("sticky right under the header, scrolls sideways with no visible scrollbar", () => {
     const r = rule(".section-bar");
     expect(r).toMatch(/position: sticky;/);
-    expect(r).toMatch(/top: 60px;/);
+    expect(r).toMatch(/top: 61px;/); // header 60 + its 2 px line, the lower pixel over the bar (0.8.5.B)
     expect(r).toMatch(/overflow-x: auto;/);
     expect(r).toMatch(/scrollbar-width: none;/);
     expect(css).toMatch(/\.section-bar::-webkit-scrollbar \{\s*display: none;/);
@@ -103,22 +103,22 @@ describe("section bar (spec §6.13, §3.10)", () => {
     expect(rule(".section-chip")).toMatch(/white-space: nowrap;/);
   });
 
-  it("a jump lands with the heading visible below the bar: scroll-padding = header 60 + bar 57 + 16", () => {
+  it("a jump lands with the heading visible below the bar: scroll-padding = bar top 61 + bar 57 + 16", () => {
     const top = Number(/top: (\d+)px;/.exec(rule(".section-bar"))![1]);
     const height = Number(/height: (\d+)px;/.exec(rule(".section-bar"))![1]);
     const pad = Number(/scroll-padding-top: (\d+)px;/.exec(rule("html:has(.section-bar)", phoneCss))![1]);
-    expect(top + height).toBe(117);
-    expect(pad).toBe(133);
+    expect(top + height).toBe(118);
+    expect(pad).toBe(134);
     // the section's top (its eyebrow, then the heading) lands at the padding line, 16 px under the bar
     expect(pad - (top + height)).toBe(16);
   });
 
   it("the current chip follows scrolling on the same line (the last section whose top passed just under the bar)", () => {
-    const line = readingLine(133);
+    const line = readingLine(134);
     // the sections' tops while scrolling: Dashas has just passed the line, Life areas has not
     expect(activeIndex([-2000, -1200, 140, 700, 1400, 2100, 2800, 3500], line, false)).toBe(2);
     expect(activeIndex([-2000, -1200, -400, 120, 1400, 2100, 2800, 3500], line, false)).toBe(3);
-    expect(line).toBe(149);
+    expect(line).toBe(150); // 1 px lower since the 2 px header line (0.8.5.B)
     // the end of the page: the last section
     expect(activeIndex([-5000, -4000, -3000, -2000, -1000, -500, 200, 500], line, true)).toBe(7);
   });

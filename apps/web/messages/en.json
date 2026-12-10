@@ -598,7 +598,7 @@
         "contentsHousesSome": "Houses: {houses}",
         "contentsDashas": "Dasha periods: {planets} Mahadashas",
         "contentsDasha": "Dasha periods: {planet} Mahadasha",
-        "contentsEnd": "Settings used, a short note and the disclaimer",
+        "contentsEnd": "Settings used, the disclaimer and a short note",
         "running": "Jathag · {name}",
         "footer": "© Jathag. All rights reserved. · jathag.com",
         "page": "Page {i} of {n}",
@@ -652,7 +652,7 @@
           "calculatedOn": "Calculated on",
           "calculatedOnValue": "{date}, {time} ({offset})"
         },
-        "noteHeading": "Still improving",
+        "noteHeading": "Still improving.",
         "noteText": "Every calculation is checked against independent reference charts. If something looks wrong, please tell us at jathagapp@gmail.com.",
         "disclaimerHeading": "Disclaimer, in short",
         "disclaimerPointer": "The full Privacy policy, Terms of use and Disclaimer are at jathag.com/about.",

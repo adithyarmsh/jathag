@@ -103,8 +103,8 @@ describe("\"Beta\" is gone (D-275)", () => {
     expect(en.meta.description).toBe("Accurate Vedic birth charts, explained in short, honest, modern language. Free, no account, no ads.");
     expect(en.chartPage.download.bottom).toBe("jathag.com · Sidereal · Lahiri · Whole-sign houses");
     expect(r.footer).toBe("© Jathag. All rights reserved. · jathag.com");
-    expect(r.contentsEnd).toBe("Settings used, a short note and the disclaimer");
-    expect(r.noteHeading).toBe("Still improving");
+    expect(r.contentsEnd).toBe("Settings used, the disclaimer and a short note");
+    expect(r.noteHeading).toBe("Still improving.");
     expect(r.noteText).toBe("Every calculation is checked against independent reference charts. If something looks wrong, please tell us at jathagapp@gmail.com.");
   });
 

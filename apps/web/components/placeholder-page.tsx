@@ -25,7 +25,7 @@ export function PlaceholderPage({ page, children }: { page: PlaceholderKey; chil
   const t = getMessages().pages;
   const p = t[page];
   return (
-    <main className="mx-auto w-full max-w-[808px] flex-1 px-4 py-11 sm:px-6 lg:py-16">
+    <main className="mx-auto w-full max-w-[808px] flex-1 px-4 pt-[22px] pb-11 sm:px-6 lg:pt-8 lg:pb-16">
       <Card as="section" aria-labelledby="page-title" className="flex flex-col items-start gap-4 lg:p-8">
         <p className="type-label">{p.eyebrow}</p>
         <h1 id="page-title" className="type-h1 text-balance">

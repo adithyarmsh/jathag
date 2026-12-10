@@ -88,7 +88,7 @@ export function SiteHeader({ t }: { t: ShellText }) {
   }, [open, close]);
 
   return (
-    <header ref={headerRef} className="site-header sticky top-0 z-40 border-b border-line">
+    <header ref={headerRef} className="site-header sticky top-0 z-40 border-b-2 border-line">
       <HeaderBar
         t={t}
         current={current}

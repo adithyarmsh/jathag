@@ -73,7 +73,7 @@ describe("sections", () => {
     const nums = ops.filter((o) => o.op === "text" && o.tag?.startsWith("toc-page:")).map(textOf);
     expect(rows[0]).toBe("Your chart in words");
     expect(rows[1]).toBe("Houses, 1st to 12th");
-    expect(rows[rows.length - 1]).toBe("Settings used, a short note and the disclaimer");
+    expect(rows[rows.length - 1]).toBe("Settings used, the disclaimer and a short note");
     expect(nums.map(Number)).toEqual(full.starts.map((s) => s.page));
     const two = lay({ ...NONE, houses: [1, 7], dashas: [2] });
     expect(texts([two.pages[0]!])).toContain("Houses: 1st and 7th");
@@ -165,6 +165,13 @@ describe("the other sections", () => {
     for (const w of ["Settings used", "Still improving", "Every calculation is checked against independent reference charts. If something", "Disclaimer, in short", en.chartPage.download.report.closing.split(" ").slice(0, 5).join(" ")]) expect(all.join(" ")).toContain(w);
     for (const line of disclaimer) expect(norm(all.filter((_, i) => i >= 0).join(" "))).toContain(line.split(" ").slice(0, 6).join(" "));
     expect(disclaimer).toHaveLength(5);
+    // Order since the founder's check of 0.8.5.B: the Disclaimer lines, then "Still improving." and its
+    // sentence in the small note style, then the pointer to the full texts.
+    const joined = all.join(" ");
+    const lastLine = disclaimer[4]!.split(" ").slice(-3).join(" ");
+    const at = [joined.indexOf("Disclaimer, in short"), joined.lastIndexOf(lastLine), joined.indexOf("Still improving."), joined.indexOf("Every calculation is checked"), joined.indexOf("The full Privacy policy")];
+    expect(at.every((x) => x >= 0)).toBe(true);
+    expect([...at].sort((x, y) => x - y)).toEqual(at);
   });
 });
 

@@ -523,7 +523,9 @@ function positionBoxes(input: ReportInput, m: PdfMeasure): Box[] {
   return out;
 }
 
-/** The last page (board PdfEnd): settings used, the "Still improving" note (D-275), the disclaimer in short, the closing line. */
+/** The last page (board PdfEnd): settings used, the disclaimer in short, then in the small note style the
+ *  "Still improving." note (D-275; under the disclaimer since the founder's check of 0.8.5.B) and the pointer
+ *  to the full texts, the closing line. */
 function endBoxes(input: ReportInput, m: PdfMeasure, disclaimer: readonly string[]): Box[] {
   const { result, t, birth } = input;
   const r = t.chartPage.download.report;
@@ -553,8 +555,6 @@ function endBoxes(input: ReportInput, m: PdfMeasure, disclaimer: readonly string
     ops.push({ op: "line", x1: SIDE, y1: h, x2: SIDE + CONTENT_W, y2: h, colour: "line", width: 1 });
     out.push({ h, gap: i === 0 ? 10 : 0, section: sec, ops });
   });
-  out.push(...textBoxes(r.noteHeading, S.title2, sec, m, { gap: 28, glue: true, tag: "title" }));
-  out.push(...textBoxes(r.noteText, S.body, sec, m, { gap: 8 }));
   out.push(...textBoxes(r.disclaimerHeading, S.title2, sec, m, { gap: 28, glue: true, tag: "title" }));
   disclaimer.forEach((line, i) => {
     const lines = wrap(line, S.body, CONTENT_W - 20, m);
@@ -562,7 +562,9 @@ function endBoxes(input: ReportInput, m: PdfMeasure, disclaimer: readonly string
     lines.forEach((l, j) => ops.push(textOp(l, S.body, SIDE + 20, baselineIn(j * S.body.line, S.body.line, S.body.size), m, "left", "disclaimer")));
     out.push({ h: lines.length * S.body.line, gap: i === 0 ? 8 : 6, section: sec, ops });
   });
-  out.push(...textBoxes(r.disclaimerPointer, S.note, sec, m, { gap: 12 }));
+  out.push(...textBoxes(r.noteHeading, S.noteStrong, sec, m, { gap: 12, glue: true, tag: "note" }));
+  out.push(...textBoxes(r.noteText, S.note, sec, m));
+  out.push(...textBoxes(r.disclaimerPointer, S.note, sec, m, { gap: 8 }));
   out.push(...textBoxes(r.closing, S.note, sec, m, { gap: 28, tag: "closing" }));
   return out;
 }
