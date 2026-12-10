@@ -1,6 +1,6 @@
 # JATHAG – REQUIREMENTS DOCUMENT (WEB v1)
 
-Version 1.44 · 2026-12-10 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
+Version 1.45 · 2026-12-10 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
 
 Each requirement is tagged with the milestone that delivers it (see §14). How to read priorities: **"Must"** = required for the v1 beta launch. **"Should"** = wanted in v1, can slip to v1.1 if it blocks launch. **"Later"** = explicitly not in v1.
 
@@ -315,6 +315,7 @@ Transits and Sade Sati are two sections of the chart page, not separate pages (D
 | NFR-PERF-01 | First screen loads in under 3 seconds on a mid-range phone on 4G. | Should |
 | NFR-BRW-01 | Works on the latest 2 versions of Chrome, Safari (iOS + macOS), Firefox, Edge, Samsung Internet. | Must |
 | NFR-SEC-01 | No secrets (keys, passwords) in the public repository. | Must |
+| NFR-SEC-02 | **Abuse limits (D-281, step 0.8.6):** (1) a Vercel Firewall rate-limit rule "API rate limit (0.8.6)": every request whose path starts with `/api/` counts, fixed window, **300 requests per 10 minutes per IP address**, then "Too Many Requests" (429) (live since 10 Dec 2026, set by the Project in the dashboard; one rate-limit rule is all the free plan allows); (2) each request stays capped in size, length and run time as today; (3) `/api/chart/range` answers 404 until 0.8.1 gives it a screen; (4) when the site gets a 429 the visitor sees **"Too many requests. Please wait a few minutes and try again."** where the request's error would show (birth form, chart page, place search, typed-coordinates place name), never a blank or a generic error; (5) the numbers are reviewed after the CPU time per chart is measured (0.8.6). | Must |
 | NFR-DET-01 | Determinism: identical inputs + settings + engine version produce byte-identical calculation output. | Must |
 
 ## 10. Accuracy and testing
