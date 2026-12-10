@@ -523,7 +523,7 @@ function positionBoxes(input: ReportInput, m: PdfMeasure): Box[] {
   return out;
 }
 
-/** The last page (board PdfEnd): settings used, the Beta note, the disclaimer in short, the closing line. */
+/** The last page (board PdfEnd): settings used, the "Still improving" note (D-275), the disclaimer in short, the closing line. */
 function endBoxes(input: ReportInput, m: PdfMeasure, disclaimer: readonly string[]): Box[] {
   const { result, t, birth } = input;
   const r = t.chartPage.download.report;
@@ -553,8 +553,8 @@ function endBoxes(input: ReportInput, m: PdfMeasure, disclaimer: readonly string
     ops.push({ op: "line", x1: SIDE, y1: h, x2: SIDE + CONTENT_W, y2: h, colour: "line", width: 1 });
     out.push({ h, gap: i === 0 ? 10 : 0, section: sec, ops });
   });
-  out.push(...textBoxes(r.betaHeading, S.title2, sec, m, { gap: 28, glue: true, tag: "title" }));
-  out.push(...textBoxes(r.betaText, S.body, sec, m, { gap: 8 }));
+  out.push(...textBoxes(r.noteHeading, S.title2, sec, m, { gap: 28, glue: true, tag: "title" }));
+  out.push(...textBoxes(r.noteText, S.body, sec, m, { gap: 8 }));
   out.push(...textBoxes(r.disclaimerHeading, S.title2, sec, m, { gap: 28, glue: true, tag: "title" }));
   disclaimer.forEach((line, i) => {
     const lines = wrap(line, S.body, CONTENT_W - 20, m);

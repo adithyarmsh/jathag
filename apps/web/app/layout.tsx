@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import type { Metadata, Viewport } from "next";
 import {
   Fraunces,
@@ -59,6 +60,8 @@ const messages = getMessages();
 const { title, description } = messages.meta;
 
 export const metadata: Metadata = {
+  // Relative addresses in metadata (canonical, Open Graph) are made full on the official address (D-275).
+  metadataBase: new URL(SITE_URL),
   title,
   description,
   openGraph: {
@@ -67,8 +70,8 @@ export const metadata: Metadata = {
     siteName: "Jathag",
     type: "website",
   },
-  // Keep the whole site out of search results until the v1.0 launch (FR-HOME-05, D-060).
-  robots: { index: false, follow: false },
+  // Open to search engines since 0.8.5.B (D-275); each page states its own canonical address, and the
+  // personal pages (/chart, /profiles, /settings) say noindex themselves.
 };
 
 // No themeColor here: the address-bar colour follows Jathag's own theme, not the device (D-183), so
@@ -95,8 +98,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ShootingStar />
         {/* The app shell on every page (design spec §4) */}
         <SiteHeader t={{ header: messages.header, menu: messages.menu, footer: messages.footer }} />
-        {/* On every page until the v1.0 launch (FR-HOME-05, D-060). Not sticky: it scrolls away (D-095). */}
-        <p className="beta-band px-4 py-2.5 lg:text-center">{messages.betaBand}</p>
         {children}
         <SiteFooter t={messages.footer} commit={process.env.VERCEL_GIT_COMMIT_SHA} />
       </body>

@@ -52,12 +52,12 @@ describe('error messages', () => {
 });
 
 describe('fixed wording from the handoff (D-092, D-093)', () => {
-  it('form name for screen readers (no visible heading, D-134), Beta notice and page description (Beta band text from the design spec §4, step 0.4.5)', () => {
+  it('form name for screen readers (no visible heading, D-134) and page description (no Beta band since 0.8.5.B, D-275)', () => {
     expect(en.form).not.toHaveProperty('title');
     expect(en.form).not.toHaveProperty('subtitle');
     expect(en.form.srTitle).toBe('Your birth details');
-    expect(en.betaBand).toBe('Jathag Beta. The stars are still aligning: we are actively refining our features and design.');
-    expect(en.meta.description.endsWith('Beta, stars are being aligned.')).toBe(true);
+    expect(en).not.toHaveProperty('betaBand');
+    expect(en.meta.description).toBe('Accurate Vedic birth charts, explained in short, honest, modern language. Free, no account, no ads.');
   });
   it('privacy line', () => {
     expect(en.form.privacy).toBe("Your privacy matters. Your birth details are used for chart calculations and aren't saved on our servers."); // since 0.6.3.3.1 (D-197)

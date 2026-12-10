@@ -5,7 +5,7 @@
 // load differs and the server HTML never disagrees with the browser (nothing is rendered on the server).
 // The layer covers the body, scrolls with the page, takes no clicks, is hidden from screen readers and
 // grows with the page (new stars only in the new area, nothing moves). Every text on the page
-// sits on solid surfaces (cards, the header, the Beta band and the footer). Nothing is stored.
+// sits on solid surfaces (cards, the header and the footer). Nothing is stored.
 // The stars are grouped under SKY_ID so the chart page's desktop gap (app/gap-stars.tsx, D-140) can
 // show the very same stars without drawing them twice.
 // Since 0.6.3.4 (D-213, spec §1.6) a few stars at a time twinkle (lib/twinkle.ts): Web Animations on

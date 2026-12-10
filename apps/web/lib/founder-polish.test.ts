@@ -171,25 +171,23 @@ describe("the shooting star may cross the home hero on wide screens (D-269 item 
     expect(home.indexOf('class="hero-features"')).toBeGreaterThan(heroStart);
     expect(home.indexOf('class="hero-features"')).toBeLessThan(heroEnd);
     expect(src("app/shooting-star.tsx")).toContain("el.closest(`[${STAR_THROUGH}]`) !== null");
-    expect(src("app/shooting-star.tsx")).toContain('export const BLOCK_SELECTOR = "header, footer, main section, .card-outer, .details-sticky, .beta-band";');
+    expect(src("app/shooting-star.tsx")).toContain('export const BLOCK_SELECTOR = "header, footer, main section, .card-outer, .details-sticky";');
   });
 
   // The home page at 1280 × 900, roughly as measured in the browser (px in the viewport).
   const header: Block = { left: 0, top: 0, right: 1280, bottom: 69 };
-  const beta: Block = { left: 0, top: 69, right: 1280, bottom: 109 };
   const hero: Block = { left: 56, top: 173, right: 600, bottom: 860 };
   const features: Block = { left: 56, top: 510, right: 600, bottom: 860 };
   const form: Block = { left: 704, top: 173, right: 1224, bottom: 1100 };
   const items = [
     { rect: header, starThrough: false },
-    { rect: beta, starThrough: false },
     { rect: hero, starThrough: true },
     { rect: features, starThrough: true },
     { rect: form, starThrough: false },
   ];
 
   it("the hero is not among the blocks passed to the planner; the form card still is", () => {
-    expect(blocksFrom(items)).toEqual([header, beta, form]);
+    expect(blocksFrom(items)).toEqual([header, form]);
   });
 
   it("a flight crossing the hero area counts as free space; the form card does not", () => {

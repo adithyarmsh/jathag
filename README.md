@@ -4,7 +4,7 @@ Jathag is a calm, precise Vedic astrology web app. It aims to give people accura
 
 ## Status
 
-**Beta.** The beta runs at https://www.jathag.com (also served at jathag.vercel.app until the v1.0 launch) and is hidden from search engines until the v1.0 launch. Build status: [PROGRESS.md](PROGRESS.md).
+**Live** at https://www.jathag.com (jathag.com and jathag.vercel.app send visitors on to it), open to search engines since step 0.8.5.B; the v1.0 launch is still ahead. Build status: [PROGRESS.md](PROGRESS.md).
 
 ## Folder structure
 

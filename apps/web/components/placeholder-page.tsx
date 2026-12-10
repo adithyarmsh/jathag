@@ -6,16 +6,18 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getMessages, richText } from "@/lib/i18n";
+import { NOINDEX } from "@/lib/site";
 import { ButtonLink } from "./button";
 import { Card } from "./card";
 import { Tag } from "./tag";
 
 export type PlaceholderKey = "settings";
 
-/** Each page's own <title> and description (SEO groundwork, spec §4); robots stay noindex (layout). */
+/** Each page's own <title> and description (SEO groundwork, spec §4). Placeholder pages are noindex (only
+ *  /settings, the visitor's own settings, D-275). */
 export function placeholderMetadata(key: PlaceholderKey): Metadata {
   const p = getMessages().pages[key];
-  return { title: p.title, description: p.description, openGraph: { title: p.title, description: p.description } };
+  return { title: p.title, description: p.description, robots: NOINDEX, openGraph: { title: p.title, description: p.description } };
 }
 
 /** `children`: anything that already works on that page, shown under the card (Settings: the theme, D-181). */

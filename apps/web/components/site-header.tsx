@@ -1,7 +1,7 @@
 "use client";
 
-// Header (design spec §4, FR-UI-03, FR-UI-07): one line, sticky, on every page. Wordmark + "Beta"
-// linked to the home page. Desktop (≥ 1024 px): New chart · Saved profiles · About (no FAQ since 0.8.4.2.A, D-268; current page
+// Header (design spec §4, FR-UI-03, FR-UI-07): one line, sticky, on every page. Wordmark (the "Beta"
+// pill went with D-275) linked to the home page. Desktop (≥ 1024 px): New chart · Saved profiles · About (no FAQ since 0.8.4.2.A, D-268; current page
 // underlined, aria-current) and a round Settings button. Phones and tablets: the Settings button and a
 // menu button that opens the full-screen phone menu under the header. Since 0.6.2.A (D-181) the Settings
 // button opens the small settings menu (components/settings-menu.tsx: the light/dark switch and
@@ -124,7 +124,6 @@ export function HeaderBar({
     <div className="page-frame flex h-[60px] max-w-[1168px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[68px]">
       <Link href="/" className="brand-link flex min-h-11 items-center gap-2 text-ink no-underline lg:gap-2.5">
         <span className="font-display text-[24px] leading-7 lg:text-[26px] lg:leading-[30px]">{h.wordmark}</span>
-        <span className="tag tag-beta uppercase">{h.beta}</span>
         <span className="sr-only"> {h.homeLabel}</span>
       </Link>
 

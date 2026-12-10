@@ -237,8 +237,9 @@ describe("wide screens: mostly in the empty side margins and the gaps between se
     for (let i = 0; i < 500; i++) expect(planFlight(390, 844, a, phone)).toEqual(planFlight(390, 844, b));
   });
 
-  it("the blocks are the page's header, Beta band, details bar, sections, outer cards and footer", () => {
-    for (const part of ["header", "footer", "main section", ".card-outer", ".details-sticky", ".beta-band"]) expect(BLOCK_SELECTOR).toContain(part);
+  it("the blocks are the page's header, details bar, sections, outer cards and footer (no Beta band since D-275)", () => {
+    for (const part of ["header", "footer", "main section", ".card-outer", ".details-sticky"]) expect(BLOCK_SELECTOR).toContain(part);
+    expect(BLOCK_SELECTOR).not.toContain("beta");
     expect(read("app/shooting-star.tsx")).toMatch(/planFlight\(window\.innerWidth, window\.innerHeight, Math\.random, pageBlocks\(\)\)/);
   });
 });

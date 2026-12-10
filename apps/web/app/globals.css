@@ -559,7 +559,7 @@ body {
   box-shadow: inset 0 0 0 1px var(--error);
 }
 
-/* Tags (spec §3.11): "Coming soon", "Active now", "BETA" */
+/* Tags (spec §3.11): "Coming soon", "Active now" */
 .tag {
   display: inline-block;
   vertical-align: 0.1em;
@@ -577,13 +577,6 @@ body {
 .tag-active {
   background-color: var(--accent-soft);
   color: var(--accent-text);
-}
-.tag-beta {
-  padding: 2px 8px;
-  border: 1px solid var(--field-border);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: var(--muted);
 }
 
 /* Notice (spec §3.11) */
@@ -686,14 +679,6 @@ body {
   font-size: 13px;
   line-height: 20px;
   color: var(--muted);
-}
-
-/* Beta band under the header */
-.beta-band {
-  background-color: var(--accent-soft);
-  color: var(--ink);
-  font-size: 13px;
-  line-height: 20px;
 }
 
 /* Small links in the footer and at the bottom of the menu: ink, underlined */
@@ -1215,7 +1200,7 @@ body {
 /* Desktop (D-139 item 1): the details bar stays fixed under the site header (69 px: 68 + its 1 px
    line) while the page scrolls; the 24 px gap above it is filled with the page background, so the
    content scrolls under the gap and the bar and disappears there. With the page's 8 px top padding the
-   bar starts 32 px under the Beta band, as before. Phones and tablets: it scrolls away. The bar's
+   bar starts 32 px under the header (under the Beta band until D-275 removed it). Phones and tablets: it scrolls away. The bar's
    height is measured into --details-h (app/chart-page.tsx), so the contents column sits below it and
    every jump to a section (scroll-padding-top) lands below it too.
    Step 0.5.2.1 (D-146 item 4): the bar is stuck 1 px higher (68 px) and its gap is 1 px taller, so it

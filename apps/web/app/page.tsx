@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Divider } from "@/components/divider";
 import { STAR_D } from "@/components/icons";
 import { Tag } from "@/components/tag";
@@ -5,6 +6,9 @@ import { getMessages, richText, type Messages } from "@/lib/i18n";
 import { goodToKnowQuestions } from "@/lib/good-to-know";
 import { BirthForm } from "./birth-form";
 import { GoodToKnow } from "./good-to-know";
+
+// The home page states its own canonical address (D-275); title and description come from the layout.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 // "Birth chart" in Indian languages, ordered by number of first-language
 // speakers (Census of India 2011). These stay the same in every page language.
