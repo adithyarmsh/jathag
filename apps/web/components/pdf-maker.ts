@@ -14,13 +14,13 @@
 
 import { PDF_REPORT, loadReadings } from "@/lib/readings-loader";
 import { FONT_FILES, fontsNeeded, type FontKey } from "@/lib/pdf/fonts";
-import { disclaimerInShort, layoutReport, type ReportInput } from "@/lib/pdf/report";
+import { clockOffsetAt, disclaimerInShort, layoutReport, type ReportInput } from "@/lib/pdf/report";
 import type { ReadingSource } from "@/lib/readings";
 import { chartOwnerName } from "@/lib/chart-page";
 import { newDoc, pdfkitMeasure, registerFonts, writePages, type Doc, type DocCtor } from "@/lib/pdf/writer";
 import type { PdfMeasure } from "@/lib/pdf/layout";
 
-export type EngineInput = Omit<ReportInput, "src" | "madeOn">;
+export type EngineInput = Omit<ReportInput, "src" | "clockOffsetMinutes">;
 
 interface Shared {
   PDF: DocCtor;
@@ -78,10 +78,12 @@ function measurerFor(PDF: DocCtor, fonts: Partial<Record<FontKey, Uint8Array>>):
   return m;
 }
 
-export function madeOnNow(): ReportInput["madeOn"] {
-  const now = new Date();
-  return { utcMs: now.getTime(), offsetMinutes: -now.getTimezoneOffset() };
-}
+/** The report's input: the device's clock offset is taken at the calculation moment, so it is the same each time. */
+const fullInput = (input: EngineInput, src: ReadingSource): ReportInput => ({
+  ...input,
+  src,
+  clockOffsetMinutes: clockOffsetAt(input.result.dashas.asOf),
+});
 
 /** Loads what the PDF needs (first use only). */
 export async function preparePdf(input: EngineInput): Promise<void> {
@@ -92,13 +94,13 @@ export async function preparePdf(input: EngineInput): Promise<void> {
 export async function countPages(input: EngineInput): Promise<number> {
   const [s, fonts] = await Promise.all([loadShared(), fontsFor(input)]);
   const m = measurerFor(s.PDF, fonts);
-  return layoutReport({ ...input, src: s.src, madeOn: madeOnNow() }, m, s.disclaimer).pages.length;
+  return layoutReport(fullInput(input, s.src), m, s.disclaimer).pages.length;
 }
 
 /** Makes the PDF: the same layout (the same measurer as the count), then drawn page by page. */
 export async function makePdf(input: EngineInput): Promise<{ blob: Blob; fileName: string; pages: number }> {
   const [s, fonts] = await Promise.all([loadShared(), fontsFor(input)]);
-  const layout = layoutReport({ ...input, src: s.src, madeOn: madeOnNow() }, measurerFor(s.PDF, fonts), s.disclaimer);
+  const layout = layoutReport(fullInput(input, s.src), measurerFor(s.PDF, fonts), s.disclaimer);
   const doc = newDoc(s.PDF, layout.title);
   registerFonts(doc, fonts);
   const bytes = await writePages(doc, layout.pages);

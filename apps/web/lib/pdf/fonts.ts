@@ -14,7 +14,9 @@
 // run's own font does not have goes to the other Latin font that has it (Figtree has no ′ ″, so degrees
 // like 12°34′56″ take those two marks from Fraunces). A character no loaded font has would print as an
 // empty box; the glyph-coverage test checks that every character the report can print from the site's
-// own words and readings has a font.
+// own words and readings has a font. The one text the user types, the name, is checked with `canPrint`
+// against the real fonts: a name with any character none of them has (Arabic, Chinese, an emoji, …)
+// prints as "My chart" instead (D-267 item 5).
 
 export type IndicScript = "deva" | "beng" | "telu" | "taml" | "knda" | "mlym";
 export type BaseFont = "fraunces" | "figtree" | "figtree-medium" | "figtree-semibold";
@@ -107,4 +109,14 @@ export function splitRuns(text: string, font: FontKey, covers: Covers): Run[] {
     else runs.push({ text: ch, font: f });
   }
   return runs;
+}
+
+/**
+ * Whether every character of a text has a glyph in the font its run is printed with, for each of the given
+ * starting fonts (the same split and the same check as the glyph-coverage test). Spaces need none.
+ */
+export function canPrint(text: string, fonts: readonly FontKey[], covers: Covers): boolean {
+  return fonts.every((font) =>
+    splitRuns(text, font, covers).every((run) => [...run.text].every((ch) => /\s/u.test(ch) || covers(run.font, ch.codePointAt(0)!))),
+  );
 }

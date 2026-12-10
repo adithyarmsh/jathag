@@ -1,5 +1,6 @@
 // The PDF's page count (step 0.8.4.2, D-266, FR-DL-06) for the special cases: the sample chart, no name, a
-// long name, a Tamil and a Devanagari name, typed coordinates, North and South, with the defaults and
+// long name, a Tamil and a Devanagari name, names the fonts cannot print (Arabic, Chinese, mixed, an
+// emoji), typed coordinates, North and South, with the defaults and
 // with everything (the 29 reference births are in page-count-1/2/3.test.ts).
 import { beforeAll, describe, it } from "vitest";
 import type { ChartOwner } from "../chart-page";
@@ -19,6 +20,11 @@ describe("the page count equals the real PDF's page count", () => {
       { kind: "named", name: "Srinivasa Venkata Raghavendra Subrahmanya Lakshminarasimha Padmanabhan Iyengar Chandrasekharan" },
       { kind: "named", name: "கார்த்திகேயன் சௌந்தர்யா" },
       { kind: "named", name: "श्रीनिवास शर्मा" },
+      // Names the fonts cannot print: "My chart" instead (D-267 item 5).
+      { kind: "named", name: "فاطمة الزهراء" },
+      { kind: "named", name: "王小明" },
+      { kind: "named", name: "Asha فاطمة" },
+      { kind: "named", name: "Asha 🌟" },
     ];
     const typed = { ...SAMPLE_BIRTH, where: { kind: "manual" as const, manual: { lat: "13.0878", lng: "80.2785", near: "Chennai, Tamil Nadu, India" } } };
     for (const owner of owners)

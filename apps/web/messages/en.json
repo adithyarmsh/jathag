@@ -593,7 +593,7 @@
       },
       "report": {
         "eyebrow": "BIRTH CHART REPORT",
-        "madeOn": "Made on {date}, {time} ({offset}). \"Now\" in this report means that moment.",
+        "calculatedOn": "Calculated on {date}, {time} ({offset}). \"Now\" in this report means that moment.",
         "contents": "In this report",
         "contentsHousesAll": "Houses, 1st to 12th",
         "contentsHousesSome": "Houses: {houses}",
@@ -650,8 +650,8 @@
           "placeValue": "{place} · {coordinates}",
           "clock": "Clock at birth",
           "clockValue": "{clock}. All dates in this report use it.",
-          "madeOn": "Made on",
-          "madeOnValue": "{date}, {time} ({offset})"
+          "calculatedOn": "Calculated on",
+          "calculatedOnValue": "{date}, {time} ({offset})"
         },
         "betaHeading": "Jathag is in beta",
         "betaText": "Every calculation is checked against independent reference charts, but this is an early version. If something looks wrong, please tell us at yoloadithya@gmail.com.",

@@ -13,12 +13,13 @@ import type { ChartOwner } from "../chart-page";
 import { chartCentreName, type SecondKind } from "../drawn-chart";
 import { houseReadingsView, periodCardReadingsView, chartWordsView, slowTransitReadings, sadeSatiCardReadingsView, type ReadingSource } from "../readings";
 import type { Messages } from "../i18n";
+import { downloadFileName } from "../download-name";
 import { ALL_HOUSES, ALL_MAHAS, type PdfChoices } from "./choices";
-import { BASE_FONTS, FONT_FILES, INDIC_SCRIPTS, type FontKey } from "./fonts";
+import { BASE_FONTS, FONT_FILES, INDIC_SCRIPTS, canPrint, type FontKey } from "./fonts";
 import { CONTENT_W, PDF_COLOURS, S, textWidth, type LaidPage, type PdfOp } from "./layout";
-import { disclaimerInShort, layoutReport, widestMadeOn, type ReportInput } from "./report";
+import { clockOffsetAt, disclaimerInShort, layoutReport, printedName, widestCalculatedOn, type ReportInput } from "./report";
 import { newDoc, pdfkitMeasure, registerFonts } from "./writer";
-import { BIRTHS, responseOf, sampleResult, SAMPLE_BIRTH } from "./test-env";
+import { ASOF, BIRTHS, responseOf, sampleResult, SAMPLE_BIRTH } from "./test-env";
 
 const WEB = join(import.meta.dirname, "../..");
 const t = en as unknown as Messages;
@@ -33,10 +34,9 @@ const m = pdfkitMeasure(doc);
 
 const NONE: PdfChoices = { on: { words: false, sadeSati: false, transits: false, panchanga: false, positions: false }, houses: [], dashas: [] };
 const EVERYTHING: PdfChoices = { on: { words: true, sadeSati: true, transits: true, panchanga: true, positions: true }, houses: [...ALL_HOUSES], dashas: [...ALL_MAHAS] };
-const MADE = { utcMs: Date.parse("2026-12-09T17:00:00Z"), offsetMinutes: 330 };
 
 function lay(choices: PdfChoices, o: Partial<ReportInput> = {}) {
-  const input: ReportInput = { result: sampleResult, birth: SAMPLE_BIRTH, owner: { kind: "sample" }, second: "d9", style: "south", choices, src, t, madeOn: MADE, ...o };
+  const input: ReportInput = { result: sampleResult, birth: SAMPLE_BIRTH, owner: { kind: "sample" }, second: "d9", style: "south", choices, src, t, clockOffsetMinutes: 330, ...o };
   return layoutReport(input, m, disclaimer);
 }
 const textOf = (op: PdfOp) => (op.op === "text" ? op.runs.map((r) => r.text).join("") : "");
@@ -197,6 +197,50 @@ describe("every page", () => {
   });
 });
 
+describe("names the PDF's fonts cannot print (D-267 item 5)", () => {
+  const typedNames = {
+    arabic: "فاطمة الزهراء",
+    chinese: "王小明",
+    mixed: "Asha فاطمة",
+    emoji: "Asha 🌟",
+  };
+  const cover = (l: ReturnType<typeof lay>) => l.pages[0]!.ops.filter((o) => o.op === "text" && o.tag === "name").map(textOf).join(" ");
+  const running = (l: ReturnType<typeof lay>) => l.pages[1]!.ops.filter((o) => o.op === "text" && o.tag === "running").map(textOf).join(" ");
+
+  it("an Arabic, a Chinese, a mixed English and Arabic name and a name with an emoji print as \"My chart\"; the file name keeps the usual rule", () => {
+    for (const [what, name] of Object.entries(typedNames)) {
+      const owner: ChartOwner = { kind: "named", name };
+      expect(canPrint(name, [S.name.font, S.running.font], m.covers), what).toBe(false);
+      expect(printedName({ owner, t }, m), what).toBe("My chart");
+      const l = lay(EVERYTHING, { owner });
+      expect(cover(l), what).toBe("My chart");
+      expect(running(l), what).toBe("Jathag · My chart");
+      expect(l.title, what).toBe("Jathag · My chart");
+      expect(l.fileName, what).toBe(downloadFileName(owner, SAMPLE_BIRTH.date, "pdf"));
+      expect(texts(l.pages).join(" ").includes(name), what).toBe(false);
+    }
+    expect(lay(NONE, { owner: { kind: "named", name: typedNames.arabic } }).fileName).toBe("jathag_فاطمةالزهراء_14081992.pdf");
+  });
+
+  it("English, Tamil and Hindi names (and the sample, no name) still print as typed", () => {
+    for (const name of ["Asha D'Souza", "José Ñúñez", "கார்த்திகேயன் சௌந்தர்யா", "श्रीनिवास शर्मा"]) {
+      const owner: ChartOwner = { kind: "named", name };
+      expect(canPrint(name, [S.name.font, S.running.font], m.covers), name).toBe(true);
+      const l = lay(NONE, { owner });
+      expect(cover(l), name).toBe(name);
+      expect(l.title, name).toBe(`Jathag · ${name}`);
+    }
+    expect(printedName({ owner: { kind: "sample" }, t }, m)).toBe("Sample chart");
+    expect(printedName({ owner: { kind: "own" }, t }, m)).toBe("My chart");
+  });
+
+  it("the check uses the real fonts' glyphs, not a list of scripts", () => {
+    // A Latin letter outside every font here (U+0298, ʘ) is refused; ′ ″ (Fraunces only) are accepted.
+    expect(canPrint("Aʘa", ["figtree"], m.covers)).toBe(false);
+    expect(canPrint("12°34′56″", ["figtree"], m.covers)).toBe(true);
+  });
+});
+
 describe("page 1", () => {
   it("the name ('Sample chart', 'My chart', the profile's), the details line, the Rasi and the second chart SHOWN, in the chosen format", () => {
     const name = (owner: ChartOwner) => lay(NONE, { owner }).pages[0]!.ops.filter((o) => o.op === "text" && o.tag === "name").map(textOf).join(" ");
@@ -215,18 +259,34 @@ describe("page 1", () => {
     }
     const ops = lay(NONE).pages[0]!.ops.map(textOf);
     expect(ops).toContain("14 Aug 1992 · 6:45 AM · Chennai, Tamil Nadu, India");
-    expect(ops).toContain('Made on 9 Dec 2026, 10:30 PM (UTC+5:30). "Now" in this report means that moment.');
+    // The calculation moment of the result (ASOF = 30 Nov 2026, 12:00 UTC), on the device's clock.
+    expect(ops).toContain('Calculated on 30 Nov 2026, 5:30 PM (UTC+5:30). "Now" in this report means that moment.');
     expect(ops).toContain("BIRTH CHART REPORT");
   });
 
-  it("'Made on' can never move anything: one fixed line, and the widest possible one still fits", () => {
-    const w = widestMadeOn(t);
+  it("'Calculated on' is the result's own calculation moment, on the cover and the last page (D-267 item 4)", () => {
+    expect(Date.parse(sampleResult.dashas.asOf)).toBe(Date.parse(ASOF));
+    expect(sampleResult.transits.asOf).toBe(sampleResult.dashas.asOf);
+    const l = lay(NONE);
+    const last = l.pages.at(-1)!.ops.map(textOf);
+    expect(last).toContain("Calculated on");
+    expect(last).toContain("30 Nov 2026, 5:30 PM (UTC+5:30)");
+    expect(texts(l.pages).some((x) => /Made on/.test(x))).toBe(false);
+    // A later calculation of the same birth gives that later moment; the same result always gives the same pages.
+    const later = { ...sampleResult, dashas: { ...sampleResult.dashas, asOf: "2027-01-02T03:04:00Z" } };
+    expect(lay(NONE, { result: later }).pages[0]!.ops.map(textOf)).toContain('Calculated on 2 Jan 2027, 8:34 AM (UTC+5:30). "Now" in this report means that moment.');
+    expect(lay(EVERYTHING)).toEqual(lay(EVERYTHING));
+    expect(clockOffsetAt(ASOF)).toBe(-new Date(ASOF).getTimezoneOffset());
+  });
+
+  it("'Calculated on' can never move anything: one fixed line, and the widest possible one still fits", () => {
+    const w = widestCalculatedOn(t);
     expect(textWidth(w.line, S.small, m)).toBeLessThanOrEqual(CONTENT_W);
     expect(textWidth(w.value, S.kvValue, m)).toBeLessThanOrEqual(CONTENT_W - 170 - 16);
     const a = lay(EVERYTHING);
-    const b = lay(EVERYTHING, { madeOn: { utcMs: Date.parse("2099-09-30T07:29:00Z"), offsetMinutes: -765 } });
+    const b = lay(EVERYTHING, { clockOffsetMinutes: -765 });
     expect(b.pages).toHaveLength(a.pages.length);
-    const strip = (l: typeof a) => l.pages.map((p) => p.ops.filter((o) => !(o.op === "text" && (o.tag === "madeOn" || o.tag === "kv-value:8"))));
+    const strip = (l: typeof a) => l.pages.map((p) => p.ops.filter((o) => !(o.op === "text" && (o.tag === "calculatedOn" || o.tag === "kv-value:8"))));
     expect(strip(b)).toEqual(strip(a));
   });
 });
@@ -236,7 +296,9 @@ describe("only the site's own words, from en.json", () => {
     expect(en.chartPage.download.pdf.intro).toBe("Always included: your birth charts, the settings used and the disclaimer. Tick anything else you want.");
     expect(en.chartPage.download.pdf.rows.sadeSati.now).toBe("Now: {phase} phase, until {date}");
     expect(en.chartPage.download.pdf.dashasCount).toBe("{n} of 9. Each prints with its readings and its nine Antardashas.");
-    expect(en.chartPage.download.report.madeOn).toBe('Made on {date}, {time} ({offset}). "Now" in this report means that moment.');
+    expect(en.chartPage.download.report.calculatedOn).toBe('Calculated on {date}, {time} ({offset}). "Now" in this report means that moment.');
+    expect(en.chartPage.download.report.settings.calculatedOn).toBe("Calculated on");
+    expect(en.chartPage.download.note).toBe("Made on your device. Nothing is sent anywhere.");
     expect(en.chartPage.download.report.footer).toBe("© Jathag. All rights reserved. · Beta · jathag.vercel.app");
     expect(en.chartPage.download.report.page).toBe("Page {i} of {n}");
   });

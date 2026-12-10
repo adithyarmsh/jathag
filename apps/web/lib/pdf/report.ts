@@ -8,9 +8,11 @@
 // approved texts from @jathag/content as they are, and the words in en.json. Nothing is folded: what the
 // screen hides behind "Read more", "Show all", chips or an "i" is printed open where the section includes it.
 //
-// What can change between counting and making: only the "Made on" moment. It sits on lines of a FIXED
-// height (one line on the cover, one row on the last page) that never wrap (`madeOnFits` is tested with the
-// widest possible date, time and offset), so it can never move anything else.
+// Nothing changes between counting and making: the report's one moment ("Calculated on", D-267 item 4) is
+// the chart result's own calculation moment (`dashas.asOf`, the one Right now, the transits and the running
+// periods use), shown on the device's clock at that moment, so the same inputs always give the same pages.
+// Its two lines (one on the cover, one row on the last page) still have a fixed height and never wrap (tested
+// with the widest possible date, time and offset).
 
 import type { ChartResponse } from "@jathag/api";
 import { chartDrawingOps, chartImageModel } from "../chart-image";
@@ -43,7 +45,7 @@ import { moonFacts } from "../south-chart";
 import { positionRows, sadeSatiPeriodViews, signChangeLines, type SignChangeChoice } from "../transit-view";
 import { to12hText } from "../time-12h";
 import type { PdfChoices } from "./choices";
-import { fontsNeeded, type FontKey } from "./fonts";
+import { canPrint, fontsNeeded, type FontKey } from "./fonts";
 import {
   baselineIn,
   CONTENT_W,
@@ -70,10 +72,10 @@ import {
   type TextStyle,
 } from "./layout";
 
-export interface MadeOn {
+export interface CalculatedOn {
   /** The moment, ms since 1970 (UTC). */
   utcMs: number;
-  /** The device's offset from UTC in minutes, east positive (India: 330). */
+  /** The device's offset from UTC at that moment, in minutes, east positive (India: 330). */
   offsetMinutes: number;
 }
 
@@ -89,7 +91,8 @@ export interface ReportInput {
   /** All the reading categories (the PDF needs them all loaded; @jathag/content as is). */
   src: ReadingSource;
   t: Messages;
-  madeOn: MadeOn;
+  /** The device's offset from UTC, in minutes east, at the calculation moment (`clockOffsetAt`). */
+  clockOffsetMinutes: number;
 }
 
 export interface ReportLayout {
@@ -105,25 +108,34 @@ export interface ReportLayout {
   fileName: string;
 }
 
-// ---------------------------------------------------------------- "Made on"
+// ---------------------------------------------------------------- "Calculated on"
+
+/** The device's offset from UTC (minutes east) at a moment: what the browser's clock showed then. */
+export const clockOffsetAt = (iso: string) => -new Date(iso).getTimezoneOffset();
+
+/** The report's one moment: when the chart was calculated (the result's `dashas.asOf`). */
+export const calculatedOn = (input: Pick<ReportInput, "result" | "clockOffsetMinutes">): CalculatedOn => ({
+  utcMs: Date.parse(input.result.dashas.asOf),
+  offsetMinutes: input.clockOffsetMinutes,
+});
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
 /** "9 Dec 2026", "10:30 PM", "UTC+5:30" on the device's clock. */
-export function madeOnParts(m: MadeOn, t: Messages): { date: string; time: string; offset: string } {
+export function calculatedOnParts(m: CalculatedOn, t: Messages): { date: string; time: string; offset: string } {
   const d = new Date(m.utcMs + m.offsetMinutes * 60_000);
   const date = `${d.getUTCDate()} ${t.lists.monthsShort[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
   const time = to12hText(`${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`, t.form.time.am, t.form.time.pm);
   return { date, time, offset: formatUtcOffset(m.offsetMinutes * 60) };
 }
 
-export const madeOnLine = (m: MadeOn, t: Messages) => fill(t.chartPage.download.report.madeOn, madeOnParts(m, t));
-export const madeOnValue = (m: MadeOn, t: Messages) => fill(t.chartPage.download.report.settings.madeOnValue, madeOnParts(m, t));
+export const calculatedOnLine = (m: CalculatedOn, t: Messages) => fill(t.chartPage.download.report.calculatedOn, calculatedOnParts(m, t));
+export const calculatedOnValue = (m: CalculatedOn, t: Messages) => fill(t.chartPage.download.report.settings.calculatedOnValue, calculatedOnParts(m, t));
 
-/** The widest "Made on" texts there can be (a long month, 12:59 PM, UTC−12:45), for the fixed-line test. */
-export function widestMadeOn(t: Messages): { line: string; value: string } {
+/** The widest "Calculated on" texts there can be (a long month, 12:59 PM, UTC−12:45), for the fixed-line test. */
+export function widestCalculatedOn(t: Messages): { line: string; value: string } {
   const parts = { date: `30 ${[...t.lists.monthsShort].sort((a, b) => b.length - a.length)[0]} 2099`, time: "12:59 PM", offset: "UTC−12:45" };
-  return { line: fill(t.chartPage.download.report.madeOn, parts), value: fill(t.chartPage.download.report.settings.madeOnValue, parts) };
+  return { line: fill(t.chartPage.download.report.calculatedOn, parts), value: fill(t.chartPage.download.report.settings.calculatedOnValue, parts) };
 }
 
 // ---------------------------------------------------------------- shared pieces
@@ -201,8 +213,8 @@ function coverPage(input: ReportInput, m: PdfMeasure, layoutName: string): { ops
   y += 4;
   for (const line of wrap(model.details, S.details, CONTENT_W, m)) put(line, S.details, "details");
   y += 4;
-  // "Made on": one line of fixed height, never wrapped (see the file header).
-  put(madeOnLine(input.madeOn, t), S.small, "madeOn");
+  // "Calculated on": one line of fixed height, never wrapped (see the file header).
+  put(calculatedOnLine(calculatedOn(input), t), S.small, "calculatedOn");
 
   // The two charts at 320 px, side by side (the Rasi, then the second chart shown), from the image's steps.
   y += 28;
@@ -527,13 +539,13 @@ function endBoxes(input: ReportInput, m: PdfMeasure, disclaimer: readonly string
     [st.calculations, fill(st.calculationsValue, { version: result.engineVersion })],
     [st.place, fill(st.placeValue, { place: birthPlaceLabel(birth, t), coordinates: `${formatCoordinate(result.place.lat, "lat")}, ${formatCoordinate(result.place.lng, "lng")}` })],
     [st.clock, fill(st.clockValue, { clock: clockUsed(result.clock, t.chart) })],
-    [st.madeOn, madeOnValue(input.madeOn, t), true],
+    [st.calculatedOn, calculatedOnValue(calculatedOn(input), t), true],
   ];
   const out: Box[] = [...textBoxes(st.heading, S.title, sec, m, { pageBreak: true, glue: true, tag: "title" })];
   rows.forEach(([k, v, fixed], i) => {
     const keyW = 170;
     const valW = CONTENT_W - keyW - 16;
-    // "Made on" is one line of fixed height (it is the only thing that changes between counting and making).
+    // "Calculated on" is one line of fixed height (never wrapped, see the file header).
     const lines = fixed ? [v] : wrap(v, S.kvValue, valW, m);
     const h = lines.length * S.kvValue.line + 14;
     const ops: PdfOp[] = [textOp(k, S.kvKey, SIDE, baselineIn(7, S.kvKey.line, S.kvKey.size), m, "left", `kv:${i}`)];
@@ -599,7 +611,7 @@ function tocLabel(section: SectionId, input: ReportInput): string {
 export function layoutReport(input: ReportInput, m: PdfMeasure, disclaimer: readonly string[]): ReportLayout {
   const { result, t, choices } = input;
   const ctx = listContext(result, t);
-  const name = chartOwnerName(input.owner, t);
+  const name = printedName(input, m);
   const boxes: Box[] = [];
   const order: SectionId[] = [];
   const add = (section: SectionId, list: Box[]) => {
@@ -637,6 +649,15 @@ export function layoutReport(input: ReportInput, m: PdfMeasure, disclaimer: read
     starts,
     fileName: downloadFileName(input.owner, input.birth.date, "pdf"),
   };
+}
+
+/**
+ * The name as the PDF prints it (cover, running line, document title): as typed, or "My chart" when any of
+ * its characters has no glyph in the PDF's fonts (D-267 item 5). The file name keeps the usual rule.
+ */
+export function printedName(input: Pick<ReportInput, "owner" | "t">, m: PdfMeasure): string {
+  const typed = chartOwnerName(input.owner, input.t);
+  return canPrint(typed, [S.name.font, S.running.font], m.covers) ? typed : input.t.profiles.defaultName;
 }
 
 /** The diagonal "Jathag" (Fraunces, accent at 8 %, 240 px), centred, bottom left to top right. */
