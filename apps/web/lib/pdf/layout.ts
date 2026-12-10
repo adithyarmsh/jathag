@@ -81,6 +81,8 @@ export const S = {
   nutshell: { font: "fraunces", size: 15, line: 21, colour: "ink" },
   body: { font: "figtree", size: 14.5, line: 21, colour: "ink" },
   note: { font: "figtree", size: 13, line: 19, colour: "muted" },
+  /** The note's own short label on the last page ("Still improving.", 0.8.5.B): the note style, semibold. */
+  noteStrong: { font: "figtree-semibold", size: 13, line: 19, colour: "muted" },
   rowName: { font: "figtree-semibold", size: 13.5, line: 19, colour: "tier-2" },
   rowDates: { font: "figtree", size: 12, line: 17, colour: "muted", features: ["tnum"] },
   rowText: { font: "figtree", size: 13, line: 18, colour: "ink" },

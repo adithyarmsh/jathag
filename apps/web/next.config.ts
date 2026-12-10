@@ -1,8 +1,20 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 
+/** The official address (as in lib/site.ts SITE_URL; lib/open-up.test.ts checks they agree). */
+export const SITE_URL = "https://www.jathag.com";
+/** The old address, forwarded to the official one (D-275). Matched by Next as ^…$, dots escaped, so only
+ *  this exact host name: preview deployments (jathag-git-…vercel.app, jathag-<hash>-…vercel.app) and
+ *  localhost are never forwarded, and their api routes keep working. */
+export const OLD_HOST = "jathag\\.vercel\\.app";
+
+/** jathag.vercel.app/<path>?<query> → https://www.jathag.com/<path>?<query>, permanent (308). */
+export async function redirects() {
+  return [{ source: "/:path*", has: [{ type: "host" as const, value: OLD_HOST }], destination: `${SITE_URL}/:path*`, permanent: true }];
+}
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  redirects,
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

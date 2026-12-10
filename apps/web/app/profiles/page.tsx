@@ -4,18 +4,19 @@
 // at least one chart is saved, `TopNewChart` in profile-list.tsx) and the FR-PROF-03 notice. The
 // saved profiles themselves live only in this browser, so the list fills in there (profile-list.tsx).
 // Content width 928 px as on the board (three 300 px cards in a row on desktop).
-// The page keeps its own title and description (en.json pages.profiles); the site stays noindex.
+// The page keeps its own title and description (en.json pages.profiles); noindex: it lists the visitor's own charts (D-275).
 
 import type { Metadata } from "next";
 import { Notice } from "@/components/notice";
 import { getMessages } from "@/lib/i18n";
+import { NOINDEX } from "@/lib/site";
 import { ProfileList, TopNewChart } from "./profile-list";
 
 const NEW_CHART_ID = "profiles-new-chart";
 
 export function generateMetadata(): Metadata {
   const p = getMessages().pages.profiles;
-  return { title: p.title, description: p.description, openGraph: { title: p.title, description: p.description } };
+  return { title: p.title, description: p.description, robots: NOINDEX, openGraph: { title: p.title, description: p.description } };
 }
 
 export default function ProfilesPage() {

@@ -465,19 +465,20 @@ describe("the details bar stays fixed under the header on desktop only (D-139 it
     const px = (prop: string) => Number(new RegExp(`${prop}: (-?\\d+)px;`).exec(rule)![1]);
     // The header is 68 px + a 1 px bottom line; browsers draw that line thinner than 1 CSS px at zooms such
     // as 110 %, 125 % and 150 % (measured: 0.1–0.5 px short). Stuck at 68 px the bar starts above the line.
-    expect(px("top")).toBe(68);
-    expect(px("top")).toBeLessThan(68 + 1);
-    // The content still starts where it did (69 + 24 = 93 px when stuck; same place when not scrolled).
-    expect(px("top") + px("padding-top")).toBe(69 + 24);
+    // Since 0.8.5.B the line is 2 px (header 70 px): stuck at 69 px the bar starts 1 px into the line.
+    expect(px("top")).toBe(69);
+    expect(px("top")).toBeLessThan(68 + 2);
+    // The content starts 24 px under the header when stuck (70 + 24 = 94 px; same place when not scrolled).
+    expect(px("top") + px("padding-top")).toBe(70 + 24);
     expect(px("margin-top") + px("padding-top")).toBe(24);
     // The header paints over the overlap.
-    expect(readFileSync(join(WEB, "components/site-header.tsx"), "utf8")).toMatch(/className="site-header sticky top-0 z-40 border-b border-line"/);
+    expect(readFileSync(join(WEB, "components/site-header.tsx"), "utf8")).toMatch(/className="site-header sticky top-0 z-40 border-b-2 border-line"/);
     expect(rule).toContain("z-index: 30;");
   });
 
   it("jumps land below it and the contents column sits below it (its measured height)", () => {
-    expect(desktop.join("")).toMatch(/html:has\(\.details-sticky\) \{\s*scroll-padding-top: calc\(69px \+ 24px \+ var\(--details-h, 90px\) \+ 32px\);/);
-    expect(desktop.join("")).toMatch(/\.contents-rail \{[^}]*top: calc\(69px \+ 24px \+ var\(--details-h, 90px\) \+ 24px\);/);
+    expect(desktop.join("")).toMatch(/html:has\(\.details-sticky\) \{\s*scroll-padding-top: calc\(70px \+ 24px \+ var\(--details-h, 90px\) \+ 32px\);/);
+    expect(desktop.join("")).toMatch(/\.contents-rail \{[^}]*top: calc\(70px \+ 24px \+ var\(--details-h, 90px\) \+ 24px\);/);
     const page = readFileSync(join(WEB, "app/chart-page.tsx"), "utf8");
     expect(page).toContain('<div ref={barRef} className={shown.source.kind === "sample" ? "details-sticky max-sm:hidden" : "details-sticky"}>');
     expect(page).toContain('root.style.setProperty("--details-h"');

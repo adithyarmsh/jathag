@@ -73,7 +73,7 @@ describe("sections", () => {
     const nums = ops.filter((o) => o.op === "text" && o.tag?.startsWith("toc-page:")).map(textOf);
     expect(rows[0]).toBe("Your chart in words");
     expect(rows[1]).toBe("Houses, 1st to 12th");
-    expect(rows[rows.length - 1]).toBe("Settings used, Beta notice and disclaimer");
+    expect(rows[rows.length - 1]).toBe("Settings used, the disclaimer and a short note");
     expect(nums.map(Number)).toEqual(full.starts.map((s) => s.page));
     const two = lay({ ...NONE, houses: [1, 7], dashas: [2] });
     expect(texts([two.pages[0]!])).toContain("Houses: 1st and 7th");
@@ -160,11 +160,18 @@ describe("the other sections", () => {
     expect(q.some((s) => /^\d{1,2}° \d{2}′ \d{2}″$|^\d+°\d+′\d+″$/.test(s) || /″/.test(s))).toBe(true);
   });
 
-  it("the last page: settings used, the Beta note, the Disclaimer's five lines (from the About texts), the closing line", () => {
+  it("the last page: settings used, the Still improving note (D-275), the Disclaimer's five lines (from the About texts), the closing line", () => {
     const all = texts(lay(NONE).pages);
-    for (const w of ["Settings used", "Jathag is in beta", "Disclaimer, in short", en.chartPage.download.report.closing.split(" ").slice(0, 5).join(" ")]) expect(all.join(" ")).toContain(w);
+    for (const w of ["Settings used", "Still improving", "Every calculation is checked against independent reference charts. If something", "Disclaimer, in short", en.chartPage.download.report.closing.split(" ").slice(0, 5).join(" ")]) expect(all.join(" ")).toContain(w);
     for (const line of disclaimer) expect(norm(all.filter((_, i) => i >= 0).join(" "))).toContain(line.split(" ").slice(0, 6).join(" "));
     expect(disclaimer).toHaveLength(5);
+    // Order since the founder's check of 0.8.5.B: the Disclaimer lines, then "Still improving." and its
+    // sentence in the small note style, then the pointer to the full texts.
+    const joined = all.join(" ");
+    const lastLine = disclaimer[4]!.split(" ").slice(-3).join(" ");
+    const at = [joined.indexOf("Disclaimer, in short"), joined.lastIndexOf(lastLine), joined.indexOf("Still improving."), joined.indexOf("Every calculation is checked"), joined.indexOf("The full Privacy policy")];
+    expect(at.every((x) => x >= 0)).toBe(true);
+    expect([...at].sort((x, y) => x - y)).toEqual(at);
   });
 });
 
@@ -182,7 +189,7 @@ describe("every page", () => {
       expect(tags.includes("running")).toBe(i > 0);
       if (i > 0) expect(p.ops.map(textOf)).toContain("Jathag · Asha");
     });
-    expect(texts(l.pages)).toContain("© Jathag. All rights reserved. · Beta · jathag.com");
+    expect(texts(l.pages)).toContain("© Jathag. All rights reserved. · jathag.com");
   });
 
   it("always the light colours (the design tokens' light values), whatever the site's theme", () => {
@@ -299,7 +306,7 @@ describe("only the site's own words, from en.json", () => {
     expect(en.chartPage.download.report.calculatedOn).toBe('Calculated on {date}, {time} ({offset}). "Now" in this report means that moment.');
     expect(en.chartPage.download.report.settings.calculatedOn).toBe("Calculated on");
     expect(en.chartPage.download.note).toBe("Made on your device. Nothing is sent anywhere.");
-    expect(en.chartPage.download.report.footer).toBe("© Jathag. All rights reserved. · Beta · jathag.com");
+    expect(en.chartPage.download.report.footer).toBe("© Jathag. All rights reserved. · jathag.com");
     expect(en.chartPage.download.report.page).toBe("Page {i} of {n}");
   });
 

@@ -6,16 +6,18 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getMessages, richText } from "@/lib/i18n";
+import { NOINDEX } from "@/lib/site";
 import { ButtonLink } from "./button";
 import { Card } from "./card";
 import { Tag } from "./tag";
 
 export type PlaceholderKey = "settings";
 
-/** Each page's own <title> and description (SEO groundwork, spec §4); robots stay noindex (layout). */
+/** Each page's own <title> and description (SEO groundwork, spec §4). Placeholder pages are noindex (only
+ *  /settings, the visitor's own settings, D-275). */
 export function placeholderMetadata(key: PlaceholderKey): Metadata {
   const p = getMessages().pages[key];
-  return { title: p.title, description: p.description, openGraph: { title: p.title, description: p.description } };
+  return { title: p.title, description: p.description, robots: NOINDEX, openGraph: { title: p.title, description: p.description } };
 }
 
 /** `children`: anything that already works on that page, shown under the card (Settings: the theme, D-181). */
@@ -23,7 +25,7 @@ export function PlaceholderPage({ page, children }: { page: PlaceholderKey; chil
   const t = getMessages().pages;
   const p = t[page];
   return (
-    <main className="mx-auto w-full max-w-[808px] flex-1 px-4 py-11 sm:px-6 lg:py-16">
+    <main className="mx-auto w-full max-w-[808px] flex-1 px-4 pt-[22px] pb-11 sm:px-6 lg:pt-8 lg:pb-16">
       <Card as="section" aria-labelledby="page-title" className="flex flex-col items-start gap-4 lg:p-8">
         <p className="type-label">{p.eyebrow}</p>
         <h1 id="page-title" className="type-h1 text-balance">

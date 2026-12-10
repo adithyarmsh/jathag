@@ -559,7 +559,7 @@ body {
   box-shadow: inset 0 0 0 1px var(--error);
 }
 
-/* Tags (spec §3.11): "Coming soon", "Active now", "BETA" */
+/* Tags (spec §3.11): "Coming soon", "Active now" */
 .tag {
   display: inline-block;
   vertical-align: 0.1em;
@@ -577,13 +577,6 @@ body {
 .tag-active {
   background-color: var(--accent-soft);
   color: var(--accent-text);
-}
-.tag-beta {
-  padding: 2px 8px;
-  border: 1px solid var(--field-border);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: var(--muted);
 }
 
 /* Notice (spec §3.11) */
@@ -650,10 +643,11 @@ body {
   }
 }
 
-/* Phone menu: full screen under the header (60 px), its own scroll, solid */
+/* Phone menu: full screen under the header (60 px + its line, 2 px since 0.8.5.B; the menu starts 1 px
+   under the line's top and the header paints over it, so no sliver shows at browser zooms), its own scroll, solid */
 .site-menu {
   position: fixed;
-  top: 60px;
+  top: 61px;
   right: 0;
   bottom: 0;
   left: 0;
@@ -686,14 +680,6 @@ body {
   font-size: 13px;
   line-height: 20px;
   color: var(--muted);
-}
-
-/* Beta band under the header */
-.beta-band {
-  background-color: var(--accent-soft);
-  color: var(--ink);
-  font-size: 13px;
-  line-height: 20px;
 }
 
 /* Small links in the footer and at the bottom of the menu: ink, underlined */
@@ -1212,10 +1198,10 @@ body {
 @media (width >= 64rem) {
   .chart-main { padding-bottom: 64px; }
 }
-/* Desktop (D-139 item 1): the details bar stays fixed under the site header (69 px: 68 + its 1 px
+/* Since 0.8.5.B the header line is 2 px (70 px in all) and every value below is 1 px lower. Desktop (D-139 item 1): the details bar stays fixed under the site header (69 px: 68 + its 1 px
    line) while the page scrolls; the 24 px gap above it is filled with the page background, so the
    content scrolls under the gap and the bar and disappears there. With the page's 8 px top padding the
-   bar starts 32 px under the Beta band, as before. Phones and tablets: it scrolls away. The bar's
+   bar starts 32 px under the header (under the Beta band until D-275 removed it). Phones and tablets: it scrolls away. The bar's
    height is measured into --details-h (app/chart-page.tsx), so the contents column sits below it and
    every jump to a section (scroll-padding-top) lands below it too.
    Step 0.5.2.1 (D-146 item 4): the bar is stuck 1 px higher (68 px) and its gap is 1 px taller, so it
@@ -1226,14 +1212,14 @@ body {
 @media (width >= 64rem) {
   .details-sticky {
     position: sticky;
-    top: 68px;
+    top: 69px;
     z-index: 30;
     margin-top: -1px;
     padding-top: 25px;
     background-color: var(--bg);
   }
   html:has(.details-sticky) {
-    scroll-padding-top: calc(69px + 24px + var(--details-h, 90px) + 32px);
+    scroll-padding-top: calc(70px + 24px + var(--details-h, 90px) + 32px);
   }
   /* D-140 item 2b: the same background stars, seen passing in the gap (app/gap-stars.tsx). The gap
      stays solid, so the page content still disappears under it; only the star copy shows. */
@@ -1348,7 +1334,7 @@ body {
 @media (width >= 64rem) {
   .contents-rail {
     position: sticky;
-    top: calc(69px + 24px + var(--details-h, 90px) + 24px);
+    top: calc(70px + 24px + var(--details-h, 90px) + 24px);
     display: block;
     align-self: start;
     z-index: 20;
@@ -4145,11 +4131,12 @@ button.house-card-link {
    Phones only (< 640 px); tablets and desktop unchanged. Which parts fold is in the components
    (`max-sm:hidden` on a folded item, the buttons `sm:hidden`); the looks are here. */
 
-/* The section bar: sticky under the header (60 px; the header's own 1 px line stays on top of it),
+/* The section bar: sticky under the header (61 px: the header is 60 px + a 2 px line since 0.8.5.B, and its
+   line's lower pixel stays on top of the bar, as the 1 px line did before),
    57 px tall, the chips in one row that scrolls sideways with no visible scrollbar (app/contents-panel.tsx). */
 .section-bar {
   position: sticky;
-  top: 60px;
+  top: 61px;
   z-index: 30;
   height: 57px;
   margin: -24px -16px 0;
@@ -4182,11 +4169,11 @@ button.house-card-link {
   font-weight: 500;
   white-space: nowrap;
 }
-/* Jumps land with the heading 16 px under the bar: header 60 + bar 57 + 16 (lib/contents.ts reads this
+/* Jumps land with the heading 16 px under the bar: bar top 61 + bar 57 + 16 (lib/contents.ts reads this
    value for the current section, so the chips follow the same line). */
 @media (width < 40rem) {
   html:has(.section-bar) {
-    scroll-padding-top: 133px;
+    scroll-padding-top: 134px;
   }
 }
 

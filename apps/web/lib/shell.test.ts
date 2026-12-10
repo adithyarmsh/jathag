@@ -39,11 +39,12 @@ function rule(selector: string) {
 }
 
 describe("header (one line)", () => {
-  it("wordmark + Beta, linked to the home page; no tagline line any more", () => {
+  it("wordmark only (no Beta pill since 0.8.5.B, D-275), linked to the home page; no tagline line any more", () => {
     const html = bar("newChart");
     const home = controls(html).find((c) => c.attr("href") === "/")!;
     expect(home.text).toContain("Jathag");
-    expect(home.text).toContain("Beta");
+    expect(home.text).not.toMatch(/beta/i);
+    expect(html).not.toContain("tag-beta");
     expect(html).not.toContain("Vedic birth charts, explained plainly");
   });
 
@@ -238,10 +239,10 @@ describe("placeholder pages and the 404", () => {
     expect(notFoundMetadata.title).toBe("Page not found · Jathag");
   });
 
-  it("the site stays out of search engines (layout robots + robots.txt)", () => {
+  it("open to search engines since 0.8.5.B (D-275): no site-wide robots in the layout; robots.txt allows all", () => {
     const layout = readFileSync(join(import.meta.dirname, "../app/layout.tsx"), "utf8");
-    expect(layout).toContain("robots: { index: false, follow: false }");
-    expect(readFileSync(join(import.meta.dirname, "../app/robots.txt"), "utf8")).toMatch(/Disallow: \/\s*$/);
+    expect(layout).not.toMatch(/robots:/);
+    expect(readFileSync(join(import.meta.dirname, "../app/robots.txt"), "utf8")).toMatch(/^User-Agent: \*\nAllow: \/\n/);
   });
 });
 

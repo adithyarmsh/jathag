@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Divider } from "@/components/divider";
 import { STAR_D } from "@/components/icons";
 import { Tag } from "@/components/tag";
@@ -5,6 +6,9 @@ import { getMessages, richText, type Messages } from "@/lib/i18n";
 import { goodToKnowQuestions } from "@/lib/good-to-know";
 import { BirthForm } from "./birth-form";
 import { GoodToKnow } from "./good-to-know";
+
+// The home page states its own canonical address (D-275); title and description come from the layout.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 // "Birth chart" in Indian languages, ordered by number of first-language
 // speakers (Census of India 2011). These stay the same in every page language.
@@ -72,13 +76,13 @@ export default function Home() {
       {/* B2 split from 1024 px (spec §1.5): form column 440 px with a 48 px gap, from 1200 px 480 px and
           80 px. Below 1024 px one column: words + heading + intro → form → What you'll get. The chart
           itself opens on its own page, /chart (step 0.5.1, D-138). */}
-      <main className="home-grid page-frame grid w-full max-w-[1168px] flex-1 grid-cols-1 items-start gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:py-16">
+      <main className="home-grid page-frame grid w-full max-w-[1168px] flex-1 grid-cols-1 items-start gap-6 px-4 pt-3 pb-6 sm:px-6 sm:pt-4 sm:pb-8 lg:pt-8 lg:pb-16">
         {/* Left on desktop. On phones and tablets the hero box itself dissolves (CSS) so the intro comes
             first and "What you'll get" goes last (D-064). No solid fill since 0.8.4.2.A (D-268): the stars, their
             twinkles and the shooting star show behind the hero text, in front of the sky colour. */}
         {/* data-star-through: not a block the shooting star avoids on wide screens (D-269), so it may fly behind this text */}
-        <section aria-labelledby="hero-title" className="hero lg:pt-6" data-star-through="">
-          <div className="hero-intro pt-2 lg:pt-0">
+        <section aria-labelledby="hero-title" className="hero lg:pt-3" data-star-through="">
+          <div className="hero-intro pt-1 lg:pt-0">
             <ul
               aria-label={t.hero.nativeWordsLabel}
               className="flex flex-wrap gap-x-3.5 gap-y-1 text-[14px] leading-[22px] text-muted lg:gap-x-[18px] lg:text-base lg:leading-6"

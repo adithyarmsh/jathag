@@ -18,11 +18,11 @@ import { blocksFrom, flightKeyframes, flightStyle, nextGap, planFlight, STAR_THR
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
 /**
- * The page's blocks on the screen right now (D-167 item 2): the header, the Beta band, the fixed details
+ * The page's blocks on the screen right now (D-167 item 2): the header, the fixed details
  * bar, every section of the page, every outer card and the footer. What is left is the side margins and
  * the gaps between sections, where the star prefers to fly on wide screens.
  */
-export const BLOCK_SELECTOR = "header, footer, main section, .card-outer, .details-sticky, .beta-band";
+export const BLOCK_SELECTOR = "header, footer, main section, .card-outer, .details-sticky";
 
 /** Since 0.8.4.2.A (D-269) a part marked STAR_THROUGH (the home hero) and what is inside it are left out. */
 function pageBlocks(): Block[] {

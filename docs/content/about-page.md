@@ -49,7 +49,7 @@ Planet positions come from the Swiss Ephemeris, a standard astronomical source u
 
 ## Who makes Jathag
 
-Jathag is made by Adithya in India, as an independent project. It is in beta: it is being built in the open, step by step, and changes often. The source code is public on GitHub. If something looks wrong, or you have an idea, write to jathagapp@gmail.com.
+Jathag is made by Adithya in India, as an independent project. It is built in the open, step by step, and keeps improving. The source code is public on GitHub. If something looks wrong, or you have an idea, write to jathagapp@gmail.com.
 
 # Frequently asked questions
 
@@ -333,7 +333,7 @@ Last updated: [the date it goes live]
 
 **In short**
 
-- Jathag is currently free, has no account and is in beta, so things change and mistakes can happen. We may add paid features or advertising later.
+- Jathag is currently free, has no account and is still being improved, so things change and mistakes can happen. We may add paid features or advertising later.
 - Use it for your own curiosity and learning. Don’t misuse or overload it.
 - Only enter other people’s birth details if they are happy for you to.
 - Charts are calculated carefully, but readings are a traditional interpretation, not advice or certainty.
@@ -355,7 +355,7 @@ You may use Jathag if you are 18 or older. If you are under 18, you may use it o
 ## 4. What Jathag offers
 
 Jathag calculates a Vedic birth chart from the birth details you enter and shows it with explanations: the Rasi and divisional charts, planet positions, dasha periods, transits, Sade Sati, the Panchanga at birth and related information. Jathag is currently free to use, with no account and no advertising. We may introduce paid features, subscriptions or advertising in the future. If we do, we will update these terms and the Privacy policy first and make clear what is free and what is paid.
-Jathag is in **beta**. Features, wording and design change often. We may add, change, pause or remove any part of Jathag at any time, and the site may sometimes be unavailable.
+Jathag keeps changing as we improve it. Features, wording and design change often. We may add, change, pause or remove any part of Jathag at any time, and the site may sometimes be unavailable.
 
 ## 5. Your responsibilities
 
@@ -388,7 +388,7 @@ Jathag currently runs on hosting with limited capacity. We may limit or block ac
 
 ## 8. Accuracy
 
-We check our calculations against independent reference charts and test them automatically. Even so, errors are possible, especially while Jathag is in beta, and results depend on the details entered. If you think something is wrong, please tell us.
+We check our calculations against independent reference charts and test them automatically. Even so, errors are possible, and results depend on the details entered. If you think something is wrong, please tell us.
 
 ## 9. Not professional advice
 
@@ -490,9 +490,9 @@ Nothing on Jathag is professional advice of any kind. In particular:
 
 Use Jathag alongside your own judgement, never in place of it. Please don't use anyone's chart to judge, pressure or exclude them, for example in decisions about hiring, renting or marriage.
 
-## 8. Beta
+## 8. Still improving
 
-Jathag is in beta. Calculations, readings and design are still being refined, and some features are marked "coming soon". Please use "Report an issue" at the bottom of every page to tell us about anything wrong.
+Calculations, readings and design are still being refined, and some features are marked "coming soon". Please use "Report an issue" at the bottom of every page to tell us about anything wrong.
 
 ## 9. Limits of our responsibility
 
