@@ -242,7 +242,7 @@ export function chartImageOps(model: ChartImageModel, measure: Measure = estimat
   const left = (IMAGE_WIDTH - L.chartSize) / 2;
   model.charts.forEach((c, i) => {
     ops.push({ op: "save" }, { op: "translate", x: left, y }, { op: "scale", k: L.chartSize / CHART_SIZE });
-    ops.push(...(c.style === "south" ? southOps(c, i) : northOps(c, i)));
+    ops.push(...chartDrawingOps(c, i));
     ops.push({ op: "restore" });
     y += L.chartSize + (i === 0 ? L.chartGap : 0);
   });
@@ -265,6 +265,14 @@ export function chartImageOps(model: ChartImageModel, measure: Measure = estimat
     { op: "restore" },
   );
   return ops;
+}
+
+/**
+ * One chart's drawing steps in drawing units (400 × 400), as the image paints it. The PDF report (step
+ * 0.8.4.2, D-266) draws its two cover charts from these same steps, scaled to 320 px.
+ */
+export function chartDrawingOps(c: ImageChart, index: number): ImageOp[] {
+  return c.style === "south" ? southOps(c, index) : northOps(c, index);
 }
 
 /** The image's diagonal, bottom left to top right (radians; negative = turned anticlockwise). */

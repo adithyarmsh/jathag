@@ -6,13 +6,17 @@
 // the birth-form pop-up frame (app/card-frame.tsx with .card-float: the page dims, phones a bottom sheet
 // with a grab handle, from 1024 px floating in the middle of the window, 560 px wide; ✕, Esc and an outside
 // click close it; focus stays inside and returns to the button).
-// This step has only the "Chart image" part (the PDF part comes in 0.8.4.2): "Download image" makes the
-// PNG in the browser (lib/chart-image.ts + components/chart-image-maker.ts) from the result already on the
-// page, with the chart format and the second chart currently shown, and hands it to the browser as a
-// normal download. Nothing is sent anywhere and nothing is stored; the theme and the chart choices are
-// untouched.
+// "Chart image" (0.8.4.1): "Download image" makes the PNG in the browser (lib/chart-image.ts +
+// components/chart-image-maker.ts) from the result already on the page, with the chart format and the
+// second chart currently shown, and hands it to the browser as a normal download.
+// "PDF report" (0.8.4.2, spec §13.2, D-259 to D-261, D-266): the seven rows and their chips (rules in
+// lib/pdf/choices.ts), the exact page count and "Download PDF" in a footer fixed at the bottom of the
+// pop-up. The PDF code, pdfkit and the fonts load only when this part is first shown
+// (components/pdf-maker.ts, a dynamic import); the count runs the same layout as the PDF.
+// Nothing is sent anywhere and nothing is stored: the ticks live only while the pop-up is open (reopening
+// starts from the defaults); the theme and the chart choices are untouched.
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { ChartResponse } from "@jathag/api";
 import { buttonClass } from "@/components/button";
@@ -23,7 +27,24 @@ import { useShownSecond } from "@/components/second-chart-store";
 import { chartImageModel, chartImageOps, imageCardLine } from "@/lib/chart-image";
 import type { ChartOwner } from "@/lib/chart-page";
 import type { Messages } from "@/lib/i18n";
+import {
+  ALL_HOUSES,
+  ariaChecked,
+  boxState,
+  initialChoices,
+  mahaChips,
+  PDF_ROWS,
+  pagesText,
+  pressBox,
+  sadeSatiDetail,
+  selectAllOrClear,
+  toggleChip,
+  type ChipRow,
+  type PdfChoices,
+  type PdfRow,
+} from "@/lib/pdf/choices";
 import type { BirthInputs } from "@/lib/profiles";
+import { fill } from "@/lib/chart-format";
 import { CardFrame } from "./card-frame";
 import { rectOf } from "./card-host";
 import { usePopup } from "./profiles/new-chart";
@@ -102,6 +123,56 @@ export function DownloadPopup({
     }
   }
 
+  // ---- The PDF part (0.8.4.2)
+  const p = d.pdf;
+  const [choices, setChoices] = useState<PdfChoices>(() => initialChoices(result));
+  const [open, setOpen] = useState<Record<ChipRow, boolean>>({ houses: false, dashas: false });
+  const [makingPdf, setMakingPdf] = useState(false);
+  const [pdfFailed, setPdfFailed] = useState(false);
+  const busyPdf = useRef(false);
+  const engineInput = useMemo(() => ({ result, birth, owner, second, style, t, choices }), [result, birth, owner, second, style, t, choices]);
+  // The exact count, from the same layout as the PDF; chip taps are debounced (150 ms). The first count
+  // also loads the PDF code, pdfkit, the fonts and the readings (from this site only). A count belongs to
+  // the choices it was made for: while the latest choices have none yet, the line reads "Counting pages…".
+  const [counted, setCounted] = useState<{ input: typeof engineInput; n: number | null } | null>(null);
+  const current = counted?.input === engineInput ? counted : null;
+  const count = current?.n ?? null;
+  const countFailed = current !== null && current.n === null;
+  useEffect(() => {
+    let live = true;
+    const timer = setTimeout(() => {
+      import("@/components/pdf-maker")
+        .then((m) => m.countPages(engineInput))
+        .then(
+          (n) => live && setCounted({ input: engineInput, n }),
+          () => live && setCounted({ input: engineInput, n: null }),
+        );
+    }, 150);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [engineInput]);
+
+  async function downloadPdf() {
+    if (busyPdf.current) return;
+    busyPdf.current = true;
+    setMakingPdf(true);
+    setPdfFailed(false);
+    try {
+      // Let "Making the PDF…" show before the work starts (it runs on this thread).
+      await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+      const { makePdf } = await import("@/components/pdf-maker");
+      const made = await makePdf(engineInput);
+      saveBlob(made.blob, made.fileName);
+    } catch {
+      setPdfFailed(true);
+    } finally {
+      busyPdf.current = false;
+      setMakingPdf(false);
+    }
+  }
+
   const frame = (
     <CardFrame
       className="house-card guide-card download-card card-float"
@@ -155,8 +226,190 @@ export function DownloadPopup({
             )}
           </div>
         </section>
+        <PdfPart result={result} t={t} choices={choices} setChoices={setChoices} open={open} setOpen={setOpen} />
+      </div>
+      <div className="download-foot">
+        <p className="download-pages" aria-live="polite" data-pages="">
+          {count === null ? (countFailed ? "" : p.counting) : pagesText(count, t)}
+        </p>
+        <button type="button" className={buttonClass("primary", false, "download-pdf-button")} disabled={makingPdf} aria-busy={makingPdf || undefined} onClick={() => void downloadPdf()}>
+          {makingPdf ? p.making : p.button}
+        </button>
+        <div role="alert">
+          {(pdfFailed || countFailed) && (
+            <p className="field-error">
+              <ErrorIcon />
+              <span>{p.failed}</span>
+            </p>
+          )}
+        </div>
       </div>
     </CardFrame>
   );
   return typeof document === "undefined" ? frame : createPortal(frame, document.body);
+}
+
+// ---------------------------------------------------------------- the PDF part's rows and chips
+
+function CheckMark({ state }: { state: "none" | "some" | "all" }) {
+  return (
+    <span className="download-check" data-state={state} aria-hidden="true">
+      {state === "all" && (
+        <svg width="14" height="14" viewBox="0 0 14 14">
+          <path d="M2.5 7.2l3 3 6-6.4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )}
+      {state === "some" && <span className="download-dash" />}
+    </span>
+  );
+}
+
+function ClockIcon() {
+  return (
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" className="download-clock">
+      <circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" strokeWidth="1.3" />
+      <path d="M7 3.8v3.6l2.2 1.4" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function Chevron() {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" className="download-chevron">
+      <path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function PdfPart({
+  result,
+  t,
+  choices,
+  setChoices,
+  open,
+  setOpen,
+}: {
+  result: ChartResponse;
+  t: Messages;
+  choices: PdfChoices;
+  setChoices: (update: (c: PdfChoices) => PdfChoices) => void;
+  open: Record<ChipRow, boolean>;
+  setOpen: (update: (o: Record<ChipRow, boolean>) => Record<ChipRow, boolean>) => void;
+}) {
+  const p = t.chartPage.download.pdf;
+  const headingId = useId();
+  const baseId = useId();
+  const sade = useMemo(() => sadeSatiDetail(result, t), [result, t]);
+  const chips = useMemo(() => mahaChips(result, t), [result, t]);
+  const ords = t.chart.southChart.ordinals;
+
+  const detailOf = (row: PdfRow) => (row === "sadeSati" ? sade.text : p.rows[row].detail);
+  const rowText = (row: PdfRow) => (
+    <span className="download-row-text">
+      <span className="download-row-title">{p.rows[row].title}</span>
+      <span className="download-row-detail">
+        {row === "sadeSati" && !sade.running && <ClockIcon />}
+        {detailOf(row)}
+      </span>
+    </span>
+  );
+
+  return (
+    <section aria-labelledby={headingId} className="download-pdf">
+      <h3 id={headingId} className="sub-heading download-pdf-heading">
+        {p.heading}
+      </h3>
+      <p className="text-[13px] leading-[18px] text-muted">{p.intro}</p>
+      <ul className="download-rows">
+        {PDF_ROWS.map((row) => {
+          const state = boxState(choices, row);
+          if (row !== "houses" && row !== "dashas") {
+            // A simple row: the whole row is the checkbox.
+            return (
+              <li key={row}>
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={ariaChecked(state)}
+                  className="download-row download-row-simple"
+                  data-state={state}
+                  data-row={row}
+                  onClick={() => setChoices((c) => pressBox(c, row, result))}
+                >
+                  <CheckMark state={state} />
+                  {rowText(row)}
+                </button>
+              </li>
+            );
+          }
+          const isOpen = open[row];
+          const chipsId = `${baseId}-${row}`;
+          const list = row === "houses" ? choices.houses : choices.dashas;
+          const all = selectAllOrClear(choices, row);
+          return (
+            <li key={row} className="download-row" data-state={state} data-row={row}>
+              <div className="download-row-top">
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={ariaChecked(state)}
+                  aria-label={p.rows[row].title}
+                  className="download-box-button"
+                  onClick={() => setChoices((c) => pressBox(c, row, result))}
+                >
+                  <CheckMark state={state} />
+                </button>
+                <button
+                  type="button"
+                  className="download-row-open"
+                  aria-expanded={isOpen}
+                  aria-controls={chipsId}
+                  onClick={() => setOpen((o) => ({ ...o, [row]: !o[row] }))}
+                >
+                  {rowText(row)}
+                  <Chevron />
+                </button>
+              </div>
+              <div id={chipsId} className="download-chips-part" hidden={!isOpen}>
+                <div className="download-chips-head">
+                  <span className="text-[13px] leading-[18px] text-muted">
+                    {fill(row === "houses" ? p.housesCount : p.dashasCount, { n: list.length })}
+                  </span>
+                  <button type="button" className="download-all" onClick={() => setChoices((c) => selectAllOrClear(c, row).next)}>
+                    {p[all.label]}
+                  </button>
+                </div>
+                <div className={row === "houses" ? "download-chips download-chips-4" : "download-chips download-chips-3"}>
+                  {row === "houses"
+                    ? ALL_HOUSES.map((h) => (
+                        <button
+                          key={h}
+                          type="button"
+                          className="download-chip"
+                          aria-pressed={choices.houses.includes(h)}
+                          onClick={() => setChoices((c) => toggleChip(c, "houses", h))}
+                        >
+                          {ords[h - 1]}
+                        </button>
+                      ))
+                    : chips.map((c) => (
+                        <button
+                          key={c.index}
+                          type="button"
+                          className="download-chip download-chip-maha"
+                          aria-pressed={choices.dashas.includes(c.index)}
+                          onClick={() => setChoices((x) => toggleChip(x, "dashas", c.index))}
+                        >
+                          <span className="download-chip-name">{c.name}</span>
+                          <span className="download-chip-sub">{c.sub}</span>
+                        </button>
+                      ))}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
 }

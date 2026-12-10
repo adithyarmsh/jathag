@@ -1,6 +1,6 @@
 # JATHAG – REQUIREMENTS DOCUMENT (WEB v1)
 
-Version 1.37 · 2026-12-09 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
+Version 1.38 · 2026-12-10 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
 
 Each requirement is tagged with the milestone that delivers it (see §14). How to read priorities: **"Must"** = required for the v1 beta launch. **"Should"** = wanted in v1, can slip to v1.1 if it blocks launch. **"Later"** = explicitly not in v1.
 
@@ -252,7 +252,7 @@ Transits and Sade Sati are two sections of the chart page, not separate pages (D
 | FR-DL-03 | Generated in the browser (no birth data sent anywhere for the download). | Must |
 | FR-DL-04 | Downloads carry Jathag branding, a diagonal "Jathag" watermark at 8 % (on top of the image; behind the text on every PDF page), the settings used, engine version, date and time made (with the UTC offset), Beta notice and disclaimer. Always the light theme. | Must |
 | FR-DL-05 | File names `jathag_<name>_<ddmmyyyy>.png` / `.pdf` (name in small letters, letters and digits of any script only; empty → `mychart`; sample → `sample`; birth date). Not shown in the pop-up. | Must |
-| FR-DL-06 | The pop-up shows "Up to <n> pages" for the PDF; <n> is never lower than the real page count (tested on the 29 reference births and many tick combinations). | Must |
+| FR-DL-06 | The pop-up shows the PDF's exact page count, "<n> pages" ("Counting pages…" while it works), worked out by the same layout code as the PDF; it always equals the real page count (tested on the 29 reference births and many tick combinations; D-266, replaces "Up to <n> pages"). | Must |
 | FR-DL-07 | Works on iPhone Safari and Android Chrome (real-device check) and desktop browsers (NFR-BRW-01). | Must |
 | FR-DL-08 | **Share (v1.1, D-260):** the Download button grows into Share: the chart's link, share as PDF, share as image (WhatsApp, email and so on) and download. A link that opens the chart for someone else needs the chart stored on a server: decided with accounts (O-008). | Later (v1.1) |
 

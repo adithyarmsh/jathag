@@ -1,7 +1,7 @@
 // The "Download" button and the download pop-up (step 0.8.4.1, design spec §3.11, §13.1, §13.2): a quiet
 // button after "Edit details" / "Make your own chart", only once the result is ready; the pop-up in the
 // birth-form pop-up frame (dims the page, ✕ / Esc / outside click close it, focus trapped and back on the
-// button), with ONLY the "Chart image" part in this step (no PDF part, no placeholder).
+// button). Since 0.8.4.2 also the PDF part (its rules are tested in lib/pdf/choices.test.ts).
 // Opening, closing and saving were also checked in the browser (PR report).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -15,6 +15,7 @@ import en from "../messages/en.json";
 import { DownloadButton, DownloadPopup } from "../app/download-button";
 import { setShownSecond, shownSecond } from "../components/second-chart-store";
 import { SAMPLE_BIRTH } from "./chart-page";
+import { BIRTHS, responseOf } from "./pdf/test-env";
 import type { SecondKind } from "./drawn-chart";
 
 const WEB = join(import.meta.dirname, "..");
@@ -67,10 +68,18 @@ describe("the download pop-up", () => {
     expect(css).toMatch(/@media \(min-width: 1024px\) \{\n  \.sheet-handle \{\n    display: none;/);
   });
 
-  it("content, top to bottom: Download + ✕ (Close), the note, the Chart image card with its line and button", () => {
+  it("content, top to bottom: Download + ✕ (Close), the note, the Chart image card, the PDF report part, the footer", () => {
     const words = text(popup());
     expect(words).toBe(
-      "Download Made on your device. Nothing is sent anywhere. Chart image Rasi and Navamsa in one picture, ready to share. Download image",
+      "Download Made on your device. Nothing is sent anywhere. Chart image Rasi and Navamsa in one picture, ready to share. Download image " +
+        "PDF report Always included: your birth charts, the settings used and the disclaimer. Tick anything else you want. " +
+        "Your chart in words Lagna, Moon sign and birth star " +
+        "Houses Planets, lord and readings for each house 0 of 12 houses Select all 1st 2nd 3rd 4th 5th 6th 7th 8th 9th 10th 11th 12th " +
+        "Dasha periods Mahadashas you choose, with their Antardashas 0 of 9. Each prints with its readings and its nine Antardashas. Select all " +
+        "Mars 1986–1993 · done Rahu 1993–2011 · done Jupiter 2011–2027 · now Saturn 2027–2046 · next Mercury 2046–2063 Ketu 2063–2070 Venus 2070–2090 Sun 2090–2096 Moon 2096–2106 " +
+        "Sade Sati Now: setting phase, until 23 Feb 2028 " +
+        "Transits Today's sky and the next 10 years Panchanga Your birth day in the Hindu calendar Planet positions The full table with degrees " +
+        "Counting pages… Download PDF",
     );
     expect(popup()).toMatch(/<button type="button" class="icon-button download-close" aria-label="Close">/);
     expect(popup()).toMatch(/<button type="button" class="btn download-image-button">Download image<\/button>/);
@@ -83,9 +92,52 @@ describe("the download pop-up", () => {
     expect(text(popup("transits"))).toContain("Rasi and Transits (today) in one picture, ready to share.");
   });
 
-  it("no PDF part in this step, and no placeholder for it", () => {
-    const words = text(popup());
-    for (const w of ["PDF", "pages", "Tick", "Houses", "Dasha", "Coming soon"]) expect(words).not.toContain(w);
+  it("the PDF rows: simple rows are one checkbox (the whole row); Houses and Dasha periods a box (three states) and an opener", () => {
+    const html = popup();
+    // Ticked on opening: Your chart in words; Sade Sati (running for the sample).
+    expect(html).toMatch(/<button type="button" role="checkbox" aria-checked="true" class="download-row download-row-simple" data-state="all" data-row="words">/);
+    expect(html).toMatch(/<button type="button" role="checkbox" aria-checked="true" class="download-row download-row-simple" data-state="all" data-row="sadeSati">/);
+    for (const row of ["transits", "panchanga", "positions"])
+      expect(html).toContain(`<button type="button" role="checkbox" aria-checked="false" class="download-row download-row-simple" data-state="none" data-row="${row}">`);
+    for (const row of ["Houses", "Dasha periods"]) expect(html).toContain(`role="checkbox" aria-checked="false" aria-label="${row}" class="download-box-button"`);
+    // The name and chevron only open and close the chips (aria-expanded, closed on opening).
+    expect(html.match(/class="download-row-open" aria-expanded="false" aria-controls="[^"]+"/g)).toHaveLength(2);
+    expect(html.match(/class="download-chips-part" hidden=""/g)).toHaveLength(2);
+    const f = source("app/download-button.tsx");
+    expect(f).toContain("onClick={() => setOpen((o) => ({ ...o, [row]: !o[row] }))}");
+    expect(f).toContain("onClick={() => setChoices((c) => pressBox(c, row, result))}");
+    // Chips: buttons with aria-pressed (12 houses, 9 Mahadashas), none chosen yet.
+    expect(html.match(/class="download-chip" aria-pressed="false"/g)).toHaveLength(12);
+    expect(html.match(/class="download-chip download-chip-maha" aria-pressed="false"/g)).toHaveLength(9);
+    // Every control is a real button (keyboard: Tab, Enter, Space).
+    expect(html).not.toMatch(/<(div|span|li)[^>]* onClick/);
+  });
+
+  it("the footer: the page count (aria-live) and Download PDF; counting first; no file names shown", () => {
+    const html = popup();
+    expect(html).toContain('<p class="download-pages" aria-live="polite" data-pages="">Counting pages…</p>');
+    expect(html).toMatch(/<button type="button" class="btn btn-primary download-pdf-button">Download PDF<\/button>/);
+    expect(text(html)).not.toMatch(/jathag_|\.pdf|\.png/);
+    const f = source("app/download-button.tsx");
+    expect(f).toContain("{makingPdf ? p.making : p.button}");
+    expect(f).toContain("disabled={makingPdf}");
+    expect(f).toContain("if (busyPdf.current) return;");
+    expect(f.indexOf("saveBlob(made.blob, made.fileName)")).toBeLessThan(f.indexOf("setPdfFailed(true)"));
+    // The PDF code loads only when the part is used (a dynamic import), never in the chart page's first load.
+    expect(f).not.toMatch(/^import .*pdf-maker/m);
+    expect(f).toContain('import("@/components/pdf-maker")');
+    expect(f.replace(/\/\/.*$/gm, "")).not.toMatch(/localStorage|sessionStorage|browserStore/);
+  });
+
+  it("with a Sade Sati not running: unticked, a small clock icon and 'Not running now · next from <year>'", () => {
+    const notRunning = BIRTHS.map(responseOf).find((r) => r.transits.sadeSati.status.phase === "none")!;
+    expect(notRunning).toBeDefined();
+    setShownSecond("d9");
+    const html = renderToStaticMarkup(
+      createElement(DownloadPopup, { ...props, result: notRunning, top: 60, closing: false, buttonRef: { current: null }, onClose: () => {}, onClosed: () => {} }),
+    );
+    expect(html).toMatch(/aria-checked="false" class="download-row download-row-simple" data-state="none" data-row="sadeSati">/);
+    expect(html).toMatch(/<svg aria-hidden="true"[^>]*class="download-clock">[\s\S]*?<\/svg>Not running now · next from \d{4}/);
   });
 
   it("✕, Esc and an outside click close it; focus is trapped and returns to the button (the shared CardFrame)", () => {
@@ -110,8 +162,9 @@ describe("the download pop-up", () => {
     expect(en.chartPage.download.failed).toBe("The image could not be made. Please try again.");
   });
 
-  it("the new words, exactly", () => {
-    expect(en.chartPage.download).toEqual({
+  it("the new words, exactly (0.8.4.1; the PDF words of 0.8.4.2 are in lib/pdf/content.test.ts)", () => {
+    const image = Object.fromEntries(Object.entries(en.chartPage.download).filter(([k]) => k !== "pdf" && k !== "report"));
+    expect(image).toEqual({
       button: "Download",
       heading: "Download",
       note: "Made on your device. Nothing is sent anywhere.",

@@ -52,6 +52,8 @@ const PLACES: [file: string, element: RegExp][] = [
   ["app/section-readings.tsx", /className="sub-heading reading-subgroup-title" text=\{r\.antardashaGroup\}/], // "Antardasha"
   ["app/section-readings.tsx", /className="sub-heading reading-group-title" text=\{t\.readings\.phaseGroup\}/], // "What this phase may bring"
   ["app/section-readings.tsx", /className="sub-heading reading-group-title">\s*\{t\.readings\.slowGroup\}/], // "The slow planets, from your Moon"
+  // Step 0.8.4.2 (spec §13.2): the download pop-up's "PDF report"
+  ["app/download-button.tsx", /<h3 id=\{headingId\} className="sub-heading download-pdf-heading">\s*\{p\.heading\}/], // "PDF report"
   // Step 0.5.5 (D-158, spec §7.3, §7.4): the guide card's headings (one element, mapped; since 0.5.5.1 all
   // seven, the index's "Signs" and "Planets" first, D-164 item 6) and the "More about <Planet>" opener
   // label. The 0.5.3 planet list and planet pages are gone.
