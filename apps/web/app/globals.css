@@ -281,7 +281,7 @@ body {
   .shooting-star-layer { display: none; }
 }
 
-/* Section divider (components/divider.tsx, spec §3.6): hairline · gold star · hairline. Fades in once
+/* Section divider (components/divider.tsx, spec §3.6): hairline · the logo's gold Star (16 px, D-278) · hairline. Fades in once
    when it scrolls into view; the server HTML is never hidden (the fade is added by script). */
 .divider {
   display: flex;
@@ -303,8 +303,8 @@ body {
   background-color: var(--line);
 }
 .divider-star {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
   fill: var(--accent);
 }

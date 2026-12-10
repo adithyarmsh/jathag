@@ -15,7 +15,8 @@
 // with the widest possible date, time and offset).
 
 import type { ChartResponse } from "@jathag/api";
-import { chartDrawingOps, chartImageModel } from "../chart-image";
+import { chartDrawingOps, chartImageModel, markOps } from "../chart-image";
+import { LOGO_GRID } from "../logo";
 import { clockUsed, degreeInSign, fill, formatCoordinate, formatUtcOffset, settingsLine, tableRows } from "../chart-format";
 import { birthPlaceLabel, chartOwnerName, type ChartOwner } from "../chart-page";
 import { downloadFileName } from "../download-name";
@@ -195,6 +196,9 @@ function tileRow(
 
 // ---------------------------------------------------------------- the cover (page 1)
 
+/** The logo's Mark beside "Jathag" on the cover: the word's size, a third of it apart (D-278). */
+export const COVER_MARK = { size: 22, gap: 7 } as const;
+
 function coverPage(input: ReportInput, m: PdfMeasure, layoutName: string): { ops: PdfOp[]; tocTop: number } {
   const { result, t } = input;
   const r = t.chartPage.download.report;
@@ -205,7 +209,11 @@ function coverPage(input: ReportInput, m: PdfMeasure, layoutName: string): { ops
     ops.push(textOp(text, style, SIDE, baselineIn(y, style.line, style.size), m, "left", tag));
     y += style.line;
   };
-  put(t.header.wordmark, S.brand, "brand");
+  // The logo lockup (spec §13.4, D-278): the Mark 22 px (vector, from lib/logo.ts) + "Jathag" Fraunces 22,
+  // both accent, left-aligned. Same line height as before, so nothing below moves.
+  ops.push({ op: "chart", x: SIDE, y: y + (S.brand.line - COVER_MARK.size) / 2, scale: COVER_MARK.size / LOGO_GRID, ops: markOps("accent") });
+  ops.push(textOp(t.header.wordmark, S.brand, SIDE + COVER_MARK.size + COVER_MARK.gap, baselineIn(y, S.brand.line, S.brand.size), m, "left", "brand"));
+  y += S.brand.line;
   y += 4;
   put(r.eyebrow, S.eyebrow, "eyebrow");
   y += 8;

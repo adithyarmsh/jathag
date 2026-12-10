@@ -14,6 +14,7 @@ import { chartCentreName, type SecondKind } from "../drawn-chart";
 import { houseReadingsView, periodCardReadingsView, chartWordsView, slowTransitReadings, sadeSatiCardReadingsView, type ReadingSource } from "../readings";
 import type { Messages } from "../i18n";
 import { downloadFileName } from "../download-name";
+import { MARK_PATH, markPaths } from "../logo";
 import { ALL_HOUSES, ALL_MAHAS, type PdfChoices } from "./choices";
 import { BASE_FONTS, FONT_FILES, INDIC_SCRIPTS, canPrint, type FontKey } from "./fonts";
 import { CONTENT_W, PDF_COLOURS, S, textWidth, type LaidPage, type PdfOp } from "./layout";
@@ -255,7 +256,8 @@ describe("page 1", () => {
     expect(name({ kind: "own" })).toBe("My chart");
     expect(name({ kind: "named", name: "Asha" })).toBe("Asha");
     for (const [second, style] of [["d9", "south"], ["d10", "south"], ["transits", "north"]] as [SecondKind, "south" | "north"][]) {
-      const charts = lay(NONE, { second, style }).pages[0]!.ops.filter((o): o is Extract<PdfOp, { op: "chart" }> => o.op === "chart");
+      // The two charts (320 px); the logo's Mark is drawn from steps too, at 22 / 120.
+      const charts = lay(NONE, { second, style }).pages[0]!.ops.filter((o): o is Extract<PdfOp, { op: "chart" }> => o.op === "chart" && o.scale === 320 / 400);
       expect(charts).toHaveLength(2);
       expect(charts[0]!.scale).toBe(320 / 400);
       const centres = charts.map((c) => c.ops.filter((o) => o.op === "text" && o.tag?.startsWith("centre:")).map((o) => (o.op === "text" ? o.text : "")).join(" "));
@@ -269,6 +271,23 @@ describe("page 1", () => {
     // The calculation moment of the result (ASOF = 30 Nov 2026, 12:00 UTC), on the device's clock.
     expect(ops).toContain('Calculated on 30 Nov 2026, 5:30 PM (UTC+5:30). "Now" in this report means that moment.');
     expect(ops).toContain("BIRTH CHART REPORT");
+  });
+
+  it("the logo lockup at the top (D-278): the Mark 22 px as vector paths from lib/logo.ts, then \"Jathag\" Fraunces 22, both accent, left-aligned", () => {
+    const ops = lay(NONE).pages[0]!.ops;
+    const marks = ops.filter((o): o is Extract<PdfOp, { op: "chart" }> => o.op === "chart" && o.scale === 22 / 120);
+    expect(marks).toHaveLength(1);
+    const mark = marks[0]!;
+    expect(mark.ops).toEqual(markPaths().map((d) => ({ op: "fillPath", d, colour: "accent" })));
+    expect(mark.ops[0]).toMatchObject({ d: MARK_PATH });
+    const brand = ops.find((o) => o.op === "text" && o.tag === "brand") as Extract<PdfOp, { op: "text" }>;
+    expect(textOf(brand)).toBe("Jathag");
+    expect([brand.size, brand.colour]).toEqual([22, "accent"]);
+    expect(mark.x).toBe(56); // the page's left edge (SIDE)
+    expect(brand.x).toBe(56 + 22 + 7);
+    // Before everything else on the page that is not the watermark or the running line.
+    const first = ops.findIndex((o) => o === mark);
+    expect(ops.findIndex((o) => o.op === "text" && o.tag === "eyebrow")).toBeGreaterThan(first);
   });
 
   it("'Calculated on' is the result's own calculation moment, on the cover and the last page (D-267 item 4)", () => {

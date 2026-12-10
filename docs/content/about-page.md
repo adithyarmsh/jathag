@@ -337,7 +337,7 @@ Last updated: [the date it goes live]
 - Use it for your own curiosity and learning. Don’t misuse or overload it.
 - Only enter other people’s birth details if they are happy for you to.
 - Charts are calculated carefully, but readings are a traditional interpretation, not advice or certainty.
-- Our code is open source (AGPL-3.0). Our written content is © Jathag, all rights reserved.
+- Our code is open source (AGPL-3.0). Our written content and our logo are © Jathag, all rights reserved.
 - Jathag is provided as it is, and our liability is limited. Indian law applies, and disputes go to the courts in Bengaluru.
 
 ## 1. About these terms
@@ -382,7 +382,7 @@ Jathag currently runs on hosting with limited capacity. We may limit or block ac
 
 **Source code.** Jathag's source code is open source under the GNU Affero General Public License, version 3 (AGPL-3.0), and is published at https://github.com/adithyarmsh/jathag. Your rights to use, copy and change the code come from that licence.
 **Written content.** The readings, explanations and other texts on Jathag are © Jathag. All rights reserved. You may quote short parts for personal, non-commercial use if you name Jathag and link to the site. Any other use needs our written permission.
-**Name.** "Jathag" is the name of this project. Please don't use it in a way that suggests we made or endorse something we didn't.
+**Name and logo.** The name "Jathag" and the Jathag logo (an eight-point star with four dots) belong to Jathag. The logo is © Jathag, all rights reserved, and is not covered by the AGPL-3.0 licence of the code. Please don't use the name or the logo in a way that suggests we made or endorse something we didn't.
 **Data from others.** Jathag uses the Swiss Ephemeris (Astrodienst AG, under the AGPL), place data from GeoNames (under CC BY 4.0) and time-zone boundaries © OpenStreetMap contributors (ODbL), via timezone-boundary-builder. Full credits are under Sources and credits.
 **Your charts.** Your birth details and charts are yours. We claim no rights to them. You may save, print and share your own chart.
 

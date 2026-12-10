@@ -1,7 +1,7 @@
 "use client";
 
-// Header (design spec §4, FR-UI-03, FR-UI-07): one line, sticky, on every page. Wordmark (the "Beta"
-// pill went with D-275) linked to the home page. Desktop (≥ 1024 px): New chart · Saved profiles · About (no FAQ since 0.8.4.2.A, D-268; current page
+// Header (design spec §4, FR-UI-03, FR-UI-07): one line, sticky, on every page. The logo lockup (the gold
+// Mark + the wordmark "Jathag", since 0.8.5.C, D-278; the "Beta" pill went with D-275) is one link to the home page. Desktop (≥ 1024 px): New chart · Saved profiles · About (no FAQ since 0.8.4.2.A, D-268; current page
 // underlined, aria-current) and a round Settings button. Phones and tablets: the Settings button and a
 // menu button that opens the full-screen phone menu under the header. Since 0.6.2.A (D-181) the Settings
 // button opens the small settings menu (components/settings-menu.tsx: the light/dark switch and
@@ -17,6 +17,7 @@ import type { Messages } from "@/lib/i18n";
 import { currentPage, DESKTOP_LINKS, FOOTER_HREF, MENU_FOOT_LINKS, MENU_ROWS, SHELL_HREF, trapFocusIndex, type ShellPage } from "@/lib/shell";
 import { profilesMenuSub } from "@/lib/profiles-view";
 import { CloseIcon, MenuIcon } from "./icons";
+import { LogoShape } from "./logo";
 import { useProfileCount } from "./profiles-store";
 import { ReportIssue } from "./report-issue";
 import { SettingsMenu } from "./settings-menu";
@@ -122,7 +123,9 @@ export function HeaderBar({
   const h = t.header;
   return (
     <div className="page-frame flex h-[60px] max-w-[1168px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[68px]">
-      <Link href="/" className="brand-link flex min-h-11 items-center gap-2 text-ink no-underline lg:gap-2.5">
+      <Link href="/" className="brand-link flex min-h-11 items-center gap-[7px] text-ink no-underline lg:gap-2">
+        {/* The logo lockup (spec §3.13, §4, D-278): the gold Mark (22 px phones, 24 desktop; decorative) left of the word */}
+        <LogoShape kind="mark" size={24} className="size-[22px] shrink-0 text-accent lg:size-6" />
         <span className="font-display text-[24px] leading-7 lg:text-[26px] lg:leading-[30px]">{h.wordmark}</span>
         <span className="sr-only"> {h.homeLabel}</span>
       </Link>

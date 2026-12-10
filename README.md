@@ -10,6 +10,7 @@ Jathag is a calm, precise Vedic astrology web app. It aims to give people accura
 
 ```
 apps/web/            Next.js website (page text in apps/web/messages/)
+                     The logo (apps/web/lib/logo.ts and its image files) is © Jathag. All rights reserved. (see Licence)
 packages/engine/     Calculation engine (Swiss Ephemeris, AGPL). No UI code. v0.2 (step 0.2.8).
 packages/content/    Interpretation content as data. © Jathag. All rights reserved. (see Licence)
 data/places/         GeoNames place index scripts. v0.2 (step 0.2.11).
@@ -34,6 +35,7 @@ pnpm build
 
 - **Code:** GNU Affero General Public License v3.0 (AGPL-3.0). See [LICENSE](LICENSE).
 - **Interpretation content** (`packages/content`) **and the written texts in `docs/content/`**: © Jathag. All rights reserved. Not covered by the AGPL-3.0; see [packages/content/LICENSE](packages/content/LICENSE).
+- **The Jathag logo**: © Jathag. All rights reserved. Not covered by the AGPL-3.0. That is the logo's shapes in `apps/web/lib/logo.ts` and the logo image files `apps/web/app/icon.svg`, `apps/web/app/apple-icon.png`, `apps/web/app/opengraph-image.png` and `apps/web/app/twitter-image.png` (made from `lib/logo.ts` by `apps/web/scripts/logo-images.mjs`). The name "Jathag" and the logo belong to Jathag.
 
 ## Credits
 
