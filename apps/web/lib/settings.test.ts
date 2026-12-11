@@ -174,6 +174,9 @@ describe("the Settings page (spec §12)", () => {
     const src = readFileSync(join(WEB, "app/settings/settings-page.tsx"), "utf8");
     expect(src).toContain("if (!allDefault({ dashaYear: currentDashaYear() })) setOpen(true);");
     expect(src).toMatch(/useState\(false\);\s*const \[asking/); // never remembered: each visit starts closed
+    // Opened by itself on arrival: the chevron is up at once (it turns only after the visitor's own click).
+    expect(src).toMatch(/onClick=\{\(\) => \{\s*setTurned\(true\);\s*setOpen/);
+    expect(/\n\.settings-chevron-still \{([^}]*)\}/.exec(readFileSync(join(WEB, "app/globals.css"), "utf8"))![1]).toContain("transition: none");
     // Reset: every calculation setting to default, Card 2 closed; "Keep them" focused first; Esc keeps them.
     expect(src).toMatch(/function reset\(\) \{\s*resetAllCalcSettings\(\);\s*setOpen\(false\);/);
     expect(src).toContain("keepButton.current?.focus();");

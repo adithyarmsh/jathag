@@ -55,6 +55,8 @@ export function SettingsPage({ t }: { t: SettingsPageTexts }) {
   const dashaYear = useDashaYear();
   const [open, setOpen] = useState(false);
   const [asking, setAsking] = useState(false);
+  /** The chevron turns only after the visitor's own click: opened by itself on arrival, it is up at once. */
+  const [turned, setTurned] = useState(false);
   const ids = { format: useId(), formatHint: useId(), adv: useId(), year: useId(), yearHint: useId(), reset: useId(), resetText: useId() };
   const resetButton = useRef<HTMLButtonElement>(null);
   const keepButton = useRef<HTMLButtonElement>(null);
@@ -136,12 +138,15 @@ export function SettingsPage({ t }: { t: SettingsPageTexts }) {
           />
         </div>
         <div className="settings-row settings-row-button">
-          <button type="button" className="settings-adv-row" aria-expanded={open} aria-controls={ids.adv} onClick={() => setOpen((o) => !o)} data-advanced-row="">
+          <button type="button" className="settings-adv-row" aria-expanded={open} aria-controls={ids.adv} onClick={() => {
+              setTurned(true);
+              setOpen((o) => !o);
+            }} data-advanced-row="">
             <span className="min-w-0 text-left">
               <span className="settings-label block">{s.advanced.button}</span>
               <span className="settings-hint block">{s.advanced.hint}</span>
             </span>
-            <svg aria-hidden="true" viewBox="0 0 16 16" className={open ? "settings-chevron settings-chevron-open" : "settings-chevron"}>
+            <svg aria-hidden="true" viewBox="0 0 16 16" className={`settings-chevron${open ? " settings-chevron-open" : ""}${turned ? "" : " settings-chevron-still"}`}>
               <path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>

@@ -5577,6 +5577,10 @@ button.house-card-link {
 .settings-chevron-open {
   transform: rotate(180deg);
 }
+/* Until the visitor's first click: no turn (the card may open by itself on arrival). */
+.settings-chevron-still {
+  transition: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .settings-chevron { transition: none; }
 }
