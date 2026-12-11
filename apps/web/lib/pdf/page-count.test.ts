@@ -4,7 +4,7 @@
 // with everything (the 29 reference births are in page-count-1/2/3.test.ts).
 import { beforeAll, describe, expect, it } from "vitest";
 import type { ChartOwner } from "../chart-page";
-import { ALL_HOUSES, initialChoices } from "./choices";
+import { ALL_CHARTS, ALL_HOUSES, DEFAULT_CHARTS, initialChoices, setReadings } from "./choices";
 import { check, everything, t } from "./page-count-cases";
 import { sampleResult, SAMPLE_BIRTH, serveFonts } from "./test-env";
 
@@ -30,11 +30,24 @@ describe("the page count equals the real PDF's page count", () => {
     for (const owner of owners)
       for (const style of ["south", "north"] as const)
         for (const birth of [SAMPLE_BIRTH, typed])
-          for (const choices of [initialChoices(sampleResult), everything()]) await check({ result: sampleResult, birth, owner, second: "transits", style, t, choices });
+          for (const choices of [initialChoices(sampleResult), everything(), { ...everything(), readings: false, charts: [...ALL_CHARTS] }])
+            await check({ result: sampleResult, birth, owner, second: "transits", style, t, choices });
   }, 120_000);
 
   it("the logo on the cover (0.8.5.C, D-278) moves nothing: the sample with Houses ticked is still 15 pages", async () => {
     const choices = { ...initialChoices(sampleResult), houses: [...ALL_HOUSES] };
     expect(await check({ result: sampleResult, birth: SAMPLE_BIRTH, owner: { kind: "sample" }, second: "d9", style: "south", t, choices })).toBe(15);
   }, 60_000);
+
+  it("the sample, facts only and with charts (0.8.7b): counted = made, for every second chart and both styles", async () => {
+    const counts: Record<string, number> = {};
+    for (const second of ["d9", "d10", "transits"] as const)
+      for (const style of ["south", "north"] as const) {
+        const facts = setReadings(initialChoices(sampleResult), false);
+        counts[`facts ${second} ${style}`] = await check({ result: sampleResult, birth: SAMPLE_BIRTH, owner: { kind: "sample" }, second, style, t, choices: { ...facts, houses: [...ALL_HOUSES], dashas: [2, 3, 4], on: { ...facts.on, transits: true, panchanga: true, positions: true } } });
+        counts[`charts7 ${second} ${style}`] = await check({ result: sampleResult, birth: SAMPLE_BIRTH, owner: { kind: "sample" }, second, style, t, choices: { ...initialChoices(sampleResult), charts: [...DEFAULT_CHARTS] } });
+      }
+    // Seven ticked, Navamsa on page 1: six charts = two pages; with Transits on page 1, seven = two pages.
+    expect(counts["charts7 d9 south"]).toBe(counts["charts7 transits south"]);
+  }, 120_000);
 });

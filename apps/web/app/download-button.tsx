@@ -11,7 +11,8 @@
 // "Chart image" (0.8.4.1): "Download image" makes the PNG in the browser (lib/chart-image.ts +
 // components/chart-image-maker.ts) from the result already on the page, with the chart format and the
 // second chart currently shown, and hands it to the browser as a normal download.
-// "PDF report" (0.8.4.2, spec §13.2, D-259 to D-261, D-266): the seven rows and their chips (rules in
+// "PDF report" (0.8.4.2, spec §13.2, D-259 to D-261, D-266; 0.8.7b, §13.7, D-286: the "Include readings"
+// switch above the rows and the eighth row, "Divisional charts"): the rows and their chips (rules in
 // lib/pdf/choices.ts), the exact page count and "Download PDF" in a footer fixed at the bottom of the
 // pop-up. The PDF code, pdfkit and the fonts load only when this part is first shown
 // (components/pdf-maker.ts, a dynamic import); the count runs the same layout as the PDF.
@@ -26,14 +27,20 @@ import { makeChartImage, saveBlob } from "@/components/chart-image-maker";
 import { useChartStyle } from "@/components/chart-style-store";
 import { CloseIcon, ErrorIcon } from "@/components/icons";
 import { useShownSecond } from "@/components/second-chart-store";
-import { chartImageModel, chartImageOps, imageCardLine } from "@/lib/chart-image";
+import { chartImageModel, chartImageOps, imageCardLine, secondChartShortName } from "@/lib/chart-image";
+import { chartNumber, vargaName, type SecondKind } from "@/lib/drawn-chart";
 import type { ChartOwner } from "@/lib/chart-page";
 import type { Messages } from "@/lib/i18n";
 import {
   ALL_HOUSES,
   ariaChecked,
   boxState,
+  CHART_GROUPS,
+  chartCount,
   initialChoices,
+  lockedChart,
+  setReadings,
+  toggleChart,
   mahaChips,
   PDF_ROWS,
   pagesText,
@@ -173,7 +180,7 @@ export function DownloadPopup({
   // ---- The PDF part (0.8.4.2)
   const p = d.pdf;
   const [choices, setChoices] = useState<PdfChoices>(() => initialChoices(result));
-  const [open, setOpen] = useState<Record<ChipRow, boolean>>({ houses: false, dashas: false });
+  const [open, setOpen] = useState<Record<ChipRow, boolean>>({ houses: false, dashas: false, charts: false });
   const [makingPdf, setMakingPdf] = useState(false);
   const [pdfFailed, setPdfFailed] = useState(false);
   const busyPdf = useRef(false);
@@ -305,7 +312,7 @@ export function DownloadPopup({
             )}
           </div>
         </section>
-        <PdfPart result={result} t={t} choices={choices} setChoices={setChoices} open={open} setOpen={setOpen} />
+        <PdfPart result={result} t={t} second={second} choices={choices} setChoices={setChoices} open={open} setOpen={setOpen} />
       </div>
       <div className="download-foot">
         <p className="download-pages" aria-live="polite" data-pages="">
@@ -371,9 +378,43 @@ function Chevron() {
   );
 }
 
+/** "Include readings" (spec §13.7): a card with the label, the line for its state and a switch. */
+function ReadingsSwitch({ on, onChange, t }: { on: boolean; onChange: (on: boolean) => void; t: Messages }) {
+  const r = t.chartPage.download.pdf.readings;
+  const labelId = useId();
+  const lineId = useId();
+  return (
+    <div className="download-readings" data-on={on}>
+      <div className="min-w-0">
+        <p id={labelId} className="text-[15px] leading-5 font-semibold">
+          {r.title}
+        </p>
+        <p id={lineId} className="mt-0.5 text-[13px] leading-[18px] text-muted">
+          {on ? r.on : r.off}
+        </p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-labelledby={labelId}
+        aria-describedby={lineId}
+        className="download-switch"
+        onClick={() => onChange(!on)}
+        data-readings-switch=""
+      >
+        <span className="download-switch-track" aria-hidden="true">
+          <span className="download-switch-knob" />
+        </span>
+      </button>
+    </div>
+  );
+}
+
 export function PdfPart({
   result,
   t,
+  second,
   choices,
   setChoices,
   open,
@@ -381,6 +422,8 @@ export function PdfPart({
 }: {
   result: ChartResponse;
   t: Messages;
+  /** The second chart shown on screen (printed on page 1, so locked among the chart chips). */
+  second: SecondKind;
   choices: PdfChoices;
   setChoices: (update: (c: PdfChoices) => PdfChoices) => void;
   open: Record<ChipRow, boolean>;
@@ -393,7 +436,20 @@ export function PdfPart({
   const chips = useMemo(() => mahaChips(result, t), [result, t]);
   const ords = t.chart.southChart.ordinals;
 
-  const detailOf = (row: PdfRow) => (row === "sadeSati" ? sade.text : p.rows[row].detail);
+  const facts = !choices.readings;
+  const locked = lockedChart(second);
+  const detailOf = (row: PdfRow): string => {
+    if (row === "sadeSati") return sade.text;
+    if (row === "words" && facts) return p.rows.words.needsReadings;
+    if (facts && (row === "houses" || row === "dashas" || row === "transits")) return p.rows[row].detailFacts;
+    return p.rows[row].detail;
+  };
+  const chipCountLine = (row: ChipRow) => {
+    if (row === "houses") return fill(p.housesCount, { n: choices.houses.length });
+    if (row === "dashas") return fill(facts ? p.dashasCountFacts : p.dashasCount, { n: choices.dashas.length });
+    const n = chartCount(choices, second);
+    return locked ? fill(p.chartsCountLocked, { n, chart: secondChartShortName(locked, t.chart) }) : fill(p.chartsCount, { n });
+  };
   const rowText = (row: PdfRow) => (
     <span className="download-row-text">
       <span className="download-row-title">{p.rows[row].title}</span>
@@ -410,21 +466,26 @@ export function PdfPart({
         {p.heading}
       </h3>
       <p className="text-[13px] leading-[18px] text-muted">{p.intro}</p>
+      <ReadingsSwitch on={choices.readings} onChange={(on) => setChoices((c) => setReadings(c, on))} t={t} />
       <ul className="download-rows">
         {PDF_ROWS.map((row) => {
-          const state = boxState(choices, row);
-          if (row !== "houses" && row !== "dashas") {
-            // A simple row: the whole row is the checkbox.
+          const state = boxState(choices, row, second);
+          if (row !== "houses" && row !== "dashas" && row !== "charts") {
+            // A simple row: the whole row is the checkbox. "Your chart in words" is disabled with readings off
+            // (its tick is kept and counts again when they are back on).
+            const disabled = row === "words" && facts;
             return (
               <li key={row}>
                 <button
                   type="button"
                   role="checkbox"
                   aria-checked={ariaChecked(state)}
+                  aria-disabled={disabled || undefined}
                   className="download-row download-row-simple"
                   data-state={state}
                   data-row={row}
-                  onClick={() => setChoices((c) => pressBox(c, row, result))}
+                  data-disabled={disabled || undefined}
+                  onClick={() => !disabled && setChoices((c) => pressBox(c, row, result, second))}
                 >
                   <CheckMark state={state} />
                   {rowText(row)}
@@ -434,8 +495,7 @@ export function PdfPart({
           }
           const isOpen = open[row];
           const chipsId = `${baseId}-${row}`;
-          const list = row === "houses" ? choices.houses : choices.dashas;
-          const all = selectAllOrClear(choices, row);
+          const all = selectAllOrClear(choices, row, second);
           return (
             <li key={row} className="download-row" data-state={state} data-row={row}>
               <div className="download-row-top">
@@ -445,7 +505,7 @@ export function PdfPart({
                   aria-checked={ariaChecked(state)}
                   aria-label={p.rows[row].title}
                   className="download-box-button"
-                  onClick={() => setChoices((c) => pressBox(c, row, result))}
+                  onClick={() => setChoices((c) => pressBox(c, row, result, second))}
                 >
                   <CheckMark state={state} />
                 </button>
@@ -462,13 +522,39 @@ export function PdfPart({
               </div>
               <div id={chipsId} className="download-chips-part" hidden={!isOpen}>
                 <div className="download-chips-head">
-                  <span className="text-[13px] leading-[18px] text-muted">
-                    {fill(row === "houses" ? p.housesCount : p.dashasCount, { n: list.length })}
-                  </span>
-                  <button type="button" className="download-all" onClick={() => setChoices((c) => selectAllOrClear(c, row).next)}>
+                  <span className="text-[13px] leading-[18px] text-muted">{chipCountLine(row)}</span>
+                  <button type="button" className="download-all" onClick={() => setChoices((c) => selectAllOrClear(c, row, second).next)}>
                     {p[all.label]}
                   </button>
                 </div>
+                {row === "charts" ? (
+                  CHART_GROUPS.map((g) => (
+                    <div key={g.id} className="download-chart-group">
+                      <p className="download-chart-group-label">{g.id === "shodashavarga" ? t.chartPage.chart.titles.groupShodashavarga : t.chartPage.chart.titles.groupAdditional}</p>
+                      <div className="download-chips download-chips-charts">
+                        {g.kinds.map((k) => {
+                          const code = fill(p.chartCode, { n: chartNumber(k) });
+                          const isLocked = k === locked;
+                          return (
+                            <button
+                              key={k}
+                              type="button"
+                              className="download-chip download-chip-chart"
+                              aria-pressed={isLocked || choices.charts.includes(k)}
+                              aria-disabled={isLocked || undefined}
+                              data-locked={isLocked || undefined}
+                              data-chart={k}
+                              onClick={() => setChoices((c) => toggleChart(c, k, second))}
+                            >
+                              <span className="download-chip-name">{k === "d9" ? secondChartShortName("d9", t.chart) : vargaName(k, t.chart)}</span>
+                              <span className="download-chip-sub">{isLocked ? fill(p.chartLocked, { code }) : code}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))
+                ) : (
                 <div className={row === "houses" ? "download-chips download-chips-4" : "download-chips download-chips-3"}>
                   {row === "houses"
                     ? ALL_HOUSES.map((h) => (
@@ -495,6 +581,7 @@ export function PdfPart({
                         </button>
                       ))}
                 </div>
+                )}
               </div>
             </li>
           );

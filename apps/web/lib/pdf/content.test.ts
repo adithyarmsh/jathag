@@ -33,8 +33,8 @@ const doc = newDoc(PDFDocument);
 registerFonts(doc, fonts);
 const m = pdfkitMeasure(doc);
 
-const NONE: PdfChoices = { on: { words: false, sadeSati: false, transits: false, panchanga: false, positions: false }, houses: [], dashas: [] };
-const EVERYTHING: PdfChoices = { on: { words: true, sadeSati: true, transits: true, panchanga: true, positions: true }, houses: [...ALL_HOUSES], dashas: [...ALL_MAHAS] };
+const NONE: PdfChoices = { readings: true, charts: [], on: { words: false, sadeSati: false, transits: false, panchanga: false, positions: false }, houses: [], dashas: [] };
+const EVERYTHING: PdfChoices = { readings: true, charts: [], on: { words: true, sadeSati: true, transits: true, panchanga: true, positions: true }, houses: [...ALL_HOUSES], dashas: [...ALL_MAHAS] };
 
 function lay(choices: PdfChoices, o: Partial<ReportInput> = {}) {
   const input: ReportInput = { result: sampleResult, birth: SAMPLE_BIRTH, owner: { kind: "sample" }, second: "d9", style: "south", choices, src, t, clockOffsetMinutes: 330, ...o };

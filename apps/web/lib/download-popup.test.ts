@@ -73,12 +73,17 @@ describe("the download pop-up", () => {
     expect(words).toBe(
       "Share The image and PDF are made on your device. Link to this chart Anyone with the link can open this chart and see its birth details. Copy link WhatsApp Email Chart image Rasi and Navamsa in one picture, ready to share. Download image " +
         "PDF report Always included: your birth charts, the settings used and the disclaimer. Tick anything else you want. " +
+        "Include readings Readings in full, as on the site. " +
         "Your chart in words Lagna, Moon sign and birth star " +
         "Houses Planets, lord and readings for each house 0 of 12 houses Select all 1st 2nd 3rd 4th 5th 6th 7th 8th 9th 10th 11th 12th " +
         "Dasha periods Mahadashas you choose, with their Antardashas 0 of 9. Each prints with its readings and its nine Antardashas. Select all " +
         "Mars 1986–1993 · done Rahu 1993–2011 · done Jupiter 2011–2027 · now Saturn 2027–2046 · next Mercury 2046–2063 Ketu 2063–2070 Venus 2070–2090 Sun 2090–2096 Moon 2096–2106 " +
         "Sade Sati Now: setting phase, until 23 Feb 2028 " +
-        "Transits Today's sky and the next 10 years Panchanga Your birth day in the Hindu calendar Planet positions The full table with degrees " +
+        "Transits Today's sky and the next 10 years Panchanga Your birth day in the Hindu calendar Planet positions The full table with degrees and lords " +
+        "Divisional charts The charts you choose, four to a page 1 of 19 charts. Navamsa is already on page 1. Select all " +
+        "Shodashavarga Hora D-2 Drekkana D-3 Chaturthamsa D-4 Saptamsa D-7 Navamsa D-9 · on page 1 Dasamsa D-10 Dwadasamsa D-12 " +
+        "Shodasamsa D-16 Vimsamsa D-20 Chaturvimsamsa D-24 Bhamsa D-27 Trimsamsa D-30 Khavedamsa D-40 Akshavedamsa D-45 Shashtiamsa D-60 " +
+        "Additional charts Panchamsa D-5 Shashthamsa D-6 Ashtamsa D-8 Rudramsa D-11 " +
         "Counting pages… Download PDF",
     );
     expect(popup()).toMatch(/<button type="button" class="icon-button download-close" aria-label="Close">/);
@@ -99,13 +104,13 @@ describe("the download pop-up", () => {
     expect(html).toMatch(/<button type="button" role="checkbox" aria-checked="true" class="download-row download-row-simple" data-state="all" data-row="sadeSati">/);
     for (const row of ["transits", "panchanga", "positions"])
       expect(html).toContain(`<button type="button" role="checkbox" aria-checked="false" class="download-row download-row-simple" data-state="none" data-row="${row}">`);
-    for (const row of ["Houses", "Dasha periods"]) expect(html).toContain(`role="checkbox" aria-checked="false" aria-label="${row}" class="download-box-button"`);
+    for (const row of ["Houses", "Dasha periods", "Divisional charts"]) expect(html).toContain(`role="checkbox" aria-checked="false" aria-label="${row}" class="download-box-button"`);
     // The name and chevron only open and close the chips (aria-expanded, closed on opening).
-    expect(html.match(/class="download-row-open" aria-expanded="false" aria-controls="[^"]+"/g)).toHaveLength(2);
-    expect(html.match(/class="download-chips-part" hidden=""/g)).toHaveLength(2);
+    expect(html.match(/class="download-row-open" aria-expanded="false" aria-controls="[^"]+"/g)).toHaveLength(3);
+    expect(html.match(/class="download-chips-part" hidden=""/g)).toHaveLength(3);
     const f = source("app/download-button.tsx");
     expect(f).toContain("onClick={() => setOpen((o) => ({ ...o, [row]: !o[row] }))}");
-    expect(f).toContain("onClick={() => setChoices((c) => pressBox(c, row, result))}");
+    expect(f).toContain("onClick={() => setChoices((c) => pressBox(c, row, result, second))}");
     // Chips: buttons with aria-pressed (12 houses, 9 Mahadashas), none chosen yet.
     expect(html.match(/class="download-chip" aria-pressed="false"/g)).toHaveLength(12);
     expect(html.match(/class="download-chip download-chip-maha" aria-pressed="false"/g)).toHaveLength(9);

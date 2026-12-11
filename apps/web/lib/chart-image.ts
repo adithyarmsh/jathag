@@ -133,7 +133,9 @@ export function imageDetailsLine(birth: BirthInputs, result: ChartResponse, t: M
   return offset ? `${line} · ${offset}` : line;
 }
 
-function imageChart(result: ChartResponse, kind: ChartKind, style: ChartStyleName, t: Messages["chart"]): ImageChart {
+/** One chart as the image (and the PDF) draws it, from the live layout code; the PDF's Divisional charts
+ *  section (0.8.7b) draws each chosen chart from this too. */
+export function imageChart(result: ChartResponse, kind: ChartKind, style: ChartStyleName, t: Messages["chart"]): ImageChart {
   const chart = chartForKind(result, kind);
   if (style === "north") return { kind, style, chart, centre: null, boxes: null, houses: northChartHouses(chart, t, kind) };
   const text = chartCentreName(kind, t);

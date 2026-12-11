@@ -567,18 +567,26 @@
       "pdf": {
         "heading": "PDF report",
         "intro": "Always included: your birth charts, the settings used and the disclaimer. Tick anything else you want.",
+        "readings": {
+          "title": "Include readings",
+          "on": "Readings in full, as on the site.",
+          "off": "Facts only: positions, dates and tables. Handy for your own astrologer."
+        },
         "rows": {
           "words": {
             "title": "Your chart in words",
-            "detail": "Lagna, Moon sign and birth star"
+            "detail": "Lagna, Moon sign and birth star",
+            "needsReadings": "Needs readings"
           },
           "houses": {
             "title": "Houses",
-            "detail": "Planets, lord and readings for each house"
+            "detail": "Planets, lord and readings for each house",
+            "detailFacts": "Sign, lord and planets of each house, in one table"
           },
           "dashas": {
             "title": "Dasha periods",
-            "detail": "Mahadashas you choose, with their Antardashas"
+            "detail": "Mahadashas you choose, with their Antardashas",
+            "detailFacts": "Mahadashas you choose, with their Antardasha dates"
           },
           "sadeSati": {
             "title": "Sade Sati",
@@ -587,7 +595,8 @@
           },
           "transits": {
             "title": "Transits",
-            "detail": "Today's sky and the next 10 years"
+            "detail": "Today's sky and the next 10 years",
+            "detailFacts": "Today's table and the sign changes of the next 10 years"
           },
           "panchanga": {
             "title": "Panchanga",
@@ -595,11 +604,20 @@
           },
           "positions": {
             "title": "Planet positions",
-            "detail": "The full table with degrees"
+            "detail": "The full table with degrees and lords"
+          },
+          "charts": {
+            "title": "Divisional charts",
+            "detail": "The charts you choose, four to a page"
           }
         },
         "housesCount": "{n} of 12 houses",
         "dashasCount": "{n} of 9. Each prints with its readings and its nine Antardashas.",
+        "dashasCountFacts": "{n} of 9. Each prints with its nine Antardashas and their dates.",
+        "chartsCount": "{n} of 19 charts.",
+        "chartsCountLocked": "{n} of 19 charts. {chart} is already on page 1.",
+        "chartCode": "D-{n}",
+        "chartLocked": "{code} · on page 1",
         "selectAll": "Select all",
         "clear": "Clear",
         "chipYears": "{start}–{end}",
@@ -624,6 +642,7 @@
         "contentsDashas": "Dasha periods: {planets} Mahadashas",
         "contentsDasha": "Dasha periods: {planet} Mahadasha",
         "contentsEnd": "Settings used, the disclaimer and a short note",
+        "contentsCharts": "Divisional charts: {charts}",
         "running": "Jathag · {name}",
         "footer": "© Jathag. All rights reserved. · jathag.com",
         "page": "Page {i} of {n}",
@@ -646,7 +665,22 @@
           "sits": "{Planet} sits in your {house} house.",
           "housesOne": "{first} house",
           "housesTwo": "{first} and {second} houses",
-          "antarHeading": "Antardashas in the {planet} Mahadasha"
+          "antarHeading": "Antardashas in the {planet} Mahadasha",
+          "columns": { "antardasha": "Antardasha", "dates": "Dates", "length": "Length" },
+          "length": { "year": "{n} year", "years": "{n} years", "month": "{n} month", "months": "{n} months", "day": "{n} day", "days": "{n} days" }
+        },
+        "factsHouses": {
+          "eyebrow": "Houses",
+          "title": "Sign, lord and planets of each house",
+          "columns": { "house": "House", "sign": "Sign", "lord": "Lord, sits in", "planets": "Planets here", "lookedAt": "Looked at by" },
+          "retrograde": "{planet} (R)",
+          "note": "Whole-sign houses, counted from the Lagna. \"Looked at by\": the planets whose aspect (graha drishti) falls on the house."
+        },
+        "positions": { "starLord": "Star lord", "rules": "Rules" },
+        "charts": {
+          "eyebrow": "Divisional charts",
+          "title": "Your divisional charts",
+          "index": "La Lagna · Su Sun · Mo Moon · Ma Mars · Me Mercury · Ju Jupiter · Ve Venus · Sa Saturn · Ra Rahu · Ke Ketu · (R) retrograde. Houses count from each chart's own Lagna."
         },
         "settingsRunning": "Settings and notes",
         "settings": {

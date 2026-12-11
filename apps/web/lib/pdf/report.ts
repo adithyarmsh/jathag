@@ -8,6 +8,12 @@
 // approved texts from @jathag/content as they are, and the words in en.json. Nothing is folded: what the
 // screen hides behind "Read more", "Show all", chips or an "i" is printed open where the section includes it.
 //
+// "Include readings" off (0.8.7b, spec §13.7, D-286, FR-DL-11): every ticked section prints its facts only:
+// no readings, nutshells, whole-chart lines, section one-liners, term texts or wellness line; Houses as one
+// table, the Antardashas as a table of dates and lengths. Planet positions has "Star lord" and "Rules" in both
+// modes. Divisional charts (FR-DL-12): the chosen charts but the one on page 1, last, four to a page, drawn by
+// the same steps as the cover's charts (lib/chart-image.ts, the live layout code).
+//
 // Nothing changes between counting and making: the report's one moment ("Calculated on", D-267 item 4) is
 // the chart result's own calculation moment (`dashas.asOf`, the one Right now, the transits and the running
 // periods use), shown on the device's clock at that moment, so the same inputs always give the same pages.
@@ -15,12 +21,13 @@
 // with the widest possible date, time and offset).
 
 import type { ChartResponse } from "@jathag/api";
-import { chartDrawingOps, chartImageModel, markOps } from "../chart-image";
+import { chartDrawingOps, chartImageModel, imageChart, markOps, secondChartShortName } from "../chart-image";
 import { LOGO_GRID } from "../logo";
 import { clockUsed, degreeInSign, fill, formatCoordinate, formatUtcOffset, settingsLine, tableRows } from "../chart-format";
 import { birthPlaceLabel, chartOwnerName, type ChartOwner } from "../chart-page";
 import { downloadFileName } from "../download-name";
-import type { ChartStyleName, SecondKind } from "../drawn-chart";
+import { chartTitle, type ChartStyleName, type SecondKind } from "../drawn-chart";
+import { dateOnBirthClock } from "../date-format";
 import { houseCardView, joinNames } from "../house-card";
 import type { Messages } from "../i18n";
 import { grahaName, listContext, signName, GRAHA_ORDER, type GrahaCode, type ListContext } from "../list-context";
@@ -45,7 +52,7 @@ import { sadeSatiRows } from "../sade-sati-view";
 import { moonFacts } from "../south-chart";
 import { positionRows, sadeSatiPeriodViews, signChangeLines, type SignChangeChoice } from "../transit-view";
 import { to12hText } from "../time-12h";
-import type { PdfChoices } from "./choices";
+import { printedCharts, wordsPrinted, type PdfChartKind, type PdfChoices } from "./choices";
 import { canPrint, fontsNeeded, type FontKey } from "./fonts";
 import {
   baselineIn,
@@ -331,6 +338,74 @@ function houseBoxes(input: ReportInput, ctx: ListContext, m: PdfMeasure): Box[] 
   return out;
 }
 
+/** Houses with readings off: one table of the chosen houses (board PdfFactsHouses, spec §13.7). */
+function houseTableBoxes(input: ReportInput, ctx: ListContext, m: PdfMeasure): Box[] {
+  const { result, t, choices } = input;
+  const r = t.chartPage.download.report;
+  const f = r.factsHouses;
+  const chart = result.chart;
+  const sec: SectionId = "houses";
+  const names = (gs: readonly GrahaCode[]) => (gs.length ? GRAHA_ORDER.filter((g) => gs.includes(g)) : []);
+  const rows = [...choices.houses]
+    .sort((a, b) => a - b)
+    .map((h) => {
+      const view = houseCardView("d1", h, ctx);
+      const occupants = chart.houses[h - 1]!.occupants as readonly string[];
+      const here = names(occupants.filter((g) => g !== "La") as GrahaCode[]).map((g) => {
+        // "(R)" as in the drawings: never on Rahu or Ketu.
+        const retro = g !== "Ra" && g !== "Ke" && chart.bodies[g].retrograde;
+        return retro ? fill(f.retrograde, { planet: grahaName(g, t) }) : grahaName(g, t);
+      });
+      const lookers = names(lookedAtBy(chart, h)).map((g) => grahaName(g, t));
+      return [
+        ordinal(h, t),
+        view.signName,
+        fill(r.house.lordTile, { planet: grahaName(view.lord, t), house: ordinal(chart.bodies[view.lord].house, t) }),
+        here.length ? here.join(", ") : t.houseCard.tiles.none,
+        lookers.length ? lookers.join(", ") : t.houseCard.tiles.none,
+      ];
+    });
+  const c = f.columns;
+  return [
+    ...headBoxes(f.eyebrow, f.title, sec, m, { pageBreak: true }),
+    ...tableBoxes(
+      [
+        { head: c.house, w: 60 },
+        { head: c.sign, w: 100 },
+        { head: c.lord, w: 150 },
+        { head: c.planets, w: 140 },
+        { head: c.lookedAt, w: 130 },
+      ],
+      rows,
+      sec,
+      m,
+      16,
+    ),
+    ...textBoxes(f.note, S.small, sec, m, { gap: 10, tag: "houses-note" }),
+  ];
+}
+
+/**
+ * A period's length on the birth clock (spec §13.7): whole years and months between its start and end dates
+ * ("2 years 4 months", "3 years", "11 months"), under one month the days ("12 days").
+ */
+export function periodLength(startUtc: string, endUtc: string, offsetSeconds: number, t: Messages): string {
+  const w = t.chartPage.download.report.dasha.length;
+  const a = dateOnBirthClock(startUtc, offsetSeconds);
+  const b = dateOnBirthClock(endUtc, offsetSeconds);
+  const months = (b.year - a.year) * 12 + (b.month - a.month) - (b.day < a.day ? 1 : 0);
+  if (months < 1) {
+    const days = Math.round((Date.UTC(b.year, b.month - 1, b.day) - Date.UTC(a.year, a.month - 1, a.day)) / 86_400_000);
+    return fill(days === 1 ? w.day : w.days, { n: days });
+  }
+  const y = Math.floor(months / 12);
+  const mo = months % 12;
+  const parts: string[] = [];
+  if (y) parts.push(fill(y === 1 ? w.year : w.years, { n: y }));
+  if (mo) parts.push(fill(mo === 1 ? w.month : w.months, { n: mo }));
+  return parts.join(" ");
+}
+
 function dashaBoxes(input: ReportInput, ctx: ListContext, m: PdfMeasure): Box[] {
   const { result, src, t, choices } = input;
   const r = t.chartPage.download.report;
@@ -358,6 +433,34 @@ function dashaBoxes(input: ReportInput, ctx: ListContext, m: PdfMeasure): Box[] 
         })
       : fill(r.dasha.sits, { Planet: P, house: pic.sits.ordinal });
     out.push(...textBoxes(`${first} ${second}`, S.small, sec, m, { gap: 6, tag: "why" }));
+    const maha = result.dashas.vimshottari.mahadashas[i]!;
+    const cur = result.dashas.current.antardasha?.path;
+    if (!choices.readings) {
+      // Facts only (board PdfFactsDasha): the nine Antardashas as a table of dates and lengths, the running one
+      // tinted with "<planet> · now".
+      out.push(subHeadingBox(fill(r.dasha.antarHeading, { planet: name }), sec, m, 16, "tier-2"));
+      const col = r.dasha.columns;
+      const nowAt = maha.antardashas.findIndex((_, ai) => !!cur && cur[0] === i && cur[1] === ai);
+      out.push(
+        ...tableBoxes(
+          [
+            { head: col.antardasha, w: 110 },
+            { head: col.dates, w: 230, num: true },
+            { head: col.length, w: 120, num: true },
+          ],
+          maha.antardashas.map((a, ai) => [
+            grahaName(a.lord as GrahaCode, t) + (ai === nowAt ? pc.nowSuffix : ""),
+            fill(t.lists.dateRange, { start: ctx.date(a.start), end: ctx.date(a.end) }),
+            periodLength(a.start, a.end, result.clock.utcOffsetSeconds, t),
+          ]),
+          sec,
+          m,
+          6,
+          nowAt >= 0 ? { tint: nowAt } : {},
+        ),
+      );
+      return;
+    }
     const v = periodCardReadingsView(result, [i], src, t);
     out.push(...reminderBoxes(src, sec, m, 14));
     v?.blocks.forEach((b) => out.push(...readingBoxes(b, sec, m)));
@@ -365,8 +468,6 @@ function dashaBoxes(input: ReportInput, ctx: ListContext, m: PdfMeasure): Box[] 
     out.push(subHeadingBox(fill(r.dasha.antarHeading, { planet: name }), sec, m, 16, "tier-2"));
     const term = termOf(src, "antardasha");
     if (term) out.push(...textBoxes(term.body, S.small, sec, m, { gap: 6, glue: true, tag: "term" }));
-    const maha = result.dashas.vimshottari.mahadashas[i]!;
-    const cur = result.dashas.current.antardasha?.path;
     maha.antardashas.forEach((a, ai) => {
       const now = !!cur && cur[0] === i && cur[1] === ai;
       const ad = a.lord as GrahaCode;
@@ -405,7 +506,7 @@ function sadeSatiBoxes(input: ReportInput, ctx: ListContext, m: PdfMeasure): Box
   const out: Box[] = [];
   const title = views.length === 1 ? ss.allTitleOne : fill(ss.allTitle, { count: views.length });
   out.push(...headBoxes(ss.eyebrow, views.length ? title : t.lists.sadeSati.none, sec, m, { pageBreak: true }));
-  out.push(...textBoxes(ss.oneLiner, S.description, sec, m, { gap: 8 }));
+  if (input.choices.readings) out.push(...textBoxes(ss.oneLiner, S.description, sec, m, { gap: 8 }));
   views.forEach((v, i) => {
     const row = rows[i]!;
     const now = st.current?.index === i && st.phase !== "none" ? st.phase : null;
@@ -423,6 +524,7 @@ function sadeSatiBoxes(input: ReportInput, ctx: ListContext, m: PdfMeasure): Box
     for (const op of s.ops) ops.push(shiftOp(op, 8));
     out.push({ h, gap: i === 0 ? 14 : 0, section: sec, ops });
   });
+  if (!input.choices.readings) return out;
   // The three phase readings once, the running phase marked "Now" (the Sade Sati card's group).
   const idx = st.current?.index ?? st.next?.index ?? 0;
   const v = sadeSatiCardReadingsView(result, idx, src, t);
@@ -435,27 +537,48 @@ function sadeSatiBoxes(input: ReportInput, ctx: ListContext, m: PdfMeasure): Box
   return out;
 }
 
+interface TableStyles {
+  head: TextStyle;
+  first: TextStyle;
+  cell: TextStyle;
+  num: TextStyle;
+}
+const TABLE: TableStyles = { head: S.head, first: S.minor, cell: S.cell, num: S.cellNum };
+/** The smaller type of the wide tables (Planet positions with eleven columns, board PdfPositionsB). */
+const SMALL_TABLE: TableStyles = {
+  head: { ...S.head, size: 11, line: 15 },
+  first: { ...S.minor, size: 11.5, line: 16 },
+  cell: { ...S.cell, size: 11.5, line: 16 },
+  num: { ...S.cellNum, size: 11.5, line: 16 },
+};
+
+/** A table: a header row, then one box per row (never split). `tint` = the index of a row tinted accent-soft. */
 function tableBoxes(
   cols: { head: string; w: number; num?: boolean }[],
   rows: string[][],
   sec: SectionId,
   m: PdfMeasure,
   gap: number,
+  opts: { styles?: TableStyles; tint?: number } = {},
 ): Box[] {
+  const st = opts.styles ?? TABLE;
   const total = cols.reduce((a, c) => a + c.w, 0);
   const scale = CONTENT_W / total;
   const xs: number[] = [];
   cols.reduce((x, c) => (xs.push(x), x + c.w * scale), SIDE);
-  const cell = (texts: string[], styleOf: (i: number) => TextStyle, rule: boolean, gapBefore: number, glue: boolean): Box => {
-    const stacks = texts.map((tx, i) => stackLines([{ text: tx, style: styleOf(i) }], xs[i]!, cols[i]!.w * scale - 8, m));
+  const pad = (tinted: boolean) => (tinted ? 8 : 0);
+  const cell = (texts: string[], styleOf: (i: number) => TextStyle, rule: boolean, gapBefore: number, glue: boolean, tinted = false): Box => {
+    const stacks = texts.map((tx, i) => stackLines([{ text: tx, style: styleOf(i) }], xs[i]! + (i === 0 ? pad(tinted) : 0), cols[i]!.w * scale - 8 - (i === 0 ? pad(tinted) : 0), m));
     const h = Math.max(...stacks.map((s) => s.h)) + 10;
-    const ops: PdfOp[] = stacks.flatMap((s) => s.ops.map((op) => shiftOp(op, 5)));
+    const ops: PdfOp[] = [];
+    if (tinted) ops.push({ op: "rect", x: SIDE, y: 0, w: CONTENT_W, h, r: 6, fill: "accent-soft" });
+    ops.push(...stacks.flatMap((s) => s.ops.map((op) => shiftOp(op, 5))));
     if (rule) ops.push({ op: "line", x1: SIDE, y1: h, x2: SIDE + CONTENT_W, y2: h, colour: "line", width: 1 });
     return { h, gap: gapBefore, glue, section: sec, ops };
   };
   return [
-    cell(cols.map((c) => c.head), () => S.head, true, gap, true),
-    ...rows.map((r, k) => cell(r, (i) => (cols[i]!.num ? S.cellNum : i === 0 ? S.minor : S.cell), k < rows.length - 1, 0, false)),
+    cell(cols.map((c) => c.head), () => st.head, true, gap, true),
+    ...rows.map((r, k) => cell(r, (i) => (cols[i]!.num ? st.num : i === 0 ? st.first : st.cell), k < rows.length - 1, 0, false, k === opts.tint)),
   ];
 }
 
@@ -464,7 +587,8 @@ function transitBoxes(input: ReportInput, ctx: ListContext, m: PdfMeasure): Box[
   const sec: SectionId = "transits";
   const tr = t.chartPage.transits;
   const lt = t.lists.transits;
-  const out: Box[] = [...headBoxes(tr.eyebrow, tr.heading, sec, m, { pageBreak: true }), ...textBoxes(tr.oneLiner, S.description, sec, m, { gap: 8 })];
+  const out: Box[] = [...headBoxes(tr.eyebrow, tr.heading, sec, m, { pageBreak: true })];
+  if (input.choices.readings) out.push(...textBoxes(tr.oneLiner, S.description, sec, m, { gap: 8 }));
   out.push(...textBoxes(fill(lt.positionsCaption, { date: ctx.date(result.transits.asOf) }), S.small, sec, m, { gap: 14, glue: true }));
   out.push(
     ...tableBoxes(
@@ -475,8 +599,10 @@ function transitBoxes(input: ReportInput, ctx: ListContext, m: PdfMeasure): Box[
       6,
     ),
   );
-  out.push(subHeadingBox(t.readings.slowGroup, sec, m, 24));
-  slowTransitReadings(result, src, t).forEach((b) => out.push(...readingBoxes(b, sec, m, 10)));
+  if (input.choices.readings) {
+    out.push(subHeadingBox(t.readings.slowGroup, sec, m, 24));
+    slowTransitReadings(result, src, t).forEach((b) => out.push(...readingBoxes(b, sec, m, 10)));
+  }
   out.push(subHeadingBox(tr.strip.title, sec, m, 24));
   (["Sa", "Ju", "nodes"] as SignChangeChoice[]).forEach((key, k) => {
     out.push(...textBoxes(tr.strip.names[key], S.minor, sec, m, { gap: k === 0 ? 10 : 14, glue: true }));
@@ -492,7 +618,8 @@ function panchangaBoxes(input: ReportInput, m: PdfMeasure): Box[] {
   const sec: SectionId = "panchanga";
   const p = t.chartPage.panchanga;
   const v = panchangaView(result, t, birth.date);
-  const out: Box[] = [...headBoxes(p.eyebrow, p.heading, sec, m, { pageBreak: true }), ...textBoxes(p.oneLiner, S.description, sec, m, { gap: 8 })];
+  const out: Box[] = [...headBoxes(p.eyebrow, p.heading, sec, m, { pageBreak: true })];
+  if (input.choices.readings) out.push(...textBoxes(p.oneLiner, S.description, sec, m, { gap: 8 }));
   if (v.kind === "missing") return [...out, ...textBoxes(v.text, S.body, sec, m, { gap: 14 })];
   for (let k = 0; k < v.tiles.length; k += 3) {
     const cells = v.tiles.slice(k, k + 3).map((tile) => ({ label: tile.label, value: tile.value, sub: [tile.line, tile.extra].filter(Boolean).join(" ") }));
@@ -507,27 +634,92 @@ function positionBoxes(input: ReportInput, m: PdfMeasure): Box[] {
   const sec: SectionId = "positions";
   const p = t.chartPage.planets;
   const col = t.chart.columns;
-  const out: Box[] = [...headBoxes(p.eyebrow, p.heading, sec, m, { pageBreak: true }), ...textBoxes(p.oneLiner, S.description, sec, m, { gap: 8 })];
+  const rp = t.chartPage.download.report.positions;
+  const out: Box[] = [...headBoxes(p.eyebrow, p.heading, sec, m, { pageBreak: true })];
+  if (input.choices.readings) out.push(...textBoxes(p.oneLiner, S.description, sec, m, { gap: 8 }));
+  const chart = result.chart;
+  // "Star lord" (the nakshatra's lord) and "Rules" (the houses it rules, house order; none for Rahu, Ketu and
+  // the Lagna) in both modes (D-286 item 3). The rows are the planet table's, in its order.
+  const rows = tableRows(chart, t.chart);
   out.push(
     ...tableBoxes(
       [
-        { head: col.body, w: 82 },
-        { head: col.sign, w: 82 },
-        { head: col.degree, w: 82, num: true },
-        { head: p.nakshatraPada, w: 120 },
-        { head: col.house, w: 50, num: true },
-        { head: col.dignity, w: 96 },
-        { head: col.retrograde, w: 80 },
-        { head: col.combust, w: 72 },
+        { head: col.body, w: 62 },
+        { head: col.sign, w: 76 },
+        { head: col.degree, w: 68, num: true },
+        { head: p.nakshatraPada, w: 104 },
+        { head: rp.starLord, w: 60 },
+        { head: col.house, w: 44, num: true },
+        { head: rp.rules, w: 60, num: true },
+        { head: col.dignity, w: 74 },
+        { head: col.retrograde, w: 72 },
+        { head: col.combust, w: 62 },
       ],
-      tableRows(result.chart, t.chart).map((r) => [r.name, r.sign, r.degree, `${r.nakshatra} · ${r.pada}`, r.house, r.dignity, r.retrograde, r.combust]),
+      rows.map((r) => {
+        const code = r.code;
+        const body = chart.bodies[code];
+        const rules = code === "La" ? [] : chart.houses.filter((h) => h.lord === code).map((h) => ordinal(h.house, t));
+        return [r.name, r.sign, r.degree, `${r.nakshatra} · ${r.pada}`, grahaName(body.nakshatraLord as GrahaCode, t), r.house, rules.length ? rules.join(", ") : t.chart.notApplicable, r.dignity, r.retrograde, r.combust];
+      }),
       sec,
       m,
       14,
+      { styles: SMALL_TABLE },
     ),
   );
   out.push(...textBoxes(t.chart.methodLine, S.note, sec, m, { gap: 12 }));
   out.push(...textBoxes(settingsLine(result.settings, t.chart), S.note, sec, m, { gap: 2 }));
+  return out;
+}
+
+/** A divisional chart's approved note (§7.5) without its bold title: the chart's name is printed above it. */
+export function chartNote(kind: PdfChartKind, t: Messages): string {
+  const c = t.chartPage.chart;
+  const text = kind === "d9" ? c.navamsaNotice : c.vargaNotices[kind];
+  return text.replace(/^\[[^\]]*\]\s*/, "");
+}
+
+/** The charts on one page: 2 × 2 (board PdfChartsB). */
+export const CHARTS_PER_PAGE = 4;
+const CHART = { size: 320, colGap: 22, rowGap: 26, nameGap: 6, noteGap: 10, noteMinLines: 3 } as const;
+const chartNameStyle: TextStyle = { font: "figtree-semibold", size: 14, line: 20, colour: "ink" };
+const chartNoteStyle: TextStyle = { font: "figtree", size: 11.5, line: 16, colour: "muted" };
+const chartIndexStyle: TextStyle = { font: "figtree", size: 11, line: 15, colour: "muted" };
+
+/**
+ * The Divisional charts section (spec §13.7, D-286 item 4): a new page, eyebrow and title, then the chosen
+ * charts in the dropdown's order, four to a page (two rows of two, a row never split), each with its name as in
+ * the dropdown ("Hora (D-2)"), its note and the drawing in the chosen format (the cover's drawing steps; the
+ * Lagna box tinted, houses from that chart's own Lagna); the index line under each page's charts.
+ */
+function chartBoxes(input: ReportInput, kinds: readonly PdfChartKind[], m: PdfMeasure): Box[] {
+  const { result, t, style } = input;
+  const r = t.chartPage.download.report.charts;
+  const sec: SectionId = "charts";
+  const cellW = (CONTENT_W - CHART.colGap) / 2;
+  const out: Box[] = [...headBoxes(r.eyebrow, r.title, sec, m, { pageBreak: true })];
+  for (let p = 0; p < kinds.length; p += CHARTS_PER_PAGE) {
+    const page = kinds.slice(p, p + CHARTS_PER_PAGE);
+    for (let row = 0; row < page.length; row += 2) {
+      const pair = page.slice(row, row + 2);
+      const notes = pair.map((k) => wrap(chartNote(k, t), chartNoteStyle, cellW, m));
+      const noteLines = Math.max(CHART.noteMinLines, ...notes.map((n) => n.length));
+      const chartTop = chartNameStyle.line + CHART.nameGap + noteLines * chartNoteStyle.line + CHART.noteGap;
+      const ops: PdfOp[] = [];
+      pair.forEach((kind, k) => {
+        const x = SIDE + k * (cellW + CHART.colGap);
+        const n = p + row + k;
+        ops.push(textOp(chartTitle(kind, t.chart), chartNameStyle, x, baselineIn(0, chartNameStyle.line, chartNameStyle.size), m, "left", `chart-name:${kind}`));
+        notes[k]!.forEach((line, j) =>
+          ops.push(textOp(line, chartNoteStyle, x, baselineIn(chartNameStyle.line + CHART.nameGap + j * chartNoteStyle.line, chartNoteStyle.line, chartNoteStyle.size), m, "left", `chart-note:${kind}`)),
+        );
+        // Drawing indexes from 2 on (the cover's two charts are 0 and 1), so every chart's tags differ.
+        ops.push({ op: "chart", x, y: chartTop, scale: CHART.size / 400, ops: chartDrawingOps(imageChart(result, kind, style, t.chart), 2 + n) });
+      });
+      out.push({ h: chartTop + CHART.size, gap: row === 0 ? 16 : CHART.rowGap, ...(row === 0 && p > 0 ? { pageBreak: true } : {}), section: sec, ops });
+    }
+    out.push(...textBoxes(r.index, chartIndexStyle, sec, m, { gap: 14, tag: "chart-index" }));
+  }
   return out;
 }
 
@@ -596,6 +788,8 @@ export function sectionLabel(section: SectionId, t: Messages): string {
       return rows.panchanga.title;
     case "positions":
       return rows.positions.title;
+    case "charts":
+      return rows.charts.title;
     case "end":
       return t.chartPage.download.report.settingsRunning;
   }
@@ -611,6 +805,7 @@ function tocLabel(section: SectionId, input: ReportInput): string {
     return names.length === 1 ? fill(r.contentsDasha, { planet: names[0]! }) : fill(r.contentsDashas, { planets: joinNames(names, t) });
   }
   if (section === "end") return r.contentsEnd;
+  if (section === "charts") return fill(r.contentsCharts, { charts: printedCharts(choices, input.second).map((k) => secondChartShortName(k, t.chart)).join(", ") });
   return sectionLabel(section, t);
 }
 
@@ -629,13 +824,15 @@ export function layoutReport(input: ReportInput, m: PdfMeasure, disclaimer: read
     order.push(section);
     boxes.push(...list);
   };
-  if (choices.on.words) add("words", wordsBoxes(input, m));
-  if (choices.houses.length) add("houses", houseBoxes(input, ctx, m));
+  if (wordsPrinted(choices)) add("words", wordsBoxes(input, m));
+  if (choices.houses.length) add("houses", choices.readings ? houseBoxes(input, ctx, m) : houseTableBoxes(input, ctx, m));
   if (choices.dashas.length) add("dashas", dashaBoxes(input, ctx, m));
   if (choices.on.sadeSati) add("sadeSati", sadeSatiBoxes(input, ctx, m));
   if (choices.on.transits) add("transits", transitBoxes(input, ctx, m));
   if (choices.on.panchanga) add("panchanga", panchangaBoxes(input, m));
   if (choices.on.positions) add("positions", positionBoxes(input, m));
+  const charts = printedCharts(choices, input.second);
+  if (charts.length) add("charts", chartBoxes(input, charts, m));
   add("end", endBoxes(input, m, disclaimer));
 
   const cover = coverPage(input, m, name);
