@@ -13,6 +13,7 @@
     "@jathag/content": "workspace:*",
     "@jathag/engine": "workspace:*",
     "@jathag/places": "workspace:*",
+    "@vercel/analytics": "2.0.1",
     "geo-tz": "8.1.11",
     "next": "16.4.6",
     "pdfkit": "0.21.0",

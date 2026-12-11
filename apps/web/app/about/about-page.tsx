@@ -18,6 +18,7 @@
 // - `start` (the address): /about = the top; /faq = the FAQ; /privacy, /terms, /disclaimer, /sources =
 //   that part with its full text open; closing leaves the visitor at that part.
 
+import { PrivacyNotice } from "@/components/privacy-notice";
 import { takeQuietArrival } from "@/lib/about-arrival";
 import { useCallback, useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
@@ -66,7 +67,7 @@ export function LegalFullText({ part, newTab }: { part: LegalPart; newTab: strin
 
 type Popup = { id: LegalId; top: number; closing: boolean };
 
-export function AboutPage({ start = "about" }: { start?: AboutStart }) {
+export function AboutPage({ start = "about", privacyNotice = false }: { start?: AboutStart; privacyNotice?: boolean }) {
   const t = getMessages().about;
   const [openQ, setOpenQ] = useState<string | null>(null);
   const [popup, setPopup] = useState<Popup | null>(null);
@@ -167,7 +168,7 @@ export function AboutPage({ start = "about" }: { start?: AboutStart }) {
       <AboutIntro t={t} onJump={jump} />
       <FaqSection t={t} open={openQ} onToggle={(id) => setOpenQ((o) => toggleQuestion(o, id))} />
       {LEGAL_IDS.map((id) => (
-        <LegalSection key={id} part={legalPart(id)} link={t.readFull[id]} newTab={t.newTab} buttonRef={(el) => void (links.current[id] = el)} onOpen={() => openPopup(id)} />
+        <LegalSection key={id} part={legalPart(id)} link={t.readFull[id]} newTab={t.newTab} buttonRef={(el) => void (links.current[id] = el)} onOpen={() => openPopup(id)} notice={id === "privacy" && privacyNotice} />
       ))}
       {popup && (
         <LegalPopup
@@ -269,12 +270,15 @@ function LegalSection({
   newTab,
   buttonRef,
   onOpen,
+  notice = false,
 }: {
   part: LegalPart;
   link: string;
   newTab: string;
   buttonRef: (el: HTMLButtonElement | null) => void;
   onOpen: () => void;
+  /** The Privacy part only, for 30 days: the Privacy-update line above "In short" (D-289 item 5). */
+  notice?: boolean;
 }) {
   const titleId = `${part.id}-title`;
   return (
@@ -283,6 +287,7 @@ function LegalSection({
         {part.heading}
       </h2>
       <p className="about-updated">{updatedLine(part)}</p>
+      {notice && <PrivacyNotice linked={false} className="about-notice" />}
       <div className="about-short">
         <p className="about-short-label">{part.inShortLabel}</p>
         <ul className="about-list">

@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import about from "../messages/en-about.json";
 import en from "../messages/en.json";
-import Home from "../app/page";
+import { HomeView as Home } from "../app/home-view";
 import { GoodToKnow } from "../app/good-to-know";
 import { faqIds, toggleQuestion } from "./about";
 import { goodToKnowQuestions } from "./good-to-know";
@@ -23,7 +23,7 @@ const WEB = join(import.meta.dirname, "..");
 const src = (f: string) => readFileSync(join(WEB, f), "utf8");
 const css = src("app/globals.css");
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
-const home = renderToStaticMarkup(createElement(Home));
+const home = renderToStaticMarkup(createElement(Home, { privacyNotice: true }));
 
 describe("home: \"What you'll discover\"", () => {
   it("no visible label, but a heading for screen readers with the same words; the line and the three items stay", () => {

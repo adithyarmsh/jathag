@@ -4007,6 +4007,12 @@ button.house-card-link {
   line-height: 20px;
   color: var(--muted);
 }
+/* The 30-day Privacy-update line above "In short" (0.8.7c, D-289 item 5): the "Last updated" line's size */
+.about-notice {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
 /* "In short" (accent-soft box, radius 12) and the "Read the full … ›" link (the form's .advanced-toggle) */
 .about-short {
   padding: 16px 20px;

@@ -106,7 +106,7 @@ describe("every word of docs/content/about-page.md is on the page, once, in orde
   const pageOnly = ["FAQ", en.about.faqHeading];
 
   it("the file has the expected parts", () => {
-    expect(want.length).toBe(362); // 0.8.5 (D-271): + download line, − two "Coming" lines, + Privacy "In short" line, + §3 row (4 cells), + §4 line, + §8 bullet; 0.8.7a (D-284): + Privacy "In short" line, + §4 "Sharing a chart's link"
+    expect(want.length).toBe(368); // 0.8.7c (D-289): + §3 "Visit counts" row (4 cells), + §6 "Counting visits", + §10 bullet; 0.8.5 (D-271): + download line, − two "Coming" lines, + Privacy "In short" line, + §3 row (4 cells), + §4 line, + §8 bullet; 0.8.7a (D-284): + Privacy "In short" line, + §4 "Sharing a chart's link"
     expect(want[0]).toBe("About Jathag");
     expect(want).toContain("Sources and credits");
   });
@@ -261,8 +261,8 @@ describe("the page's parts and jump chips", () => {
     const full = renderToStaticMarkup(createElement(LegalFullText, { part: legalPart("privacy"), newTab: en.about.newTab }));
     expect(full.match(/<table /g)).toHaveLength(1);
     expect([...full.matchAll(/<th scope="col" role="columnheader">([^<]+)<\/th>/g)].map((m) => m[1])).toEqual(["What", "Where it goes", "Why", "How long"]);
-    expect(full.match(/<tr role="row">/g)).toHaveLength(11);
-    expect(full.match(/<td data-label="(What|Where it goes|Why|How long)" role="cell">/g)).toHaveLength(40);
+    expect(full.match(/<tr role="row">/g)).toHaveLength(12); // 0.8.7c: + "Visit counts"
+    expect(full.match(/<td data-label="(What|Where it goes|Why|How long)" role="cell">/g)).toHaveLength(44);
   });
 });
 
@@ -272,7 +272,7 @@ describe("addresses (D-222 S2, spec §14)", () => {
   it.each(starts)("/%s renders the About page with its own start, title and description", (start) => {
     const page = readFileSync(join(WEB, `app/${start}/page.tsx`), "utf8");
     expect(page).toContain(`export const metadata = aboutMetadata("${start}");`);
-    expect(page).toContain(`<AboutPage start="${start}" />`);
+    expect(page).toContain(`<AboutPage start="${start}" privacyNotice={await privacyNoticeShown()} />`);
     expect(page).not.toContain("PlaceholderPage");
     expect(en.pages[start].title).toMatch(/ · Jathag$/);
     expect(en.pages[start].description).not.toContain("on its way");

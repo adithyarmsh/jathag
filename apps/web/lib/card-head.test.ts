@@ -305,6 +305,6 @@ describe("wording (test 4, spec §5.3)", () => {
   });
 
   it("the home page: the new line under 'What you'll discover'", () => {
-    expect(source("app/page.tsx")).toMatch(/\{t\.hero\.featuresLabel\}\s*<\/h2>\s*<p className="[^"]*text-muted" data-features-intro="">\s*\{t\.hero\.featuresIntro\}/);
+    expect(source("app/home-view.tsx")).toMatch(/\{t\.hero\.featuresLabel\}\s*<\/h2>\s*<p className="[^"]*text-muted" data-features-intro="">\s*\{t\.hero\.featuresIntro\}/);
   });
 });

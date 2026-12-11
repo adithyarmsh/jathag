@@ -10,6 +10,7 @@ import {
   Noto_Serif_Tamil,
   Noto_Serif_Telugu,
 } from "next/font/google";
+import { SiteAnalytics } from "@/components/site-analytics";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getMessages } from "@/lib/i18n";
@@ -100,6 +101,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteHeader t={{ header: messages.header, menu: messages.menu, footer: messages.footer }} />
         {children}
         <SiteFooter t={messages.footer} commit={process.env.VERCEL_GIT_COMMIT_SHA} />
+        {/* Page views only, addresses cleaned before sending (D-289, lib/analytics-url.ts) */}
+        <SiteAnalytics />
       </body>
     </html>
   );

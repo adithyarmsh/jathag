@@ -108,7 +108,7 @@ describe("\"Beta\" is gone (D-275)", () => {
     expect(r.noteText).toBe("Every calculation is checked against independent reference charts. If something looks wrong, please tell us at jathagapp@gmail.com.");
   });
 
-  it("\"Last updated\": Terms of use and Disclaimer = the 0.8.5.B merge date; Privacy and Sources unchanged", () => {
-    for (const id of ["terms", "disclaimer", "privacy", "sources"] as const) expect(updatedDate(id)).toBe("10 December 2026");
+  it("\"Last updated\": Terms of use and Disclaimer = the 0.8.5.B merge date; Sources unchanged (Privacy moved on in 0.8.7c)", () => {
+    for (const id of ["terms", "disclaimer", "sources"] as const) expect(updatedDate(id)).toBe("10 December 2026");
   });
 });

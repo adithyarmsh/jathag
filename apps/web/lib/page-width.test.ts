@@ -26,7 +26,7 @@ import { TransitList } from "../app/transit-list";
 import { SignStrip } from "../app/sign-strip";
 import { listContext } from "./list-context";
 import { clockChoiceView } from "./clock-choice";
-import Home from "../app/page";
+import { HomeView as Home } from "../app/home-view";
 import { AdvancedSettings } from "../app/advanced-settings";
 import { BirthChartSection } from "../app/birth-chart-section";
 import { GuideBody } from "../app/guide-card";
@@ -119,7 +119,7 @@ describe("new pages and the open phone menu stay within a 360 / 390 px screen (0
     ["404", renderToStaticMarkup(createElement(NotFound))],
     ...pages.map((p): [string, string] => [`/${p}`, renderToStaticMarkup(createElement(PlaceholderPage, { page: p }))]),
     // Step 0.9.5: the About page and its four full texts (the pop-ups' content)
-    ["/about", renderToStaticMarkup(createElement(AboutPage, { start: "about" }))],
+    ["/about", renderToStaticMarkup(createElement(AboutPage, { start: "about", privacyNotice: true }))],
     ...LEGAL_IDS.map((id): [string, string] => [`/${id} full text`, renderToStaticMarkup(createElement(LegalFullText, { part: legalPart(id), newTab: en.about.newTab }))]),
   ];
 
@@ -156,7 +156,7 @@ describe("home page and the full form stay within a 360 px screen (0.4.6)", () =
       }),
     );
   const screens: [string, string][] = [
-    ["home page with the form", renderToStaticMarkup(createElement(Home))],
+    ["home page with the form", renderToStaticMarkup(createElement(Home, { privacyNotice: true }))],
     ["Advanced settings open, clock section", adv(false)],
     ["Advanced settings open, coordinates ticked", adv(true)],
   ];

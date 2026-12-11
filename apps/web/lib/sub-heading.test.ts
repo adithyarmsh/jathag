@@ -95,7 +95,7 @@ describe("the gold underline on small sub-headings (D-148 item 2)", () => {
 
   it("never on the section eyebrows or field labels", () => {
     expect(read("app/list-bits.tsx")).toContain('<p className="type-label">{eyebrow}</p>');
-    for (const f of ["app/list-bits.tsx", "app/page.tsx", "app/profiles/page.tsx", "components/placeholder-page.tsx", "app/birth-form.tsx", "app/advanced-settings.tsx", "components/field.tsx"]) {
+    for (const f of ["app/list-bits.tsx", "app/home-view.tsx", "app/page.tsx", "app/profiles/page.tsx", "components/placeholder-page.tsx", "app/birth-form.tsx", "app/advanced-settings.tsx", "components/field.tsx"]) {
       expect(read(f), f).not.toContain("sub-heading");
     }
     expect(read("app/chart-index.tsx")).not.toMatch(/index-eyebrow|sub-heading/); // no "INDEX" eyebrow since 0.5.5.1; its headings are the guide's
