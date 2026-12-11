@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "../../messages/en.json";
 import about from "../../messages/en-about.json";
 import type { Messages } from "../i18n";
-import { ALL_HOUSES, ALL_MAHAS } from "./choices";
+import { ALL_CHARTS, ALL_HOUSES, ALL_MAHAS } from "./choices";
 import { BASE_FONTS, FONT_FILES, fontsNeeded, INDIC_SCRIPTS, scriptsIn, splitRuns, type FontKey } from "./fonts";
 import { disclaimerInShort } from "./report";
 import { newDoc, pdfkitMeasure, registerFonts, type Doc } from "./writer";
@@ -134,7 +134,7 @@ describe("loading and requests (FR-DL-03)", () => {
     second: "d9" as const,
     style: "south" as const,
     t,
-    choices: { on: { words: true, sadeSati: true, transits: true, panchanga: true, positions: true }, houses: [...ALL_HOUSES], dashas: [...ALL_MAHAS] },
+    choices: { readings: true, charts: [], on: { words: true, sadeSati: true, transits: true, panchanga: true, positions: true }, houses: [...ALL_HOUSES], dashas: [...ALL_MAHAS] },
   });
 
   it("a Latin name loads the four base fonts only; each Indian-script name adds its own Noto font, only then", async () => {
@@ -164,6 +164,10 @@ describe("loading and requests (FR-DL-03)", () => {
   it("counting, making and saving ask for nothing but this site's font files; no data is sent; no beacon, no XHR", async () => {
     const maker = await import("../../components/pdf-maker");
     const { saveBlob } = await import("../../components/chart-image-maker");
+    // 0.8.7b: facts only and all the divisional charts ask for nothing more either.
+    const facts = input("Asha");
+    await maker.countPages({ ...facts, choices: { ...facts.choices, readings: false, charts: [...ALL_CHARTS] } });
+    await maker.makePdf({ ...facts, choices: { ...facts.choices, readings: false, charts: [...ALL_CHARTS] } });
     await maker.countPages(input("Asha"));
     const made = await maker.makePdf(input("Asha"));
     const clicked: string[] = [];

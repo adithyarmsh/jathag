@@ -200,7 +200,7 @@ export function fitOneLine(text: string, style: TextStyle, max: number, m: PdfMe
 
 // ---------------------------------------------------------------- boxes and pages
 
-export type SectionId = "words" | "houses" | "dashas" | "sadeSati" | "transits" | "panchanga" | "positions" | "end";
+export type SectionId = "words" | "houses" | "dashas" | "sadeSati" | "transits" | "panchanga" | "positions" | "charts" | "end";
 
 export interface Box {
   /** Height. */

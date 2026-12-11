@@ -37,7 +37,7 @@ function atMaha(r: ChartResponse, index: number | "after" | "before"): ChartResp
 
 describe("ticked when the pop-up opens", () => {
   it("Your chart in words always; Sade Sati only while one is running; nothing else, no chips", () => {
-    expect(initialChoices(running)).toEqual({ on: { words: true, sadeSati: true, transits: false, panchanga: false, positions: false }, houses: [], dashas: [] });
+    expect(initialChoices(running)).toEqual({ readings: true, charts: [], on: { words: true, sadeSati: true, transits: false, panchanga: false, positions: false }, houses: [], dashas: [] });
     expect(initialChoices(notRunning).on.sadeSati).toBe(false);
     expect(initialChoices(notRunning).on.words).toBe(true);
   });
