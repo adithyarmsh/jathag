@@ -1,6 +1,6 @@
 # JATHAG – REQUIREMENTS DOCUMENT (WEB v1)
 
-Version 1.48 · 2026-12-11 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
+Version 1.49 · 2026-12-11 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
 
 Each requirement is tagged with the milestone that delivers it (see §14). How to read priorities: **"Must"** = required for the v1 beta launch. **"Should"** = wanted in v1, can slip to v1.1 if it blocks launch. **"Later"** = explicitly not in v1.
 
@@ -302,7 +302,7 @@ Transits and Sade Sati are two sections of the chart page, not separate pages (D
 | ID | Requirement | Priority |
 |---|---|---|
 | NFR-PRIV-01 | No accounts; no birth data stored on servers; profiles only in the user's browser. (Applies until v1.0; accounts in v1.1 change this, rules decided in O-008.) | Must |
-| NFR-PRIV-02 | Currently no cookies, no analytics, no ad trackers (Privacy policy §6). Any cookies, analytics or advertising added later (O-005; D-223 item 4) require an updated Privacy policy before they go live and consent where the law requires it. | Must |
+| NFR-PRIV-02 | No cookies and no ad trackers (Privacy policy §6). Visits are counted with Vercel Web Analytics only (cookieless, daily-reset hash, page views only, 0.8.7c, D-258, D-289), and every page address is stripped of everything after "?" and "#" before it is sent (only `?sample` kept as a marker). Any cookies, other analytics or advertising added later (D-223 item 4) require an updated Privacy policy and a notice on the site before they go live (Privacy §17), and consent where the law requires it. | Must |
 | NFR-PRIV-03 | Privacy policy in plain language explaining exactly what is (not) collected, with an "In short" box, following India's DPDP Act and Rules (notice duties from 13 May 2027) and GDPR-style rights; Grievance Officer: Adithya, jathagapp@gmail.com, replies within 30 days (D-221, D-223). Text: `docs/content/about-page.md`. | Must |
 | NFR-LEG-01 | Disclaimer: astrology is a tradition, not a science; calculations only as accurate as the details; readings in our own words, no citations; not medical, mental health, legal, financial or other professional advice (Tele-MANAS line); what Jathag does not do (D-221, D-223). | Must |
 | NFR-LEG-02 | AGPL notice + public source link; credits for Swiss Ephemeris (AGPL), GeoNames (CC BY 4.0), time-zone boundaries © OpenStreetMap contributors (ODbL) via timezone-boundary-builder (O-012), IANA tz database, fonts (OFL), in Sources and credits. | Must |

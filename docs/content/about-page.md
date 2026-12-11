@@ -203,7 +203,7 @@ Last updated: [the date it goes live]
 - The name you give a chart stays on your device, unless you include it in a chart link you share.
 - A chart link you share carries that chart's birth details inside the link itself. We store nothing, and a link cannot be taken back.
 - Your saved charts and settings live only in your own browser. Clearing your browser data deletes them.
-- Currently, Jathag has no accounts, no ads, no cookies and no analytics. We don’t sell or share your data.
+- Currently, Jathag has no accounts, no ads and no cookies. We count visits with Vercel Web Analytics, which sets no cookies and cannot recognise you on another day or on other websites. We don’t sell or share your data.
 - Our hosting company, Vercel, briefly handles basic technical data, such as your IP address, to run and protect the site.
 - If you email us, your message is kept in our mailbox at Gmail (run by Google) for at most 12 months.
 - Questions or requests: jathagapp@gmail.com.
@@ -231,6 +231,7 @@ Here is every kind of personal data Jathag touches, where it goes, why, and how 
 | The name you give a chart | Stays on your device, and in any chart link you share with "Include name" ticked | To label your saved charts | Until you delete the chart or clear your browser data |
 | Saved charts: the name and the birth details you entered, and when each chart was made and last opened | Your browser's storage on your device | So you can open your charts again without retyping | Until you delete the chart or clear your browser data |
 | Settings: light or dark mode, South or North Indian chart style | Your browser's storage on your device | To remember your choices | Until you change them or clear your browser data |
+| Visit counts: the page address (with everything after "?" or "#" removed, so never your birth details, a chart's name or a shared chart link), the site that sent you, and your country, browser, operating system and device type | Vercel Web Analytics, run by our hosting company Vercel | To see how many people visit, which pages they use and where they come from | One month on our plan. |
 | Technical data: your IP address, browser and device type, the address of the page requested, and the time | Handled by our hosting company, Vercel | To deliver the pages, keep the site secure and find errors | Kept briefly in Vercel's logs. On our plan these logs are kept for one hour. |
 | Emails you send us: your email address and what you write (including any birth details you choose to add) | Our mailbox, run by Google (Gmail) | To answer you | As long as needed to answer you, then deleted, at most 12 months |
 
@@ -258,17 +259,18 @@ These are not cookies, and they are never sent to us. Anyone who uses the same b
 
 ## 6. Cookies and tracking
 
-Currently, Jathag sets no cookies and uses no analytics, no advertising networks, no tracking pixels, no social media buttons and no browser "fingerprinting". Our fonts are served from our own site, so loading a page does not contact Google or any other font service.
-If we add cookies, analytics or advertising in the future, we will update this policy before they go live and, where the law requires it, ask for your consent first.
+Jathag sets no cookies and uses no advertising networks, no tracking pixels, no social media buttons and no browser "fingerprinting". Our fonts are served from our own site, so loading a page does not contact Google or any other font service.
+**Counting visits.** Jathag uses Vercel Web Analytics to count visits. It sets no cookies and stores nothing on your device. To tell one visit from another, Vercel makes a short code from your request that is reset every day, so it cannot recognise you on another day or on other websites, and Vercel stores only anonymized data. Before anything is sent, Jathag removes everything after "?" or "#" from the page address, so your birth details, a chart's name and shared chart links are never part of it.
+If we add cookies, other analytics or advertising in the future, we will update this policy before they go live and, where the law requires it, ask for your consent first.
 
 ## 7. Our legal basis
 
 **India (DPDP Act):** you give us your birth details yourself, for one purpose: to calculate your chart. Section 7(a) of the DPDP Act allows personal data that a person provides voluntarily to be used for the purpose it was given for, as long as they have not said they object. We use your details for that purpose only. If you don't want them used, don't submit the form; nothing is kept that you would need to withdraw.
-**EU, UK and similar laws (GDPR):** we process your birth details because you asked us to calculate a chart (Article 6(1)(b), providing the service you request). Vercel's technical data is processed for our legitimate interest in keeping the site running and secure (Article 6(1)(f)).
+**EU, UK and similar laws (GDPR):** we process your birth details because you asked us to calculate a chart (Article 6(1)(b), providing the service you request). Vercel's technical data is processed for our legitimate interest in keeping the site running and secure (Article 6(1)(f)). Counting visits is done for our legitimate interest in understanding how the site is used (Article 6(1)(f)); it uses no cookies and keeps only anonymized data.
 
 ## 8. Who else handles data
 
-- **Vercel Inc.** (United States) hosts the website and runs our server. It processes the requests your browser sends and the technical data in section 3, under its own terms and privacy notice: https://vercel.com/legal/privacy-notice.
+- **Vercel Inc.** (United States) hosts the website and runs our server. It processes the requests your browser sends and the technical data in section 3, and, through Vercel Web Analytics, counts visits as described in section 6, under its own terms and privacy notice: https://vercel.com/legal/privacy-notice.
 - **GitHub** (owned by Microsoft) hosts our public source code. It only gets data from you if you visit the code yourself.
 - **Google** (Gmail) holds our mailbox, jathagapp@gmail.com. If you email us, your message is stored there under Google's privacy policy: https://policies.google.com/privacy.
 
@@ -284,6 +286,7 @@ Our server runs on Vercel's infrastructure, which may process requests in the Un
 - Birth details, place searches and coordinates: not kept after the calculation or search ends.
 - Data in your browser: as long as you keep it.
 - Technical data in Vercel's logs: briefly, as in section 3.
+- Visit counts (Vercel Web Analytics): one month.
 - Emails you send us: as long as needed to answer you, then deleted, at most 12 months.
 
 ## 11. Security
@@ -307,7 +310,7 @@ If we ever learn of a breach that affects personal data we handle, we will tell 
 
 ## 13. Children and teenagers
 
-Jathag is meant for people aged 18 and over. If you are under 18, please use Jathag together with a parent or guardian, who should enter the details. Currently, we do not track or profile anyone or show targeted advertising, and we will never do any of these to children, as Indian law forbids it.
+Jathag is meant for people aged 18 and over. If you are under 18, please use Jathag together with a parent or guardian, who should enter the details. We do not profile anyone, recognise anyone from one day to the next or across websites, or show targeted advertising, and we will never do any of these to children, as Indian law forbids it.
 
 ## 14. Charts for other people
 
