@@ -76,8 +76,7 @@ describe("nothing on the site says downloads are coming", () => {
 });
 
 describe("\"Last updated\": one date per legal part (D-271 item 3)", () => {
-  it("Privacy = the 0.8.5 merge date; Terms of use, Disclaimer, Sources and credits stay 10 December 2026", () => {
-    expect(updatedDate("privacy")).toBe("10 December 2026");
+  it("Privacy has its own date (0.8.7c, privacy-notice.test.ts); Terms of use, Disclaimer, Sources and credits stay 10 December 2026", () => {
     for (const id of ["terms", "disclaimer", "sources"] as const) expect(updatedDate(id)).toBe("10 December 2026");
     expect(Object.keys(en.about.lastUpdatedDates)).toEqual([...LEGAL_IDS]);
   });

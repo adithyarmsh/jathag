@@ -20,7 +20,7 @@ import { PlanetTable } from "../app/planet-table";
 import { RightNow } from "../app/right-now";
 import { SadeSatiSection } from "../app/sade-sati-section";
 import { TransitList } from "../app/transit-list";
-import Home from "../app/page";
+import { HomeView as Home } from "../app/home-view";
 import { InfoPopup } from "../components/info-popup";
 import { leaveHandoff, takeHandoff, updateHandoff } from "../components/chart-handoff";
 import {
@@ -216,7 +216,7 @@ describe("edit in place: the home page's form, re-used (D-138 Q4 B)", () => {
   });
 
   it("the home form keeps Generate my chart and gains the sample link (to /chart?sample)", () => {
-    const home = renderToStaticMarkup(createElement(Home));
+    const home = renderToStaticMarkup(createElement(Home, { privacyNotice: true }));
     expect(text(home)).toContain("Generate my chart Explore a sample chart");
     expect(home).toContain('href="/chart?sample"');
     expect(text(home)).not.toContain("Update chart");

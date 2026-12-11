@@ -12,7 +12,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import en from "../messages/en.json";
-import Home from "../app/page";
+import { HomeView as Home } from "../app/home-view";
 import { AdvancedSettings, type AdvancedIds } from "../app/advanced-settings";
 import { BirthForm } from "../app/birth-form";
 import { ErrorIcon } from "../components/icons";
@@ -166,7 +166,7 @@ describe("chart style cards", () => {
 });
 
 describe("home layout (spec §5.1)", () => {
-  const html = renderToStaticMarkup(createElement(Home));
+  const html = renderToStaticMarkup(createElement(Home, { privacyNotice: true }));
 
   // Step 0.7.5.3.2 (D-253): the readings are on screen, so "Plain-language explanations" is no longer tagged
   // "Coming soon"; the only tags left are the two switched-off time choices in Advanced settings.

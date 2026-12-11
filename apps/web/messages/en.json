@@ -1427,11 +1427,13 @@
   },
   "about": {
     "lastUpdatedDates": {
-      "privacy": "10 December 2026",
+      "privacy": "11 December 2026",
       "terms": "10 December 2026",
       "disclaimer": "10 December 2026",
       "sources": "10 December 2026"
     },
+    "privacyNotice": "Privacy policy updated on {date}: we now count visits, without cookies.",
+    "privacyNoticeLink": "Privacy policy",
     "faqEyebrow": "FAQ",
     "faqHeading": "Questions people ask",
     "jumpsLabel": "On this page",

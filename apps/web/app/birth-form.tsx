@@ -22,6 +22,7 @@
 // never calculates while something is wrong: it moves focus to the first field to fix instead,
 // opening Advanced settings when that field is inside it.
 
+import { PrivacyNotice } from "@/components/privacy-notice";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type FocusEvent } from "react";
@@ -115,7 +116,7 @@ export interface FormStart {
 const EMPTY_START: FormStart = { values: EMPTY_FORM, repeatedTime: null };
 
 /** The home page's form: after a successful calculation it opens the chart page (D-138). */
-export function BirthForm({ t }: { t: Messages }) {
+export function BirthForm({ t, privacyNotice = false }: { t: Messages; privacyNotice?: boolean }) {
   const router = useRouter();
   const openChart = useOpenChart();
 
@@ -131,6 +132,7 @@ export function BirthForm({ t }: { t: Messages }) {
       start={EMPTY_START}
       editing={null}
       onDone={openChart}
+      privacyNotice={privacyNotice}
     />
   );
 }
@@ -172,6 +174,7 @@ export function BirthFormCard({
   bare = false,
   draft = null,
   onDraft,
+  privacyNotice = false,
 }: {
   t: Messages;
   start: FormStart;
@@ -184,6 +187,9 @@ export function BirthFormCard({
   draft?: FormDraft | null;
   /** Called with everything typed, on every change (the pop-up keeps it in memory). */
   onDraft?: (draft: FormDraft) => void;
+  /** The home page only: the 30-day Privacy-update line under the privacy line (D-289 item 5; the
+   *  server decides whether it is still shown, app/privacy-notice-shown.ts). */
+  privacyNotice?: boolean;
 }) {
   const f = t.form;
   const a = f.advanced;
@@ -864,6 +870,7 @@ export function BirthFormCard({
                 {f.privacy}
               </Link>
             </p>
+            {privacyNotice && <PrivacyNotice linked className="mt-2 text-center text-xs leading-[18px] text-muted" />}
           </div>
         </form>
       </section>

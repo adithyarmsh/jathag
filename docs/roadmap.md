@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.95 · 2026-12-11 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 2.97 · 2026-12-11 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -198,8 +198,8 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.8.5.C | PROJECT → CODE | Logo (D-275, D-278): redrawn as a vector on the canvas (approved, D-278), then everywhere: tab and apple-touch icons, header, footer, section-divider star, logo beside the image and PDF titles (text watermark kept), share preview image; logo files © Jathag, Terms §7 "Name and logo" | Founder approves the canvas ✅; live; founder checks | ✅ (#66, a46de37, D-279, D-280) |
 | 0.8.6 | PROJECT → CODE | Abuse limits (D-281, D-282, NFR-SEC-02): the Vercel Firewall rule (Project, live 10 Dec 2026: `/api/` 150 per 10 min per IP → 429; 300 at first); code: the friendly message on 429 everywhere a request can fail, `/api/chart/range` off (404) until 0.8.1, the CPU time per chart measured and reported with what the free plan's 4 CPU-hours a month allow | Rule live ✅; PR merged; founder checks; Project reviews the limit with the measurement | ✅ (#67, 4140ab0, D-282) |
 | 0.8.7a | PROJECT → CODE | **Share** (D-283; was 1.1.9): a Share button with the phone's own share sheet (WhatsApp, Instagram, email…) for the chart's link, the image and the PDF; on laptops Copy link, Email, WhatsApp and the downloads; every chart has its own link that **carries the chart itself** after the "#" (nothing stored on a server); a received link opens as a "Shared chart" with "Save to my charts" (not saved automatically); Privacy update (a shared link contains the birth details). Canvas approved (D-284) | Founder approves the canvas ✅; live; founder checks | ✅ (#68, 7348fcd, D-285) |
-| 0.8.7b | PROJECT → CODE | **PDF: "Include readings" switch and "All divisional charts" row** (D-283): readings off = a facts-only report (positions, degrees, nakshatra and pada, lords, dasha dates, Sade Sati, transits, Panchanga); the divisional charts row works like Dasha periods (chevron, chips for every chart, Select all / Clear, three-state box), each chosen chart drawn in the user's style; exact page count kept. Answers and canvas approved (D-286): switch at the top of the PDF part, "Divisional charts" the last row, four charts a page, the page-1 chart locked, "Star lord" and "Rules" columns | Founder approves the canvas ✅; live; founder checks | 🔄 |
-| 0.8.7c | CODE | **Analytics on early** (D-283; pulled from 1.0.5): Vercel Web Analytics (cookieless, D-258) with the Privacy update, because the Instagram account ("jathag.app") starts posting now | Live; founder sees visits | ⏳ |
+| 0.8.7b | PROJECT → CODE | **PDF: "Include readings" switch and "All divisional charts" row** (D-283): readings off = a facts-only report (positions, degrees, nakshatra and pada, lords, dasha dates, Sade Sati, transits, Panchanga); the divisional charts row works like Dasha periods (chevron, chips for every chart, Select all / Clear, three-state box), each chosen chart drawn in the user's style; exact page count kept. Answers and canvas approved (D-286): switch at the top of the PDF part, "Divisional charts" the last row, four charts a page, the page-1 chart locked, "Star lord" and "Rules" columns | Founder approves the canvas ✅; live; founder checks ✅ | ✅ (#69, be80bf5, D-287) |
+| 0.8.7c | CODE | **Analytics on early** (D-283; pulled from 1.0.5): Vercel Web Analytics (cookieless, D-258) with the Privacy update, because the Instagram account ("jathag.app") starts posting now. Plan approved (D-289): page views only, addresses stripped after "?" and "#" (sample marked), 30-day notice line, switched on in the dashboard the day after the merge | Live; notice up first; founder sees visits | 🔄 |
 
 ## v0.9 — Panchanga + legal
 
@@ -243,6 +243,7 @@ Marketing of the English web app may start any time after 1.0.5 (D-084). SEO/AEO
 | 1.1.8 | PROJECT | Plan scope for Learn (v1.4–v1.6) and Indian languages (v1.7–v1.9). **Reminder (O-011):** the founder wants Learn behind sign-in; discuss the middle path first (Learn free to read so search engines and AI answers can find it, sign-in adds the user's own chart to it) | You approve | ⏳ |
 | 1.1.9 | — | ~~Share button~~ moved to **0.8.7a** (D-283); stored short links or custom links (jathag.com/name) only with accounts (O-008, O-018) | — | ⏭ |
 | 1.1.10 | PROJECT | **Reminder: Bhava Chalit chart** (D-283, on hold): houses from the exact Lagna degree; settle the house boundaries by matching JHora's Bhava Chalit (founder checks JHora), facts only (readings stay whole-sign), a note that readings use the Rasi houses; calculation verified against JHora, then shown in the second-chart list and the PDF divisional charts | Founder decides | ⏳ |
+| 1.1.11 | PROJECT | **Reminder: deeper analytics** (O-019, D-289): counting button presses and steps (made a chart, shared, downloaded) and longer history; decide Vercel paid vs Umami Cloud free with real numbers; Privacy update and notice | Decided | ⏳ |
 
 ## After v1.1 (steps are detailed when we get there)
 

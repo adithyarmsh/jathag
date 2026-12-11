@@ -37,7 +37,7 @@ describe("one right edge (D-140 item 1)", () => {
   });
 
   it("header, chart page, home page and footer share the frame; none is centred on a half pixel any more", () => {
-    for (const f of ["app/chart-page.tsx", "app/page.tsx", "components/site-header.tsx", "components/site-footer.tsx"]) {
+    for (const f of ["app/chart-page.tsx", "app/home-view.tsx", "components/site-header.tsx", "components/site-footer.tsx"]) {
       const text = source(f);
       expect(text, f).toMatch(/page-frame[^"]*max-w-\[1168px\]/);
       expect(text, f).not.toMatch(/mx-auto[^"]*max-w-\[1168px\]/);

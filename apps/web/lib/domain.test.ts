@@ -19,9 +19,9 @@ describe("the site address in text is jathag.com (D-273)", () => {
     expect(en.chartPage.download.report.disclaimerPointer).toBe("The full Privacy policy, Terms of use and Disclaimer are at jathag.com/about.");
   });
 
-  it("Privacy §1 names jathag.com; its Last updated date is the 0.8.5.A merge date", () => {
+  it("Privacy §1 names jathag.com; its Last updated date has moved on since (0.8.7c, privacy-notice.test.ts)", () => {
     const s1 = legalPart("privacy").sections[0]!;
     expect(JSON.stringify(s1)).toContain("currently free to use, at jathag.com (");
-    expect(en.about.lastUpdatedDates.privacy).toBe("10 December 2026");
+    expect(en.about.lastUpdatedDates.privacy).not.toBe("");
   });
 });
