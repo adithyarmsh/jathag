@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.99 · 2026-12-11 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 3.01 · 2026-12-11 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -54,7 +54,7 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started. Every step table be
 | **v0.6 Divisional charts + timing screens** | All divisional charts beside the Rasi (D-167); dasha rows and period cards; transits and Sade Sati |✅ (live D-196) |
 | **v0.7 Interpretations** | 764 approved readings, "i" pop-ups, life-area pages (after v0.9, D-201; D-220, D-232) | ✅ |
 | **v0.8 Approx. time, settings, downloads** | Certain/uncertain markers, settings, PNG/PDF downloads, About and Privacy text fixes | 🔄 (0.8.3 ✅, D-262; 0.8.4.1 ✅, D-263, D-264; 0.8.4.2 ✅ and 0.8.4.2.A ✅, D-270; 0.8.5 ✅, D-271, D-272; 0.8.1 and 0.8.2 later) |
-| **v0.9 Panchanga + legal** | Panchanga section; privacy, disclaimer, about, credits pages (done next, before v0.7, D-201) | 🔄 (0.9.1 ✅, pulled forward; 0.9.2 + 0.9.3 ✅, D-204; 0.9.3.1 ✅, D-207; 0.9.4 ✅, D-227; 0.9.5 ✅, D-229; 0.9.6 ✅, D-258; 0.9.9 ⏭ skipped, D-272; 0.9.7 and 0.9.8 left) |
+| **v0.9 Panchanga + legal** | Panchanga section; privacy, disclaimer, about, credits pages (done next, before v0.7, D-201) | 🔄 (0.9.1 ✅, pulled forward; 0.9.2 + 0.9.3 ✅, D-204; 0.9.3.1 ✅, D-207; 0.9.4 ✅, D-227; 0.9.5 ✅, D-229; 0.9.6 ✅, D-258; 0.9.9 ⏭ skipped, D-272; 0.9.8 ✅ home page redesign, D-293; 0.9.7 left) |
 | **v1.0 Beta launch** | Quality pass; domain; Jathag (English web app) goes public | ⏳ |
 | v1.1 | Beta feedback fixes; Compare charts; accounts (sign in, save profiles and charts); app groundwork and user-flow design | ⏳ |
 | v1.2 | Mobile test build on your own phone | ⏳ |
@@ -187,7 +187,7 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | Step | Who | What | Done when | Status |
 |---|---|---|---|---|
 | 0.8.1 | CODE | Approximate-time experience (certain vs uncertain markers, ranges) | You test "Morning" for a known birth | ⏳ |
-| 0.8.2 | CODE | Settings: beginner + advanced toggle, reset | Merged | ⏳ |
+| 0.8.2 | PROJECT → CODE | **Settings (D-294, D-295):** the Settings page (birth chart format, theme, a "Show advanced options" chevron row; advanced: Lahiri, Mean node, Whole sign shown as fixed, dasha year 365.25 / 360 / 365.2422 days; reset that keeps theme and chart format); any setting that is not the default named on every chart, image and PDF; share links carry a non-default dasha year | Live; founder checks | 🔄 (design approved, D-295) |
 | 0.8.3 | PROJECT | Download pop-up, image and PDF design on the canvas page "0.8.3 Downloads" (D-259 to D-262; design spec §13) | You approve | ✅ (D-262) |
 | 0.8.4.1 | CODE | "Download" in the details bar; the pop-up with "Download image"; the PNG (1080 × 1350, Rasi + the chart shown, chosen format, tinted Lagna, 8 % watermark on top); file names; made in the browser (§13.1–§13.3, §13.5) | Live; works on iPhone + Android; founder checks | ✅ (#60, D-263, D-264) |
 | 0.8.4.2 | CODE | The PDF part of the pop-up (rows, chips, three-state boxes, the exact "<n> pages" count) and the A4 PDF (watermark behind the text, readings in full, last page with settings and disclaimer) (§13.2, §13.4); library chosen by the founder after Claude Code's check (D-266) | Page count equals the real PDF (tested); all combinations work on iPhone + Android; founder checks | ✅ (#61, D-267, D-270) |
@@ -213,7 +213,7 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.9.5 | CODE | One About page live (intro, FAQ, Privacy, Terms of use, Disclaimer, Sources and credits; full-text pop-ups; /faq /privacy /terms /disclaimer /sources), footer "Report an issue" pop-up, text from `docs/content/about-page.md` (D-227, D-228, D-229) | Live, founder checked | ✅ |
 | 0.9.6 | YOU | Decide analytics (O-005): Vercel Web Analytics, switched on at 1.0.5 with the Privacy update (D-258) | Logged | ✅ (D-258) |
 | 0.9.7 | PROJECT → CODE | Polish sweep before the audit (D-258 e): phone type sizes and heading style (O-016), shorter "Sign changes still to come" lists (O-017), the parked polish items | Live; founder checks | ⏳ |
-| 0.9.8 | PROJECT → CODE | **Home page redesign (D-292; replaces the short "why Jathag" section of D-138 Q8, D-258 g):** hero with a "Sky right now" card on wide screens; a feature section of six cards in mixed sizes with a sample chart slideshow and a "Why we built Jathag ›" link to About; the questions section "Let's clear things up" with floating sample cards. Review before merge (D-291) | Live; founder checks | 🔄 (design approved, D-292) |
+| 0.9.8 | PROJECT → CODE | **Home page redesign (D-292; replaces the short "why Jathag" section of D-138 Q8, D-258 g):** hero with a "Sky right now" card on wide screens; a feature section of six cards in mixed sizes with a sample chart slideshow and a "Why we built Jathag ›" link to About; the questions section "Let's clear things up" with floating sample cards. Review before merge (D-291) | Live; founder checks | ✅ (#71, D-293) |
 | 0.9.9 | PROJECT | Research: historical clocks for births in places now in Pakistan or Bangladesh and in princely states (O-007, D-258 f); a code step only if needed | You decide | ⏭ skipped by the founder (D-272); O-007 parked until a user reports it |
 
 ## v1.0 — Beta launch
