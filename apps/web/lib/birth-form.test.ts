@@ -168,17 +168,19 @@ describe("chart style cards", () => {
 describe("home layout (spec §5.1)", () => {
   const html = renderToStaticMarkup(createElement(Home, { privacyNotice: true }));
 
-  // Step 0.7.5.3.2 (D-253): the readings are on screen, so "Plain-language explanations" is no longer tagged
-  // "Coming soon"; the only tags left are the two switched-off time choices in Advanced settings.
-  it('no "Coming soon" on the three items (the readings are live since 0.7.5.3.2)', () => {
-    const items = [...html.matchAll(/<li class="feature-item">([\s\S]*?)<\/li>/g)].map((m) => m[1]!);
-    expect(items.map((i) => /<h3[^>]*>([^<]+)<\/h3>/.exec(i)![1])).toEqual(["An accurate chart", "Your life timeline", "Plain-language explanations"]);
-    expect(items.map((i) => i.includes("tag-soon"))).toEqual([false, false, false]);
-    expect([...html.matchAll(/tag-soon/g)].length).toBe(2); // the two switched-off time choices in Advanced settings
+  // Step 0.9.8 (D-292, spec §5.5): the three "What you'll discover" items are gone. The only "Coming soon"
+  // tags left in the page's HTML are the two switched-off time choices inside the form's (closed) Advanced
+  // settings, which this step does not change; none outside the form.
+  it('no "Coming soon" on the home page outside the form; the three items are gone', () => {
+    expect(html).not.toContain("feature-item");
+    expect([...html.matchAll(/tag-soon/g)].length).toBe(2);
+    const form = html.slice(html.indexOf("<form"), html.indexOf("</form>"));
+    expect([...form.matchAll(/tag-soon/g)].length).toBe(2);
+    expect(html.replace(form, "")).not.toContain("Coming soon");
   });
 
   it("the split starts at 1024 px with 440 px / 48 px, and 480 px / 80 px from 1200 px", () => {
-    expect(html.match(/<main class="([^"]+)"/)![1]!.split(" ")).toContain("home-grid");
+    expect(html.match(/<div class="(home-grid[^"]*)"/)![1]!.split(" ")).toContain("grid");
     const css = readFileSync(join(import.meta.dirname, "../app/globals.css"), "utf8");
     const at = (q: string) => new RegExp(`@media \\(width >= ${q}\\) \\{\\s*\\.home-grid \\{([^}]*)\\}`).exec(css)![1]!;
     expect(at("64rem")).toMatch(/grid-template-columns: minmax\(0, 1fr\) 440px;\s*column-gap: 48px;/);

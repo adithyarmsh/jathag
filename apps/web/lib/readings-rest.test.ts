@@ -493,6 +493,7 @@ describe("8. the About page's FAQ anchor and the home page's list", () => {
     const all = JSON.stringify(en);
     expect(all).not.toMatch(/reading of this (period|Sade Sati|transit) comes/);
     expect(all.match(/come with the readings in a later version/g)).toHaveLength(2); // navamsaNote, vargaNote
-    expect(en.hero.features.some((f) => "soon" in f)).toBe(false);
+    // the home page's three items are gone since 0.9.8 (D-292); the feature cards carry no tag
+    expect(JSON.stringify(en.home)).not.toContain("soon");
   });
 });

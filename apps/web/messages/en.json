@@ -40,25 +40,54 @@
     "nativeWordsLabel": "“Birth chart” in Indian languages",
     "title": "Know your chart, [not just your sign].",
     "intro": "Traditional calculations, presented with [modern clarity]. Enter your birth details and get an [accurate Vedic birth chart] in seconds.",
-    "featuresLabel": "What you'll discover",
-    "featuresIntro": "No complicated terminology. No dramatic predictions. Just a clear look at what your chart shows.",
-    "features": [
-      {
-        "title": "An accurate chart",
-        "text": "From your exact birth date, time and place, drawn in the style you know."
-      },
-      {
-        "title": "Your life timeline",
-        "text": "The chapters of your life, your dasha periods, with where you are today."
-      },
-      {
-        "title": "Plain-language explanations",
-        "text": "Short, honest notes on what each part means. No jargon, no fear."
-      }
-    ],
     "comingSoon": "Coming soon",
-    "goodToKnow": "Good to know",
+    "goodToKnow": "Let's clear things up",
     "moreQuestions": "More questions and answers ›"
+  },
+  "home": {
+    "sky": {
+      "label": "Sky right now",
+      "moon": "The Moon is in {nakshatra}",
+      "tithi": "{tithi}, the {line}",
+      "tithiFullOrNew": "{tithi}: {line}",
+      "until": "until {date}",
+      "planetIn": "in {sign}",
+      "line": "The same sky for everyone. Make your chart to see which of your houses it touches."
+    },
+    "features": {
+      "heading": "Everything your chart holds, made clear",
+      "intro": "No complicated terminology. No dramatic predictions. Just a clear look at what your chart shows.",
+      "cards": {
+        "chart": { "title": "An accurate chart", "text": "Your Rasi and Navamsa side by side, in the South or North style, with 18 more divisional charts. Every calculation is checked against independent reference charts." },
+        "timeline": { "title": "Your life timeline", "text": "The dasha periods of your life, from the long chapters down to the short ones, with where you are today." },
+        "readings": { "title": "Plain-language readings", "text": "Over 700 short readings on your Lagna, planets, houses and periods. No jargon, no fear." },
+        "sky": { "title": "Today's sky", "text": "Where the planets are now, the sign changes of the next 10 years, and your Sade Sati." },
+        "panchanga": { "title": "Your Panchanga", "text": "The day you were born in the Hindu calendar: tithi, weekday, nakshatra, yoga, karana, and the lunar month and year." },
+        "private": { "title": "Private by design", "text": "No account needed. Your birth details are used to calculate your chart and aren't saved on our servers." }
+      },
+      "charts": { "d1": "Rasi chart", "d9": "Navamsa chart" },
+      "styles": { "south": "South Indian style", "north": "North Indian style" },
+      "frameLabel": "{chart}, {style}",
+      "show": "Show the {frame}",
+      "stop": "Stop the chart slideshow",
+      "start": "Start the chart slideshow",
+      "controls": "Sample chart slideshow",
+      "sampleNote": "Sample chart. Yours appears in the style you choose.",
+      "now": "Now · age {age}",
+      "nutshell": "{sign} Lagna · in a nutshell",
+      "why": "Why we built Jathag ›"
+    },
+    "panel": {
+      "label": "From the sample chart",
+      "rightNow": "Right now",
+      "birthDay": "Your birth day",
+      "sadeSati": "Sade Sati",
+      "now": "Now",
+      "until": "until {date}",
+      "phaseUntil": "{phase} · until {date}",
+      "none": "Not running now · next from {year}",
+      "noneLater": "Not running now"
+    }
   },
   "form": {
     "srTitle": "Your birth details",
