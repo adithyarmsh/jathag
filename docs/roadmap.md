@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 2.97 · 2026-12-11 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 2.99 · 2026-12-11 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -199,7 +199,7 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.8.6 | PROJECT → CODE | Abuse limits (D-281, D-282, NFR-SEC-02): the Vercel Firewall rule (Project, live 10 Dec 2026: `/api/` 150 per 10 min per IP → 429; 300 at first); code: the friendly message on 429 everywhere a request can fail, `/api/chart/range` off (404) until 0.8.1, the CPU time per chart measured and reported with what the free plan's 4 CPU-hours a month allow | Rule live ✅; PR merged; founder checks; Project reviews the limit with the measurement | ✅ (#67, 4140ab0, D-282) |
 | 0.8.7a | PROJECT → CODE | **Share** (D-283; was 1.1.9): a Share button with the phone's own share sheet (WhatsApp, Instagram, email…) for the chart's link, the image and the PDF; on laptops Copy link, Email, WhatsApp and the downloads; every chart has its own link that **carries the chart itself** after the "#" (nothing stored on a server); a received link opens as a "Shared chart" with "Save to my charts" (not saved automatically); Privacy update (a shared link contains the birth details). Canvas approved (D-284) | Founder approves the canvas ✅; live; founder checks | ✅ (#68, 7348fcd, D-285) |
 | 0.8.7b | PROJECT → CODE | **PDF: "Include readings" switch and "All divisional charts" row** (D-283): readings off = a facts-only report (positions, degrees, nakshatra and pada, lords, dasha dates, Sade Sati, transits, Panchanga); the divisional charts row works like Dasha periods (chevron, chips for every chart, Select all / Clear, three-state box), each chosen chart drawn in the user's style; exact page count kept. Answers and canvas approved (D-286): switch at the top of the PDF part, "Divisional charts" the last row, four charts a page, the page-1 chart locked, "Star lord" and "Rules" columns | Founder approves the canvas ✅; live; founder checks ✅ | ✅ (#69, be80bf5, D-287) |
-| 0.8.7c | CODE | **Analytics on early** (D-283; pulled from 1.0.5): Vercel Web Analytics (cookieless, D-258) with the Privacy update, because the Instagram account ("jathag.app") starts posting now. Plan approved (D-289): page views only, addresses stripped after "?" and "#" (sample marked), 30-day notice line, switched on in the dashboard the day after the merge | Live; notice up first; founder sees visits | 🔄 |
+| 0.8.7c | CODE | **Analytics on early** (D-283; pulled from 1.0.5): Vercel Web Analytics (cookieless, D-258) with the Privacy update, because the Instagram account ("jathag.app") starts posting now. Plan approved (D-289): page views only, addresses stripped after "?" and "#" (sample marked), 30-day notice line, switched on in the dashboard the day after the merge | Live; notice up first; founder sees visits ✅ | ✅ (#70, 224643b, D-290) |
 
 ## v0.9 — Panchanga + legal
 
@@ -213,7 +213,7 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.9.5 | CODE | One About page live (intro, FAQ, Privacy, Terms of use, Disclaimer, Sources and credits; full-text pop-ups; /faq /privacy /terms /disclaimer /sources), footer "Report an issue" pop-up, text from `docs/content/about-page.md` (D-227, D-228, D-229) | Live, founder checked | ✅ |
 | 0.9.6 | YOU | Decide analytics (O-005): Vercel Web Analytics, switched on at 1.0.5 with the Privacy update (D-258) | Logged | ✅ (D-258) |
 | 0.9.7 | PROJECT → CODE | Polish sweep before the audit (D-258 e): phone type sizes and heading style (O-016), shorter "Sign changes still to come" lists (O-017), the parked polish items | Live; founder checks | ⏳ |
-| 0.9.8 | CODE | Short "why Jathag" section on the home page with a link to About (D-138 Q8, D-258 g) | Live; founder checks | ⏳ |
+| 0.9.8 | PROJECT → CODE | **Home page redesign (D-292; replaces the short "why Jathag" section of D-138 Q8, D-258 g):** hero with a "Sky right now" card on wide screens; a feature section of six cards in mixed sizes with a sample chart slideshow and a "Why we built Jathag ›" link to About; the questions section "Let's clear things up" with floating sample cards. Review before merge (D-291) | Live; founder checks | 🔄 (design approved, D-292) |
 | 0.9.9 | PROJECT | Research: historical clocks for births in places now in Pakistan or Bangladesh and in princely states (O-007, D-258 f); a code step only if needed | You decide | ⏭ skipped by the founder (D-272); O-007 parked until a user reports it |
 
 ## v1.0 — Beta launch

@@ -277,8 +277,8 @@ describe("wording (test 4, spec §5.3)", () => {
     expect(en.pages.profiles.title).toBe("Saved charts · Jathag");
     expect(en.pages.profiles.heading).toBe("Saved charts"); // one heading, no eyebrow since 0.8.4.2.A (D-268)
     expect(en.hero.intro).toBe("Traditional calculations, presented with [modern clarity]. Enter your birth details and get an [accurate Vedic birth chart] in seconds.");
-    expect(en.hero.featuresLabel).toBe("What you'll discover"); // a screen-reader heading since 0.8.4.2.A (D-268)
-    expect(en.hero.featuresIntro).toBe("No complicated terminology. No dramatic predictions. Just a clear look at what your chart shows.");
+    // since 0.9.8 (D-292) the line sits under the feature section's heading; "What you'll discover" is gone
+    expect(en.home.features.intro).toBe("No complicated terminology. No dramatic predictions. Just a clear look at what your chart shows.");
     expect(en.form.place.hintAbove).toBe("Enter the city or town where you were born.");
     expect(en.form.place.hintBelow).toBe("To narrow it down, add the state or country after a comma: Hyderabad, Telangana.");
     expect(en.form.chartStyle.label).toBe("Birth chart format");
@@ -304,7 +304,7 @@ describe("wording (test 4, spec §5.3)", () => {
     expect(source("app/birth-form.tsx")).toContain('buttonClass("primary", true, editing ? "btn-busy w-full" : "btn-busy btn-generate w-full")');
   });
 
-  it("the home page: the new line under 'What you'll discover'", () => {
-    expect(source("app/home-view.tsx")).toMatch(/\{t\.hero\.featuresLabel\}\s*<\/h2>\s*<p className="[^"]*text-muted" data-features-intro="">\s*\{t\.hero\.featuresIntro\}/);
+  it("the home page: the line under the feature section's heading (moved there in 0.9.8, D-292)", () => {
+    expect(source("app/home-features.tsx")).toMatch(/\{w\.heading\}\s*<\/h2>\s*<p className="home-features-intro">\{w\.intro\}<\/p>/);
   });
 });

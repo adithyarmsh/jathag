@@ -25,40 +25,30 @@ const css = src("app/globals.css");
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 const home = renderToStaticMarkup(createElement(Home, { privacyNotice: true }));
 
-describe("home: \"What you'll discover\"", () => {
-  it("no visible label, but a heading for screen readers with the same words; the line and the three items stay", () => {
-    expect(home).toMatch(/<h2 id="features-title" class="sr-only">What you&#x27;ll discover<\/h2>/);
-    expect(home).toContain(en.hero.featuresIntro);
-    for (const f of en.hero.features) expect(home).toContain(`<h3 class="type-h3">${f.title}</h3>`);
-  });
-});
-
 describe("home: no solid fill behind the hero text (the stars show through)", () => {
-  it("the hero section, its intro and the features block have no bg-bg", () => {
+  it("the hero section and its intro have no bg-bg", () => {
     const hero = /<section aria-labelledby="hero-title" class="([^"]*)"/.exec(home)![1]!;
     const intro = /<div class="(hero-intro[^"]*)"/.exec(home)![1]!;
     expect(hero.split(" ")).not.toContain("bg-bg");
     expect(intro.split(" ")).not.toContain("bg-bg");
-    const features = home.slice(home.indexOf('class="hero-features"'));
-    expect(features.slice(0, features.indexOf("</section>"))).not.toMatch(/\bbg-bg\b/);
     // and no CSS rule paints them either
-    expect(css).not.toMatch(/\.hero(-intro|-features)?\s*\{[^}]*background/);
+    expect(css).not.toMatch(/\.hero(-intro)?\s*\{[^}]*background/);
   });
 });
 
-describe("home: \"Good to know\" (FR-HOME-04)", () => {
+describe("home: the questions section \"Let's clear things up\" (FR-HOME-06, restyled in 0.9.8)", () => {
   const gtk = home.slice(home.indexOf('<section aria-labelledby="good-to-know-title"'));
   const section = gtk.slice(0, gtk.indexOf("</section>") + 10);
 
-  it("the last section of the page, after the form; heading in the section heading style", () => {
+  it("the last section of the page, after the form and the feature section; heading \"Let's clear things up\"", () => {
     expect(home.indexOf('aria-labelledby="good-to-know-title"')).toBeGreaterThan(home.indexOf("<form"));
+    expect(home.indexOf('aria-labelledby="good-to-know-title"')).toBeGreaterThan(home.indexOf('aria-labelledby="features-heading"'));
     expect(home.lastIndexOf("<section")).toBe(home.indexOf('<section aria-labelledby="good-to-know-title"'));
-    expect(section).toMatch(/<h2 id="good-to-know-title" class="type-h2">Good to know<\/h2>/);
-    expect(en.hero.goodToKnow).toBe("Good to know");
-    // phones and tablets: after the three items (order 2 > the features' 1); from 1024 px under both columns
-    expect(css).toMatch(/@media \(width < 64rem\) \{\s*\.good-to-know \{\s*order: 2;/);
-    expect(css).toMatch(/\.hero-features \{\s*order: 1;/);
-    expect(css).toMatch(/@media \(width >= 64rem\) \{\s*\.good-to-know \{\s*grid-column: 1 \/ -1;/);
+    expect(section).toMatch(/<h2 id="good-to-know-title" class="home-section-title">Let&#x27;s clear things up<\/h2>/);
+    expect(en.hero.goodToKnow).toBe("Let's clear things up");
+    // from 1024 px two columns 64 px apart, centred; the questions column at most 576 px
+    expect(css).toMatch(/@media \(width >= 64rem\) \{\s*\.good-to-know \{ flex-direction: row; align-items: center; gap: 64px; \}/);
+    expect(css).toMatch(/\.good-to-know-main \{[^}]*flex: 0 1 576px;/);
   });
 
   it("exactly the five Getting started questions, in order, with the About page's own words", () => {
@@ -73,7 +63,11 @@ describe("home: \"Good to know\" (FR-HOME-04)", () => {
   });
 
   it("the same openers as the About FAQ: h3 + button with aria-expanded / aria-controls, answers hidden while closed", () => {
-    expect(section).toContain('<div class="faq-box">');
+    // separate rounded rows since 0.9.8 (spec §5.5): card, line border, radius 12, 10 px apart, 56 px tall from 1024 px
+    expect(section).toContain('<div class="faq-rows">');
+    expect(css).toMatch(/\.faq-rows \{\s*display: flex;\s*flex-direction: column;\s*gap: 10px;/);
+    expect(css).toMatch(/\.faq-rows \.faq-item,\s*\.faq-rows \.faq-item \+ \.faq-item \{[^}]*border-radius: var\(--radius-md\);/);
+    expect(css).toMatch(/\.faq-rows \.faq-button \{ min-height: 56px;/);
     const q = goodToKnowQuestions()[0]!;
     expect(section).toContain(`<div id="home-${q.id}" class="faq-item"><h3 class="faq-q"><button type="button" aria-expanded="false" aria-controls="home-${q.id}-answer" class="faq-button">`);
     expect(section).toContain(`<div id="home-${q.id}-answer" class="faq-answer" hidden="">`);
@@ -94,8 +88,9 @@ describe("home: \"Good to know\" (FR-HOME-04)", () => {
     expect(new Set(all).size).toBe(all.length);
   });
 
-  it("ends with the text link \"More questions and answers ›\" to /faq, in the \"Read the full … ›\" style", () => {
-    expect(section).toMatch(/<a class="advanced-toggle about-read" href="\/faq">More questions and answers ›<\/a>/);
+  it("ends with the text link \"More questions and answers ›\" to /faq (a 44 px tall target)", () => {
+    expect(section).toMatch(/<a class="home-more" href="\/faq">More questions and answers ›<\/a>/);
+    expect(css).toMatch(/\.home-why,\s*\.home-more \{[^}]*min-height: 44px;/);
     expect(en.hero.moreQuestions).toBe("More questions and answers ›");
   });
 
@@ -167,9 +162,8 @@ describe("the shooting star may cross the home hero on wide screens (D-269 item 
       const at = home.indexOf(mark);
       expect(at, mark).toBeGreaterThan(heroEnd);
     }
-    // the hero's own sections ("What you'll discover") are inside it: left out with it
-    expect(home.indexOf('class="hero-features"')).toBeGreaterThan(heroStart);
-    expect(home.indexOf('class="hero-features"')).toBeLessThan(heroEnd);
+    // the feature section (0.9.8) is outside the hero too: a block the shooting star avoids
+    expect(home.indexOf('aria-labelledby="features-heading"')).toBeGreaterThan(heroEnd);
     expect(src("app/shooting-star.tsx")).toContain("el.closest(`[${STAR_THROUGH}]`) !== null");
     expect(src("app/shooting-star.tsx")).toContain('export const BLOCK_SELECTOR = "header, footer, main section, .card-outer, .details-sticky";');
   });
