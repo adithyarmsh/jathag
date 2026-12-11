@@ -279,7 +279,7 @@ export function DownloadPopup({
         <p className="text-[13px] leading-[18px] text-muted">{d.note}</p>
       </div>
       <div className="house-card-scroll download-body relative">
-        <ShareLinkPart birth={birth} sample={owner.kind === "sample"} name={owner.kind === "named" ? owner.name : null} mode={mode} t={t} />
+        <ShareLinkPart birth={birth} sample={owner.kind === "sample"} name={owner.kind === "named" ? owner.name : null} mode={mode} dashaYear={result.settings.dashaYear} t={t} />
         <section aria-labelledby={imageId} className="download-part">
           <div className="flex items-center gap-[14px]">
             <span className="download-thumb" aria-hidden="true">

@@ -19,6 +19,7 @@ import { describe, expect, it } from "vitest";
 import { calculateChartResponse } from "@jathag/api";
 import NotFound from "../app/not-found";
 import { PlaceholderPage, type PlaceholderKey } from "../components/placeholder-page";
+import { SettingsPage } from "../app/settings/settings-page";
 import { SiteFooter } from "../components/site-footer";
 import { HeaderBar, PhoneMenu } from "../components/site-header";
 import { PlanetTable } from "../app/planet-table";
@@ -117,7 +118,9 @@ describe("new pages and the open phone menu stay within a 360 / 390 px screen (0
     ["header + open menu", renderToStaticMarkup(createElement(HeaderBar, { t, current: "about", open: true })) + renderToStaticMarkup(createElement(PhoneMenu, { t, current: "about" }))],
     ["footer", renderToStaticMarkup(createElement(SiteFooter, { t: en.footer, commit: "7e5a8dc" }))],
     ["404", renderToStaticMarkup(createElement(NotFound))],
-    ...pages.map((p): [string, string] => [`/${p}`, renderToStaticMarkup(createElement(PlaceholderPage, { page: p }))]),
+    ...pages.map((p): [string, string] => [`placeholder /${p}`, renderToStaticMarkup(createElement(PlaceholderPage, { page: p }))]),
+    // Step 0.8.2: the real Settings page (its advanced card is in the markup, hidden until opened)
+    ["/settings", renderToStaticMarkup(createElement(SettingsPage, { t: { page: en.pages.settings, s: en.settingsPage, theme: en.header.theme } }))],
     // Step 0.9.5: the About page and its four full texts (the pop-ups' content)
     ["/about", renderToStaticMarkup(createElement(AboutPage, { start: "about", privacyNotice: true }))],
     ...LEGAL_IDS.map((id): [string, string] => [`/${id} full text`, renderToStaticMarkup(createElement(LegalFullText, { part: legalPart(id), newTab: en.about.newTab }))]),

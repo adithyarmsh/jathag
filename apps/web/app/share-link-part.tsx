@@ -24,9 +24,12 @@ export function ShareLinkPart({
   sample,
   name,
   mode,
+  dashaYear,
   t,
 }: {
   birth: BirthInputs;
+  /** The dasha year this chart was calculated with (its result's); in the link only when not the default. */
+  dashaYear: string;
   /** The sample shares "/chart?sample" (D-284 Q5), never its birth. */
   sample: boolean;
   /** The chart's name, or null when it has none (then no tick). */
@@ -47,9 +50,9 @@ export function ShareLinkPart({
     () => {
       // On www.jathag.com / jathag.com the live address; on a preview or localhost the page's own origin.
       const site = pageShareSite();
-      return sample ? sampleShareLink(site) : (shareLink(birth, withName && name ? name : null, site) ?? sampleShareLink(site));
+      return sample ? sampleShareLink(site) : (shareLink(birth, withName && name ? name : null, site, dashaYear) ?? sampleShareLink(site));
     },
-    [birth, sample, name, withName],
+    [birth, sample, name, withName, dashaYear],
   );
   useEffect(() => {
     if (manual) fieldRef.current?.select();

@@ -8,7 +8,7 @@
 // table, no growing.
 
 import type { ChartResponse } from "@jathag/api";
-import { clockUsed, fill, formatCoordinate, settingsLine, tableRows } from "@/lib/chart-format";
+import { clockUsed, fill, formatCoordinate, pageSettingsLine, tableRows } from "@/lib/chart-format";
 import type { BodyCode } from "@/lib/drawn-chart";
 import type { Messages } from "@/lib/i18n";
 
@@ -106,7 +106,7 @@ export function PlanetTable({
       </div>
       <div className="mt-4 space-y-1 border-t border-line pt-4 text-xs leading-relaxed text-muted">
         <p>{c.methodLine}</p>
-        <p>{settingsLine(result.settings, c)}</p>
+        <p data-settings-line="">{pageSettingsLine(result.settings, c)}</p>
         <p>
           {fill(c.placeLine, {
             lat: formatCoordinate(result.place.lat, "lat"),

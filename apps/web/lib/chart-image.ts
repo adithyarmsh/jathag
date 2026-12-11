@@ -20,6 +20,7 @@
 // paints the list on a canvas, after the site's own Fraunces and Figtree have loaded.
 
 import type { ChartResponse } from "@jathag/api";
+import { nonDefaultDashaYear } from "./calc-settings";
 import { fill } from "./chart-format";
 import { chartOwnerName, detailsLine, typedOffsetLine, type ChartOwner } from "./chart-page";
 import { downloadFileName } from "./download-name";
@@ -143,6 +144,14 @@ export function imageChart(result: ChartResponse, kind: ChartKind, style: ChartS
   return { kind, style, chart, centre: { text, layout, ys: centreLineYs(layout) }, boxes: southChartBoxes(chart, t, kind), houses: null };
 }
 
+/** The image's bottom line (spec §13.3), with " · Dasha year {days} days (not the default)" only when the
+ *  chart was calculated with a dasha year that is not the default (0.8.2, spec §12.1 item 3). */
+export function imageBottomLine(result: Pick<ChartResponse, "settings">, t: Messages): string {
+  const d = t.chartPage.download;
+  const days = nonDefaultDashaYear(result.settings.dashaYear);
+  return d.bottom + (days ? fill(d.bottomDashaYear, { days }) : "");
+}
+
 /** WHAT the image shows, from the chart result and the current choices. */
 export function chartImageModel({ result, birth, owner, second, style, t }: ChartImageInput): ChartImageModel {
   const d = t.chartPage.download;
@@ -152,7 +161,7 @@ export function chartImageModel({ result, birth, owner, second, style, t }: Char
     details: imageDetailsLine(birth, result, t),
     charts: [imageChart(result, "d1", style, t.chart), imageChart(result, second, style, t.chart)],
     index: d.index,
-    bottom: d.bottom,
+    bottom: imageBottomLine(result, t),
     fileName: downloadFileName(owner, birth.date, "png"),
   };
 }

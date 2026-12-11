@@ -297,6 +297,7 @@
     "retrogradeLabel": "Retrograde",
     "combust": "Combust",
     "settingsLine": "Settings: {ayanamsa} · {node} · {houses}",
+    "dashaYearLine": " · Dasha year {days} days (not the default; not checked against reference charts)",
     "placeLine": "Place: {lat}, {lng} · Clock used: {offset}",
     "engineLine": "Engine version {version}",
     "methodLine": "Sidereal zodiac · Lahiri ayanamsa · Swiss Ephemeris · verified against independent reference charts",
@@ -538,6 +539,39 @@
       "currentMark": "current {level}"
     }
   },
+  "settingsPage": {
+    "saved": "Saved in this browser.",
+    "cardLabel": "Chart format and theme",
+    "chartFormat": { "label": "Birth chart format", "hint": "The one you grew up with.", "south": "South Indian", "north": "North Indian" },
+    "advanced": {
+      "button": "Show advanced options",
+      "hint": "How the chart is calculated.",
+      "eyebrow": "Advanced",
+      "ayanamsa": "Ayanamsa",
+      "ayanamsaValue": "Lahiri",
+      "ayanamsaHint": "The standard in India.",
+      "node": "Rahu and Ketu",
+      "nodeValue": "Mean node",
+      "nodeHint": "Their average path.",
+      "houses": "Houses",
+      "housesValue": "Whole sign",
+      "housesHint": "Each sign is one house."
+    },
+    "default": "(default)",
+    "dashaYear": {
+      "label": "Dasha year",
+      "hint": "How many days make one year when the dasha dates are counted.",
+      "choices": { "365.25": "365.25 days", "360": "360 days", "365.2422": "365.2422 days" }
+    },
+    "reset": {
+      "button": "Reset all settings",
+      "title": "Reset all settings?",
+      "text": "The dasha year goes back to 365.25 days. Your birth chart format, theme and saved charts stay as they are.",
+      "keep": "Keep them",
+      "confirm": "Reset"
+    },
+    "lastLine": "Dates are always shown on the clock used at birth, so they match what your family's records say."
+  },
   "chartPage": {
     "titleNamed": "{name}'s chart · Jathag",
     "titleOwn": "Your chart · Jathag",
@@ -545,6 +579,12 @@
     "description": "A Vedic birth chart: the chart itself, the periods running now, life areas, Sade Sati, today's transits and the exact planet positions.",
     "noScript": "Your chart is worked out from details kept in this browser, so this page needs JavaScript.",
     "unreachableText": "Your connection may have dropped for a moment. Your details are saved, so nothing is lost.",
+    "notDefault": {
+      "label": "Not the default:",
+      "own": "dasha dates use a {days}-day year (default: 365.25 days), not checked against reference charts.",
+      "shared": "the sender's settings use a {days}-day dasha year (default: 365.25 days), not checked against reference charts.",
+      "link": "Change it in Settings ›"
+    },
     "details": {
       "label": "Birth details",
       "line": "{date} · {time} · {place}",
@@ -593,6 +633,7 @@
       "failed": "The image could not be made. Please try again.",
       "index": "La Lagna · Su Sun · Mo Moon · Ma Mars · Me Mercury · Ju Jupiter · Ve Venus · Sa Saturn · Ra Rahu · Ke Ketu · (R) retrograde. Houses count from the Lagna, the 1st house.",
       "bottom": "jathag.com · Sidereal · Lahiri · Whole-sign houses",
+      "bottomDashaYear": " · Dasha year {days} days (not the default)",
       "pdf": {
         "heading": "PDF report",
         "intro": "Always included: your birth charts, the settings used and the disclaimer. Tick anything else you want.",
@@ -665,6 +706,7 @@
       "report": {
         "eyebrow": "BIRTH CHART REPORT",
         "calculatedOn": "Calculated on {date}, {time} ({offset}). \"Now\" in this report means that moment.",
+        "notDefault": "Not the default: dasha dates use a {days}-day year (default: 365.25 days), not checked against reference charts.",
         "contents": "In this report",
         "contentsHousesAll": "Houses, 1st to 12th",
         "contentsHousesSome": "Houses: {houses}",
@@ -731,6 +773,7 @@
           },
           "dashas": "Dashas",
           "dashasValue": "Vimshottari, {days}-day year",
+          "dashasValueNotDefault": "Vimshottari, {days}-day year (not the default; not checked against reference charts)",
           "calculations": "Calculations",
           "calculationsValue": "Swiss Ephemeris · Jathag engine {version}",
           "place": "Place",
@@ -1491,7 +1534,7 @@
     },
     "settings": {
       "title": "Settings · Jathag",
-      "description": "Chart format, theme and calculation settings for Jathag. This page is on its way.",
+      "description": "Chart format, theme and calculation settings for Jathag, saved in this browser.",
       "eyebrow": "Settings",
       "heading": "How Jathag looks and calculates"
     },

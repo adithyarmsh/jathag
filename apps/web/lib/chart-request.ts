@@ -7,8 +7,11 @@
 //   profile from before 0.5.2.1 adds its stored utcOffsetSeconds (until it is edited);
 // - `clock` only when the user chose a clock that is not the default (lib/clock-choice.ts);
 // - the time is "HH:MM", or "HH:MM:SS" with "Add seconds to the time";
-// - the name is NOT an input here: it never leaves the browser (D-134 item 2).
+// - the name is NOT an input here: it never leaves the browser (D-134 item 2);
+// - `settings` { dashaYear } last, and only when the dasha year is not the default 365.25 days (step
+//   0.8.2, D-295), so a request with every setting at its default is byte-identical to the ones before.
 
+import { nonDefaultDashaYear, type DashaYear } from "./calc-settings";
 import type { ClockId } from "./clock-rule";
 
 export type RepeatedTime = "earlier" | "later";
@@ -38,6 +41,8 @@ export interface ChartRequestInput {
   where: { kind: "place"; place: RequestPlace } | { kind: "manual"; manual: ManualPlace };
   clock?: ClockId;
   repeatedTime?: RepeatedTime | null;
+  /** The calculation setting (lib/calc-settings.ts); sent only when not the default. */
+  dashaYear?: DashaYear;
 }
 
 export interface ChartRequestBody {
@@ -47,6 +52,7 @@ export interface ChartRequestBody {
   manual?: ManualPlace;
   clock?: ClockId;
   repeatedTime?: RepeatedTime;
+  settings?: { dashaYear: DashaYear };
 }
 
 export function buildChartRequest(input: ChartRequestInput): ChartRequestBody {
@@ -68,5 +74,7 @@ export function buildChartRequest(input: ChartRequestInput): ChartRequestBody {
     body.manual = m.utcOffsetSeconds === undefined ? { lat: m.lat, lng: m.lng } : { lat: m.lat, lng: m.lng, utcOffsetSeconds: m.utcOffsetSeconds };
   }
   if (input.repeatedTime) body.repeatedTime = input.repeatedTime;
+  const year = nonDefaultDashaYear(input.dashaYear);
+  if (year) body.settings = { dashaYear: year };
   return body;
 }

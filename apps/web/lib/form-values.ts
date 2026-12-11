@@ -8,6 +8,7 @@
 
 import type { PlaceSuggestion } from "@jathag/api";
 import { birthDate, isUsableDate } from "./birth-date";
+import type { DashaYear } from "./calc-settings";
 import { buildChartRequest, type ChartRequestBody, type RepeatedTime } from "./chart-request";
 import { clockToSend, type ClockChoiceView } from "./clock-choice";
 import type { ClockId } from "./clock-rule";
@@ -73,7 +74,12 @@ export function formDate(v: FormValues): string | null {
  * The POST /api/chart body for these values, or null when something needed is missing. `clockView` is
  * the "Which clock?" section for this place and date (null when it does not apply).
  */
-export function requestFromForm(v: FormValues, clockView: ClockChoiceView | null, repeatedTime: RepeatedTime | null): ChartRequestBody | null {
+export function requestFromForm(
+  v: FormValues,
+  clockView: ClockChoiceView | null,
+  repeatedTime: RepeatedTime | null,
+  dashaYear?: DashaYear,
+): ChartRequestBody | null {
   const date = formDate(v);
   const time = to24h(v.hour, v.minute, v.period);
   if (!date || !time) return null;
@@ -81,10 +87,10 @@ export function requestFromForm(v: FormValues, clockView: ClockChoiceView | null
   if (v.manualOn) {
     const { lat, lng } = typedCoordinates(v);
     if (lat === null || lng === null) return null;
-    return buildChartRequest({ date, time: fullTime, where: { kind: "manual", manual: { lat, lng } }, repeatedTime });
+    return buildChartRequest({ date, time: fullTime, where: { kind: "manual", manual: { lat, lng } }, repeatedTime, dashaYear });
   }
   if (!v.place) return null;
-  return buildChartRequest({ date, time: fullTime, where: { kind: "place", place: v.place }, clock: clockToSend(clockView, v.clockChoice), repeatedTime });
+  return buildChartRequest({ date, time: fullTime, where: { kind: "place", place: v.place }, clock: clockToSend(clockView, v.clockChoice), repeatedTime, dashaYear });
 }
 
 /** What a profile keeps of a successful calculation (the same inputs that made the request). */

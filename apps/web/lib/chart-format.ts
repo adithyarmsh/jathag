@@ -2,6 +2,7 @@
 // (FR-PL-01, D-063, D-092). Display only: no calculation happens here, every position comes from
 // the API. Pure functions, tested in apps/web/lib/*.test.ts and tests/reference/web-table.test.ts.
 
+import { nonDefaultDashaYear } from "./calc-settings";
 import type { ChartResponse } from "@jathag/api";
 import type { Messages } from "./i18n";
 
@@ -121,6 +122,14 @@ export function settingsLine(settings: ChartResponse["settings"], t: Messages["c
     node: word("node", settings.node),
     houses: word("houseSystem", settings.houseSystem),
   });
+}
+
+/** The chart page's settings line (0.8.2, spec §12.1 item 2): the settings line, plus " · Dasha year
+ *  {days} days (not the default; …)" only when the dasha year is not the default. The PDF keeps the
+ *  plain settingsLine under its table (its page 1 and settings page say it instead). */
+export function pageSettingsLine(settings: ChartResponse["settings"], t: Messages["chart"]): string {
+  const days = nonDefaultDashaYear(settings.dashaYear);
+  return settingsLine(settings, t) + (days ? fill(t.dashaYearLine, { days }) : "");
 }
 
 /** The clock used, e.g. "UTC+5:30 (Asia/Kolkata)" or "UTC+6:30 (War Time)". */

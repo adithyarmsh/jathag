@@ -23,6 +23,7 @@
 import type { ChartResponse } from "@jathag/api";
 import { chartDrawingOps, chartImageModel, imageChart, markOps, secondChartShortName } from "../chart-image";
 import { LOGO_GRID } from "../logo";
+import { nonDefaultDashaYear } from "../calc-settings";
 import { clockUsed, degreeInSign, fill, formatCoordinate, formatUtcOffset, settingsLine, tableRows } from "../chart-format";
 import { birthPlaceLabel, chartOwnerName, type ChartOwner } from "../chart-page";
 import { downloadFileName } from "../download-name";
@@ -230,6 +231,10 @@ function coverPage(input: ReportInput, m: PdfMeasure, layoutName: string): { ops
   y += 4;
   // "Calculated on": one line of fixed height, never wrapped (see the file header).
   put(calculatedOnLine(calculatedOn(input), t), S.small, "calculatedOn");
+  // A dasha year that is not the default (0.8.2, spec §12.1 item 4): one more line under it. Its text
+  // depends only on the setting, so the layout is the same at counting and at making.
+  const days = nonDefaultDashaYear(result.settings.dashaYear);
+  if (days) for (const line of wrap(fill(r.notDefault, { days }), S.small, CONTENT_W, m)) put(line, S.small, "notDefault");
 
   // The two charts at 320 px, side by side (the Rasi, then the second chart shown), from the image's steps.
   y += 28;
@@ -737,7 +742,7 @@ function endBoxes(input: ReportInput, m: PdfMeasure, disclaimer: readonly string
     [st.ayanamsa, (st.ayanamsas as Record<string, string>)[s.ayanamsa] ?? s.ayanamsa],
     [st.houses, (st.houseSystems as Record<string, string>)[s.houseSystem] ?? s.houseSystem],
     [st.nodes, (st.nodeTypes as Record<string, string>)[s.node] ?? s.node],
-    [st.dashas, fill(st.dashasValue, { days: s.dashaYear })],
+    [st.dashas, fill(nonDefaultDashaYear(s.dashaYear) ? st.dashasValueNotDefault : st.dashasValue, { days: s.dashaYear })],
     [st.calculations, fill(st.calculationsValue, { version: result.engineVersion })],
     [st.place, fill(st.placeValue, { place: birthPlaceLabel(birth, t), coordinates: `${formatCoordinate(result.place.lat, "lat")}, ${formatCoordinate(result.place.lng, "lng")}` })],
     [st.clock, fill(st.clockValue, { clock: clockUsed(result.clock, t.chart) })],
