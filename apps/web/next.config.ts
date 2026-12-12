@@ -13,6 +13,20 @@ export async function redirects() {
   return [{ source: "/:path*", has: [{ type: "host" as const, value: OLD_HOST }], destination: `${SITE_URL}/:path*`, permanent: true }];
 }
 
+/**
+ * Where pnpm keeps the installed packages ("virtual store"), as seen from apps/web. Normally the repo root
+ * (../../node_modules/.pnpm), but a Vercel build that restored a mixed build cache once put it inside
+ * apps/web (node_modules/.pnpm): the copy rules below then matched nothing, sweph's Linux binary was
+ * missing from the chart function and every chart failed (0.8.2 production, 12 Dec 2026). Every rule
+ * that points into the packages therefore names BOTH folders (lib/function-files.test.ts checks this).
+ */
+export const PACKAGE_STORES = ["../../node_modules/.pnpm", "node_modules/.pnpm"] as const;
+
+/** One package file pattern ("sweph@*\/node_modules/…") in every place pnpm may have put it. */
+export const inStores = (pattern: string) => PACKAGE_STORES.map((store) => `${store}/${pattern}`);
+
+const SWEPH_BINARY = inStores("sweph@*/node_modules/sweph/prebuilds/linux-*/sweph.node");
+
 const nextConfig: NextConfig = {
   redirects,
   cacheComponents: true,
@@ -39,18 +53,15 @@ const nextConfig: NextConfig = {
     "/api/chart": [
       "../../packages/engine/ephe/*.se1",
       // sweph finds its compiled binary at run time, so the tracer cannot see it (Vercel: Linux).
-      "../../node_modules/.pnpm/sweph@*/node_modules/sweph/prebuilds/linux-*/sweph.node",
+      ...SWEPH_BINARY,
       // geo-tz/all reads this file in slices at run time (the tracer sees only its index).
-      "../../node_modules/.pnpm/geo-tz@*/node_modules/geo-tz/data/timezones.geojson.*",
+      ...inStores("geo-tz@*/node_modules/geo-tz/data/timezones.geojson.*"),
     ],
     // The home page (step 0.9.8, D-292): its server refreshes the sample chart's values at most about once
     // an hour ("use cache", app/home-sample-cached.ts), with the same engine, so it needs the same
     // ephemeris files and binary. The sample is a searched place (Chennai), so geo-tz's boundary data is
     // never read and not copied here.
-    "/": [
-      "../../packages/engine/ephe/*.se1",
-      "../../node_modules/.pnpm/sweph@*/node_modules/sweph/prebuilds/linux-*/sweph.node",
-    ],
+    "/": ["../../packages/engine/ephe/*.se1", ...SWEPH_BINARY],
     // The range scan (step 0.3.6) is switched off until 0.8.1 (D-281): its route answers 404 and needs
     // no files. Re-enable in 0.8.1 by putting back the chart's three lines under "/api/chart/range".
     // Place search and nearest place (step 0.5.2): one route, /api/places/[action], one function.
@@ -61,11 +72,8 @@ const nextConfig: NextConfig = {
     // The home page (step 0.9.8) loads the chart API's code, which imports geo-tz, but its sample birth is a
     // searched place, so geo-tz never looks a place up there: its 29 MB boundary file stays out of the
     // home function (geo-tz's small index, read when the module loads, stays in).
-    "/": ["../../node_modules/.pnpm/geo-tz@*/node_modules/geo-tz/data/timezones.geojson.geo.dat"],
-    "*": [
-      "../../node_modules/.pnpm/geo-tz@*/node_modules/geo-tz/data/timezones-1970.*",
-      "../../node_modules/.pnpm/geo-tz@*/node_modules/geo-tz/data/timezones-now.*",
-    ],
+    "/": inStores("geo-tz@*/node_modules/geo-tz/data/timezones.geojson.geo.dat"),
+    "*": [...inStores("geo-tz@*/node_modules/geo-tz/data/timezones-1970.*"), ...inStores("geo-tz@*/node_modules/geo-tz/data/timezones-now.*")],
   },
 };
 
