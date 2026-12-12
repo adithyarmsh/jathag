@@ -1,6 +1,6 @@
 # JATHAG – REQUIREMENTS DOCUMENT (WEB v1)
 
-Version 1.50 · 2026-12-11 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
+Version 1.51 · 2026-12-11 · Source of truth together with the Product Brief and the Decisions Log. Where this document and the brief disagree, this document wins (it reflects later decisions). Every requirement has an ID (e.g. FR-CALC-03) so handoffs and tests can point to it.
 
 Each requirement is tagged with the milestone that delivers it (see §14). How to read priorities: **"Must"** = required for the v1 beta launch. **"Should"** = wanted in v1, can slip to v1.1 if it blocks launch. **"Later"** = explicitly not in v1.
 
@@ -105,9 +105,9 @@ All calculations use Swiss Ephemeris (AGPL). The engine is a standalone TypeScri
 | ID | Requirement | Priority |
 |---|---|---|
 | FR-SET-01 | Defaults: Vedic, Sidereal, Lahiri, Rasi D1 + Navamsa D9, Vimshottari, Whole sign, Mean node, 365.25-day year. | Must |
-| FR-SET-02 | Advanced toggle (hidden by default) exposes only options we verify (D-131): ayanamsa Lahiri, Mean node and whole-sign houses (shown as fixed values, for transparency); dasha year length 365.25 days (default, reference-tested) with 360 and 365.2422 as choices (marked "not checked against reference charts"); seconds in time input; manual coordinates; approximate birth time (FR-IN-03, D-106, D-129). | Must |
+| FR-SET-02 | Advanced toggle (hidden by default) exposes only options we verify (D-131): ayanamsa Lahiri, Mean node and whole-sign houses (shown as fixed values, for transparency); dasha year length 365.25 days (default, reference-tested) with 360 and 365.2422 as choices (marked "not checked against reference charts"); seconds in time input; manual coordinates; approximate birth time (FR-IN-03, D-106, D-129). **Since 0.8.2 (D-295; design spec §12):** the Settings page holds birth chart format, theme and, behind a "Show advanced options" chevron row, Lahiri, Mean node and Whole sign as fixed values and the dasha year choice, one setting for this browser; "(default)" beside the defaults in the advanced part; no "checked" words on that page; seconds stay on the form only; "Reset all settings" asks first and never changes the theme, the birth chart format or saved charts. | Must |
 | FR-SET-04 | **More calculation options (v1.2, D-131):** True node; Raman and Krishnamurti (KP) ayanamsas. Each is reference-tested against JHora before it is offered. | Later (v1.2) |
-| FR-SET-03 | Every chart screen and download shows the settings used in small text. | Must |
+| FR-SET-03 | Every chart screen and download shows the settings used in small text. **Since 0.8.2 (D-295; design spec §12.1):** any calculation setting that is not the default is named on every chart (a notice at the top of the chart page and in the settings line at the bottom), on the chart image and in the PDF (page 1 and the settings page), saying "not the default" and, for the dasha year, "not checked against reference charts"; a share link carries it only when it is not the default. | Must |
 
 ### 5.6 Calculation API
 

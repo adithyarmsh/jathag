@@ -4,7 +4,7 @@
 // `main` makes it the 50 px main action of a screen ("See my chart").
 
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 
 export type ButtonVariant = "primary" | "quiet";
 
@@ -18,7 +18,7 @@ export function Button({
   className = "",
   type = "button",
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; main?: boolean }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; main?: boolean; ref?: Ref<HTMLButtonElement> }) {
   return <button type={type} className={buttonClass(variant, main, className)} {...rest} />;
 }
 

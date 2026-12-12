@@ -11,6 +11,7 @@ import { HeaderBar, PhoneMenu, type ShellText } from "../components/site-header"
 import { SettingsMenu, ThemeSwitch } from "../components/settings-menu";
 import { SiteFooter } from "../components/site-footer";
 import { PlaceholderPage, placeholderMetadata, type PlaceholderKey } from "../components/placeholder-page";
+import { SettingsPage } from "../app/settings/settings-page";
 import NotFound, { metadata as notFoundMetadata } from "../app/not-found";
 import en from "../messages/en.json";
 import { currentPage, MENU_ROWS, SHELL_HREF, SOURCE_URL, trapFocusIndex, type ShellPage } from "./shell";
@@ -201,6 +202,8 @@ describe("every interactive element has an accessible name", () => {
     renderToStaticMarkup(createElement(SiteFooter, { t: en.footer, commit: undefined })),
     renderToStaticMarkup(createElement(NotFound)),
     ...pages.map((p) => renderToStaticMarkup(createElement(PlaceholderPage, { page: p }))),
+    // 0.8.2: the real Settings page
+    renderToStaticMarkup(createElement(SettingsPage, { t: { page: en.pages.settings, s: en.settingsPage, theme: en.header.theme } })),
   ];
   it.each(all.map((html, i) => [i, html] as const))("block %i", (_i, html) => {
     for (const c of controls(html)) expect(c.name, c.attrs).not.toBe("");
@@ -297,13 +300,14 @@ describe("shell rules", () => {
 
 // D-181 (spec §12): the Settings page keeps all three theme choices; "Match device" is stored as its own
 // choice (lib/theme.ts, tested in theme.test.ts).
-describe("Settings page: the theme choice", () => {
-  it("Light / Dark / Match device as a radio group, under the page's card", async () => {
+describe("Settings page: chart format and theme (0.8.2, spec §12)", () => {
+  it("Birth chart format, then Light / Dark / Match device, each a radio group in the page's first card", async () => {
     const { default: SettingsPage } = await import("../app/settings/page");
     const html = renderToStaticMarkup(createElement(SettingsPage));
-    expect(html).toMatch(/How Jathag looks and calculates[\s\S]*data-theme-choice=""/);
+    expect(html).toMatch(/How Jathag looks and calculates[\s\S]*data-settings-card="main"/);
+    expect(html).toMatch(/role="radiogroup" aria-label="Birth chart format"/);
     expect(html).toMatch(/role="radiogroup" aria-label="Theme"/);
     const radios = [...html.matchAll(/role="radio"[^>]*>([^<]*)</g)].map((m) => m[1]);
-    expect(radios).toEqual(["Light", "Dark", "Match device"]);
+    expect(radios).toEqual(["South Indian", "North Indian", "Light", "Dark", "Match device"]);
   });
 });

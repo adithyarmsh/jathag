@@ -47,6 +47,8 @@ import {
   detailsLine,
   pickBirth,
   requestFromBirth,
+  resultFits,
+  wantedDashaYear,
   shortPlace,
   shownPlace,
   typedOffsetLine,
@@ -63,6 +65,9 @@ import { CHART_WORDS, loadReadings } from "@/lib/readings-loader";
 import type { BirthInputs } from "@/lib/profiles";
 import { Button, ButtonLink } from "@/components/button";
 import { leaveHandoff, takeHandoff, updateHandoff } from "@/components/chart-handoff";
+import { currentDashaYear, useDashaYear } from "@/components/calc-settings-store";
+import type { DashaYear } from "@/lib/calc-settings";
+import { NotDefaultNotice } from "./not-default-notice";
 import { Divider } from "@/components/divider";
 import { nearestForProfile } from "@/components/nearest-place";
 import { findProfile, markOpened, saveShared } from "@/components/profiles-store";
@@ -126,10 +131,11 @@ export function ChartPage({ t }: { t: Messages }) {
   /** Only the latest request may fill the page (an older answer arriving late is dropped). */
   const latest = useRef(0);
 
-  async function calculate(birth: BirthInputs) {
+  /** `dashaYear`: this browser's setting, or a received link's own (0.8.2, wantedDashaYear). */
+  async function calculate(birth: BirthInputs, dashaYear: DashaYear) {
     const mine = ++latest.current;
     setStatus({ kind: "loading" });
-    const body = requestFromBirth(birth, t);
+    const body = requestFromBirth(birth, t, dashaYear);
     if (!body) {
       setStatus({ kind: "error", message: t.errors.INVALID_REQUEST });
       return;
@@ -176,7 +182,10 @@ export function ChartPage({ t }: { t: Messages }) {
     }
     if (picked.fromStorage && picked.id) markOpened(picked.id);
     const next: Shown = { source, id: picked.id, name: picked.name, birth: picked.birth };
-    const result = picked.result ?? recallChart(sourceKey(source.kind === "shared" ? { kind: "shared", code: source.code } : source), picked.birth);
+    // A kept result counts only when it was calculated with the dasha year wanted now (0.8.2, D-295).
+    const year = wantedDashaYear(source, currentDashaYear());
+    const result =
+      resultFits(picked.result, year) ?? resultFits(recallChart(sourceKey(source.kind === "shared" ? { kind: "shared", code: source.code } : source), picked.birth), year);
     // "&edit" (Edit on /profiles) opens the "Edit details" pop-up once and leaves the address.
     if (source.kind === "profile" && source.edit) {
       window.history.replaceState(window.history.state, "", chartHref(source.id) + window.location.hash);
@@ -187,7 +196,7 @@ export function ChartPage({ t }: { t: Messages }) {
     if (result) {
       latest.current++;
       setStatus({ kind: "ready", result });
-    } else void calculate(next.birth);
+    } else void calculate(next.birth, year);
   }
 
   useEffect(() => {
@@ -279,6 +288,19 @@ export function ChartPage({ t }: { t: Messages }) {
   }, [nearKey]);
 
   const ready = status.kind === "ready" ? status.result : null;
+
+  // The dasha year setting changed while this page is open or kept alive (the Settings page in this or
+  // another tab, then Back), or a received chart was saved (it then follows this browser's setting): the
+  // chart on screen is calculated again with the year wanted now (0.8.2, D-295).
+  const ownYear = useDashaYear();
+  useEffect(() => {
+    if (!ready || !shown) return;
+    const want = wantedDashaYear(shown.source, ownYear);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a new request when the setting changed (the setting lives in the browser)
+    if (ready.settings.dashaYear !== want) void calculate(shown.birth, want);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the result, the chart or the setting changes
+  }, [ready, shown, ownYear]);
+
   const ctx = useMemo(() => (ready ? listContext(ready, t) : null), [ready, t]);
   const active = useActiveSection(ctx);
 
@@ -445,7 +467,7 @@ export function ChartPage({ t }: { t: Messages }) {
           <div className="card-outer mt-6 p-4 lg:p-6">
             <p className="text-[15px] leading-6 font-semibold">{status.message ?? t.form.unreachable.title}</p>
             {!status.message && <p className="field-hint mt-1">{p.unreachableText}</p>}
-            <Button variant="quiet" className="mt-3" onClick={() => void calculate(shown.birth)}>
+            <Button variant="quiet" className="mt-3" onClick={() => void calculate(shown.birth, wantedDashaYear(shown.source, currentDashaYear()))}>
               {t.form.unreachable.retry}
             </Button>
           </div>
@@ -457,6 +479,8 @@ export function ChartPage({ t }: { t: Messages }) {
           <div className="chart-layout">
             <ContentsPanel t={p.contents} active={active} />
             <div className="min-w-0">
+              {/* A calculation setting that is not the default, named at the top (0.8.2, spec §12.1) */}
+              <NotDefaultNotice dashaYear={ready.settings.dashaYear} shared={shown.source.kind === "shared"} t={p.notDefault} />
               {/* Keyed by the calculation moment: a new or edited chart starts on Rasi with Navamsa on the
                   right (D-143 item 2, D-167 item 4) */}
               <BirthChartSection

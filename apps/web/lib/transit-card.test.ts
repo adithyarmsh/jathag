@@ -164,7 +164,7 @@ describe("'Planets today' rows open the transit cards (spec §6.8)", () => {
   it("rows at least 44 px, in the shared hover-grow rule", () => {
     const css = readFileSync(join(WEB, "app/globals.css"), "utf8");
     expect(css).toMatch(/\.data-table \.transit-row th,\n\.data-table \.transit-row td \{[^}]*height: 44px;/);
-    expect(css).toMatch(/\.ss-status, \.ss-card-link, \.transit-row, \.life-area-tile(?:, \.phone-opener)? \{ --grow: 1\.01; \}/);
+    expect(css).toMatch(/\.ss-status, \.ss-card-link, \.transit-row, \.life-area-tile(?:, \.phone-opener)?(?:, \.settings-adv-row)? \{ --grow: 1\.01; \}/);
   });
 });
 

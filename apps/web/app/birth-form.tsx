@@ -34,6 +34,7 @@ import type { ClockId } from "@/lib/clock-rule";
 import { birthDate, daysInMonth, isUsableDate, usableYear } from "@/lib/birth-date";
 import type { RepeatedTime } from "@/lib/chart-request";
 import { chartHref, SAMPLE_HREF } from "@/lib/chart-page";
+import { currentDashaYear } from "@/components/calc-settings-store";
 import { birthFromForm, EMPTY_FORM, requestFromForm, toggleAdvanced, typedCoordinates, type FormValues } from "@/lib/form-values";
 import type { ChartStyle } from "@/lib/chart-style";
 import { formatUtcOffset } from "@/lib/chart-format";
@@ -440,7 +441,8 @@ export function BirthFormCard({
     setSubmitting(true);
     lastRepeated.current = repeatedTime;
     const values: FormValues = { name, day, month, year, hour, minute, second, period, secondsOn, place, manualOn, coordFormat, dms, lat, lng, clockChoice };
-    const body = requestFromForm(values, clockView, repeatedTime)!;
+    // The browser's dasha year setting (0.8.2): sent only when it is not the default.
+    const body = requestFromForm(values, clockView, repeatedTime, currentDashaYear())!;
     // Typed coordinates: the nearest place is looked up alongside (D-144), never waited for here.
     const coords = manualOn && latValue !== null && lngValue !== null ? { lat: latValue, lng: lngValue } : null;
     if (coords) void lookupNearest(coords.lat, coords.lng);

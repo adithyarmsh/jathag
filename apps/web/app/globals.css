@@ -427,12 +427,12 @@ body {
    instead (.footer-link, .clock-note-link). Tested in lib/hover-grow.test.ts. */
 .btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .life-area-toggle, .fold-button { --grow: 1.02; }
 .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .area-chip, .download-chip { --grow: 1.03; }
-.contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row, .life-area-tile, .phone-opener { --grow: 1.01; }
-:where(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .life-area-toggle, .fold-button, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .area-chip, .download-chip, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row, .life-area-tile, .phone-opener) {
+.contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row, .life-area-tile, .phone-opener, .settings-adv-row { --grow: 1.01; }
+:where(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .life-area-toggle, .fold-button, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .area-chip, .download-chip, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row, .life-area-tile, .phone-opener, .settings-adv-row) {
   transition: scale 150ms var(--ease);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .life-area-toggle, .fold-button, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .area-chip, .download-chip, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row, .life-area-tile, .phone-opener):hover:not(:disabled, [aria-disabled="true"], [aria-checked="true"], .radio-card-off) {
+  :is(.btn, .profile-btn, .nav-link, .sample-link, .advanced-toggle, .brand-link, .life-area-toggle, .fold-button, .chip, .toggle-option, .icon-button, .info-button, .clock-note-button, .contents-dashes, .contents-fab, .area-chip, .download-chip, .contents-item, .option-card, .radio-card, .check-row, .opener-button, .maha-row, .tier-button, .period-row-button, .jump-row, .menu-row, .ss-status, .ss-card-link, .transit-row, .life-area-tile, .phone-opener, .settings-adv-row):hover:not(:disabled, [aria-disabled="true"], [aria-checked="true"], .radio-card-off) {
     scale: var(--grow);
   }
 }
@@ -5465,4 +5465,242 @@ button.house-card-link {
   margin: 48px auto 0;
   padding: 32px 24px;
   text-align: center;
+}
+
+/* ---- Settings page (step 0.8.2, D-295, design spec §12) ------------------------------------------- */
+.settings-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.settings-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 34px;
+  text-wrap: balance;
+}
+@media (min-width: 640px) {
+  .settings-title { font-size: 36px; line-height: 44px; }
+}
+.settings-saved {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--muted);
+}
+.settings-card {
+  padding: 4px 16px;
+}
+.settings-card + .settings-card {
+  margin-top: 16px;
+}
+.settings-card[hidden] {
+  display: none;
+}
+@media (min-width: 640px) {
+  .settings-card { padding: 8px 28px; }
+}
+.settings-card > .settings-row + .settings-row,
+.settings-fixed > .settings-row + .settings-row,
+.settings-fixed + .settings-row {
+  border-top: 1px solid var(--line);
+}
+.settings-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 16px 0;
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  .settings-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 20px 0;
+  }
+}
+/* The two toggles: equal options that never wrap; the same width from 640 px, full width on phones. */
+.settings-row > .toggle .toggle-option {
+  white-space: nowrap;
+  padding: 0 8px;
+}
+@media (min-width: 640px) {
+  .settings-row > .toggle {
+    flex: 0 0 auto;
+    width: 336px;
+  }
+}
+.settings-row-button {
+  padding: 4px 0;
+}
+.settings-label {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 19px;
+  line-height: 26px;
+  color: var(--ink);
+}
+.settings-hint {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--muted);
+}
+.settings-adv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.settings-adv-row:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.settings-chevron {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--accent);
+  transition: transform 200ms var(--ease);
+}
+.settings-chevron-open {
+  transform: rotate(180deg);
+}
+/* Until the visitor's first click: no turn (the card may open by itself on arrival). */
+.settings-chevron-still {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-chevron { transition: none; }
+}
+.settings-eyebrow {
+  padding-top: 16px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+@media (min-width: 640px) {
+  .settings-eyebrow { padding-top: 20px; }
+}
+.settings-fixed dd {
+  margin: 0;
+}
+.settings-value {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.settings-default {
+  margin-left: 6px;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.settings-year {
+  margin: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+@media (min-width: 640px) {
+  .settings-year { align-items: flex-start; }
+}
+.settings-radios {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+@media (min-width: 640px) {
+  .settings-radios { width: 240px; }
+}
+.settings-radio {
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 10px;
+}
+.settings-radio:has(input:checked) {
+  background-color: var(--accent-soft);
+}
+.settings-radio-text {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink);
+}
+.settings-reset {
+  margin-top: 24px;
+}
+.settings-reset-box {
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background-color: var(--raised);
+}
+.settings-reset-title {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.settings-reset-text {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--muted);
+}
+.settings-last {
+  margin-top: 24px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--muted);
+}
+
+/* ---- "Not the default" at the top of the chart page (step 0.8.2, spec §12.1 item 1) ---------------- */
+.not-default {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background-color: var(--accent-soft);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 21px;
+}
+.not-default-icon {
+  flex-shrink: 0;
+  margin-top: 2.5px;
+  color: var(--accent);
+}
+.not-default strong {
+  font-weight: 600;
+}
+.not-default-link {
+  font-weight: 600;
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+}
+.not-default-link:hover,
+.not-default-link:focus-visible {
+  text-decoration-color: currentColor;
 }

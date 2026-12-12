@@ -59,7 +59,7 @@ describe("what this device gets", () => {
 });
 
 const linkPart = (mode: "phone" | "desktop", name: string | null, sample = false) =>
-  renderToStaticMarkup(createElement(ShareLinkPart, { birth: SAMPLE_BIRTH, sample, name, mode, t }));
+  renderToStaticMarkup(createElement(ShareLinkPart, { birth: SAMPLE_BIRTH, sample, name, mode, dashaYear: "365.25", t }));
 
 describe("the link part", () => {
   it("the §13.6 words", () => {

@@ -8,6 +8,7 @@
 // which the browser never sends to a server.
 
 import type { ChartResponse } from "@jathag/api";
+import { DEFAULT_DASHA_YEAR, type DashaYear } from "./calc-settings";
 import { fill, formatUtcOffset } from "./chart-format";
 import type { ChartRequestBody } from "./chart-request";
 import { clockChoiceView } from "./clock-choice";
@@ -112,16 +113,31 @@ export function pickBirth(
  * The POST /api/chart body for a saved birth: exactly what the form sends for the same inputs (the form
  * and this go through the same requestFromForm, with the same "Which clock?" view).
  */
-export function requestFromBirth(birth: BirthInputs, t: Pick<Messages, "form" | "clockNote">): ChartRequestBody | null {
+export function requestFromBirth(birth: BirthInputs, t: Pick<Messages, "form" | "clockNote">, dashaYear?: DashaYear): ChartRequestBody | null {
   const { values, repeatedTime } = formFromBirth(birth, "");
   const view = values.manualOn ? null : clockChoiceView(values.place, formDate(values), t.form.advanced.clock, t.clockNote);
-  const body = requestFromForm(values, view, repeatedTime);
+  const body = requestFromForm(values, view, repeatedTime, dashaYear);
   // A profile saved before 0.5.2.1 keeps sending its typed UTC offset, so its chart does not change,
   // until it is edited (the form drops it; D-146 item 3). Same bytes as before 0.5.2.1.
   if (body?.manual && birth.where.kind === "manual" && birth.where.manual.utcOffsetSeconds !== undefined) {
     body.manual = { ...body.manual, utcOffsetSeconds: birth.where.manual.utcOffsetSeconds };
   }
   return body;
+}
+
+/**
+ * The dasha year a chart is calculated with (step 0.8.2, D-295): a received link's own value (365.25
+ * when the link carries none), else this browser's setting.
+ */
+export function wantedDashaYear(source: ChartSource | null, own: DashaYear): DashaYear {
+  if (source?.kind === "shared") return source.chart.dashaYear ?? DEFAULT_DASHA_YEAR;
+  return own;
+}
+
+/** A result kept in memory (the form's hand-off, the tab's memory) is used only when it was calculated
+ *  with the dasha year wanted now; otherwise the chart is calculated again. */
+export function resultFits(result: ChartResponse | null, dashaYear: DashaYear): ChartResponse | null {
+  return result && result.settings.dashaYear === dashaYear ? result : null;
 }
 
 /** "HH:MM" / "HH:MM:SS" on the 24-hour clock, as sent. */

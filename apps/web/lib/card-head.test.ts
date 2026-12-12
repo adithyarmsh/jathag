@@ -284,7 +284,7 @@ describe("wording (test 4, spec §5.3)", () => {
     expect(en.form.chartStyle.label).toBe("Birth chart format");
     expect(en.chartPage.chart.style.label).toBe("Birth chart format");
     expect(en.menu.subs.settings).toBe("Chart format, advanced options");
-    expect(en.pages.settings.description).toBe("Chart format, theme and calculation settings for Jathag. This page is on its way.");
+    expect(en.pages.settings.description).toBe("Chart format, theme and calculation settings for Jathag, saved in this browser."); // 0.8.2: the page is built
     expect(en.form.submit).toBe("Generate my chart");
     expect(en.form.editing.submit).toBe("Update chart");
     expect(en.form.sampleLink).toBe("Explore a sample chart");

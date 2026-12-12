@@ -18,15 +18,22 @@
 //   c  clock id                           searched place only: the "Which clock?" choice when not default
 //   r  "e" | "l"                          the answer to "the time happened twice"
 //   n  "name"                             only when "Include name" is ticked
+//   y  "360" | "365.2422"                 the dasha year, only when it is not the default (step 0.8.2,
+//                                         D-295); "365.25" is never written, so every link made before
+//                                         0.8.2 (no "y") opens and calculates with 365.25 days, as before
 //
-// There are no other chart settings yet (ayanamsa, house system… come with 0.8.2): they will be new
-// optional keys, or a "v2." format. Decoding is strict: any unknown key, wrong type or out-of-range value
-// makes the whole link unreadable (the page then shows "This link doesn't work" and never calls the API).
+// The other calculation settings (Lahiri, Mean node, Whole sign) are fixed and never in a link; a later
+// choice (True node, other ayanamsas, v1.2) will be a new optional key written only when not the
+// default, or a "v2." format. Decoding is strict: any unknown key, wrong type or out-of-range value
+// (also "y": "365.25" or any other year) makes the whole link unreadable (the page then shows "This link
+// doesn't work" and never calls the API). A received chart is calculated with the link's dasha year
+// without changing the viewer's own setting; once saved it follows the viewer's setting (D-295).
 // The chart style (South / North) is never in the link: the viewer's own choice is used (D-284 Q3).
 //
 // Pure functions; tested in share-link.test.ts.
 
 import { isUsableDate } from "./birth-date";
+import { nonDefaultDashaYear, type DashaYear } from "./calc-settings";
 import { decimalText, dmsToDecimal, parseCoordinate } from "./coordinates";
 import type { ClockId } from "./clock-rule";
 import type { BirthInputs, SavedManual } from "./profiles";
@@ -46,6 +53,8 @@ const CLOCKS: ReadonlySet<string> = new Set(["ist", "war", "bombay", "calcutta",
 export interface SharedChart {
   birth: BirthInputs;
   name: string;
+  /** The sender's dasha year, only when the link carries one (never the default); absent = 365.25. */
+  dashaYear?: Exclude<DashaYear, "365.25">;
 }
 
 // ---------------------------------------------------------------- base64url of UTF-8 text
@@ -98,8 +107,9 @@ export function pageShareSite(): string {
   return shareSite(typeof window === "undefined" ? null : window.location?.origin);
 }
 
-/** The fragment's code (without "v1.") for a birth and, when given, a name. Null for an unusable birth. */
-export function encodeShareCode(birth: BirthInputs, name?: string | null): string | null {
+/** The fragment's code (without "v1.") for a birth and, when given, a name and the chart's dasha year
+ *  (written only when not the default). Null for an unusable birth. */
+export function encodeShareCode(birth: BirthInputs, name?: string | null, dashaYear?: string | null): string | null {
   const t = time24(birth);
   if (!t) return null;
   const data: Record<string, unknown> = { d: birth.date, t };
@@ -121,12 +131,14 @@ export function encodeShareCode(birth: BirthInputs, name?: string | null): strin
   if (birth.repeatedTime) data.r = birth.repeatedTime === "earlier" ? "e" : "l";
   const n = name?.trim();
   if (n) data.n = n;
+  const y = nonDefaultDashaYear(dashaYear);
+  if (y) data.y = y;
   return toBase64Url(JSON.stringify(data));
 }
 
 /** The whole link, e.g. "https://www.jathag.com/chart#v1.eyJkIjoi…". Null for an unusable birth. */
-export function shareLink(birth: BirthInputs, name?: string | null, site: string = SITE_URL): string | null {
-  const code = encodeShareCode(birth, name);
+export function shareLink(birth: BirthInputs, name?: string | null, site: string = SITE_URL, dashaYear?: string | null): string | null {
+  const code = encodeShareCode(birth, name, dashaYear);
   return code ? `${site}/chart#${SHARE_PREFIX}${code}` : null;
 }
 
@@ -141,7 +153,7 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 /** No control characters (a name or label is one line of text). */
 const plainText = (v: unknown, max: number, min = 0): v is string => typeof v === "string" && v.length >= min && v.length <= max && !/[\u0000-\u001f\u007f]/.test(v);
-const KEYS = new Set(["d", "t", "p", "m", "o", "nr", "c", "r", "n"]);
+const KEYS = new Set(["d", "t", "p", "m", "o", "nr", "c", "r", "n", "y"]);
 
 /** True when the address fragment is a chart link of any version ("#v1.…", "#v2.…"). */
 export function isShareHash(hash: string): boolean {
@@ -228,6 +240,12 @@ export function decodeShareHash(hash: string): SharedChart | null {
   if (data.n !== undefined) {
     if (!plainText(data.n, MAX_NAME_LENGTH, 1) || !data.n.trim()) return null;
     name = data.n.trim();
+  }
+  if (data.y !== undefined) {
+    // Only the two values that are not the default; "365.25" is never written, so it is not read either.
+    const y = typeof data.y === "string" ? nonDefaultDashaYear(data.y) : null;
+    if (!y || y !== data.y) return null;
+    return { birth, name, dashaYear: y };
   }
   return { birth, name };
 }
