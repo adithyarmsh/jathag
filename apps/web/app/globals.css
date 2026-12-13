@@ -2368,6 +2368,18 @@ body {
   font-size: 14px;
   line-height: 20px;
 }
+/* The chart one-liner's second line (0.9.7a.1.A, D-301): the South and North sentences in one grid cell, the
+   one not in use invisible (and aria-hidden), so the line is always as tall as the taller sentence at this
+   width and switching South | North moves nothing below it. Starts on its own line (a block-level grid). */
+.one-liner-styles {
+  display: grid;
+}
+.one-liner-styles > span {
+  grid-area: 1 / 1;
+}
+.one-liner-styles > .one-liner-off {
+  visibility: hidden;
+}
 /* "How to read your chart ›" (the home form's "Advanced settings" link style, 44 px target). "Compare charts"
    + "Coming soon" under it was removed in 0.9.7a (D-299). */
 .chart-guide-row {

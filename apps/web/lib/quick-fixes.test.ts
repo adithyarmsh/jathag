@@ -45,43 +45,52 @@ const section = () =>
 
 // ---------------------------------------------------------------- A. the chart one-liner (§6.3 item 1)
 
-describe("A. the line under BIRTH CHART follows South | North (D-299)", () => {
-  const SOUTH = "A map of the sky at the moment of birth, seen from Chennai. Each box is a sign; the numbers count houses from the Lagna.";
-  const NORTH =
-    "A map of the sky at the moment of birth, seen from Chennai. Each box is a house: the 1st is the top diamond, counting anticlockwise, with its sign written inside.";
+describe("A. the line under BIRTH CHART follows South | North (D-299, D-300, D-301)", () => {
+  const PLACE = "A map of the sky at the moment of birth, seen from Chennai.";
+  const SOUTH = en.chartPage.chart.oneLinerSouth;
+  const NORTH = en.chartPage.chart.oneLinerNorth;
+  /** The text a screen reader gets: anything inside aria-hidden left out. */
+  const spoken = (html: string) => text(html.replace(/<span[^>]*aria-hidden="true"[^>]*>[^<]*<\/span>/g, ""));
+  const pair = (shown: "south" | "north") =>
+    shown === "south"
+      ? `<span class="one-liner-styles"><span>${SOUTH}</span><span class="one-liner-off" aria-hidden="true">${NORTH}</span></span>`
+      : `<span class="one-liner-styles"><span class="one-liner-off" aria-hidden="true">${SOUTH}</span><span>${NORTH}</span></span>`;
 
-  it("the words: South unchanged, North approved; split in three keys since 0.9.7a.1 (D-300)", () => {
+  it("the words: South unchanged, North shortened in 0.9.7a.1.A (D-301); three keys since 0.9.7a.1 (D-300)", () => {
     expect(en.chartPage.chart.oneLinerPlace).toBe("A map of the sky at the moment of birth, seen from {place}.");
-    expect(en.chartPage.chart.oneLinerSouth).toBe("Each box is a sign; the numbers count houses from the Lagna.");
-    expect(en.chartPage.chart.oneLinerNorth).toBe("Each box is a house: the 1st is the top diamond, counting anticlockwise, with its sign written inside.");
+    expect(SOUTH).toBe("Each box is a sign; the numbers count houses from the Lagna.");
+    expect(NORTH).toBe("Each box is a house, the 1st at the top, counting anticlockwise, with its sign inside.");
+    expect(NORTH).toHaveLength(86);
     expect(en.chartPage.chart).not.toHaveProperty("oneLiner");
   });
 
-  it("on two lines (0.9.7a.1, D-300): the place sentence, a real line break, then the South or North sentence, in the line and in the phones' \"i\"", () => {
-    for (const [s, second] of [["south", en.chartPage.chart.oneLinerSouth], ["north", en.chartPage.chart.oneLinerNorth]] as const) {
+  it("two lines; the second holds BOTH sentences in one grid cell, the one not in use invisible and aria-hidden (D-301)", () => {
+    for (const s of ["south", "north"] as const) {
       styleNow.value = s;
       const html = section();
-      const joined = `seen from Chennai.<br/>${second}`;
-      expect(html.split(joined).length - 1, s).toBe(2); // the desktop paragraph and the phones' "i" panel
-      expect(html).toContain(`<p class="section-intro max-sm:hidden">A map of the sky at the moment of birth, ${joined}</p>`);
+      // the desktop paragraph and the phones' "i" panel, the same structure
+      expect(html.split(`${PLACE}${pair(s)}`).length - 1, s).toBe(2);
+      expect(html).toContain(`<p class="section-intro max-sm:hidden">${PLACE}${pair(s)}</p>`);
     }
     styleNow.value = "south";
+    // the CSS: a block-level grid (its own line), both in cell 1 / 1, the unused one invisible
+    expect(css).toMatch(/\n\.one-liner-styles \{\s*display: grid;\s*\}/);
+    expect(css).toMatch(/\n\.one-liner-styles > span \{\s*grid-area: 1 \/ 1;\s*\}/);
+    expect(css).toMatch(/\n\.one-liner-styles > \.one-liner-off \{\s*visibility: hidden;\s*\}/);
   });
 
-  it("South: the South line; North: the North line; switching changes it at once (one render each, phone \"i\" and desktop line alike)", () => {
+  it("screen readers hear only the shown sentence; switching changes it at once", () => {
     styleNow.value = "south";
-    const south = text(section());
-    expect(south).toContain(SOUTH);
+    const south = spoken(section());
+    expect(south).toContain(`${PLACE} ${SOUTH}`);
     expect(south).not.toContain(NORTH);
     styleNow.value = "north";
-    const north = text(section());
-    expect(north).toContain(NORTH);
+    const north = spoken(section());
+    expect(north).toContain(`${PLACE} ${NORTH}`);
     expect(north).not.toContain(SOUTH);
-    // every place the section shows its one-liner (the desktop paragraph and the phone "i") says the same
     expect(north.split(NORTH).length - 1).toBe(south.split(SOUTH).length - 1);
     styleNow.value = "south";
   });
-
   it("the PDF and the chart image do not use the chart one-liner (unchanged)", () => {
     for (const f of ["lib/pdf/report.ts", "lib/chart-image.ts"]) expect(source(f)).not.toMatch(/chart\.oneLiner|oneLinerNorth/);
   });

@@ -34,8 +34,10 @@
 //   sky". Still never stored; the page still opens on the Navamsa.
 // - The page always opens on D1; the D1 / D9 choice is not remembered (D-143 item 2).
 // - The one-liner under the heading follows South / North (0.9.7a, D-299), on two lines since 0.9.7a.1
-//   (D-300): `oneLinerPlace` ("A map of the sky … seen from <place>."), a line break, then `oneLinerSouth`
-//   (each box is a sign) or `oneLinerNorth` (each box is a house); the same in the phones' "i".
+//   (D-300): `oneLinerPlace` ("A map of the sky … seen from <place>."), then on its own line `oneLinerSouth`
+//   (each box is a sign) or `oneLinerNorth` (each box is a house); the same in the phones' "i". Since
+//   0.9.7a.1.A (D-301) both sentences sit in one grid cell (`.one-liner-styles`), the other one invisible and
+//   aria-hidden, so the line keeps the taller one's height and switching never moves the page.
 // - South / North is the ONE remembered style ("chartStyle"), the same as the form's Chart style
 //   cards (components/chart-style-store.ts, D-143 item 1).
 // - The fact tiles are always the D1 birth facts (D-143 item 6).
@@ -319,8 +321,16 @@ export function BirthChartSection({
       intro={
         <>
           {fill(c.oneLinerPlace, { place })}
-          <br />
-          {style === "north" ? c.oneLinerNorth : c.oneLinerSouth}
+          {/* Both sentences in one grid cell, the other one invisible (0.9.7a.1.A, D-301): the line is always
+              as tall as the taller of the two, so switching South | North never moves anything below. */}
+          <span className="one-liner-styles">
+            <span className={style === "north" ? "one-liner-off" : undefined} aria-hidden={style === "north" ? true : undefined}>
+              {c.oneLinerSouth}
+            </span>
+            <span className={style === "north" ? undefined : "one-liner-off"} aria-hidden={style === "north" ? undefined : true}>
+              {c.oneLinerNorth}
+            </span>
+          </span>
         </>
       }
       infoLabel={t.chartPage.aboutSection}
