@@ -2368,23 +2368,13 @@ body {
   font-size: 14px;
   line-height: 20px;
 }
-/* "How to read your chart ›" (the home form's "Advanced settings" link style, 44 px target), then
-   "Compare charts" + "Coming soon" on its own line (not clickable, D-160, D-164 item 5). */
+/* "How to read your chart ›" (the home form's "Advanced settings" link style, 44 px target). "Compare charts"
+   + "Coming soon" under it was removed in 0.9.7a (D-299). */
 .chart-guide-row {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   margin-top: 8px;
-}
-.compare-soon {
-  padding-block: 12px; /* as tall as the 44 px line before it when on one line */
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--muted);
-}
-/* D-168 item 2: "Compare charts" (600) · the Coming soon tag · its description; wraps as running text. */
-.compare-soon-name {
-  font-weight: 600;
 }
 
 /* The index (spec §7.3, D-130), inside the guide card since 0.5.5 (D-158), FIRST since 0.5.5.1 (D-164 item 6,
@@ -3056,6 +3046,14 @@ body {
 .period-row-arrow { margin-left: auto; color: var(--muted); }
 .period-row-button .period-row-dates { margin-left: auto; }
 .period-row-button .period-row-arrow { margin-left: 0; }
+/* The dates and the "›" of a period-row button stay together (0.9.7a, D-199): when the row is too narrow
+   for all three, the pair moves to the next line, right-aligned, instead of the "›" alone. */
+.period-row-end {
+  display: flex;
+  align-items: center;
+  column-gap: 12px;
+  margin-left: auto;
+}
 .period-row-done .period-row-lord { color: var(--muted); }
 .period-row-current {
   background-color: var(--accent-soft);
@@ -5007,13 +5005,24 @@ button.house-card-link {
     font-size: 11px;
     line-height: 14px;
   }
+  /* The "i" spacer exactly one label line tall (was 16 px), so it never reaches down beside the value's
+     room: a size container (.fact-tile-room) would otherwise be narrowed by the float (0.9.7a). */
+  .fact-tile-label::before {
+    height: 14px;
+  }
   /* The value shrinks with the phone (step 0.7.5.4, D-255): 16 px at 360 px, about 17 px at 390 px, back to
-     19 px from about 432 px, so "Dhanishta" stays on one line at 360 and 390 px; longer names still wrap. */
+     19 px from about 432 px. Since 0.9.7a (D-251, D-298) never smaller than that unless its widest word would
+     not fit: then just small enough for that word (its room = the .fact-tile-room container less the value's
+     4 px right padding; --word-em from longestWordEm in lib/south-chart.ts), so no sign or nakshatra name
+     breaks inside a word at 320–390 px; two-word names still wrap at the space. */
+  .fact-tile-room {
+    container-type: inline-size;
+  }
   .fact-tile-value {
-    font-size: clamp(16px, 4.4vw, 19px);
+    font-size: min(clamp(16px, 4.4vw, 19px), calc((100cqi - 4px) / var(--word-em, 1)));
     line-height: 1.26;
-    overflow-wrap: anywhere;
-    hyphens: auto;
+    overflow-wrap: normal;
+    hyphens: manual;
   }
 
   /* Panchanga: the six tiles 2 × 3 (value Fraunces 18, plain line 12/17, the "i" in the corner). */
@@ -5267,6 +5276,8 @@ button.house-card-link {
 }
 .house-tile {
   min-width: 0;
+  /* A size container (0.9.7a, D-251): the value shrinks to fit its widest word instead of breaking it. */
+  container-type: inline-size;
   padding: 10px;
   background-color: var(--card);
   border: 1px solid var(--line);
@@ -5284,9 +5295,9 @@ button.house-card-link {
   margin-top: 2px;
   font-family: var(--font-display);
   font-optical-sizing: auto;
-  font-size: 18px;
+  font-size: min(18px, calc(100cqi / var(--word-em, 1)));
   line-height: 24px;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 .house-planet-list > li + li {
   margin-top: 20px;

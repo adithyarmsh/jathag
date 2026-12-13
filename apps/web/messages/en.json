@@ -535,7 +535,6 @@
       "rules": "rules house {house} ({sign})",
       "occupies": "sits in house {house}",
       "noPlanet": "No planet linked",
-      "healthNote": "This is general wellness information, not medical advice.",
       "currentMark": "current {level}"
     }
   },
@@ -824,6 +823,7 @@
       "headingOwn": "Your chart",
       "headingSample": "Sample chart",
       "oneLiner": "A map of the sky at the moment of birth, seen from {place}. Each box is a sign; the numbers count houses from the Lagna.",
+      "oneLinerNorth": "A map of the sky at the moment of birth, seen from {place}. Each box is a house: the 1st is the top diamond, counting anticlockwise, with its sign written inside.",
       "rasiNotice": "[Rasi, the main chart.] Where each planet stood at birth. Most readings start here.",
       "navamsaNotice": "[Navamsa.] Each sign split into nine parts. Read alongside the main chart, often for relationships and how strong each planet is.",
       "vargaNotices": {
@@ -864,8 +864,6 @@
       "hintTap": "Tap any box to open that house.",
       "hintClick": "Click any box to open that house.",
       "guideLink": "How to read your chart",
-      "compare": "Compare charts",
-      "compareText": "two or three charts side by side, with links highlighted, like a planet in the same sign in each.",
       "boxLabel": "{house} house, {sign}: {bodies}",
       "boxLabelEmpty": "{house} house, {sign}: no planets",
       "boxLabelD9": "Navamsa {house} house, {sign}: {bodies}",
@@ -1171,6 +1169,7 @@
     "toCome": {
       "heading": "Sign changes still to come in this period",
       "note": "From today on, for Saturn, Jupiter, Rahu and Ketu.",
+      "noteFuture": "For Saturn, Jupiter, Rahu and Ketu.",
       "nodes": "Rahu into {rahu}, Ketu into {ketu}",
       "node": "{planet} into {sign}",
       "forGood": "{planet} enters {sign} for good",
@@ -1487,7 +1486,7 @@
     "licence": "Open source (AGPL-3.0).",
     "report": {
       "title": "Report an issue",
-      "text": "Found a mistake, or have a concern or complaint? Email us and we'll reply within 30 days.",
+      "text": "Found a mistake, or have a concern or complaint? Email us. We read every message.",
       "email": "jathagapp@gmail.com",
       "copy": "Copy email address",
       "copied": "Copied"

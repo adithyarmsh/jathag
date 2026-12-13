@@ -370,12 +370,10 @@ describe("the words, exactly (test 6)", () => {
     expect(en.chartPage.chart.navamsaNotice).toBe("[Navamsa.] Each sign split into nine parts. Read alongside the main chart, often for relationships and how strong each planet is.");
   });
 
-  it("the Compare charts line (D-168 item 2)", () => {
-    expect([en.chartPage.chart.compare, en.pages.placeholder.comingSoon, en.chartPage.chart.compareText]).toEqual([
-      "Compare charts",
-      "Coming soon",
-      "two or three charts side by side, with links highlighted, like a planet in the same sign in each.",
-    ]);
+  it("no Compare charts line any more (0.9.7a, D-299; was D-168 item 2)", () => {
+    expect(JSON.stringify(en.chartPage.chart)).not.toContain("Compare charts");
+    expect(en.chartPage.chart).not.toHaveProperty("compare");
+    expect(en.chartPage.chart).not.toHaveProperty("compareText");
   });
 
   it("names and patterns", () => {

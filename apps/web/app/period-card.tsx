@@ -322,7 +322,7 @@ export function PeriodCardBody({
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[13px] leading-5 text-muted">{c.toCome.note}</p>
+          <p className="mt-2 text-[13px] leading-5 text-muted">{view.toComeNote}</p>
         </section>
       )}
 
@@ -347,9 +347,12 @@ export function PeriodCardBody({
                       {r.current && <span className="period-row-now">{c.nowSuffix}</span>}
                       {r.endedBeforeBirth && <span className="period-row-before">{c.beforeBirthSuffix}</span>}
                     </span>
-                    <span className="period-row-dates tabular-nums">{r.range}</span>
-                    <span aria-hidden="true" className="period-row-arrow">
-                      ›
+                    {/* Dates and "›" wrap as one (0.9.7a, D-199): the "›" never drops onto a line of its own. */}
+                    <span className="period-row-end">
+                      <span className="period-row-dates tabular-nums">{r.range}</span>
+                      <span aria-hidden="true" className="period-row-arrow">
+                        ›
+                      </span>
                     </span>
                   </button>
                 </li>

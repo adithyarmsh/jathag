@@ -31,6 +31,7 @@ export function InfoPopup({
   title,
   body,
   more,
+  last,
   link,
   align = "start",
 }: {
@@ -40,6 +41,9 @@ export function InfoPopup({
   /** Text (a section's one-liner may switch "Tap" / "Click" with spans, step 0.7.5.1). */
   body: ReactNode;
   more?: string;
+  /** A last paragraph (muted like `more`): the whole-chart reminder line where a reading group's "i" carries
+   *  it (0.9.7a, D-299, spec §6.13). */
+  last?: string | null;
   /** A small link at the end of the panel (13 px 600 accent-text, spec §3.8). */
   link?: { href: string; label: string; onClick?: () => void };
   /** Line the panel up with the left ("start") or right ("end") edge of its "i". */
@@ -159,6 +163,11 @@ export function InfoPopup({
         <div className="info-panel-body">
           <p>{body}</p>
           {more && <p className="info-panel-more">{more}</p>}
+          {last && (
+            <p className="info-panel-more" data-reminder="">
+              {last}
+            </p>
+          )}
           {link && (
             <p className="info-panel-link">
               <Link href={link.href} className="house-card-link" onClick={link.onClick}>

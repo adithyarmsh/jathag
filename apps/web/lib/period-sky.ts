@@ -10,6 +10,9 @@
 // - Still to come: the crossings after the calculation moment (asOf) and before the period ends. Never
 //   earlier ones: the sign-change data starts at each planet's latest change (D-099), so the past of a
 //   period is incomplete (D-187 D2 A). Rahu and Ketu change on the same day and share one row.
+//   Since 0.9.7a (O-017, D-299, spec §9) only the crossings INSIDE the period: from the later of asOf and
+//   the period's start, to its end. The row words ("for good", "again", "moves back into") are still
+//   worked out from each planet's FULL list of changes, so a shorter list never changes a row's wording.
 
 import { fill } from "./chart-format";
 import { dateOnBirthClock } from "./date-format";
@@ -114,19 +117,25 @@ export interface ChangeToCome {
 
 const SLOW: readonly SignChangePlanet[] = ["Sa", "Ju", "Ra", "Ke"];
 
-/** "Sign changes still to come in this period" (Antardasha cards, spec §9, D-187 D2 A); empty = no block. */
-export function signChangesToCome(ctx: ListContext, endUtc: string): ChangeToCome[] {
+/**
+ * "Sign changes still to come in this period" (Antardasha cards, spec §9, D-187 D2 A); empty = no block.
+ * Only the changes in [max(asOf, startUtc), endUtc) (O-017, D-299); a change exactly at the calculation
+ * moment is not "to come".
+ */
+export function signChangesToCome(ctx: ListContext, startUtc: string, endUtc: string): ChangeToCome[] {
   const c = ctx.t.periodCard.toCome;
   const tr = ctx.t.lists.transits;
   const { signChanges, asOf } = ctx.result.transits;
   const now = Date.parse(asOf);
+  const start = Date.parse(startUtc);
   const end = Date.parse(endUtc);
   const rows: (ChangeToCome & { at: number; order: number; rahu?: string; paired?: boolean })[] = [];
   for (const planet of SLOW) {
     const list = signChanges[planet];
     list.forEach((x, i) => {
       const at = Date.parse(x.utc);
-      if (at <= now || at >= end) return;
+      // The filter only drops rows: `i` and `list` below are still the planet's full list (O-017).
+      if (at <= now || at < start || at >= end) return;
       const date = ctx.date(x.utc);
       const sign = signName(x.toSign, ctx.t);
       const name = grahaName(planet, ctx.t);

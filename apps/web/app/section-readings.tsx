@@ -6,15 +6,19 @@
 // choice of readings is lib/readings.ts's (from the chart response only); the texts are @jathag/content's,
 // loaded on demand (lib/readings-loader.ts: PERIODS, SADE_SATI, TRANSITS). While loading, the blocks hold
 // their place; if loading fails the group is left out and the facts around it stay.
-// - Right now: "What this period may bring", the whole-chart line once, then "Mahadasha" (term "i"): the
+// - The whole-chart line (0.9.7a, D-299, spec §6.13) is never shown in these groups: it is the last
+//   paragraph of the group's term "i" (Right now: the "Mahadasha" one; Sade Sati; the Mahadasha card's
+//   period term; the Sade Sati card), and left out where there is none (Transits, the Antardasha and
+//   transit cards). It shows once on the page, under "Your chart in words" (app/chart-words.tsx).
+// - Right now: "What this period may bring", then "Mahadasha" (term "i"): the
 //   Mahadasha reading and its planet's house; "Antardasha" (term "i"): the one-liner. No Mahadasha
 //   running: no group.
-// - Sade Sati: "What this phase may bring" (Sade Sati term "i"), the whole-chart line, the phase running
+// - Sade Sati: "What this phase may bring" (Sade Sati term "i"), the phase running
 //   now. None running: nothing.
 // - Transits: "The slow planets, from your Moon", Saturn, Jupiter, Rahu, Ketu (one-liners: no whole-chart line).
 // - Cards: the old "Coming soon" box's heading stays ("What this period means" with the period's term "i",
 //   "What this Sade Sati means" with the Sade Sati term "i", "What this transit means" without); then the
-//   readings (the whole-chart line only above the Mahadasha and Sade Sati readings).
+//   readings (the whole-chart line inside the "i" of the Mahadasha and Sade Sati cards only).
 // Every group sits in one centred column of at most 720 px (.reading-group), as "Your chart in words".
 
 import { useId, useMemo } from "react";
@@ -30,7 +34,7 @@ import {
   transitReading,
 } from "@/lib/readings";
 import { PERIODS, SADE_SATI, TRANSITS, useReadings } from "@/lib/readings-loader";
-import { ReadingBlock, ReadingGroupHeading, ReadingGroupLine } from "@/components/reading-block";
+import { ReadingBlock, ReadingGroupHeading } from "@/components/reading-block";
 
 // ---------------------------------------------------------------- the chart page
 
@@ -47,9 +51,14 @@ export function RightNowReadings({ result, t }: { result: ChartResponse; t: Mess
       <h3 id={id} className="sub-heading reading-group-title">
         {r.periodGroup}
       </h3>
-      <ReadingGroupLine text={view.reminder} pending={loading} />
       <div className="reading-subgroup reading-subgroup-mahadasha" data-subgroup="mahadasha">
-        <ReadingGroupHeading as="h4" className="sub-heading reading-subgroup-title" text={r.mahadashaGroup} term={view.mahadasha.term} />
+        <ReadingGroupHeading
+          as="h4"
+          className="sub-heading reading-subgroup-title"
+          text={r.mahadashaGroup}
+          term={view.mahadasha.term}
+          reminder={view.reminder}
+        />
         <div className="reading-list">
           {view.mahadasha.blocks.map((b) => (
             <ReadingBlock key={b.key} view={b} t={t} level={4} tone="mahadasha" />
@@ -79,8 +88,7 @@ export function SadeSatiNowReadings({ result, t }: { result: ChartResponse; t: M
   const loading = state.status === "loading";
   return (
     <section className="reading-group section-readings" aria-labelledby={id} aria-busy={loading} data-readings="sade-sati">
-      <ReadingGroupHeading as="h3" id={id} className="sub-heading reading-group-title" text={t.readings.phaseGroup} term={view.term} />
-      <ReadingGroupLine text={view.reminder} pending={loading} />
+      <ReadingGroupHeading as="h3" id={id} className="sub-heading reading-group-title" text={t.readings.phaseGroup} term={view.term} reminder={view.reminder} />
       <div className="reading-list">
         {view.blocks.map((b) => (
           <ReadingBlock key={b.key} view={b} t={t} />
@@ -121,8 +129,14 @@ export function PeriodCardReadings({ result, path, t, titleId }: { result: Chart
   const tone = view.level;
   return (
     <section className="reading-group card-readings mt-6" aria-labelledby={`${titleId}-meaning`} aria-busy={loading} data-readings="period">
-      <ReadingGroupHeading as="h2" id={`${titleId}-meaning`} className="type-h3" text={t.periodCard.meaningHeading} term={view.term} />
-      {view.level === "mahadasha" && <ReadingGroupLine text={view.reminder} pending={loading} />}
+      <ReadingGroupHeading
+        as="h2"
+        id={`${titleId}-meaning`}
+        className="type-h3"
+        text={t.periodCard.meaningHeading}
+        term={view.term}
+        reminder={view.level === "mahadasha" ? view.reminder : null}
+      />
       <div className="reading-list">
         {view.blocks.map((b) => (
           <ReadingBlock key={b.key} view={b} t={t} tone={tone} />
@@ -140,8 +154,7 @@ export function SadeSatiCardReadings({ result, index, t, titleId }: { result: Ch
   const loading = state.status === "loading";
   return (
     <section className="reading-group card-readings mt-6" aria-labelledby={`${titleId}-meaning`} aria-busy={loading} data-readings="sade-sati-card">
-      <ReadingGroupHeading as="h2" id={`${titleId}-meaning`} className="type-h3" text={t.sadeSatiCard.meaningHeading} term={view.term} />
-      <ReadingGroupLine text={view.reminder} pending={loading} />
+      <ReadingGroupHeading as="h2" id={`${titleId}-meaning`} className="type-h3" text={t.sadeSatiCard.meaningHeading} term={view.term} reminder={view.reminder} />
       <div className="reading-list">
         {view.blocks.map((b) => (
           <ReadingBlock key={b.key} view={b} t={t} mark={view.now && b.key === `ss-${view.now}` ? t.sadeSatiCard.status.now : null} />

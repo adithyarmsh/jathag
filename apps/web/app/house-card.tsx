@@ -16,8 +16,8 @@
 //   today, each opening its transit card on top; Saturn's Sade Sati line opens the Sade Sati card on top.
 // - D1 cards since 0.7.5.3.1 (D-250, spec §6.13 "Readings on all screen sizes", board DeclutterHouse): ONE
 //   centred column (at most 720 px) in this order on every screen: Summary (title, meaning, description,
-//   the 6th's wellness line, SIGN · LORD · PLANETS tiles, the sign line, the 1st house's Lagna line, the
-//   whole-chart line) → "Planets in this house" (each planet's facts, then its readings: in the house, in
+//   the 6th's wellness line, SIGN · LORD · PLANETS tiles, the sign line, the 1st house's Lagna line; no
+//   whole-chart line since 0.9.7a, D-299: the card has no "i" of its own to carry it) → "Planets in this house" (each planet's facts, then its readings: in the house, in
 //   the sign, strong or weak; then its "More about" opener; Rahu and Ketu with their term "i") and
 //   "Together here" (one reading per pair) → "Its lord, <planet>" (the lord link, then the house-lord
 //   reading) → "Looking at this house" → "Right now" ("Periods that touch this area", the Mahadasha-by-house
@@ -29,7 +29,8 @@
 // All words come from en.json (houseCard, readings); the content is lib/house-card.ts's and
 // lib/readings.ts's views; the reading texts are @jathag/content's.
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { longestWordEm } from "@/lib/south-chart";
 import type { ChartResponse } from "@jathag/api";
 import type { Rect } from "@/lib/card-motion";
 import { AREA_PERIODS_FOLDED, areaPeriodsFoldLabel, type AreaPeriodsView, type HouseCardView } from "@/lib/house-card";
@@ -38,7 +39,7 @@ import type { GrahaCode } from "@/lib/list-context";
 import type { OpenerView } from "@/lib/planet-opener";
 import { CloseIcon } from "@/components/icons";
 import { InfoPopup } from "@/components/info-popup";
-import { ReadingBlock, ReadingGroupHeading, ReadingGroupLine } from "@/components/reading-block";
+import { ReadingBlock, ReadingGroupHeading } from "@/components/reading-block";
 import { usePhone } from "@/components/use-phone";
 import { activeIndex, LINE_TOLERANCE } from "@/lib/contents";
 import { houseReadingsView, type HouseReadingsView } from "@/lib/readings";
@@ -334,7 +335,6 @@ export function HouseCardD1({
     () => (!result || !readings || readings.status === "failed" ? null : houseReadingsView(view.house, result, readings.src, t)),
     [readings, view.house, result, t],
   );
-  const pending = readings?.status === "loading";
 
   const colRef = useRef<HTMLDivElement>(null);
   // New content: scrolled to its planet (the planet table, the lord link), to "In today's sky" (the
@@ -392,7 +392,10 @@ export function HouseCardD1({
             ).map(([key, label, value]) => (
               <div key={key} className="house-tile" data-tile={key}>
                 <dt className="house-tile-label">{label}</dt>
-                <dd className="house-tile-value">{value}</dd>
+                {/* Sized to fit its widest word (0.9.7a, D-251): "Sagittarius" never breaks inside the word. */}
+                <dd className="house-tile-value" style={{ "--word-em": longestWordEm(value).toFixed(3) } as CSSProperties}>
+                  {value}
+                </dd>
               </div>
             ))}
           </dl>
@@ -403,7 +406,6 @@ export function HouseCardD1({
             {view.lagnaLine}
           </p>
         )}
-        {rv && <ReadingGroupLine text={rv.reminder} pending={pending} />}
       </section>
 
       <section className="house-part" data-card-part="planets" aria-labelledby={`${titleId}-planets`}>

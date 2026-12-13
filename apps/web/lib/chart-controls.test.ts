@@ -125,7 +125,6 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
       'aria-label="Birth chart format"',
       'class="chart-notes single-only"',
       'class="advanced-toggle guide-link"',
-      'class="compare-soon max-sm:hidden"',
       'class="fact-tiles"',
     ];
     let from = 0;
@@ -203,17 +202,12 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
     expect(stackAt(0)[0]![2]).toMatch(/^<strong class="font-semibold">Rasi, the main chart\.<\/strong>/);
   });
 
-  it("\"How to read your chart ›\" (the Advanced settings link style), then Compare charts on its own line, not clickable (D-160, D-164 item 5)", () => {
-    const row = /<div class="chart-guide-row">([\s\S]*?)<\/p><\/div>/.exec(html)![1]!;
-    expect(row).toMatch(/^<button type="button" class="advanced-toggle guide-link" aria-haspopup="dialog">How to read your chart<svg aria-hidden="true"[^>]*>/);
-    // D-168 item 2: "Compare charts" + Coming soon + the short description, one paragraph that wraps as text
-    expect(row).toMatch(
-      /<p class="compare-soon max-sm:hidden"><span class="compare-soon-name">Compare charts<\/span> <span class="[^"]*">Coming soon<\/span> <span class="compare-soon-text">two or three charts side by side, with links highlighted, like a planet in the same sign in each\.<\/span>$/,
-    );
-    const compare = row.slice(row.indexOf("compare-soon"));
-    expect(compare).not.toMatch(/<button|<a |tabindex|role=/); // not focusable or clickable
-    expect(css).not.toMatch(/\.compare-soon[^{]*:hover/);
-    expect(css).not.toMatch(/[,(]\s*\.compare-soon\b/); // not in the hover-grow lists
+  it("\"How to read your chart ›\" (the Advanced settings link style) alone in its row: no Compare charts since 0.9.7a (D-299)", () => {
+    const row = /<div class="chart-guide-row">([\s\S]*?)<\/div>/.exec(html)![1]!;
+    expect(row).toMatch(/^<button type="button" class="advanced-toggle guide-link" aria-haspopup="dialog">How to read your chart<svg aria-hidden="true"[^>]*>[\s\S]*<\/svg><\/button>$/);
+    expect(html).not.toContain("Compare charts");
+    expect(html).not.toContain("compare-soon");
+    expect(css).not.toContain(".compare-soon");
     expect(/\n\.advanced-toggle \{([^}]*)\}/.exec(css)![1]).toContain("min-height: 44px;");
     const guideRow = /\n\.chart-guide-row \{([^}]*)\}/.exec(css)![1]!;
     expect(guideRow).toContain("flex-direction: column;"); // each on its own line

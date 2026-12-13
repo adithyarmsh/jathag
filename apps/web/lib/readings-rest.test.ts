@@ -74,6 +74,13 @@ const html = (el: ReactElement) => renderToStaticMarkup(el);
 /** The house counted from the Moon sign, worked out here (1 = the Moon sign itself). */
 const fromMoon = (s: number, moon: number) => ((s - moon + 12) % 12) + 1;
 const TERM = { mahadasha: "What is a Mahadasha?", antardasha: "What is an Antardasha?", sade_sati: "What is Sade Sati?" };
+/** Since 0.9.7a (D-299, spec §6.13): the whole-chart line is never shown in these groups; it is the last
+ *  paragraph of the group's term "i", exactly once. */
+const reminderInI = (out: string) => {
+  expect(out).not.toContain("reading-reminder");
+  expect(out.split(content.reminderLine()).length - 1).toBe(1);
+  expect(out).toContain(`<p class="info-panel-more" data-reminder="">${content.reminderLine()}</p></div></div></span>`);
+};
 
 // ---------------------------------------------------------------- 1. before anything is loaded
 
@@ -84,11 +91,11 @@ describe("1. while loading: the slots hold their place, no texts, no Coming soon
       html(createElement(SadeSatiNowReadings, { result: sample, t: en })),
       html(createElement(SlowTransitReadings, { result: sample, t: en })),
     ];
-    // Right now: the group title, the whole-chart line's place, three slots; transits: four slots
+    // Right now: the group title, three slots (no whole-chart line here since 0.9.7a); transits: four slots
     expect(page[0]).toContain('aria-busy="true"');
     expect(page[0]).toContain("What this period may bring");
     expect(page[0].match(/reading-block-wait/g)).toHaveLength(3);
-    expect(page[0]).toContain("reading-reminder-wait");
+    for (const h of page) expect(h).not.toContain("reading-reminder");
     expect(page[2].match(/reading-block-wait/g)).toHaveLength(4);
     expect(page[2]).not.toContain("reading-reminder");
     const ctx = listContext(sample, en);
@@ -146,10 +153,11 @@ describe("2. the chart page's lower sections for all 29 reference births", () =>
       `You are in the ${name(md)} Mahadasha, and ${ref(md)} sits in your ${ord(mdIn)} house.`,
     ]);
     if (ad) expect(v.antardasha!.blocks[0]!.why).toBe(`You are in the ${name(ad)} Antardasha of the ${name(md)} Mahadasha.`);
-    // group → whole-chart line once → "Mahadasha" (term i) → "Antardasha" (term i)
+    // group → "Mahadasha" (term i, the whole-chart line its last paragraph) → "Antardasha" (term i)
     const t = text(out);
-    expect(t.startsWith(`What this period may bring ${content.reminderLine()} Mahadasha`)).toBe(true);
-    expect(out.match(/class="reading-reminder"/g)).toHaveLength(1);
+    expect(t.startsWith("What this period may bring Mahadasha")).toBe(true);
+    reminderInI(out);
+    expect(out.indexOf(content.reminderLine())).toBeLessThan(out.indexOf('data-subgroup="antardasha"') >>> 0); // in the Mahadasha "i"
     expect(out).toContain(`aria-label="${TERM.mahadasha}"`);
     if (ad) expect(out).toContain(`aria-label="${TERM.antardasha}"`);
     // the readings' heading lines in their tier colours
@@ -181,7 +189,7 @@ describe("2. the chart page's lower sections for all 29 reference births", () =>
     expect(text(out).startsWith("What this phase may bring")).toBe(true);
     expect(out).toMatch(/<h3 id="[^"]+" class="sub-heading reading-group-title">What this phase may bring<\/h3><span class="reading-group-term">/);
     expect(out).toContain(`aria-label="${TERM.sade_sati}"`);
-    expect(out.match(/class="reading-reminder"/g)).toHaveLength(1);
+    reminderInI(out);
   });
 
   it.each(responses)("%s: Transits shows Saturn, Jupiter, Rahu, Ketu from the Moon sign (the table's number), one-liners", (_, res) => {
@@ -228,7 +236,7 @@ describe("3. the period, Sade Sati and transit cards of every birth", () => {
       expect(ids(out), `maha ${i}`).toEqual([`maha_${lc(md)}`, `maha_house_${lc(md)}_${pad(mdIn)}`]);
       expect(text(out)).toContain("What this period means");
       expect(out).toContain(`aria-label="${TERM.mahadasha}"`);
-      expect(out.match(/class="reading-reminder"/g)).toHaveLength(1);
+      reminderInI(out);
       expect(out).not.toContain("Coming soon");
       const v = periodCardReadingsView(res, [i], src, en)!;
       expect(v.blocks.map((b) => b.why)).toEqual([`This is the ${name(md)} Mahadasha.`, `${Ref(md)} is in your ${ord(mdIn)} house.`]);
@@ -237,7 +245,8 @@ describe("3. the period, Sade Sati and transit cards of every birth", () => {
         const card = html(createElement(PeriodCardBody, { view: periodCardView(ctx, [i, j])!, result: res, t: en, titleId: "a" }));
         expect(ids(card)).toEqual([`antar_${lc(md)}_${lc(ad)}`]);
         expect(card).toContain(`aria-label="${TERM.antardasha}"`);
-        expect(card).not.toContain("reading-reminder"); // a one-liner only: no whole-chart line
+        expect(card).not.toContain("reading-reminder"); // a one-liner only: no whole-chart line, not even in the "i"
+        expect(card).not.toContain(content.reminderLine());
         expect(card).not.toContain("reading-toggle");
         expect(card).toContain("reading-block reading-block-antardasha");
         expect(periodCardReadingsView(res, [i, j], src, en)!.blocks[0]!.why).toBe(`This is the ${name(ad)} Antardasha of the ${name(md)} Mahadasha.`);
@@ -256,7 +265,7 @@ describe("3. the period, Sade Sati and transit cards of every birth", () => {
       const out = html(createElement(SadeSatiCardBody, { view: sadeSatiCardView(ctx, i)!, result: res, t: en, titleId: "s" }));
       expect(ids(out)).toEqual(["sadesati_rising", "sadesati_peak", "sadesati_setting"]);
       expect(out).toContain(`aria-label="${TERM.sade_sati}"`);
-      expect(out.match(/class="reading-reminder"/g)).toHaveLength(1);
+      reminderInI(out);
       expect(out).not.toContain("Coming soon");
       const running = st.current?.index === i && st.phase !== "none";
       const marks = [...out.matchAll(/data-reading="(sadesati_\w+)"[\s\S]*?(?=data-reading=|$)/g)].filter((m) => m[0].includes("data-reading-mark")).map((m) => m[1]);
@@ -285,6 +294,7 @@ describe("3. the period, Sade Sati and transit cards of every birth", () => {
       expect(ids(out)).toEqual([`transit_${lc(g)}_${pad(h)}`]);
       expect(text(out)).toContain(`What this transit means ${content.transitFromMoon(g, h)!.title}`);
       expect(out).not.toContain("reading-reminder");
+      expect(out).not.toContain(content.reminderLine()); // no "i" to carry it
       expect(out).not.toContain("What is"); // no term "i"
       expect(out).not.toContain("Coming soon");
       expect(transitReading(res, g, src, en)!.why).toBe(`${Ref(g)} is in ${sign(pos.sign)} today, the ${ord(h)} sign from your Moon sign.`);

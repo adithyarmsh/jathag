@@ -10,11 +10,10 @@
 //   right (a native select as its title, listing every divisional chart in two groups since 0.6.1.3,
 //   with "read alongside your main chart" beside it; the drawing;
 //   its gold note), 440 px each, 32 px apart → the hint centred under both → South | North, 440 px,
-//   centred → "How to read your chart ›" → "Compare charts" + "Coming soon" on its own line → the three
-//   fact tiles in one row across both charts. No Rasi | Navamsa switch.
+//   centred → "How to read your chart ›" → the three fact tiles in one row across both charts. No Rasi | Navamsa switch.
 // - Narrower screens: one chart at a time, as in 0.5.5: caption → the shown chart's title → the chart →
-//   hint → Rasi (D1) | Navamsa (D9) → South | North → the shown chart's note → guide link → Compare
-//   charts → tiles. Both charts stay in the page, stacked in one grid cell with the other one invisible
+//   hint → Rasi (D1) | Navamsa (D9) → South | North → the shown chart's note → guide link → tiles.
+//   ("Compare charts · Coming soon" was removed in 0.9.7a, D-299; nothing in its place until 1.1.5.) Both charts stay in the page, stacked in one grid cell with the other one invisible
 //   (visibility, not display: invisible things take no clicks, no focus and are not read out), and both
 //   notes likewise, so switching D1 / D9 or South / North never moves anything below (D-148, D-149).
 // Every box of both charts opens its house card (chart-boxes.tsx; D9 cards show the D9 facts only).
@@ -34,13 +33,15 @@
 //   1st house), its own gold note with the calculation date, boxes opening D1 house cards at "In today's
 //   sky". Still never stored; the page still opens on the Navamsa.
 // - The page always opens on D1; the D1 / D9 choice is not remembered (D-143 item 2).
+// - The one-liner under the heading follows South / North (0.9.7a, D-299): `oneLiner` (South: each box
+//   is a sign) or `oneLinerNorth` (North: each box is a house), at every screen size.
 // - South / North is the ONE remembered style ("chartStyle"), the same as the form's Chart style
 //   cards (components/chart-style-store.ts, D-143 item 1).
 // - The fact tiles are always the D1 birth facts (D-143 item 6).
 // - Phones (< 640 px, step 0.7.5.1, spec §6.13): one title block (eyebrow, h1 with the one-liner in an
 //   "i", then `titleBlock`: for the sample its date-and-place line, note and "Make your own chart"); the
 //   caption above the chart is not shown (the date and place are already in the title block or the
-//   details bar), "Compare charts · Coming soon" is not shown, and the three fact tiles sit in one row
+//   details bar), and the three fact tiles sit in one row
 //   (label 11 px, value Fraunces 19, long values wrap).
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
@@ -62,13 +63,12 @@ import {
 import { birthClockFormatter } from "@/lib/date-format";
 import type { Messages } from "@/lib/i18n";
 import { richText } from "@/lib/i18n";
-import { moonFacts } from "@/lib/south-chart";
+import { longestWordEm, moonFacts } from "@/lib/south-chart";
 import { setChartStyle, useChartStyle } from "@/components/chart-style-store";
 import { setShownSecond } from "@/components/second-chart-store";
 import { InfoPopup } from "@/components/info-popup";
 import { ChartWords } from "./chart-words";
 import { Notice } from "@/components/notice";
-import { Tag } from "@/components/tag";
 import { Toggle } from "@/components/toggle";
 import { secondHalfTap } from "@/lib/double-tap";
 import { useCardHost } from "./card-host";
@@ -315,7 +315,7 @@ export function BirthChartSection({
       level={1}
       eyebrow={c.eyebrow}
       heading={heading}
-      intro={fill(c.oneLiner, { place })}
+      intro={fill(style === "north" ? c.oneLinerNorth : c.oneLiner, { place })}
       infoLabel={t.chartPage.aboutSection}
       afterHeading={titleBlock}
       className="birth-chart"
@@ -406,11 +406,6 @@ export function BirthChartSection({
             <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
-        {/* D-168 item 2: "Compare charts" · Coming soon: two or three charts side by side … (not clickable) */}
-        <p className="compare-soon max-sm:hidden">
-          <span className="compare-soon-name">{c.compare}</span> <Tag kind="soon">{t.pages.placeholder.comingSoon}</Tag>{" "}
-          <span className="compare-soon-text">{c.compareText}</span>
-        </p>
       </div>
       <ul className="fact-tiles">
         {facts.map((f) => (
@@ -426,10 +421,18 @@ export function BirthChartSection({
                 </>
               )}
             </p>
-            <p className="fact-tile-value mt-1 font-display text-[20px] leading-7">
-              {f.value}
-              {f.pada && <span className="hidden lg:inline"> {f.pada}</span>}
-            </p>
+            {/* The value's room is a size container (phones), so a long name shrinks to fit its widest word
+                instead of breaking inside it (0.9.7a, D-251). Not the tile itself: a container would hold the
+                "i" pop-up's floating panel. */}
+            <div className="fact-tile-room">
+              <p
+                className="fact-tile-value mt-1 font-display text-[20px] leading-7"
+                style={{ "--word-em": longestWordEm(f.value).toFixed(3) } as CSSProperties}
+              >
+                {f.value}
+                {f.pada && <span className="hidden lg:inline"> {f.pada}</span>}
+              </p>
+            </div>
             {/* The "i" sits in the tile's top-right corner, so the value has the tile's full width. */}
             <div className="fact-tile-info">
               <InfoPopup label={f.info.label} title={f.info.title} body={f.info.body} more={f.info.more} align={f.align} />

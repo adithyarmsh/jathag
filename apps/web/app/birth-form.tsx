@@ -4,8 +4,8 @@
 // Face of the card: Name · Date of birth (+ the old-clock "i" when it applies) · Time of birth ·
 // Place of birth · Chart style · the "Advanced settings" link · "Generate my chart" · the privacy line.
 // No visible heading (a hidden one names the form). Advanced settings opens inside the card
-// (advanced-settings.tsx): coordinates · "Which clock?" (only when it applies) · birth-time
-// certainty (two choices switched off) · seconds.
+// (advanced-settings.tsx): coordinates · "Which clock?" (only when it applies) · seconds (the
+// birth-time certainty block is hidden until 1.1.12, D-299).
 //
 // One component, two places (step 0.5.1, D-138 Q4 B): the home page (BirthForm) and the "Edit details"
 // panel of the chart page (BirthFormCard in edit mode, filled with a profile). "Generate my chart" sends the

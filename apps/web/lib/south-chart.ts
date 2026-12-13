@@ -147,6 +147,18 @@ export function centreNameWidth(text: string, fontSize: number): number {
 
 /** Safety margin on the estimated Fraunces widths (the estimate runs about 0.5% under the browser's). */
 const CENTRE_WIDTH_MARGIN = 1.03;
+
+/**
+ * The widest single word of a fact-tile value ("Shatabhisha", "Purva Bhadrapada" → "Bhadrapada"), in em of
+ * Fraunces 400, with the same safety margin (0.9.7a, D-251, D-298): on phones the value's size is at most
+ * its room ÷ this, so a sign or nakshatra name never breaks inside a word (it may still wrap at a space).
+ * Measured at 24 units; at the phone sizes (12–16 px) the browser's widths are up to 0.6% wider, inside the
+ * 3% margin.
+ */
+export function longestWordEm(text: string): number {
+  const words = text.split(/\s+/).filter(Boolean);
+  return Math.max(0, ...words.map((w) => centreNameWidth(w, 1))) * CENTRE_WIDTH_MARGIN;
+}
 /** Line height of a two-line centre name, × font size. */
 export const CENTRE_LINE_HEIGHT = 1.25;
 

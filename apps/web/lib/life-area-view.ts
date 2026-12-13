@@ -45,8 +45,8 @@ export interface LifeAreaView {
   planets: LinkedPlanet[];
   /** "No planet linked" when none */
   empty: string | null;
-  /** The wellness line (Health only, FR-LA-04) */
-  note: string | null;
+  // No wellness line here since 0.9.7a (D-298): no screen showed it; the house card's and the period card's
+  // own `healthNote` are the ones on screen (FR-LA-04).
 }
 
 export function lifeAreaViews(ctx: ListContext): LifeAreaView[] {
@@ -73,7 +73,6 @@ export function lifeAreaViews(ctx: ListContext): LifeAreaView[] {
       name: t.names[area],
       planets,
       empty: planets.length ? null : t.noPlanet,
-      note: area === "health" ? t.healthNote : null,
     };
   });
 }
