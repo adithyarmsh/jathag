@@ -47,11 +47,15 @@ const SYMBOLS: Record<CardId, ReactNode> = {
       <path d="M12 6.5v13" />
     </>
   ),
+  // Saturn (0.9.7a.1.B, D-303, spec §5.5): turned −20°, the back half of the ring, the body filled with the
+  // tile's own background (.tile-hide = --tile-bg, so light, dark and Match device) hiding the ring behind
+  // it, then the front half of the ring.
   sky: (
-    <>
-      <circle cx="12" cy="12" r="3.2" fill="currentColor" />
-      <ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-20 12 12)" />
-    </>
+    <g transform="rotate(-20 12 12)">
+      <path d="M1.8 12A10.2 3.6 0 0 1 22.2 12" />
+      <circle cx="12" cy="12" r="5.6" className="tile-hide" />
+      <path d="M1.8 12A10.2 3.6 0 0 0 22.2 12" />
+    </g>
   ),
   panchanga: <path d="M15.5 3.5a8.5 8.5 0 1 0 5 13.5A7 7 0 0 1 15.5 3.5z" />,
   private: (

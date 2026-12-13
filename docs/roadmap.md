@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 3.06 · 2026-12-13 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 3.07 · 2026-12-13 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -54,7 +54,7 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started. Every step table be
 | **v0.6 Divisional charts + timing screens** | All divisional charts beside the Rasi (D-167); dasha rows and period cards; transits and Sade Sati |✅ (live D-196) |
 | **v0.7 Interpretations** | 764 approved readings, "i" pop-ups, life-area pages (after v0.9, D-201; D-220, D-232) | ✅ |
 | **v0.8 Approx. time, settings, downloads** | Certain/uncertain markers, settings, PNG/PDF downloads, About and Privacy text fixes | 🔄 (0.8.3 ✅, D-262; 0.8.4.1 ✅, D-263, D-264; 0.8.4.2 ✅ and 0.8.4.2.A ✅, D-270; 0.8.5 ✅, D-271, D-272; 0.8.2 ✅ settings, D-296; 0.8.1 moved to 1.1.12, D-297) |
-| **v0.9 Panchanga + legal** | Panchanga section; privacy, disclaimer, about, credits pages (done next, before v0.7, D-201) | 🔄 (0.9.1 ✅, pulled forward; 0.9.2 + 0.9.3 ✅, D-204; 0.9.3.1 ✅, D-207; 0.9.4 ✅, D-227; 0.9.5 ✅, D-229; 0.9.6 ✅, D-258; 0.9.9 ⏭ skipped, D-272; 0.9.8 ✅ home page redesign, D-293; 0.9.7a ✅, D-300; 0.9.7a.1 ✅, D-301; 0.9.7a.1.A, 0.9.7a2 and 0.9.7b left) |
+| **v0.9 Panchanga + legal** | Panchanga section; privacy, disclaimer, about, credits pages (done next, before v0.7, D-201) | 🔄 (0.9.1 ✅, pulled forward; 0.9.2 + 0.9.3 ✅, D-204; 0.9.3.1 ✅, D-207; 0.9.4 ✅, D-227; 0.9.5 ✅, D-229; 0.9.6 ✅, D-258; 0.9.9 ⏭ skipped, D-272; 0.9.8 ✅ home page redesign, D-293; 0.9.7a ✅, D-300; 0.9.7a.1 ✅, D-301; 0.9.7a.1.A ✅, D-302; 0.9.7a.1.B, 0.9.7a2 and 0.9.7b left) |
 | **v1.0 Beta launch** | Quality pass; domain; Jathag (English web app) goes public; then the phone app is planned, designed, built and tested (1.0.7, D-297) | ⏳ |
 | v1.1 | Beta feedback fixes; Compare charts; accounts (sign in, save profiles and charts); approximate birth time (1.1.12) | ⏳ |
 | v1.2 | Extra calculation options (the app test builds moved into 1.0.7, D-297) | ⏳ |
@@ -215,7 +215,8 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.9.7 | PROJECT | Polish sweep before the audit (D-258 e), split in three (D-298, D-299) | — | 🔄 |
 | 0.9.7a | PROJECT → CODE | Quick fixes (D-298, D-299): the North chart line; the "How sure are you of the birth time?" block hidden until 1.1.12; "Compare charts · Coming soon" removed; the whole-chart reminder line once per page; the softer support line; Antardasha sign changes only inside the period (O-017); small fixes (unused theme-choice file, tab title, "›" wrap, "Dhanishta" break, unused healthNote) | Live; founder checks | ✅ PR #74, 0f6a3af (D-300) |
 | 0.9.7a.1 | PROJECT → CODE | Follow-up after the live check (D-300): the form's "Advanced settings" renamed "More settings" (notes, FAQ too) and the header menu's link "All settings"; the chart one-liner on two lines; the Dasha periods list folded on every screen (phones 3 rows, tablet and desktop 4, "Show all") | Live; founder checks | ✅ PR #75, 6cc1f49 (uncached rebuild after a rollback, D-301) |
-| 0.9.7a.1.A | PROJECT → CODE | Build cache off on Vercel so every build starts fresh (two stale-stylesheet outages, D-296, D-301), the shorter North chart line and a steady line height when switching South \| North (D-301); review before merge (D-291) | Live; founder checks | ⏳ |
+| 0.9.7a.1.A | PROJECT → CODE | Build cache off on Vercel so every build starts fresh (two stale-stylesheet outages, D-296, D-301), the shorter North chart line and a steady line height when switching South \| North (D-301); review before merge (D-291) | Live; founder checks | ✅ PR #76, 6c3aae8 (D-302) |
+| 0.9.7a.1.B | PROJECT → CODE | Home polish (D-303): "Sky right now" with the date, the Moon's sign and a Moon drawing that looks like the Moon; "Make your own chart ↑" and "Explore the sample chart ›" at the bottom of the questions section; a clear Saturn symbol on the "Today's sky" card | Live; founder checks | ⏳ |
 | 0.9.7a2 | PROJECT → CODE | Typed date and time (number keypad, auto-advance, a month box taking numbers and names) and the Time format setting, 12-hour or 24-hour for every time shown (D-299; canvas page "0.9.7a Typed date and time, 24-hour") | Live; founder checks | ⏳ |
 | 0.9.7b | PROJECT → CODE | Phone redesign (D-298, D-299): a short overview with each section on its own screen and a clear Back, desktop unchanged, designed so the app (1.0.7) reuses it; the approved phone text sizes and Fraunces headings (O-016); slimmer sticky chart bar; phone contents button; planet abbreviations on the life-area tiles. 2–3 PRs, after the founder's phone review (worst pages, an app layout he likes) | Live; founder checks | ⏳ |
 | 0.9.8 | PROJECT → CODE | **Home page redesign (D-292; replaces the short "why Jathag" section of D-138 Q8, D-258 g):** hero with a "Sky right now" card on wide screens; a feature section of six cards in mixed sizes with a sample chart slideshow and a "Why we built Jathag ›" link to About; the questions section "Let's clear things up" with floating sample cards. Review before merge (D-291) | Live; founder checks | ✅ (#71, D-293) |

@@ -78,9 +78,17 @@ describe("Sky right now: equal to the engine for a fixed moment", () => {
   const r = at(A);
   const parts = lunarParts(r.transits.positions.Su.lon, r.transits.positions.Mo.lon);
   const sky = skyView(r, parts, t);
-  it("nakshatra and tithi from the engine, in the Panchanga section's words", () => {
-    expect(sky.moon).toBe(`The Moon is in ${en.chart.nakshatras[parts.nakshatra - 1]}`);
+  it("sign, nakshatra and tithi from the engine, in the Panchanga section's words (0.9.7a.1.B, D-303)", () => {
+    expect(sky.moon).toBe(`The Moon is in ${en.chart.signs[r.transits.positions.Mo.sign - 1]}, in the star ${en.chart.nakshatras[parts.nakshatra - 1]}`);
     expect(parts.nakshatra).toBe(r.transits.positions.Mo.nakshatra);
+    // the sign is the engine's own, from the sidereal Moon longitude
+    expect(r.transits.positions.Mo.sign).toBe(Math.floor(r.transits.positions.Mo.lon / 30) + 1);
+  });
+  it("the date of the calculation on the IST calendar (0.9.7a.1.B, D-303)", () => {
+    expect(sky.date).toBe("11 Dec 2026");
+    // 18:30 UTC is already the next day in India
+    expect(skyView(at("2026-12-13T18:30:00.000Z"), parts, t).date).toBe("14 Dec 2026");
+    expect(skyView(at("2026-12-13T18:29:00.000Z"), parts, t).date).toBe("13 Dec 2026");
   });
   it("Saturn and Jupiter: sign now and the next sign change on IST", () => {
     for (const [i, code] of (["Sa", "Ju"] as const).entries()) {
@@ -126,5 +134,24 @@ describe("nothing date-dependent is typed into the code", () => {
       const src = readFileSync(join(import.meta.dirname, "..", f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
       expect(src, f).not.toMatch(/\b20[2-9]\d\b/);
     }
+  });
+});
+
+// 0.9.7a.1.B (D-303): the sign comes from the Moon's own longitude, never from its nakshatra. Dhanishta
+// (23rd) runs from Capricorn 23°20′ into Aquarius 6°40′: the same nakshatra must give both signs.
+describe("Sky right now: the Moon's sign where its nakshatra spans two signs", () => {
+  const r = at(A);
+  const withMoon = (lon: number) => {
+    const sign = Math.floor(lon / 30) + 1;
+    const Mo = { ...r.transits.positions.Mo, lon, sign };
+    return { ...r, transits: { ...r.transits, positions: { ...r.transits.positions, Mo } } } as typeof r;
+  };
+  it.each([
+    [295, "Capricorn"],
+    [302, "Aquarius"],
+  ] as const)("Moon at %s° (Dhanishta) is in %s", (lon, sign) => {
+    const parts = lunarParts(r.transits.positions.Su.lon, lon);
+    expect(parts.nakshatra).toBe(23);
+    expect(skyView(withMoon(lon), parts, t).moon).toBe(`The Moon is in ${sign}, in the star Dhanishta`);
   });
 });

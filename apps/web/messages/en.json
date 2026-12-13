@@ -42,12 +42,14 @@
     "intro": "Traditional calculations, presented with [modern clarity]. Enter your birth details and get an [accurate Vedic birth chart] in seconds.",
     "comingSoon": "Coming soon",
     "goodToKnow": "Let's clear things up",
-    "moreQuestions": "More questions and answers ›"
+    "moreQuestions": "More questions and answers ›",
+    "makeOwnChart": "Make your own chart ↑"
   },
   "home": {
     "sky": {
       "label": "Sky right now",
-      "moon": "The Moon is in {nakshatra}",
+      "date": "{day} {month} {year}",
+      "moon": "The Moon is in {sign}, in the star {nakshatra}",
       "tithi": "{tithi}, the {line}",
       "tithiFullOrNew": "{tithi}: {line}",
       "until": "until {date}",
@@ -79,6 +81,7 @@
     },
     "panel": {
       "label": "From the sample chart",
+      "explore": "Explore the sample chart ›",
       "rightNow": "Right now",
       "birthDay": "Your birth day",
       "sadeSati": "Sade Sati",

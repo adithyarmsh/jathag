@@ -40,7 +40,9 @@ export interface SkyPlanet {
 }
 
 export interface SkyView {
-  /** "The Moon is in Shatabhisha" */
+  /** "13 Dec 2026": the date of the calculation on the IST calendar (shown in capitals by CSS) */
+  date: string;
+  /** "The Moon is in Capricorn, in the star Shravana": the sign from the engine's sidereal Moon longitude */
   moon: string;
   /** "Shukla Ashtami, the 8th day of the waxing Moon" */
   tithi: string;
@@ -158,8 +160,14 @@ export function skyView(result: ChartResponse, parts: SkyParts, t: Messages): Sk
       until: fill(s.until, { date: formatCalendarDate(dateOnBirthClock(next.utc, IST_OFFSET_SECONDS), t.lists.monthsShort) }),
     };
   });
+  // The Moon's sign from the same calculation (the engine's sidereal longitude), never from the nakshatra:
+  // three nakshatras span two signs (Krittika, Mrigashira, Punarvasu, …).
+  const moonSign = t.chart.signs[pos.Mo.sign - 1];
+  if (!moonSign) throw new Error(`Moon sign must be 1–12, got ${pos.Mo.sign}`);
+  const today = dateOnBirthClock(result.transits.asOf, IST_OFFSET_SECONDS);
   return {
-    moon: fill(s.moon, { nakshatra }),
+    date: fill(s.date, { day: today.day, month: t.lists.monthsShort[today.month - 1]!, year: today.year }),
+    moon: fill(s.moon, { sign: moonSign, nakshatra }),
     tithi: fill(edge ? s.tithiFullOrNew : s.tithi, { tithi: tithiValue(parts.tithi, w), line: lowerFirst(tithiLine(parts.tithi, w), !edge) }),
     phase: moonPhase(pos.Su.lon, pos.Mo.lon),
     planets,
