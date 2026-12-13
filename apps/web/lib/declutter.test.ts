@@ -227,48 +227,102 @@ describe("chart section top (spec §6.13)", () => {
 });
 
 describe("folded lists (phones only; desktop shows everything)", () => {
+  // Folded on EVERY screen size since 0.9.7a.1 (D-300, spec §6.5): phones 3 rows, tablets and desktop 4.
   describe("Dashas", () => {
     const statuses = mahaRows(ctx).map((r) => r.status as RowStatus);
     const folded = html(createElement(DashaList, { ctx }));
     const open = html(createElement(DashaList, { ctx, defaultOpen: true }));
+    const marks = (h: string, size: "phone" | "wide") =>
+      [...h.matchAll(/<li data-fold-phone="(shown|hidden)" data-fold-wide="(shown|hidden)">[\s\S]*?data-status="([a-zA-Z]+)"/g)].map((m) => ({ fold: size === "phone" ? m[1] : m[2], status: m[3] }));
+    const names = (h: string, size: "phone" | "wide") =>
+      [...h.matchAll(/<li data-fold-phone="(shown|hidden)" data-fold-wide="(shown|hidden)">[\s\S]*?class="maha-title">([^<]+)</g)]
+        .filter((m) => (size === "phone" ? m[1] : m[2]) === "shown")
+        .map((m) => m[3]);
 
-    it("folded: the current Mahadasha and the next one; the rest hidden on phones only", () => {
+    it("the sample (R01, Jupiter Mahadasha now): phones Jupiter, Saturn, Mercury; desktop Rahu (done), Jupiter, Saturn, Mercury", () => {
       expect(statuses.indexOf("now")).toBe(2); // Jupiter
-      expect(foldedDashaRows(statuses)).toEqual([2, 3]);
-      const shown = [...folded.matchAll(/<li data-fold="shown">[\s\S]*?data-status="([a-zA-Z]+)"/g)].map((m) => m[1]);
-      expect(shown).toEqual(["now", "next"]);
-      expect([...folded.matchAll(/<li class="max-sm:hidden" data-fold="hidden">/g)]).toHaveLength(7);
-      expect(folded).not.toMatch(/<li class="hidden/);
+      expect(foldedDashaRows(statuses, "phone")).toEqual([2, 3, 4]);
+      expect(foldedDashaRows(statuses, "wide")).toEqual([1, 2, 3, 4]);
+      expect(names(folded, "phone")).toEqual(["Jupiter Mahadasha", "Saturn Mahadasha", "Mercury Mahadasha"]);
+      expect(names(folded, "wide")).toEqual(["Rahu Mahadasha", "Jupiter Mahadasha", "Saturn Mahadasha", "Mercury Mahadasha"]);
+      expect(marks(folded, "wide").filter((m) => m.fold === "shown").map((m) => m.status)).toEqual(["done", "now", "next", "later"]);
+      expect(folded).toContain('data-folded=""');
+      expect(folded).not.toMatch(/<li class=/); // no Tailwind class: CSS hides by the marks while folded
     });
 
-    it('the button: "Show all 9 periods (2 done, 5 later)" (counts from the chart), aria-expanded, phones only', () => {
-      expect(dashaFoldLabel(statuses, p.dashas)).toBe("Show all 9 periods (2 done, 5 later)");
-      expect(folded).toMatch(/<button type="button" class="fold-button sm:hidden" aria-expanded="false" aria-controls="[^"]+" data-fold-button="dashas">Show all 9 periods \(2 done, 5 later\)<\/button>/);
+    it("the CSS: phones hide the rows marked for phones, wider screens the rows marked for them, only while folded", () => {
+      expect(phoneCss).toMatch(/\.maha-rows\[data-folded\] > li\[data-fold-phone="hidden"\],\s*\.fold-wide \{\s*display: none;/);
+      expect(wideCss).toMatch(/\.maha-rows\[data-folded\] > li\[data-fold-wide="hidden"\],\s*\.fold-phone \{\s*display: none;/);
+      // the Dasha button stays at every size; the other fold buttons stay phones only
+      expect(wideCss).toContain(".fold-button:not(.fold-all-sizes)");
+    });
+
+    it('the button at every size: "Show all 9 periods (…)" counting the rows hidden at that size, aria-expanded', () => {
+      expect(dashaFoldLabel(statuses, p.dashas, "phone")).toBe("Show all 9 periods (2 done, 4 later)");
+      expect(dashaFoldLabel(statuses, p.dashas, "wide")).toBe("Show all 9 periods (1 done, 4 later)");
+      expect(folded).toMatch(
+        /<button type="button" class="fold-button fold-all-sizes" aria-expanded="false" aria-controls="[^"]+" data-fold-button="dashas"><span class="fold-phone">Show all 9 periods \(2 done, 4 later\)<\/span><span class="fold-wide">Show all 9 periods \(1 done, 4 later\)<\/span><\/button>/,
+      );
+      expect(folded).not.toMatch(/fold-button[^"]*\bsm:hidden/); // not phones only any more
     });
 
     it('opened: all nine in their usual order, the button reads "Show fewer"', () => {
-      expect([...open.matchAll(/<li data-fold="(?:shown|hidden)">/g)]).toHaveLength(9);
-      expect(open).not.toMatch(/<li class="max-sm:hidden"/);
+      expect(open).not.toContain("data-folded");
+      expect([...open.matchAll(/<li data-fold-phone=/g)]).toHaveLength(9);
       expect(open).toMatch(/aria-expanded="true"[^>]*>Show fewer<\/button>/);
       const keys = [...open.matchAll(/data-period="([^"]+)"/g)].map((m) => m[1]);
       expect(keys).toEqual(mahaRows(ctx).map((r) => r.key));
     });
 
-    it("a part that is 0 is left out", () => {
-      expect(dashaFoldLabel(["now", "next", "later", "later", "later", "later", "later", "later", "later"], p.dashas)).toBe("Show all 9 periods (7 later)");
-      expect(dashaFoldLabel(["done", "done", "done", "done", "done", "done", "done", "now", "next"], p.dashas)).toBe("Show all 9 periods (7 done)");
-      expect(dashaFoldLabel(["beforeBirth", "done", "done", "done", "done", "done", "done", "done", "now"], p.dashas)).toBe("Show all 9 periods (8 done)");
+    it("tablet and desktop: at most ONE finished Mahadasha; none finished yet: the current one and the next three", () => {
+      const L = (n: number) => Array<RowStatus>(n).fill("later");
+      const D = (n: number) => Array<RowStatus>(n).fill("done");
+      // the birth Mahadasha still running: nothing finished
+      const first: RowStatus[] = ["now", "next", ...L(7)];
+      expect(foldedDashaRows(first, "wide")).toEqual([0, 1, 2, 3]);
+      expect(foldedDashaRows(first, "phone")).toEqual([0, 1, 2]);
+      // several finished: only the latest one
+      const late: RowStatus[] = [...D(5), "now", "next", ...L(2)];
+      expect(foldedDashaRows(late, "wide")).toEqual([4, 5, 6, 7]);
+      expect(foldedDashaRows(late, "phone")).toEqual([5, 6, 7]);
+      // a period that ended before birth is not a finished one
+      const pre: RowStatus[] = ["beforeBirth", "now", "next", ...L(6)];
+      expect(foldedDashaRows(pre, "wide")).toEqual([1, 2, 3, 4]);
+      // near the end of the cycle the list stops at the last period
+      const end: RowStatus[] = [...D(7), "now", "next"];
+      expect(foldedDashaRows(end, "wide")).toEqual([6, 7, 8]);
+      expect(foldedDashaRows(end, "phone")).toEqual([7, 8]);
     });
 
-    it("no current Mahadasha (before birth): the next two", () => {
+    it("the counts in the label follow the rows hidden at that size; a part that is 0 is left out", () => {
+      const first: RowStatus[] = ["now", "next", "later", "later", "later", "later", "later", "later", "later"];
+      expect(dashaFoldLabel(first, p.dashas, "phone")).toBe("Show all 9 periods (6 later)");
+      expect(dashaFoldLabel(first, p.dashas, "wide")).toBe("Show all 9 periods (5 later)");
+      const end: RowStatus[] = ["done", "done", "done", "done", "done", "done", "done", "now", "next"];
+      expect(dashaFoldLabel(end, p.dashas, "phone")).toBe("Show all 9 periods (7 done)");
+      expect(dashaFoldLabel(end, p.dashas, "wide")).toBe("Show all 9 periods (6 done)");
+      const pre: RowStatus[] = ["beforeBirth", "done", "done", "done", "done", "done", "done", "done", "now"];
+      expect(dashaFoldLabel(pre, p.dashas, "phone")).toBe("Show all 9 periods (8 done)");
+      expect(dashaFoldLabel(pre, p.dashas, "wide")).toBe("Show all 9 periods (7 done)");
+    });
+
+    it("no running Mahadasha: the first three / four rows (before birth, or more than 120 years after it)", () => {
       const s = mahaRows(unborn).map((r) => r.status as RowStatus);
       expect(s).not.toContain("now");
-      expect(foldedDashaRows(s)).toEqual([0, 1]);
-      expect(dashaFoldLabel(s, p.dashas)).toBe("Show all 9 periods (7 later)");
+      expect(foldedDashaRows(s, "phone")).toEqual([0, 1, 2]);
+      expect(foldedDashaRows(s, "wide")).toEqual([0, 1, 2, 3]);
+      expect(dashaFoldLabel(s, p.dashas, "phone")).toBe("Show all 9 periods (6 later)");
+      expect(dashaFoldLabel(s, p.dashas, "wide")).toBe("Show all 9 periods (5 later)");
       const h = html(createElement(DashaList, { ctx: unborn }));
-      expect([...h.matchAll(/<li data-fold="shown">/g)]).toHaveLength(2);
-      // and every period over: the last two
-      expect(foldedDashaRows(Array<RowStatus>(9).fill("done"))).toEqual([7, 8]);
+      expect([...h.matchAll(/data-fold-phone="shown"/g)]).toHaveLength(3);
+      expect([...h.matchAll(/data-fold-wide="shown"/g)]).toHaveLength(4);
+      // every period over (a birth more than 120 years ago)
+      const old = calculateChartResponse(R01, { asOf: "2140-01-01T00:00:00Z" });
+      const os = mahaRows(listContext(old, en)).map((r) => r.status as RowStatus);
+      expect(os).not.toContain("now");
+      expect(foldedDashaRows(os, "phone")).toEqual([0, 1, 2]);
+      expect(foldedDashaRows(os, "wide")).toEqual([0, 1, 2, 3]);
+      expect(dashaFoldLabel(os, p.dashas, "wide")).toBe("Show all 9 periods (5 done)");
     });
   });
 
@@ -350,7 +404,7 @@ describe("folded lists (phones only; desktop shows everything)", () => {
   });
 
   it("desktop and tablets: fold buttons and openers never show, folded items are hidden only below 640 px", () => {
-    expect(rule(".fold-button,\n  .phone-opener", wideCss)).toContain("display: none");
+    expect(rule(".fold-button:not(.fold-all-sizes),\n  .phone-opener", wideCss)).toContain("display: none");
     for (const f of ["app/dasha-list.tsx", "app/sade-sati-section.tsx", "app/transit-list.tsx", "app/chart-page.tsx"]) {
       const src = source(f);
       // class strings: a plain `hidden` (all widths) only where something shows it again (lg:inline, older)

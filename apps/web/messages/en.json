@@ -19,7 +19,7 @@
       "label": "Settings",
       "theme": "Theme",
       "darkMode": "Dark mode",
-      "advanced": "Advanced settings"
+      "advanced": "All settings"
     }
   },
   "menu": {
@@ -127,7 +127,7 @@
       "resultsCountOne": "1 place found. Use the up and down arrow keys to choose it.",
       "alsoKnownAs": "also known as {name}",
       "chosen": "{lat} · {lng} · {timeZone} ({offset})",
-      "setAside": "Not used: the coordinates in Advanced settings are used instead."
+      "setAside": "Not used: the coordinates in More settings are used instead."
     },
     "chartStyle": {
       "label": "Birth chart format",
@@ -135,7 +135,7 @@
       "north": "North Indian"
     },
     "advanced": {
-      "toggle": "Advanced settings",
+      "toggle": "More settings",
       "manual": {
         "checkbox": "Enter coordinates yourself",
         "format": { "label": "Coordinate format", "dms": "DMS", "dd": "DD" },
@@ -268,9 +268,9 @@
     "westBengalWarTime": "From September 1942 to October 1945 India's official clock was War Time, one hour ahead of IST, and we've used it. In Kolkata and West Bengal, many people also used Calcutta time, 23 minutes 20 seconds ahead of IST. If the time was written in IST or in Calcutta time, your chart may be different.",
     "westBengalWarTimeEarly": "Between October 1941 and May 1942 some parts of India used War Time, one hour ahead of IST, and in Kolkata and West Bengal many people used Calcutta time, 23 minutes 20 seconds ahead of IST. We've calculated your chart with IST. If the time was written in War Time or in Calcutta time, your chart may be different.",
     "ifInIndia": "If born in India: {text}",
-    "changeLink": "Change it in Advanced settings",
-    "choosePlaceFirst": "Once you've chosen the place, you can change the clock in Advanced settings.",
-    "chosen": "You've chosen {clock} ({offset}) in Advanced settings, so your chart will use that clock.",
+    "changeLink": "Change it in More settings",
+    "choosePlaceFirst": "Once you've chosen the place, you can change the clock in More settings.",
+    "chosen": "You've chosen {clock} ({offset}) in More settings, so your chart will use that clock.",
     "before1906NoPlace": "Before 1906, many towns kept their own local time, up to about half an hour different from IST. We've calculated your chart with IST. If the time was written in local time, your chart may be different."
   },
   "chart": {
@@ -822,8 +822,9 @@
       "headingNamed": "{name}'s chart",
       "headingOwn": "Your chart",
       "headingSample": "Sample chart",
-      "oneLiner": "A map of the sky at the moment of birth, seen from {place}. Each box is a sign; the numbers count houses from the Lagna.",
-      "oneLinerNorth": "A map of the sky at the moment of birth, seen from {place}. Each box is a house: the 1st is the top diamond, counting anticlockwise, with its sign written inside.",
+      "oneLinerPlace": "A map of the sky at the moment of birth, seen from {place}.",
+      "oneLinerSouth": "Each box is a sign; the numbers count houses from the Lagna.",
+      "oneLinerNorth": "Each box is a house: the 1st is the top diamond, counting anticlockwise, with its sign written inside.",
       "rasiNotice": "[Rasi, the main chart.] Where each planet stood at birth. Most readings start here.",
       "navamsaNotice": "[Navamsa.] Each sign split into nine parts. Read alongside the main chart, often for relationships and how strong each planet is.",
       "vargaNotices": {

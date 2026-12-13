@@ -103,7 +103,7 @@ describe("header (one line)", () => {
     expect(buttons.map((b) => b.name)).toEqual(["Settings", "Settings", "Open menu"]);
   });
 
-  it("the open settings menu: Theme row with the Dark mode switch, a hairline, then Advanced settings › (the Settings page)", () => {
+  it("the open settings menu: Theme row with the Dark mode switch, a hairline, then All settings › (the Settings page, D-300)", () => {
     const html = renderToStaticMarkup(createElement(SettingsMenu, { t: en.header, defaultOpen: true }));
     const button = controls(html)[0]!;
     expect(button.attr("aria-expanded")).toBe("true");
@@ -112,12 +112,12 @@ describe("header (one line)", () => {
     const inside = controls(panel[2]!);
     expect(inside.map((c) => [c.tag, c.name])).toEqual([
       ["button", "Dark mode"],
-      ["a", "Advanced settings ›"],
+      ["a", "All settings ›"],
     ]);
     expect(inside[0]!.attr("role")).toBe("switch");
     expect(inside[0]!.attr("aria-checked")).toBe("false"); // light before the browser is read (the default)
     expect(inside[1]!.attr("href")).toBe("/settings");
-    expect(panel[2]).toMatch(/Theme<\/span>[\s\S]*<hr class="settings-menu-line"\/>[\s\S]*Advanced settings/);
+    expect(panel[2]).toMatch(/Theme<\/span>[\s\S]*<hr class="settings-menu-line"\/>[\s\S]*All settings/);
     const menuRule = rule(".settings-menu");
     expect(menuRule).toContain("width: 240px");
     expect(menuRule).toContain("border-radius: var(--radius-md)");

@@ -96,7 +96,7 @@ describe("the chosen clock: what is sent and what the \"i\" says", () => {
     expect(chosenClockNote(v, null, en.clockNote, c.labels)).toBeNull();
     expect(chosenClockNote(v, "ist", en.clockNote, c.labels)).toBeNull();
     expect(chosenClockNote(v, "bombay", en.clockNote, c.labels)).toBe(
-      "You've chosen Bombay local time (UTC+4:51) in Advanced settings, so your chart will use that clock.",
+      "You've chosen Bombay local time (UTC+4:51) in More settings, so your chart will use that clock.",
     );
   });
   it("the effective clock follows the pick, else the default", () => {

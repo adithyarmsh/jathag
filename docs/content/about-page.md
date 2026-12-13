@@ -87,11 +87,11 @@ For now, Jathag needs a birth time. If you only know it roughly, enter your best
 
 ### I can't find my town in the search. What can I do?
 
-Type at least three letters. Jathag has most towns and villages in India, including old and historical places, and towns of 500 people or more around the world. If too many places have the same name, add the state or country after a comma, for example "Hyderabad, Telangana". Old names often work too, such as "Bombay" or "Madras". If your place still isn't there, open Advanced settings and enter the latitude and longitude yourself; Jathag works out the time zone and shows the nearest known place.
+Type at least three letters. Jathag has most towns and villages in India, including old and historical places, and towns of 500 people or more around the world. If too many places have the same name, add the state or country after a comma, for example "Hyderabad, Telangana". Old names often work too, such as "Bombay" or "Madras". If your place still isn't there, open More settings and enter the latitude and longitude yourself; Jathag works out the time zone and shows the nearest known place.
 
 ### What is "Which clock?" for older Indian births?
 
-Before India settled on one standard time, some places kept their own clocks: Bombay time in Mumbai until the 1950s, Calcutta time in West Bengal until the late 1940s, a town's own local time before 1906, and War Time (an hour ahead) during the Second World War. A birth time written on one of these clocks gives a different chart if it is read as today's IST. When your date and place fall in one of these periods, a small "i" appears next to the date, and you can choose the clock in Advanced settings. If you are not sure, keep the default.
+Before India settled on one standard time, some places kept their own clocks: Bombay time in Mumbai until the 1950s, Calcutta time in West Bengal until the late 1940s, a town's own local time before 1906, and War Time (an hour ahead) during the Second World War. A birth time written on one of these clocks gives a different chart if it is read as today's IST. When your date and place fall in one of these periods, a small "i" appears next to the date, and you can choose the clock in More settings. If you are not sure, keep the default.
 
 ### Which dates can Jathag calculate?
 

@@ -50,11 +50,22 @@ describe("A. the line under BIRTH CHART follows South | North (D-299)", () => {
   const NORTH =
     "A map of the sky at the moment of birth, seen from Chennai. Each box is a house: the 1st is the top diamond, counting anticlockwise, with its sign written inside.";
 
-  it("the words: South unchanged, North approved", () => {
-    expect(en.chartPage.chart.oneLiner).toBe("A map of the sky at the moment of birth, seen from {place}. Each box is a sign; the numbers count houses from the Lagna.");
-    expect(en.chartPage.chart.oneLinerNorth).toBe(
-      "A map of the sky at the moment of birth, seen from {place}. Each box is a house: the 1st is the top diamond, counting anticlockwise, with its sign written inside.",
-    );
+  it("the words: South unchanged, North approved; split in three keys since 0.9.7a.1 (D-300)", () => {
+    expect(en.chartPage.chart.oneLinerPlace).toBe("A map of the sky at the moment of birth, seen from {place}.");
+    expect(en.chartPage.chart.oneLinerSouth).toBe("Each box is a sign; the numbers count houses from the Lagna.");
+    expect(en.chartPage.chart.oneLinerNorth).toBe("Each box is a house: the 1st is the top diamond, counting anticlockwise, with its sign written inside.");
+    expect(en.chartPage.chart).not.toHaveProperty("oneLiner");
+  });
+
+  it("on two lines (0.9.7a.1, D-300): the place sentence, a real line break, then the South or North sentence, in the line and in the phones' \"i\"", () => {
+    for (const [s, second] of [["south", en.chartPage.chart.oneLinerSouth], ["north", en.chartPage.chart.oneLinerNorth]] as const) {
+      styleNow.value = s;
+      const html = section();
+      const joined = `seen from Chennai.<br/>${second}`;
+      expect(html.split(joined).length - 1, s).toBe(2); // the desktop paragraph and the phones' "i" panel
+      expect(html).toContain(`<p class="section-intro max-sm:hidden">A map of the sky at the moment of birth, ${joined}</p>`);
+    }
+    styleNow.value = "south";
   });
 
   it("South: the South line; North: the North line; switching changes it at once (one render each, phone \"i\" and desktop line alike)", () => {
@@ -208,5 +219,30 @@ describe("G. small fixes (D-298 item 1 Q3)", () => {
 
   it("6. quiet buttons keep their hover (D-298 Q4)", () => {
     expect(css).toMatch(/@media \(hover: hover\) \{\s*\.btn-quiet:hover:not\(:disabled\):not\(\[aria-disabled="true"\]\),\s*\.chip:hover \{\s*border-color: var\(--accent\);/);
+  });
+});
+
+// ---------------------------------------------------------------- 0.9.7a.1 (D-300): "More settings"
+
+describe("0.9.7a.1: the form's panel is \"More settings\", the header menu's link \"All settings\" (D-300)", () => {
+  const about = JSON.parse(source("messages/en-about.json")) as unknown;
+
+  it("the words", () => {
+    expect(en.form.advanced.toggle).toBe("More settings");
+    expect(en.clockNote.changeLink).toBe("Change it in More settings");
+    expect(en.clockNote.choosePlaceFirst).toBe("Once you've chosen the place, you can change the clock in More settings.");
+    expect(en.clockNote.chosen).toBe("You've chosen {clock} ({offset}) in More settings, so your chart will use that clock.");
+    expect(en.form.place.setAside).toBe("Not used: the coordinates in More settings are used instead.");
+    expect(en.header.settingsMenu.advanced).toBe("All settings");
+  });
+
+  it("no visible \"Advanced settings\" anywhere in the site's words (en.json, the About and FAQ texts)", () => {
+    expect(JSON.stringify(en)).not.toMatch(/advanced settings/i);
+    expect(JSON.stringify(about)).not.toMatch(/advanced settings/i);
+    // the two FAQ answers (place search, old clocks) name the panel by its new name
+    expect(JSON.stringify(about).match(/More settings/g)?.length).toBeGreaterThanOrEqual(2);
+    // the Settings page keeps its own "Show advanced options" and its ADVANCED card
+    expect(en.settingsPage.advanced.button).toBe("Show advanced options");
+    expect(en.settingsPage.advanced.eyebrow).toBe("Advanced");
   });
 });

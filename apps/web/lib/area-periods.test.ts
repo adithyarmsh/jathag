@@ -304,7 +304,7 @@ describe("the rendered card", () => {
     expect(open).toMatch(/aria-expanded="true"[^>]*>Show fewer periods<\/button>/);
     // the fold button never shows from 640 px (outside Tailwind's layers, globals.css hides it too)
     const css = readFileSync(join(import.meta.dirname, "../app/globals.css"), "utf8");
-    expect(css).toMatch(/@media \(width >= 40rem\) \{\n  \.fold-button,\n  \.phone-opener \{\n    display: none;/);
+    expect(css).toMatch(/@media \(width >= 40rem\) \{\n  \.fold-button:not\(\.fold-all-sizes\),\n  \.phone-opener \{\n    display: none;/);
   });
 
   it("the fold words: none at 5 rows or fewer, \"Show all <n> periods\" above", () => {
