@@ -96,7 +96,7 @@ describe("home: the questions section \"Let's clear things up\" (FR-HOME-06, res
 
   it("only the five questions reach the browser: the client part imports no About texts", () => {
     for (const f of ["app/good-to-know.tsx", "app/about/about-text.tsx", "lib/about-text.ts"]) expect(src(f)).not.toMatch(/^import[^;]*(en-about\.json|lib\/about"|\.\/about")/m);
-    const one = renderToStaticMarkup(createElement(GoodToKnow, { heading: "H", more: "M", newTab: "", questions: goodToKnowQuestions().slice(0, 1) }));
+    const one = renderToStaticMarkup(createElement(GoodToKnow, { heading: "H", more: "M", start: "S", explore: "E", newTab: "", questions: goodToKnowQuestions().slice(0, 1) }));
     expect(one.match(/class="faq-item"/g)).toHaveLength(1);
   });
 });

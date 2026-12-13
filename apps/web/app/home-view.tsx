@@ -87,6 +87,8 @@ export function HomeView({ privacyNotice = false, sample = null }: { privacyNoti
         <GoodToKnow
           heading={t.hero.goodToKnow}
           more={t.hero.moreQuestions}
+          start={t.hero.makeOwnChart}
+          explore={t.home.panel.explore}
           newTab={t.about.newTab}
           questions={goodToKnowQuestions()}
           panel={sample ? <SamplePanel v={sample.panel} t={t} /> : null}

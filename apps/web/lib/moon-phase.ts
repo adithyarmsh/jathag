@@ -40,3 +40,13 @@ export function moonPhasePath({ lit, waxing }: MoonPhase, c: number, r: number):
   const term = waxing === crescent ? 0 : 1;
   return `M${top}A${n(r)} ${n(r)} 0 0 ${rim} ${bottom}A${rx} ${n(r)} 0 0 ${term} ${top}Z`;
 }
+
+/** Five small craters of the 64-unit drawing (cx, cy, r), from the approved canvas (0.9.7a.1.B, D-303,
+ *  component MoonB). They are clipped to the lit part, so they show only where the Moon is lit. */
+export const MOON_CRATERS: readonly (readonly [number, number, number])[] = [
+  [41, 24, 4.2],
+  [47, 40, 3],
+  [27, 44, 2.6],
+  [21, 23, 3.6],
+  [35, 35, 1.8],
+];
