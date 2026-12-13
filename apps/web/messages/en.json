@@ -824,7 +824,7 @@
       "headingSample": "Sample chart",
       "oneLinerPlace": "A map of the sky at the moment of birth, seen from {place}.",
       "oneLinerSouth": "Each box is a sign; the numbers count houses from the Lagna.",
-      "oneLinerNorth": "Each box is a house: the 1st is the top diamond, counting anticlockwise, with its sign written inside.",
+      "oneLinerNorth": "Each box is a house, the 1st at the top, counting anticlockwise, with its sign inside.",
       "rasiNotice": "[Rasi, the main chart.] Where each planet stood at birth. Most readings start here.",
       "navamsaNotice": "[Navamsa.] Each sign split into nine parts. Read alongside the main chart, often for relationships and how strong each planet is.",
       "vargaNotices": {

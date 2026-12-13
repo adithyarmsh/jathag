@@ -141,7 +141,7 @@ describe('section intros move into an "i" on phones', () => {
   };
   const intro = (h: string) => /<p class="section-intro max-sm:hidden">([\s\S]*?)<\/p>/.exec(h)![1]!;
   const popup = (h: string) => {
-    const info = /<span class="section-info sm:hidden"[\s\S]*?<\/span><\/span>/.exec(h)![0];
+    const info = /<span class="section-info sm:hidden"[\s\S]*?<\/div><\/div><\/span><\/span>/.exec(h)![0]; // the panel's end (its text may hold spans, D-301)
     return {
       label: /aria-label="([^"]+)"/.exec(info)![1],
       title: /class="info-panel-title">([^<]+)</.exec(info)![1],
