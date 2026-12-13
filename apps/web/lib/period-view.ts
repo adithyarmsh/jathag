@@ -372,6 +372,9 @@ export interface PeriodCardView {
   sadeSati: PeriodSadeSatiView[];
   /** Antardasha cards only: the sign changes still to come in the period (D-187 D2 A); empty = no block. */
   toCome: ChangeToCome[];
+  /** The line under that list: "From today on, …" for the running Antardasha, "For Saturn, …" for a
+   *  future one (0.9.7a, D-299); null without a list. */
+  toComeNote: string | null;
   /** "Its nine Antardashas" / "Its nine Pratyantardashas" */
   listHeading: string;
   rows: SubRowView[];
@@ -418,6 +421,7 @@ export function periodCardView(ctx: ListContext, path: readonly number[]): Perio
       areas,
       sadeSati,
       toCome: [],
+      toComeNote: null,
       listHeading: c.antarHeading,
       rows: subRows(ctx, [path[0]!], maha.antardashas),
       clock,
@@ -427,6 +431,7 @@ export function periodCardView(ctx: ListContext, path: readonly number[]): Perio
   const antar = maha.antardashas[path[1]!]!;
   const status = antarStatus(ctx, path);
   const title = fill(c.antarTitle, { planet: b.lordName });
+  const toCome = signChangesToCome(ctx, b.startUtc, b.endUtc);
   return {
     level: "antardasha",
     path: [...path],
@@ -441,7 +446,8 @@ export function periodCardView(ctx: ListContext, path: readonly number[]): Perio
     planet,
     areas,
     sadeSati,
-    toCome: signChangesToCome(ctx, b.endUtc),
+    toCome,
+    toComeNote: toCome.length ? (status === "now" ? c.toCome.note : c.toCome.noteFuture) : null,
     listHeading: c.pratyHeading,
     rows: subRows(ctx, [...path], antar.pratyantardashas),
     clock,

@@ -206,10 +206,75 @@ describe("Sade Sati in the period cards (test 3, spec §9)", () => {
   it("never earlier changes, never Mahadasha cards; a period already over has none", () => {
     expect(periodCardView(ctx, [2])!.toCome).toEqual([]);
     const now = Date.parse(ctx.result.transits.asOf);
-    const all = signChangesToCome(ctx, "2040-01-01T00:00:00Z");
+    const all = signChangesToCome(ctx, ctx.result.transits.asOf, "2040-01-01T00:00:00Z");
     // every change in the data after now, Rahu and Ketu sharing a row
     const slow = (["Sa", "Ju", "Ra"] as const).flatMap((p) => ctx.result.transits.signChanges[p]).filter((c) => Date.parse(c.utc) > now && Date.parse(c.utc) < Date.parse("2040-01-01T00:00:00Z"));
     expect(all).toHaveLength(slow.length);
     expect(periodCardView(ctx, [2, 7])!.toCome).toEqual([]); // Mars Antardasha, ended 17 May 2025
+    expect(periodCardView(ctx, [2, 7])!.toComeNote).toBeNull();
+    expect(periodCardView(ctx, [2])!.toComeNote).toBeNull();
+  });
+
+  // O-017 (0.9.7a, D-299, spec §9): only the changes inside the Antardasha.
+  it("O-017: a future Antardasha lists only the changes between its own start and end, with the future note", () => {
+    const v = periodCardView(ctx, [3, 0])!; // Saturn Antardasha of the Jupiter Mahadasha, 11 Oct 2027 – 14 Oct 2030
+    expect([v.title, v.status, v.summaryDates]).toEqual(["Saturn Antardasha", "next", "11 Oct 2027 – 14 Oct 2030"]);
+    expect(v.toCome.map((r) => [r.date, r.text])).toEqual([
+      ["20 Oct 2027", "Saturn moves back into Pisces"],
+      ["26 Nov 2027", "Jupiter enters Virgo"],
+      ["23 Feb 2028", "Saturn enters Aries for good"],
+      ["28 Feb 2028", "Jupiter moves back into Leo"],
+      ["24 Jun 2028", "Rahu into Sagittarius, Ketu into Gemini"],
+      ["24 Jul 2028", "Jupiter enters Virgo for good"],
+      ["26 Dec 2028", "Jupiter enters Libra"],
+      ["29 Mar 2029", "Jupiter moves back into Virgo"],
+      ["8 Aug 2029", "Saturn enters Taurus"],
+      ["25 Aug 2029", "Jupiter enters Libra for good"],
+      ["5 Oct 2029", "Saturn moves back into Aries"],
+      ["11 Jan 2030", "Rahu into Scorpio, Ketu into Taurus"],
+      ["25 Jan 2030", "Jupiter enters Scorpio"],
+      ["17 Apr 2030", "Saturn enters Taurus for good"],
+      ["1 May 2030", "Jupiter moves back into Libra"],
+      ["23 Sep 2030", "Jupiter enters Scorpio for good"],
+    ]);
+    // Nothing from before its start (before 0.9.7a the list began with the Rahu-Ketu change of 5 Dec 2026)
+    expect(v.toCome.map((r) => r.date)).not.toContain("5 Dec 2026");
+    expect(v.toComeNote).toBe("For Saturn, Jupiter, Rahu and Ketu.");
+    const html = text(renderToStaticMarkup(createElement(PeriodCardBody, { view: v, t: en, titleId: "f", onSadeSati: () => {} })));
+    expect(html).toContain("Sign changes still to come in this period");
+    expect(html).toContain("For Saturn, Jupiter, Rahu and Ketu.");
+    expect(html).not.toContain("From today on");
+  });
+
+  it("O-017: the running Antardasha is unchanged (from today on, to its end)", () => {
+    const v = periodCardView(ctx, [2, 8])!; // Rahu Antardasha, 17 May 2025 – 11 Oct 2027
+    expect([v.status, v.summaryDates]).toEqual(["now", "17 May 2025 – 11 Oct 2027"]);
+    expect(v.toCome).toEqual(signChangesToCome(ctx, ctx.result.transits.asOf, v.period.endUtc));
+    expect(v.toComeNote).toBe("From today on, for Saturn, Jupiter, Rahu and Ketu.");
+  });
+
+  it("O-017: the start bound only drops rows; every row's words are those of the full list (\"for good\", \"again\", \"moves back\")", () => {
+    const full = signChangesToCome(ctx, ctx.result.transits.asOf, "2100-01-01T00:00:00Z");
+    const words = new Map(full.map((r) => [r.key, r.text]));
+    const at = (key: string) => Date.parse(key.slice(key.indexOf("-") + 1));
+    let checked = 0;
+    ctx.result.dashas.vimshottari.mahadashas.forEach((maha, m) =>
+      maha.antardashas.forEach((_, a) => {
+        const v = periodCardView(ctx, [m, a])!;
+        if (v.status !== "next" && v.status !== "later") return;
+        const s = Date.parse(v.period.startUtc);
+        const e = Date.parse(v.period.endUtc);
+        // exactly the full list's rows inside [start, end), with the full list's words
+        expect(v.toCome).toEqual(full.filter((r) => at(r.key) >= s && at(r.key) < e));
+        for (const r of v.toCome) expect(r.text).toBe(words.get(r.key));
+        checked += v.toCome.length;
+      }),
+    );
+    expect(checked).toBeGreaterThan(20);
+    // A "for good" row whose first entry lies before the period: still "for good" (Saturn into Aries,
+    // first on 3 Jun 2027, inside the Rahu Antardasha; for good on 23 Feb 2028, inside the Saturn one).
+    const saturn = periodCardView(ctx, [3, 0])!.toCome;
+    expect(saturn.some((r) => r.text === "Saturn enters Aries")).toBe(false);
+    expect(saturn.find((r) => r.date === "23 Feb 2028")!.text).toBe("Saturn enters Aries for good");
   });
 });

@@ -43,6 +43,7 @@ import {
   chartOwner,
   chartSourceFromUrl,
   chartTitle,
+  onChartAddress,
   coordinatesLine,
   detailsLine,
   pickBirth,
@@ -249,10 +250,14 @@ export function ChartPage({ t }: { t: Messages }) {
 
   // The tab title: the name is the user's own label, shown only in their browser (D-138). After an
   // in-app move here, Next.js writes the page's default title once more; keep ours while on this page.
+  // Only while the address is still /chart (0.9.7a, D-298): on an in-app move away, the next page's
+  // <title> is put in before this page's effects are cleaned up, and the watcher used to write the
+  // chart's title into it, so Saved charts, Settings etc. kept "<Name>'s chart · Jathag" in the tab.
   const title = broken ? t.chartPage.share.brokenTitle : owner ? chartTitle(owner, t.chartPage) : null;
   useEffect(() => {
     if (!title) return;
     const apply = () => {
+      if (!onChartAddress(window.location.pathname)) return;
       if (document.title !== title) document.title = title;
     };
     apply();

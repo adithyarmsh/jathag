@@ -15,8 +15,9 @@
 //   planet's house; Antardasha: the one-liner), the Sade Sati card (the three phases, the running one
 //   marked) and the transit card (its planet, from the Moon). Each group carries its term pop-up (Mahadasha,
 //   Antardasha, Sade Sati) from the on-screen texts.
-// - The whole-chart line (reminderLine) once at the top of each group, never inside a card, and never
-//   above a group of one-liners only (Antardasha, transits; D-233, D-253).
+// - The whole-chart line (reminderLine): each view still carries it as `reminder`; since 0.9.7a (D-299,
+//   spec §6.13) the page shows it once under "Your chart in words" and the other groups put it in their
+//   term "i" (never for a group of one-liners only: Antardasha, transits; D-233, D-253).
 // Without a source yet (still loading) every block that will appear is returned with `pending: true`, so
 // the page can hold its place; the content package has a reading for every valid factor (its coverage test).
 

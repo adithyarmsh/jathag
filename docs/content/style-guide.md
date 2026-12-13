@@ -111,7 +111,7 @@ General wellness only: sleep, routine, movement, rest, asking a doctor. No illne
 
 ### The whole-chart reminder
 
-Shown once on screen above a group of readings. Line: "Each reading looks at one part of your chart. The parts work together, so read them as tendencies, not verdicts."
+Shown once per chart page, under "Your chart in words"; everywhere else it moves inside the section's or card's "i" (from 0.9.7a, D-299; the PDF keeps its own lines). Line: "Each reading looks at one part of your chart. The parts work together, so read them as tendencies, not verdicts."
 
 Inside a sensitive full or short reading, add a brief sentence in fresh words, for example "The rest of your chart also shapes this." One-liners do not carry it; the screen line covers them.
 

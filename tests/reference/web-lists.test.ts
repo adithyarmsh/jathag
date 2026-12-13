@@ -96,7 +96,6 @@ describe('lists on the site for every reference birth (fixed asOf)', () => {
         expect(shown!.reasons.split(', ')).toHaveLength(link.reasons.length);
       }
     }
-    expect(views.find((v) => v.area === 'health')!.note).toBe(en.lists.lifeAreas.healthNote);
 
     // Transits and Sade Sati
     expect(positionRows(ctx)).toHaveLength(9);

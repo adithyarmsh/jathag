@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 3.01 · 2026-12-11 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 3.04 · 2026-12-13 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -53,12 +53,12 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started. Every step table be
 | **v0.5 Chart screens** | Overview, beautiful D1/D9 charts (South + North), planets table and planet pages | ✅ (0.5.1 D-141; 0.5.2 D-145, JHora D-152; 0.5.2.1 D-147; 0.5.2.2 D-149; 0.5.3 D-153; 0.5.4 D-156, live D-157; 0.5.5 D-163; 0.5.5.1 D-166, live D-167) |
 | **v0.6 Divisional charts + timing screens** | All divisional charts beside the Rasi (D-167); dasha rows and period cards; transits and Sade Sati |✅ (live D-196) |
 | **v0.7 Interpretations** | 764 approved readings, "i" pop-ups, life-area pages (after v0.9, D-201; D-220, D-232) | ✅ |
-| **v0.8 Approx. time, settings, downloads** | Certain/uncertain markers, settings, PNG/PDF downloads, About and Privacy text fixes | 🔄 (0.8.3 ✅, D-262; 0.8.4.1 ✅, D-263, D-264; 0.8.4.2 ✅ and 0.8.4.2.A ✅, D-270; 0.8.5 ✅, D-271, D-272; 0.8.1 and 0.8.2 later) |
-| **v0.9 Panchanga + legal** | Panchanga section; privacy, disclaimer, about, credits pages (done next, before v0.7, D-201) | 🔄 (0.9.1 ✅, pulled forward; 0.9.2 + 0.9.3 ✅, D-204; 0.9.3.1 ✅, D-207; 0.9.4 ✅, D-227; 0.9.5 ✅, D-229; 0.9.6 ✅, D-258; 0.9.9 ⏭ skipped, D-272; 0.9.8 ✅ home page redesign, D-293; 0.9.7 left) |
-| **v1.0 Beta launch** | Quality pass; domain; Jathag (English web app) goes public | ⏳ |
-| v1.1 | Beta feedback fixes; Compare charts; accounts (sign in, save profiles and charts); app groundwork and user-flow design | ⏳ |
-| v1.2 | Mobile test build on your own phone | ⏳ |
-| v1.3 | Mobile test version for a few friends | ⏳ |
+| **v0.8 Approx. time, settings, downloads** | Certain/uncertain markers, settings, PNG/PDF downloads, About and Privacy text fixes | 🔄 (0.8.3 ✅, D-262; 0.8.4.1 ✅, D-263, D-264; 0.8.4.2 ✅ and 0.8.4.2.A ✅, D-270; 0.8.5 ✅, D-271, D-272; 0.8.2 ✅ settings, D-296; 0.8.1 moved to 1.1.12, D-297) |
+| **v0.9 Panchanga + legal** | Panchanga section; privacy, disclaimer, about, credits pages (done next, before v0.7, D-201) | 🔄 (0.9.1 ✅, pulled forward; 0.9.2 + 0.9.3 ✅, D-204; 0.9.3.1 ✅, D-207; 0.9.4 ✅, D-227; 0.9.5 ✅, D-229; 0.9.6 ✅, D-258; 0.9.9 ⏭ skipped, D-272; 0.9.8 ✅ home page redesign, D-293; 0.9.7a, 0.9.7a2 and 0.9.7b left, D-299) |
+| **v1.0 Beta launch** | Quality pass; domain; Jathag (English web app) goes public; then the phone app is planned, designed, built and tested (1.0.7, D-297) | ⏳ |
+| v1.1 | Beta feedback fixes; Compare charts; accounts (sign in, save profiles and charts); approximate birth time (1.1.12) | ⏳ |
+| v1.2 | Extra calculation options (the app test builds moved into 1.0.7, D-297) | ⏳ |
+| v1.3 | Sign-in inside the app (the test version for friends moved into 1.0.7.b, D-297) | ⏳ |
 | v1.4 | Basic Learn (scope decided after v1.1) | ⏳ |
 | v1.5 | Basic Learn with more detail | ⏳ |
 | v1.6 | Interactive Learn (web, iOS, Android) | ⏳ |
@@ -186,8 +186,8 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 
 | Step | Who | What | Done when | Status |
 |---|---|---|---|---|
-| 0.8.1 | CODE | Approximate-time experience (certain vs uncertain markers, ranges) | You test "Morning" for a known birth | ⏳ |
-| 0.8.2 | PROJECT → CODE | **Settings (D-294, D-295):** the Settings page (birth chart format, theme, a "Show advanced options" chevron row; advanced: Lahiri, Mean node, Whole sign shown as fixed, dasha year 365.25 / 360 / 365.2422 days; reset that keeps theme and chart format); any setting that is not the default named on every chart, image and PDF; share links carry a non-default dasha year | Live; founder checks | 🔄 (design approved, D-295) |
+| 0.8.1 | CODE | Approximate-time experience (certain vs uncertain markers, ranges) | You test "Morning" for a known birth | ⏭ moved after launch to **1.1.12** (D-297) |
+| 0.8.2 | PROJECT → CODE | **Settings (D-294, D-295):** the Settings page (birth chart format, theme, a "Show advanced options" chevron row; advanced: Lahiri, Mean node, Whole sign shown as fixed, dasha year 365.25 / 360 / 365.2422 days; reset that keeps theme and chart format); any setting that is not the default named on every chart, image and PDF; share links carry a non-default dasha year | Live; founder checks | ✅ (#72, #73, D-296) |
 | 0.8.3 | PROJECT | Download pop-up, image and PDF design on the canvas page "0.8.3 Downloads" (D-259 to D-262; design spec §13) | You approve | ✅ (D-262) |
 | 0.8.4.1 | CODE | "Download" in the details bar; the pop-up with "Download image"; the PNG (1080 × 1350, Rasi + the chart shown, chosen format, tinted Lagna, 8 % watermark on top); file names; made in the browser (§13.1–§13.3, §13.5) | Live; works on iPhone + Android; founder checks | ✅ (#60, D-263, D-264) |
 | 0.8.4.2 | CODE | The PDF part of the pop-up (rows, chips, three-state boxes, the exact "<n> pages" count) and the A4 PDF (watermark behind the text, readings in full, last page with settings and disclaimer) (§13.2, §13.4); library chosen by the founder after Claude Code's check (D-266) | Page count equals the real PDF (tested); all combinations work on iPhone + Android; founder checks | ✅ (#61, D-267, D-270) |
@@ -212,7 +212,10 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.9.4 | PROJECT | Privacy, Terms of use, Disclaimer, About, FAQ, Sources and credits texts (two Google Docs, approved) + content licence (O-003: all rights reserved) + About page design (D-219 to D-227) | You decide | ✅ (D-226, D-227) |
 | 0.9.5 | CODE | One About page live (intro, FAQ, Privacy, Terms of use, Disclaimer, Sources and credits; full-text pop-ups; /faq /privacy /terms /disclaimer /sources), footer "Report an issue" pop-up, text from `docs/content/about-page.md` (D-227, D-228, D-229) | Live, founder checked | ✅ |
 | 0.9.6 | YOU | Decide analytics (O-005): Vercel Web Analytics, switched on at 1.0.5 with the Privacy update (D-258) | Logged | ✅ (D-258) |
-| 0.9.7 | PROJECT → CODE | Polish sweep before the audit (D-258 e): phone type sizes and heading style (O-016), shorter "Sign changes still to come" lists (O-017), the parked polish items | Live; founder checks | ⏳ |
+| 0.9.7 | PROJECT | Polish sweep before the audit (D-258 e), split in three (D-298, D-299) | — | 🔄 |
+| 0.9.7a | PROJECT → CODE | Quick fixes (D-298, D-299): the North chart line; the "How sure are you of the birth time?" block hidden until 1.1.12; "Compare charts · Coming soon" removed; the whole-chart reminder line once per page; the softer support line; Antardasha sign changes only inside the period (O-017); small fixes (unused theme-choice file, tab title, "›" wrap, "Dhanishta" break, unused healthNote) | Live; founder checks | ⏳ |
+| 0.9.7a2 | PROJECT → CODE | Typed date and time (number keypad, auto-advance, a month box taking numbers and names) and the Time format setting, 12-hour or 24-hour for every time shown (D-299; canvas page "0.9.7a Typed date and time, 24-hour") | Live; founder checks | ⏳ |
+| 0.9.7b | PROJECT → CODE | Phone redesign (D-298, D-299): a short overview with each section on its own screen and a clear Back, desktop unchanged, designed so the app (1.0.7) reuses it; the approved phone text sizes and Fraunces headings (O-016); slimmer sticky chart bar; phone contents button; planet abbreviations on the life-area tiles. 2–3 PRs, after the founder's phone review (worst pages, an app layout he likes) | Live; founder checks | ⏳ |
 | 0.9.8 | PROJECT → CODE | **Home page redesign (D-292; replaces the short "why Jathag" section of D-138 Q8, D-258 g):** hero with a "Sky right now" card on wide screens; a feature section of six cards in mixed sizes with a sample chart slideshow and a "Why we built Jathag ›" link to About; the questions section "Let's clear things up" with floating sample cards. Review before merge (D-291) | Live; founder checks | ✅ (#71, D-293) |
 | 0.9.9 | PROJECT | Research: historical clocks for births in places now in Pakistan or Bangladesh and in princely states (O-007, D-258 f); a code step only if needed | You decide | ⏭ skipped by the founder (D-272); O-007 parked until a user reports it |
 
@@ -226,17 +229,24 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 1.0.4 | YOU | Buy the domain (done early: jathag.com, D-273); 5–10 beta testers lined up | Done | ✅ (D-283) |
 | 1.0.5 | CODE | Public launch: announce it (analytics and its Privacy update moved to 0.8.7c, D-283); `noindex`, the Beta notice and the vercel.app forwarding were done early in 0.8.5.B (D-275) | Live and announced | ⏳ |
 | 1.0.6 | YOU + PROJECT | Collect beta feedback; plan v1.1 | Done | ⏳ |
+| 1.0.7 | PROJECT | **App building: plan and user flow** (D-297): log the App brief's proposals (A-01 to A-14); framework decision (D-045, Capacitor vs React Native/Expo, WebAssembly support a must); where the engine runs (on the phone, App brief §4); iPhone test route and cost; the user-flow diagram for the Android and iPhone app (every screen and path; was 1.1.4) | You approve | ⏳ |
+| 1.0.7.a | PROJECT | App screen designs on the canvas, phone-first, in batches (O-015) | You approve | ⏳ |
+| 1.0.7.a1–a14 | CODE | The app, one Claude Code session per sub-step (split may change with the designs): a1 setup, app shell, first Android APK on your phone · a2 phone engine passes the 29-birth JHora tests (was 1.1.3) · a3 offline place search and the birth form · a4 saved charts and navigation · a5 drawn charts and house cards · a6 dashas and period cards · a7 transits and Sade Sati · a8 life areas and Panchanga · a9 readings · a10 settings, theme, About · a11 share, image, PDF · a12 local notifications · a13 polish, accessibility, app size · a14 signed release builds | Each sub-step on your phone | ⏳ |
+| 1.0.7.b | YOU + PROJECT | Testing with the beta testers: Android APK; iPhone via TestFlight or another route (Apple Developer Program US$99/yr) | Testers' feedback in | ⏳ |
+| 1.0.7.c | CODE | Fixes and changes from 1.0.7.a and 1.0.7.b | Merged | ⏳ |
+| 1.0.7.d | YOU + PROJECT | Store readiness: store accounts (Google US$25, Apple), listings, privacy labels, Google Play's closed-test rule | Ready to submit | ⏳ |
+| 1.0.7.e | YOU | Swiss Ephemeris licence decision before any store build reaches others (App brief §6, A-13) | Decided | ⏳ |
 
 Marketing of the English web app may start any time after 1.0.5 (D-084). SEO/AEO and social media (Instagram) are planned in a separate, parallel chat after v1.0 (O-009); their technical groundwork goes into v0.4 and the 1.0.1 audit.
 
-## v1.1 — Feedback fixes, divisional charts, accounts
+## v1.1 — Feedback fixes, compare charts, accounts, approximate time
 
 | Step | Who | What | Done when | Status |
 |---|---|---|---|---|
 | 1.1.1 | YOU + PROJECT | Sort beta feedback into fixes | List agreed | ⏳ |
 | 1.1.2 | CODE | Beta feedback fixes | Merged | ⏳ |
-| 1.1.3 | CODE | App groundwork: the engine runs inside a phone with no internet (Swiss Ephemeris WebAssembly, D-069) and passes the 29-birth JHora tests there; a feasibility check, no app | Tests pass on the phone engine | ⏳ |
-| 1.1.4 | PROJECT | Detailed user-flow diagram of the web site and the phone app (every screen and path), first of the spread-out app design steps (D-167) | You approve | ⏳ |
+| 1.1.3 | CODE | App groundwork: the engine runs inside a phone with no internet (Swiss Ephemeris WebAssembly, D-069) and passes the 29-birth JHora tests there; a feasibility check, no app | Tests pass on the phone engine | ⏭ moved to 1.0.7.a2 (D-297) |
+| 1.1.4 | PROJECT | Detailed user-flow diagram of the web site and the phone app (every screen and path), first of the spread-out app design steps (D-167) | You approve | ⏭ moved to 1.0.7 (D-297) |
 | 1.1.5 | CODE | **"Compare charts"** frosted card (2–3 charts side by side, chosen from dropdowns; links between them such as vargottama highlighted), D-160, D-167 | Merged | ⏳ |
 | 1.1.6 | PROJECT | Accounts plan (O-008): sign-in options (email, Google, Apple, phone number, maybe Facebook), costs, privacy and DPDP rules, what is stored | You decide | ⏳ |
 | 1.1.7 | CODE | Accounts: sign-in, profiles and charts saved and synced; moving browser-saved profiles into an account | Merged; tested on phone + desktop | ⏳ |
@@ -244,13 +254,16 @@ Marketing of the English web app may start any time after 1.0.5 (D-084). SEO/AEO
 | 1.1.9 | — | ~~Share button~~ moved to **0.8.7a** (D-283); stored short links or custom links (jathag.com/name) only with accounts (O-008, O-018) | — | ⏭ |
 | 1.1.10 | PROJECT | **Reminder: Bhava Chalit chart** (D-283, on hold): houses from the exact Lagna degree; settle the house boundaries by matching JHora's Bhava Chalit (founder checks JHora), facts only (readings stay whole-sign), a note that readings use the Rasi houses; calculation verified against JHora, then shown in the second-chart list and the PDF divisional charts | Founder decides | ⏳ |
 | 1.1.11 | PROJECT | **Reminder: deeper analytics** (O-019, D-289): counting button presses and steps (made a chart, shared, downloaded) and longer history; decide Vercel paid vs Umami Cloud free with real numbers; Privacy update and notice | Decided | ⏳ |
+| 1.1.12 | PROJECT → CODE | **Approximate birth time** (was 0.8.1, moved after launch, D-297): results for a time range (certain vs uncertain facts with their windows, dasha date ranges, each possible Lagna as a labelled chart; D-106, D-107, D-111, D-112, D-258 Q3); the two "Coming soon" time choices become active; `/api/chart/range` back on (review before merge, D-291) | You test "Morning" for a known birth | ⏳ |
+| 1.1.13 | PROJECT | **Reminder: domain email hello@jathag.com** (founder, D-299): Gmail stays through launch; at v1.1 decide whether to move the contact address to the domain (Zoho Mail; it changes the Privacy and About texts, so review before merge, D-291) | Decided | ⏳ |
+| 1.1.14 | PROJECT | **Reminder: saved-chart export and import** (D-298, D-299): a file to move saved charts between browsers; decide together with accounts (O-018), which may replace it | Decided | ⏳ |
 
 ## After v1.1 (steps are detailed when we get there)
 
 | Milestone | What | Rough steps | Status |
 |---|---|---|---|
-| **v1.2** | Mobile test build | App screen designs, batch 1: core screens (form, chart page, house cards, guide) in the Project, approved first (D-167) → framework decision (D-045, prototype comparison of Capacitor and React Native/Expo) → core screens in the app → offline engine wired in → Android test install on your phone (free) → iPhone test install via TestFlight (Apple Developer account US$99/yr). Also: the extra calculation options moved out of v1 (D-131): True node, Raman and KP ayanamsas, each reference-tested before it is offered | ⏳ |
-| **v1.3** | Mobile test version for friends | App screen designs, batch 2: remaining screens, interface details and animations (Project, approved first) → remaining screens in the app → sign-in inside the app (same account as the web) → test builds for a few friends (TestFlight, Google Play internal testing) → fix round | ⏳ |
+| **v1.2** | Extra calculation options | The app designs, framework decision, phone engine and test builds moved into 1.0.7 (D-297). Left here: the extra calculation options moved out of v1 (D-131): True node, Raman and KP ayanamsas, each reference-tested before it is offered (website and app) | ⏳ |
+| **v1.3** | Sign-in inside the app | The remaining screens and the test builds for friends moved into 1.0.7 (D-297). Left here: sign-in inside the app (same account as the web, after 1.1.7) and any app screens still open | ⏳ |
 | **v1.4** | Basic Learn | Scope (decided after v1.1) → write → build, on web and mobile | ⏳ |
 | **v1.5** | Basic Learn, more detail | Every chart term and detail: what it means and how it is calculated | ⏳ |
 | **v1.6** | Interactive Learn | Simple, intuitive interactive explanations driven by the engine: how a chart is derived, how planets move between boxes, mahadasha and antardasha | ⏳ |

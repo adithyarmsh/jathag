@@ -13,7 +13,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import en from "../messages/en.json";
 import { HomeView as Home } from "../app/home-view";
-import { AdvancedSettings, type AdvancedIds } from "../app/advanced-settings";
+import { AdvancedSettings, APPROX_TIME_ENABLED, type AdvancedIds } from "../app/advanced-settings";
 import { BirthForm } from "../app/birth-form";
 import { ErrorIcon } from "../components/icons";
 import { ChartStyleChoice } from "../app/chart-style-choice";
@@ -102,10 +102,10 @@ const advanced = (over: Partial<Parameters<typeof AdvancedSettings>[0]> = {}) =>
   );
 
 describe("Advanced settings", () => {
-  it("in order: coordinates · clock (only when it applies) · birth-time certainty · seconds", () => {
+  it("in order: coordinates · clock (only when it applies) · seconds; the birth-time certainty block hidden (0.9.7a, D-299)", () => {
     const clock = clockChoiceView(MUMBAI, "1940-06-01", en.form.advanced.clock, en.clockNote);
     const v = text(advanced({ clock }));
-    const at = order(v, ["Enter coordinates yourself", "Which clock was the time written on?", "How sure are you of the birth time?", "Add seconds to the time"]);
+    const at = order(v, ["Enter coordinates yourself", "Which clock was the time written on?", "Add seconds to the time"]);
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect(text(advanced())).not.toContain("Which clock");
@@ -122,16 +122,22 @@ describe("Advanced settings", () => {
     expect(inputs(advanced({ clock, clockChoice: "bombay" }), 'value="bombay"', 'checked=""')).toHaveLength(1);
   });
 
-  it("the two approximate choices are shown but switched off, each tagged Coming soon; their contents too", () => {
-    const html = advanced();
-    expect(inputs(html, 'value="exact"', 'checked=""')).toHaveLength(1);
-    for (const v of ["rough", "unknown"]) expect(inputs(html, `value="${v}"`, 'disabled=""', 'aria-disabled="true"')).toHaveLength(1);
-    expect([...html.matchAll(/class="radio-card radio-card-off/g)]).toHaveLength(2);
-    expect([...html.matchAll(/tag tag-soon/g)]).toHaveLength(2);
-    // From / To and the four part-of-day chips, all disabled
-    expect([...html.matchAll(/<input type="text" disabled="" aria-disabled="true"/g)]).toHaveLength(2);
-    expect([...html.matchAll(/<button type="button" disabled="" aria-disabled="true" class="chip">/g)]).toHaveLength(4);
-    expect(text(html)).toContain(en.form.advanced.certainty.roughText);
+  it("\"How sure are you of the birth time?\" is not rendered until 1.1.12 (0.9.7a, D-299, FR-IN-03): no Coming soon, nothing extra to tab through", () => {
+    expect(APPROX_TIME_ENABLED).toBe(false);
+    for (const html of [advanced(), advanced({ clock: clockChoiceView(MUMBAI, "1940-06-01", en.form.advanced.clock, en.clockNote) }), advanced({ manualOn: true })]) {
+      const v = text(html);
+      expect(v).not.toContain(en.form.advanced.certainty.legend);
+      expect(v).not.toContain("Coming soon");
+      expect(html).not.toContain("tag-soon");
+      expect(html).not.toContain("-certainty");
+      expect(html).not.toContain("radio-card-off");
+      expect(html).not.toMatch(/disabled=""/); // no switched-off control left to tab past
+    }
+    // the words stay for 1.1.12
+    expect(en.form.advanced.certainty.legend).toBe("How sure are you of the birth time?");
+    expect(en.form.advanced.certainty.roughText).toBeTruthy();
+    // what the form sends does not change: the certainty block was never part of the request
+    expect(readFileSync(join(import.meta.dirname, "chart-request.ts"), "utf8")).not.toMatch(/certainty/);
   });
 
   it("coordinates ticked: latitude and longitude only, no time zone (the server works it out, 0.5.2.1); no clock section", () => {
@@ -171,12 +177,10 @@ describe("home layout (spec §5.1)", () => {
   // Step 0.9.8 (D-292, spec §5.5): the three "What you'll discover" items are gone. The only "Coming soon"
   // tags left in the page's HTML are the two switched-off time choices inside the form's (closed) Advanced
   // settings, which this step does not change; none outside the form.
-  it('no "Coming soon" on the home page outside the form; the three items are gone', () => {
+  it('no "Coming soon" anywhere on the home page, the form included (0.9.7a, D-299); the three items are gone', () => {
     expect(html).not.toContain("feature-item");
-    expect([...html.matchAll(/tag-soon/g)].length).toBe(2);
-    const form = html.slice(html.indexOf("<form"), html.indexOf("</form>"));
-    expect([...form.matchAll(/tag-soon/g)].length).toBe(2);
-    expect(html.replace(form, "")).not.toContain("Coming soon");
+    expect(html).not.toContain("tag-soon");
+    expect(html).not.toContain("Coming soon");
   });
 
   it("the split starts at 1024 px with 440 px / 48 px, and 480 px / 80 px from 1200 px", () => {

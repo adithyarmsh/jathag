@@ -209,9 +209,9 @@ describe("chart section top (spec §6.13)", () => {
     expect(source("app/chart-page.tsx")).toContain('<p className="font-display text-[22px] leading-7 break-words max-sm:sr-only">{names.barName}</p>');
   });
 
-  it("the date and place are not repeated above the chart on phones; Compare charts · Coming soon hidden there", () => {
+  it("the date and place are not repeated above the chart on phones; no Compare charts at any width (0.9.7a)", () => {
     expect(chart).toContain('<p class="chart-caption max-sm:hidden" aria-hidden="true">');
-    expect(chart).toContain('<p class="compare-soon max-sm:hidden">');
+    expect(chart).not.toContain("compare-soon");
     expect(chart).toContain("guide-link"); // How to read your chart stays
     expect(chart).toContain("chart-arrow-select"); // the second-chart control stays
   });
@@ -221,8 +221,8 @@ describe("chart section top (spec §6.13)", () => {
     expect(rule(".fact-tiles", phoneCss)).toMatch(/grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
     expect(rule(".fact-tile-label", phoneCss)).toMatch(/font-size: 11px;/);
     const v = rule(".fact-tile-value", phoneCss);
-    expect(v).toMatch(/font-size: clamp\(16px, 4\.4vw, 19px\);/); // D-255: smaller on narrow phones
-    expect(v).toMatch(/overflow-wrap: anywhere;/);
+    expect(v).toMatch(/font-size: min\(clamp\(16px, 4\.4vw, 19px\), calc\(\(100cqi - 4px\) \/ var\(--word-em, 1\)\)\);/); // D-255, 0.9.7a
+    expect(v).toMatch(/overflow-wrap: normal;/); // never inside a word (D-251)
   });
 });
 

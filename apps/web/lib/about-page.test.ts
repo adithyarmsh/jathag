@@ -321,7 +321,8 @@ describe("Report an issue (D-226, spec §4, §3.8)", () => {
     expect(html).toMatch(/role="dialog"[^>]*hidden=""/); // closed at first
     expect(html).toContain('<p id="');
     expect(html).toContain(">Report an issue</p>");
-    expect(html).toContain("Found a mistake, or have a concern or complaint? Email us and we&#x27;ll reply within 30 days.");
+    expect(html).toContain("Found a mistake, or have a concern or complaint? Email us. We read every message."); // 0.9.7a, D-299
+    expect(html).not.toContain("30 days");
     expect(html).toContain('<a href="mailto:jathagapp@gmail.com" class="report-mail">jathagapp@gmail.com</a>');
     expect(html).toContain('class="info-panel report-panel"'); // the "i" pop-up's panel: floats, no scrim
     expect(html).not.toContain("card-scrim");

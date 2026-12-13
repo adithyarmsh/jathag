@@ -169,6 +169,14 @@ export function chartOwner(source: ChartSource, name: string, defaultName: strin
   return !n || n === defaultName ? { kind: "own" } : { kind: "named", name: n };
 }
 
+/**
+ * Whether an address path is the chart page's (0.9.7a, D-298): the chart page keeps its own tab title
+ * only while this holds, so a page reached from it shows its own title.
+ */
+export function onChartAddress(pathname: string): boolean {
+  return pathname.replace(/\/+$/, "") === "/chart";
+}
+
 /** The page title: "Meera's chart · Jathag", "Your chart · Jathag" or "Sample chart · Jathag" (no birth detail). */
 export function chartTitle(owner: ChartOwner, t: Messages["chartPage"]): string {
   if (owner.kind === "sample") return t.titleSample;

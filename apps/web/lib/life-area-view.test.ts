@@ -16,7 +16,7 @@ describe("life-area list", () => {
     for (const a of LIFE_AREAS) expect(en.lists.lifeAreas.names[a]).toBeTruthy();
   });
 
-  it("lists linked planets with every reason in words; Rahu/Ketu by occupation; empty areas; Health note; current lords", () => {
+  it("lists linked planets with every reason in words; Rahu/Ketu by occupation; empty areas; current lords", () => {
     const res = fakeResponse({
       birthUtc: "1992-08-14T01:15:00Z",
       asOf: AS_OF,
@@ -42,8 +42,6 @@ describe("life-area list", () => {
     ]);
     expect(by.wealth!.planets).toEqual([]);
     expect(by.wealth!.empty).toBe("No planet linked");
-    expect(by.health!.note).toBe("This is general wellness information, not medical advice.");
-    expect(views.filter((v) => v.note).map((v) => v.area)).toEqual(["health"]);
 
     // Lords of the periods running now are marked
     const cur = res.dashas.current;

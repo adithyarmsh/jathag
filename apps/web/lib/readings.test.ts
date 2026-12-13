@@ -311,7 +311,11 @@ describe("7. widths on 360 / 390 px phones and contrast", () => {
       expect(html).not.toMatch(/(?<![\w-])(?:min-)?w-\[\d/);
       expect(html).not.toMatch(/\boverflow(?:-[xy])?-(?:auto|scroll)\b/);
     }
-    for (const rule of ["reading-title", "house-part-title", "house-tile-value", "house-card-title"]) expect(new RegExp(`\\n\\.${rule} \\{[^}]*overflow-wrap: anywhere;`).test(css), rule).toBe(true);
+    for (const rule of ["reading-title", "house-part-title", "house-card-title"]) expect(new RegExp(`\\n\\.${rule} \\{[^}]*overflow-wrap: anywhere;`).test(css), rule).toBe(true);
+    // the SIGN · LORD · PLANETS values shrink to fit their widest word instead of breaking it (0.9.7a, D-251)
+    expect(/\n\.house-tile-value \{([^}]*)\}/.exec(css)![1]).toContain("font-size: min(18px, calc(100cqi / var(--word-em, 1)));");
+    expect(/\n\.house-tile-value \{([^}]*)\}/.exec(css)![1]).toContain("overflow-wrap: normal;");
+    expect(/\n\.house-tile \{([^}]*)\}/.exec(css)![1]).toContain("container-type: inline-size;");
     // the three tiles share the width; the column is at most 720 px and centred
     expect(/\n\.house-tiles \{([^}]*)\}/.exec(css)![1]).toContain("grid-template-columns: repeat(3, minmax(0, 1fr));");
     expect(/\n\.house-tile \{([^}]*)\}/.exec(css)![1]).toContain("min-width: 0;");

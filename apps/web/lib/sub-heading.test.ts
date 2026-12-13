@@ -48,7 +48,7 @@ const PLACES: [file: string, element: RegExp][] = [
   // Step 0.7.5.3.2 (D-253, spec §6.13): the reading groups of Right now, Sade Sati and Transits, and the
   // "Mahadasha" / "Antardasha" sub-groups (in their tier colours)
   ["app/section-readings.tsx", /className="sub-heading reading-group-title">\s*\{r\.periodGroup\}/], // "What this period may bring"
-  ["app/section-readings.tsx", /className="sub-heading reading-subgroup-title" text=\{r\.mahadashaGroup\}/], // "Mahadasha"
+  ["app/section-readings.tsx", /className="sub-heading reading-subgroup-title"\s+text=\{r\.mahadashaGroup\}/], // "Mahadasha"
   ["app/section-readings.tsx", /className="sub-heading reading-subgroup-title" text=\{r\.antardashaGroup\}/], // "Antardasha"
   ["app/section-readings.tsx", /className="sub-heading reading-group-title" text=\{t\.readings\.phaseGroup\}/], // "What this phase may bring"
   ["app/section-readings.tsx", /className="sub-heading reading-group-title">\s*\{t\.readings\.slowGroup\}/], // "The slow planets, from your Moon"

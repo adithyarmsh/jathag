@@ -5,7 +5,9 @@
 //      dropdowns (N and E pre-selected) or as decimal boxes; no time zone: the server works it out
 //      from the coordinates (step 0.5.2.1, D-146 item 3)
 //   2. Which clock was the time written on? (only when the birth is in a window; FR-IN-09)
-//   3. How sure are you of the birth time? (two choices shown but switched off until 0.8.1, D-132)
+//   3. How sure are you of the birth time? NOT SHOWN since 0.9.7a (D-299): exact time is the only mode
+//      until step 1.1.12 (approximate birth time, D-297); the code and words stay, behind
+//      APPROX_TIME_ENABLED (before 0.9.7a: two choices shown but switched off, D-132)
 //   4. Add seconds to the time
 // All state lives in the form, so closing the panel keeps every choice, except that closing it switches
 // coordinate entry off (the typed boxes keep their values for next time, D-148 item 1). Presentational only.
@@ -18,6 +20,13 @@ import type { Messages } from "@/lib/i18n";
 import { Tag } from "@/components/tag";
 import { Toggle } from "@/components/toggle";
 import { ErrorIcon } from "@/components/icons";
+
+/**
+ * The "How sure are you of the birth time?" block (spec §5.2, Advanced settings item 3). Hidden since
+ * 0.9.7a (D-299, FR-IN-03): exact time is the only mode, so nothing the form sends changes. Turn it back
+ * on in step 1.1.12 (approximate birth time, D-297), with working choices instead of "Coming soon".
+ */
+export const APPROX_TIME_ENABLED = false;
 
 /** A DMS problem to show: the message and the box to outline (and to focus first). */
 export interface DmsError {
@@ -275,7 +284,8 @@ export function AdvancedSettings({
             </fieldset>
           )}
 
-          {/* 3. How sure are you of the birth time? Only "exact" works until 0.8.1 (D-132). */}
+          {/* 3. How sure are you of the birth time? Hidden until 1.1.12 (APPROX_TIME_ENABLED, D-299). */}
+          {APPROX_TIME_ENABLED && (
           <fieldset>
             <legend className="form-label">{c.legend}</legend>
             <div className="mt-3 space-y-2">
@@ -320,6 +330,7 @@ export function AdvancedSettings({
               </label>
             </div>
           </fieldset>
+          )}
 
           {/* 4. Add seconds to the time */}
           <label className="check-row form-label">

@@ -400,18 +400,18 @@ describe("contrast (AA, both themes)", () => {
 
 describe("the fact tiles' value on phones (D-255)", () => {
   const css = readFileSync(join(import.meta.dirname, "../app/globals.css"), "utf8");
-  it("phones (< 640 px): down to 16 px at the smallest, at most the old 19 px; long values still wrap", () => {
+  it("phones (< 640 px): 16 to 19 px, smaller only for a word that would not fit (0.9.7a); never broken inside a word", () => {
     const phone = /@media \(width < 40rem\) \{[\s\S]*?\n {2}\.fact-tile-value \{([^}]*)\}/.exec(css)![1]!;
-    expect(phone).toContain("font-size: clamp(16px, 4.4vw, 19px);");
-    expect(phone).toContain("overflow-wrap: anywhere;");
-    expect(phone).toContain("hyphens: auto;");
+    expect(phone).toContain("font-size: min(clamp(16px, 4.4vw, 19px), calc((100cqi - 4px) / var(--word-em, 1)));");
+    expect(phone).toContain("overflow-wrap: normal;");
+    expect(phone).toContain("hyphens: manual;");
     // 4.4vw: 16 px at 360 px, 17.16 px at 390 px
     expect(Math.max(16, Math.min(19, 0.044 * 360))).toBe(16);
     expect(Math.max(16, Math.min(19, 0.044 * 390))).toBeCloseTo(17.16, 2);
   });
   it("tablets and desktop keep the old size (Fraunces 20 / 28 from the component)", () => {
     const src = readFileSync(join(import.meta.dirname, "../app/birth-chart-section.tsx"), "utf8");
-    expect(src).toContain('<p className="fact-tile-value mt-1 font-display text-[20px] leading-7">');
+    expect(src).toMatch(/<p\s+className="fact-tile-value mt-1 font-display text-\[20px\] leading-7"/);
     // the only .fact-tile-value font rule outside the phone block is none (the component's classes apply)
     const outside = css.replace(/@media \(width < 40rem\) \{[\s\S]*?\n\}/g, "");
     expect(outside).not.toMatch(/\.fact-tile-value \{[^}]*font-size/);

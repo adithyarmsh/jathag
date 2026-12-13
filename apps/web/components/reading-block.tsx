@@ -8,7 +8,9 @@
 // no button. Each block has an "i" (FR-UI-05): "Why am I seeing this?" → "Why this reading" and the one
 // factor line from the chart, nothing else (no Sources link since the 0.7.5.3.1 fix round, D-251, D-252). While its category is still loading the
 // block holds its place (an empty card about as tall as a folded one). The whole-chart line is NOT here:
-// it is shown once above a group (ReadingGroupLine).
+// since 0.9.7a (D-299, spec §6.13) it is shown once on the chart page, under "Your chart in words"
+// (ReadingGroupLine); every other reading group carries it as the last paragraph of its heading's term "i"
+// (ReadingGroupHeading's `reminder`), or leaves it out where there is no "i".
 // The texts are @jathag/content's (lib/readings.ts); the words around them are en.json's `readings`.
 
 import { useId, useState } from "react";
@@ -77,7 +79,7 @@ export function ReadingBlock({
   );
 }
 
-/** The whole-chart line (13/20 muted), once at the top of a group of readings (D-243, §6.13). */
+/** The whole-chart line (13/20 muted, D-243): since 0.9.7a (D-299) only under "Your chart in words". */
 export function ReadingGroupLine({ text, pending = false }: { text: string | null; pending?: boolean }) {
   if (pending) return <p className="reading-reminder reading-reminder-wait" aria-hidden="true" />;
   if (!text) return null;
@@ -98,12 +100,15 @@ export function ReadingGroupHeading({
   className,
   text,
   term,
+  reminder = null,
 }: {
   as: "h2" | "h3" | "h4";
   id?: string;
   className: string;
   text: string;
   term?: TermPopup;
+  /** The whole-chart line as the term pop-up's last paragraph (0.9.7a, D-299); never shown without the "i". */
+  reminder?: string | null;
 }) {
   return (
     <div className="reading-group-head">
@@ -112,7 +117,7 @@ export function ReadingGroupHeading({
       </Tag>
       {term && (
         <span className="reading-group-term">
-          <InfoPopup label={term.label} title={term.title} body={term.body} more={term.more} />
+          <InfoPopup label={term.label} title={term.title} body={term.body} more={term.more} last={reminder} />
         </span>
       )}
     </div>
