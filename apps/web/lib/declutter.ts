@@ -1,7 +1,8 @@
 // The phone declutter of the chart page (step 0.7.5.1, design spec §6.13, D-244): which rows stay in
 // view while a list is folded, and the words on the fold buttons. Pure; tested in declutter.test.ts.
 // Folding is for phones (< 640 px) only: the components mark folded items with `max-sm:hidden`, so
-// tablets and desktop always show everything.
+// tablets and desktop always show everything. Except the Dasha periods: folded on every screen size since
+// 0.9.7a.1 (D-300), with one set of rows for phones and one for wider screens.
 
 import { fill } from "./chart-format";
 import type { GrahaCode } from "./list-context";
@@ -10,22 +11,28 @@ import type { Messages } from "./i18n";
 /** A Mahadasha row's status (lib/period-view.ts). */
 export type RowStatus = "beforeBirth" | "done" | "now" | "next" | "later";
 
+/** Which screens a fold is for: phones (< 640 px) or tablets and desktop (≥ 640 px). */
+export type FoldSize = "phone" | "wide";
+
 /**
- * The Dasha rows shown while folded: the current Mahadasha and the next one. With no current one
- * (before birth, or after the last), the next two; when every period is over, the last two.
- * Returns the indexes in their usual order.
+ * The Dasha rows shown while folded (0.9.7a.1, D-300, spec §6.5; FR-TM-01), as indexes in their usual order:
+ * - phones: the current Mahadasha and the next two;
+ * - tablets and desktop: the latest finished Mahadasha (at most one; "done", not one that ended before
+ *   birth) and the three after it, or, when none is finished, the current one and the next three;
+ * - no running Mahadasha (before birth, or more than 120 years after it): the first three / four rows.
+ * Near the end of the cycle the list simply stops at the last period.
  */
-export function foldedDashaRows(statuses: readonly RowStatus[]): number[] {
+export function foldedDashaRows(statuses: readonly RowStatus[], size: FoldSize): number[] {
+  const count = size === "phone" ? 3 : 4;
   const now = statuses.indexOf("now");
-  if (now >= 0) return now + 1 < statuses.length ? [now, now + 1] : [now];
-  const upcoming = statuses.findIndex((s) => s === "next" || s === "later");
-  if (upcoming >= 0) return [upcoming, upcoming + 1].filter((i) => i < statuses.length);
-  return [statuses.length - 2, statuses.length - 1].filter((i) => i >= 0);
+  let start = 0;
+  if (now >= 0) start = size === "wide" && now > 0 && statuses[now - 1] === "done" ? now - 1 : now;
+  return Array.from({ length: count }, (_, k) => start + k).filter((i) => i < statuses.length);
 }
 
-/** "Show all 9 periods (2 done, 5 later)": the hidden rows counted; a part that is 0 is left out. */
-export function dashaFoldLabel(statuses: readonly RowStatus[], t: Messages["chartPage"]["dashas"]): string {
-  const shown = new Set(foldedDashaRows(statuses));
+/** "Show all 9 periods (2 done, 5 later)": the rows hidden at that size counted; a part that is 0 is left out. */
+export function dashaFoldLabel(statuses: readonly RowStatus[], t: Messages["chartPage"]["dashas"], size: FoldSize): string {
+  const shown = new Set(foldedDashaRows(statuses, size));
   const hidden = statuses.filter((_, i) => !shown.has(i));
   const done = hidden.filter((s) => s === "done" || s === "beforeBirth").length;
   const later = hidden.length - done;

@@ -33,8 +33,9 @@
 //   1st house), its own gold note with the calculation date, boxes opening D1 house cards at "In today's
 //   sky". Still never stored; the page still opens on the Navamsa.
 // - The page always opens on D1; the D1 / D9 choice is not remembered (D-143 item 2).
-// - The one-liner under the heading follows South / North (0.9.7a, D-299): `oneLiner` (South: each box
-//   is a sign) or `oneLinerNorth` (North: each box is a house), at every screen size.
+// - The one-liner under the heading follows South / North (0.9.7a, D-299), on two lines since 0.9.7a.1
+//   (D-300): `oneLinerPlace` ("A map of the sky … seen from <place>."), a line break, then `oneLinerSouth`
+//   (each box is a sign) or `oneLinerNorth` (each box is a house); the same in the phones' "i".
 // - South / North is the ONE remembered style ("chartStyle"), the same as the form's Chart style
 //   cards (components/chart-style-store.ts, D-143 item 1).
 // - The fact tiles are always the D1 birth facts (D-143 item 6).
@@ -315,7 +316,13 @@ export function BirthChartSection({
       level={1}
       eyebrow={c.eyebrow}
       heading={heading}
-      intro={fill(style === "north" ? c.oneLinerNorth : c.oneLiner, { place })}
+      intro={
+        <>
+          {fill(c.oneLinerPlace, { place })}
+          <br />
+          {style === "north" ? c.oneLinerNorth : c.oneLinerSouth}
+        </>
+      }
       infoLabel={t.chartPage.aboutSection}
       afterHeading={titleBlock}
       className="birth-chart"

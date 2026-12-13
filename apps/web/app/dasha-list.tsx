@@ -8,10 +8,13 @@
 // and the only one with a progress bar and the time left. Every row opens its period card (spec §9) through
 // the card host, growing from the row; the address never changes. No comparison bars, no in-place
 // Antardasha grid any more (the Antardashas are in the card). The view is lib/period-view.ts's.
-// Phones (step 0.7.5.1, spec §6.13): folded to the current Mahadasha and the next one (no current one: the
-// next two), with a full-width "Show all 9 periods (2 done, 5 later)" button (aria-expanded) that opens
-// all nine in their usual order and then reads "Show fewer". Not remembered. The other rows are only
-// hidden on phones (`max-sm:hidden`), so tablets and desktop always show all nine.
+// Folded on every screen size since 0.9.7a.1 (D-300, spec §6.5; phones only before, 0.7.5.1): phones show
+// the current Mahadasha and the next two, tablets and desktop the latest finished one and the three after it
+// (rules in lib/declutter.ts `foldedDashaRows`). Each row says whether it is shown at each size
+// (`data-fold-phone` / `data-fold-wide`), and CSS hides the rest while the list is folded. One full-width
+// "Show all 9 periods (2 done, 5 later)" button (aria-expanded) at every size, its counts those of the rows
+// hidden at that size (two labels, one per size), opens all nine in their usual order and then reads
+// "Show fewer". Not remembered.
 
 import { useId, useState } from "react";
 import { fill } from "@/lib/chart-format";
@@ -29,7 +32,9 @@ export function DashaList({ ctx, defaultOpen = false }: { ctx: ListContext; defa
   const [open, setOpen] = useState(defaultOpen);
   const listId = useId();
   const statuses = rows.map((r) => r.status);
-  const folded = new Set(foldedDashaRows(statuses));
+  const onPhone = new Set(foldedDashaRows(statuses, "phone"));
+  const onWide = new Set(foldedDashaRows(statuses, "wide"));
+  const fold = (shown: boolean) => (shown ? "shown" : "hidden");
   return (
     <ChartSection
       id="dashas"
@@ -45,7 +50,7 @@ export function DashaList({ ctx, defaultOpen = false }: { ctx: ListContext; defa
     >
       <ol id={listId} aria-label={d.listLabel} className="maha-rows mt-6" data-folded={open ? undefined : ""}>
         {rows.map((r, i) => (
-          <li key={r.key} className={open || folded.has(i) ? undefined : "max-sm:hidden"} data-fold={folded.has(i) ? "shown" : "hidden"}>
+          <li key={r.key} data-fold-phone={fold(onPhone.has(i))} data-fold-wide={fold(onWide.has(i))}>
             <button
               type="button"
               className={`maha-row maha-row-${r.status}${r.status === "beforeBirth" ? " maha-row-done" : ""}`}
@@ -78,8 +83,15 @@ export function DashaList({ ctx, defaultOpen = false }: { ctx: ListContext; defa
           </li>
         ))}
       </ol>
-      <button type="button" className="fold-button sm:hidden" aria-expanded={open} aria-controls={listId} onClick={() => setOpen((o) => !o)} data-fold-button="dashas">
-        {open ? d.showFewer : dashaFoldLabel(statuses, d)}
+      <button type="button" className="fold-button fold-all-sizes" aria-expanded={open} aria-controls={listId} onClick={() => setOpen((o) => !o)} data-fold-button="dashas">
+        {open ? (
+          d.showFewer
+        ) : (
+          <>
+            <span className="fold-phone">{dashaFoldLabel(statuses, d, "phone")}</span>
+            <span className="fold-wide">{dashaFoldLabel(statuses, d, "wide")}</span>
+          </>
+        )}
       </button>
     </ChartSection>
   );

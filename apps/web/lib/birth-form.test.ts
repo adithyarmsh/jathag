@@ -51,7 +51,7 @@ describe("the face of the form", () => {
       "Name", "Date of birth", "Time of birth", "As written on the birth record. 12 AM = midnight · 12 PM = noon.",
       "Place of birth", "Enter the city or town where you were born.",
       "To narrow it down, add the state or country after a comma: Hyderabad, Telangana.",
-      "Birth chart format", "South Indian", "North Indian", "Advanced settings",
+      "Birth chart format", "South Indian", "North Indian", "More settings", // 0.9.7a.1, D-300
     ];
     const v = visibleText(face);
     const at = order(v, words);
@@ -75,14 +75,14 @@ describe("the face of the form", () => {
     expect(inputs(html, 'type="radio"', 'value="north"', 'checked=""')).toHaveLength(0);
   });
 
-  it('"Advanced settings" is a real button with aria-expanded and aria-controls, directly above "See my chart"', () => {
+  it('"More settings" (was "Advanced settings", D-300) is a real button with aria-expanded and aria-controls, directly above "See my chart"', () => {
     const toggle = html.match(/<button id="[^"]*-adv-toggle"[^>]*>/)![0];
     expect(toggle).toContain('type="button"');
     expect(toggle).toContain('aria-expanded="false"');
     const controls = /aria-controls="([^"]+)"/.exec(toggle)![1]!;
     expect(html).toContain(`<div id="${controls}" class="advanced-panel">`); // closed: no data-open
     const between = html.slice(html.indexOf(toggle), html.indexOf('type="submit"'));
-    expect(visibleText(between.replace(/<div id="[^"]*" class="advanced-panel"[\s\S]*$/, ""))).toBe("Advanced settings");
+    expect(visibleText(between.replace(/<div id="[^"]*" class="advanced-panel"[\s\S]*$/, ""))).toBe("More settings");
   });
 });
 

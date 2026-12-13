@@ -4970,10 +4970,25 @@ button.house-card-link {
 .phone-opener[aria-expanded="true"] {
   background-color: var(--raised);
 }
-/* These rules are outside Tailwind's layers, so they would beat its `sm:hidden`: phones only, here too. */
+/* These rules are outside Tailwind's layers, so they would beat its `sm:hidden`: phones only, here too.
+   The Dasha periods' button (`.fold-all-sizes`, 0.9.7a.1, D-300) stays at every size. */
 @media (width >= 40rem) {
-  .fold-button,
+  .fold-button:not(.fold-all-sizes),
   .phone-opener {
+    display: none;
+  }
+}
+/* The Dasha periods folded (0.9.7a.1, D-300): phones keep the rows marked for phones, wider screens the
+   rows marked for them; the button's label counts the rows hidden at that size. */
+@media (width < 40rem) {
+  .maha-rows[data-folded] > li[data-fold-phone="hidden"],
+  .fold-wide {
+    display: none;
+  }
+}
+@media (width >= 40rem) {
+  .maha-rows[data-folded] > li[data-fold-wide="hidden"],
+  .fold-phone {
     display: none;
   }
 }
