@@ -180,7 +180,7 @@ describe("the sample chart's 'Make your own chart' opens the New chart pop-up (D
     expect(page).toMatch(/shown\.source\.kind === "sample" \? \(\s*<NewChartButton t=\{t\} label=\{p\.details\.makeOwn\} onDone=\{openOwnChart\} \/>/);
     // on /chart already: the new profile opens in place with the form's result (the same hand-off as from
     // home), the address becomes /chart?profile=<id>, and Back / Forward reload the birth for the address
-    expect(page).toMatch(/const openOwnChart = \(done: FormDone\) => \{\s*leaveHandoff\(\{ id: done\.id, name: done\.name, birth: done\.birth, result: done\.result \}\);\s*window\.history\.pushState\(null, "", chartHref\(done\.id\)\);\s*loadFromAddress\(\);/);
+    expect(page).toMatch(/const openOwnChart = \(done: FormDone\) => \{\s*leaveHandoff\(\{ id: done\.id, name: done\.name, birth: done\.birth, result: done\.result \}\);\s*window\.history\.pushState\(withTab\(null, DEFAULT_TAB\), "", chartHref\(done\.id\)\);\s*loadFromAddress\(\);/);
     expect(page).toContain('window.addEventListener("popstate", onPop);');
     expect(page).not.toMatch(/<ButtonLink href="\/">\{p\.details\.makeOwn\}/);
     expect(en.chartPage.details.makeOwn).toBe("Make your own chart");

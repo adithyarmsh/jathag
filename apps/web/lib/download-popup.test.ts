@@ -41,7 +41,9 @@ describe("the Download button", () => {
 
   it("in the details bar after Edit details / Make your own chart, and in the sample's phone title block; only with a ready result", () => {
     const page = source("app/chart-page.tsx");
-    const bar = page.slice(page.indexOf('className="details-bar card-outer"'), page.indexOf("{/* State B"));
+    // since 0.9.7b.2 the bar's buttons are detailButtons (also the phones' row on the Chart tab)
+    const bar = page.slice(page.indexOf("const detailButtons = "), page.indexOf("  return (\n    <main"));
+    expect(page).toContain('<div className="flex shrink-0 flex-wrap gap-2">{detailButtons(false)}</div>');
     expect(bar.indexOf("<DownloadButton")).toBeGreaterThan(bar.indexOf("<EditDetailsButton"));
     expect(bar.indexOf("<DownloadButton")).toBeGreaterThan(bar.indexOf("<NewChartButton"));
     expect(bar).toContain('{ready && owner && <DownloadButton result={ready} birth={shown.birth} owner={owner} t={t} className="details-btn" />}');

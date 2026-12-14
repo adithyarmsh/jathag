@@ -26,6 +26,14 @@
 //    chart (an identical saved chart is used instead of a duplicate), the toast "Saved to your charts."
 //    shows, and the address becomes its own "?profile=<id>" (replacing this entry, no Back step). The
 //    fragment stays while it is a received chart, so a reload shows it again; section jumps leave it.
+// 5. Phones (< 640 px, step 0.9.7b.2, D-309, D-310, spec §6.14): the sections are TABS. Only the shown tab's
+//    section is drawn (TabPane; CSS hides the others below 640 px, so wider windows keep the long page and a
+//    resize across 640 px needs nothing), the section bar's current pill is that tab, and every tab but the
+//    last ends in "Next: {section} ›". A tab change never touches the address (a received chart's link is
+//    in the fragment): it adds a history entry with the tab in its state (lib/phone-tabs.ts), so Back walks
+//    back through the tabs and then leaves; a reload opens the Chart tab; "#<section>" on arrival opens its
+//    tab (replacing the entry). Cards push their own entries on top (card-host.tsx keeps the tab in them),
+//    so Back closes a card before it changes the tab.
 // The title is set here ("Meera's chart · Jathag"); no birth detail is ever in the title or the address.
 // The result stays in this tab's memory (lib/chart-memory.ts), so coming back to this page within 30
 // minutes in the same tab (e.g. from "Your charts") needs no new request. The frosted house and guide cards (app/card-host.tsx, step 0.5.5) are opened from the drawn
@@ -33,7 +41,7 @@
 
 import { useTimeFormat } from "@/components/time-format-store";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import type { ChartResponse } from "@jathag/api";
 import { chartPageMessage, readChartAnswer } from "@/lib/api-errors";
 import {
@@ -57,7 +65,10 @@ import {
   typedCoords,
   type ChartSource,
 } from "@/lib/chart-page";
-import { headingId, sectionFromHash } from "@/lib/contents";
+import { headingId, sectionFromHash, type SectionId } from "@/lib/contents";
+import { DEFAULT_TAB, nextTab, startTab, tabFromState, tabHistoryStep, withTab } from "@/lib/phone-tabs";
+import { fill } from "@/lib/chart-format";
+import { PHONE_QUERY, usePhone } from "@/components/use-phone";
 import { keepChart, recallChart, sourceKey } from "@/lib/chart-memory";
 import type { BodyCode } from "@/lib/drawn-chart";
 import { formFromBirth } from "@/lib/form-values";
@@ -77,7 +88,7 @@ import { isShareHash } from "@/lib/share-link";
 import { BirthChartSection } from "./birth-chart-section";
 import type { FormDone, FormDraft } from "./birth-form";
 import { CardHost, useCardHost } from "./card-host";
-import { ContentsPanel, goToSection, SectionBar, useActiveSection } from "./contents-panel";
+import { ContentsPanel, goToSection, SectionBar, TAB_CHOSEN, useActiveSection, type TabChoice } from "./contents-panel";
 import { DashaList } from "./dasha-list";
 import { LifeAreaList } from "./life-area-list";
 import { ChartSection, Chevron } from "./list-bits";
@@ -132,6 +143,57 @@ export function ChartPage({ t }: { t: Messages }) {
   const loadedFor = useRef<string | null>(null);
   /** Only the latest request may fill the page (an older answer arriving late is dropped). */
   const latest = useRef(0);
+
+  // Phones: the tab shown (0.9.7b.2). Kept while the window is wider too, so coming back under 640 px
+  // shows the same tab. `opened` counts tab openings, so the page goes to its top (and focus to the
+  // heading when chosen) after each one has been drawn.
+  const [tab, setTab] = useState<SectionId>(DEFAULT_TAB);
+  const tabRef = useRef<SectionId>(DEFAULT_TAB);
+  const [opened, setOpened] = useState<{ n: number; focus: boolean }>({ n: 0, focus: false });
+  const showTab = useCallback((id: SectionId, focus: boolean) => {
+    tabRef.current = id;
+    setTab(id);
+    setOpened((o) => ({ n: o.n + 1, focus }));
+  }, []);
+  useEffect(() => {
+    // A reload opens the Chart tab: the entry's own tab (kept by the browser) is put back to it.
+    window.history.replaceState(withTab(window.history.state, DEFAULT_TAB), "");
+    // A pill, "Next", a jump link (goToSection on phones): that tab, with a history entry of its own.
+    const onChoose = (e: Event) => {
+      const { id, replace } = (e as CustomEvent<TabChoice>).detail;
+      const step = tabHistoryStep(tabRef.current, id, replace);
+      if (step === "push") window.history.pushState(withTab(window.history.state, id), "");
+      else if (step === "replace") window.history.replaceState(withTab(window.history.state, id), "");
+      showTab(id, !replace);
+    };
+    // Back / Forward: the tab of that entry (a card's entry carries the same tab, so closing one changes nothing).
+    const onPop = () => {
+      const id = tabFromState(window.history.state);
+      if (id !== tabRef.current) showTab(id, false);
+    };
+    // A "#<section>" typed or followed while on the page: on phones its tab (wider windows scroll to it by
+    // themselves, as before).
+    const onHash = () => {
+      const id = sectionFromHash(window.location.hash);
+      if (id && window.matchMedia(PHONE_QUERY).matches) goToSection(id, { replace: true });
+    };
+    window.addEventListener(TAB_CHOSEN, onChoose);
+    window.addEventListener("popstate", onPop);
+    window.addEventListener("hashchange", onHash);
+    return () => {
+      window.removeEventListener(TAB_CHOSEN, onChoose);
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("hashchange", onHash);
+    };
+  }, [showTab]);
+  useEffect(() => {
+    if (opened.n === 0) return;
+    const section = document.getElementById(tabRef.current);
+    // A section left waiting to fade up (from a wider window) shows at once (no blank moment).
+    if (section?.dataset.reveal === "wait") delete section.dataset.reveal;
+    window.scrollTo({ top: 0, behavior: "auto" });
+    if (opened.focus) document.getElementById(headingId(tabRef.current))?.focus({ preventScroll: true });
+  }, [opened]);
 
   /** `dashaYear`: this browser's setting, or a received link's own (0.8.2, wantedDashaYear). */
   async function calculate(birth: BirthInputs, dashaYear: DashaYear) {
@@ -220,8 +282,9 @@ export function ChartPage({ t }: { t: Messages }) {
   /** The sample's pop-up: the new chart opens here, with the form's result (no second request). */
   const openOwnChart = (done: FormDone) => {
     leaveHandoff({ id: done.id, name: done.name, birth: done.birth, result: done.result });
-    window.history.pushState(null, "", chartHref(done.id));
+    window.history.pushState(withTab(null, DEFAULT_TAB), "", chartHref(done.id));
     loadFromAddress();
+    if (tabRef.current !== DEFAULT_TAB) showTab(DEFAULT_TAB, false);
     window.scrollTo(0, 0);
   };
 
@@ -309,6 +372,8 @@ export function ChartPage({ t }: { t: Messages }) {
 
   const ctx = useMemo(() => (ready ? listContext(ready, t) : null), [ready, t]);
   const active = useActiveSection(ctx);
+  // Phones: the current pill is simply the tab shown (0.9.7b.2).
+  const phone = usePhone();
 
   // The result stays in this tab's memory (no new request when the page is shown again soon).
   const key = shown
@@ -336,8 +401,8 @@ export function ChartPage({ t }: { t: Messages }) {
   useEffect(() => {
     if (!ctx || jumped.current) return;
     jumped.current = true;
-    const id = sectionFromHash(window.location.hash);
-    if (id) goToSection(id, { instant: true, focus: false });
+    // Never with a chart link in the fragment (lib/phone-tabs.ts startTab); on phones it opens that tab.
+    if (sectionFromHash(window.location.hash)) goToSection(startTab(window.location.hash), { instant: true, focus: false, replace: true });
   }, [ctx]);
 
   /** "Update chart" succeeded: the profile is saved; show the new result and go back to the chart. */
@@ -374,6 +439,39 @@ export function ChartPage({ t }: { t: Messages }) {
   const shownBirth = shown ? { dateTime: chartDateTime(shown.birth, t, timeFormat), place: shownPlace(shown.birth, t) } : null;
   const editStart = useMemo(() => (shown ? formFromBirth(shown.birth, shown.name === t.profiles.defaultName ? "" : shown.name) : null), [shown, t.profiles.defaultName]);
 
+  /**
+   * The chart's buttons: in the details bar (tablets and computers), and on phones as a plain row under
+   * the date line at the top of the Chart tab (0.9.7b.2, founder's option A: the bar is not shown on
+   * phones). `onPhone` says which copy this is; only the copy on screen opens "Edit details" on arrival.
+   */
+  const detailButtons = (onPhone: boolean) =>
+    shown && (
+      <>
+        {shown.source.kind === "sample" ? (
+          <NewChartButton t={t} label={p.details.makeOwn} onDone={openOwnChart} />
+        ) : shown.source.kind === "shared" ? (
+          <Button variant="primary" onClick={saveReceived} data-save-shared="">
+            {p.share.save}
+          </Button>
+        ) : (
+          shown.id &&
+          editStart && (
+            <EditDetailsButton
+              key={`${shown.id}${editOnArrival === shown.id ? ":edit" : ""}`}
+              t={t}
+              start={editStart}
+              editing={{ id: shown.id, name: shown.name }}
+              draft={editDraft(shown.id)}
+              startOpen={editOnArrival === shown.id && phone === onPhone}
+              onDone={edited}
+              className="details-btn"
+            />
+          )
+        )}
+        {ready && owner && <DownloadButton result={ready} birth={shown.birth} owner={owner} t={t} className="details-btn" />}
+      </>
+    );
+
   return (
     <main className="chart-main page-frame w-full max-w-[1168px] flex-1 px-4 py-6 sm:px-6 lg:pt-2">
       <noscript>
@@ -381,14 +479,17 @@ export function ChartPage({ t }: { t: Messages }) {
       </noscript>
 
       {/* Phones (0.7.5.1, spec §6.13): the sticky section bar under the header, once the sections exist. */}
-      {ready && ctx && <SectionBar t={p.contents} active={active} />}
+      {ready && ctx && <SectionBar t={p.contents} active={phone ? tab : active} />}
 
-      {/* Phones: the sample has no separate bar; its one title block is in the chart section (spec §6.13). */}
+      {/* Phones: no details bar (the sample since 0.7.5.1, every chart since 0.9.7b.2); the name, date line
+          and buttons are at the top of the Chart tab instead (spec §6.13, §6.14). */}
       {shown && names && (
-        <div ref={barRef} className={shown.source.kind === "sample" ? "details-sticky max-sm:hidden" : "details-sticky"}>
+        <div ref={barRef} className="details-sticky max-sm:hidden">
           <GapStars />
           <section aria-label={p.details.label} className="details-bar card-outer">
-            <div className="min-w-0">
+            {/* Phones (0.9.7b.2, D-298, spec §6.14): the bar is slimmer: no name and no date line (both are
+                at the top of the Chart tab instead), only a received chart's "Shared chart" tag and the buttons */}
+            <div className={shown.source.kind === "shared" && owner?.kind === "named" ? "min-w-0" : "min-w-0 max-sm:hidden"}>
               {/* Phones: the name is the chart section's h1 right below, so it is not shown twice (0.7.5.1);
                   a received chart's "Shared chart" tag stays visible there, above that name (0.8.7a) */}
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -399,37 +500,14 @@ export function ChartPage({ t }: { t: Messages }) {
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-[14px] leading-[22px] text-muted break-words max-sm:mt-0">
+              <p className="mt-1 text-[14px] leading-[22px] text-muted break-words max-sm:hidden">
                 {detailsLine(shown.birth, t, timeFormat)}
                 {ready && <span className="hidden lg:inline"> · {coordinatesLine(ready, p)}</span>}
                 {ready && typedOffsetLine(ready) && <span> · {typedOffsetLine(ready)}</span>}
               </p>
               {shown.source.kind === "sample" && <p className="mt-1 text-[13px] leading-5 text-muted">{p.details.sampleNote}</p>}
             </div>
-            <div className="flex shrink-0 flex-wrap gap-2">
-              {shown.source.kind === "sample" ? (
-                <NewChartButton t={t} label={p.details.makeOwn} onDone={openOwnChart} />
-              ) : shown.source.kind === "shared" ? (
-                <Button variant="primary" onClick={saveReceived} data-save-shared="">
-                  {p.share.save}
-                </Button>
-              ) : (
-                shown.id &&
-                editStart && (
-                  <EditDetailsButton
-                    key={`${shown.id}${editOnArrival === shown.id ? ":edit" : ""}`}
-                    t={t}
-                    start={editStart}
-                    editing={{ id: shown.id, name: shown.name }}
-                    draft={editDraft(shown.id)}
-                    startOpen={editOnArrival === shown.id}
-                    onDone={edited}
-                    className="details-btn"
-                  />
-                )
-              )}
-              {ready && owner && <DownloadButton result={ready} birth={shown.birth} owner={owner} t={t} className="details-btn" />}
-            </div>
+            <div className="flex shrink-0 flex-wrap gap-2">{detailButtons(false)}</div>
           </section>
         </div>
       )}
@@ -491,46 +569,98 @@ export function ChartPage({ t }: { t: Messages }) {
               <NotDefaultNotice dashaYear={ready.settings.dashaYear} shared={shown.source.kind === "shared"} t={p.notDefault} />
               {/* Keyed by the calculation moment: a new or edited chart starts on Rasi with Navamsa on the
                   right (D-143 item 2, D-167 item 4) */}
-              <BirthChartSection
-                key={`c-${ready.dashas.asOf}`}
-                result={ready}
-                birth={shownBirth}
-                heading={names.heading}
-                place={shortPlace(birthPlaceLabel(shown.birth, t))}
-                t={t}
-                titleBlock={
-                  shown.source.kind === "sample" ? (
-                    <div className="chart-title-block sm:hidden">
-                      <p className="text-[14px] leading-[22px] text-muted">{detailsLine(shown.birth, t, timeFormat)}</p>
-                      <p className="mt-1 text-[13px] leading-5 text-muted">{p.details.sampleNote}</p>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <NewChartButton t={t} label={p.details.makeOwn} onDone={openOwnChart} />
-                        {owner && <DownloadButton result={ready} birth={shown.birth} owner={owner} t={t} className="details-btn" />}
+              <TabPane id="chart" tab={tab} t={p.contents}>
+                <BirthChartSection
+                  key={`c-${ready.dashas.asOf}`}
+                  result={ready}
+                  birth={shownBirth}
+                  heading={names.heading}
+                  place={shortPlace(birthPlaceLabel(shown.birth, t))}
+                  t={t}
+                  titleBlock={
+                    shown.source.kind === "sample" ? (
+                      <div className="chart-title-block sm:hidden">
+                        <p className="text-[14px] leading-[22px] text-muted">{detailsLine(shown.birth, t, timeFormat)}</p>
+                        <p className="mt-1 text-[13px] leading-5 text-muted">{p.details.sampleNote}</p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <NewChartButton t={t} label={p.details.makeOwn} onDone={openOwnChart} />
+                          {owner && <DownloadButton result={ready} birth={shown.birth} owner={owner} t={t} className="details-btn" />}
+                        </div>
                       </div>
-                    </div>
-                  ) : null
-                }
-              />
+                    ) : (
+                      // Phones: the date line under the name, then the buttons as a plain row (no card), only
+                      // here on the Chart tab (0.9.7b.2, founder's option A); a received chart's tag above them
+                      <div className="chart-title-block sm:hidden" data-phone-details="">
+                        <p className="text-[14px] leading-[22px] text-muted break-words">
+                          {detailsLine(shown.birth, t, timeFormat)}
+                          {typedOffsetLine(ready) && <span> · {typedOffsetLine(ready)}</span>}
+                        </p>
+                        {shown.source.kind === "shared" && owner?.kind === "named" && (
+                          <span className="shared-tag mt-3" data-shared-tag="">
+                            {p.share.tag}
+                          </span>
+                        )}
+                        <div className="mt-3 flex flex-wrap gap-2" data-phone-buttons="">
+                          {detailButtons(true)}
+                        </div>
+                      </div>
+                    )
+                  }
+                />
+              </TabPane>
               <Divider className="chart-divider" />
-              {/* Keyed by the calculation moment: a new result starts with every opener closed */}
-              <RightNow key={`r-${ready.dashas.asOf}`} ctx={ctx} />
+              <TabPane id="right-now" tab={tab} t={p.contents}>
+                {/* Keyed by the calculation moment: a new result starts with every opener closed */}
+                <RightNow key={`r-${ready.dashas.asOf}`} ctx={ctx} />
+              </TabPane>
               <Divider className="chart-divider" />
-              <DashaList key={`d-${ready.dashas.asOf}`} ctx={ctx} />
+              <TabPane id="dashas" tab={tab} t={p.contents}>
+                <DashaList key={`d-${ready.dashas.asOf}`} ctx={ctx} />
+              </TabPane>
               <Divider className="chart-divider" />
-              <LifeAreaList ctx={ctx} />
+              <TabPane id="life-areas" tab={tab} t={p.contents}>
+                <LifeAreaList ctx={ctx} />
+              </TabPane>
               <Divider className="chart-divider" />
-              <PanchangaSection ctx={ctx} birthDate={shown.birth.date} />
+              <TabPane id="panchanga" tab={tab} t={p.contents}>
+                <PanchangaSection ctx={ctx} birthDate={shown.birth.date} />
+              </TabPane>
               <Divider className="chart-divider" />
-              <SadeSatiSection key={`s-${ready.dashas.asOf}`} ctx={ctx} />
+              <TabPane id="sade-sati" tab={tab} t={p.contents}>
+                <SadeSatiSection key={`s-${ready.dashas.asOf}`} ctx={ctx} />
+              </TabPane>
               <Divider className="chart-divider" />
-              <TransitList key={`t-${ready.dashas.asOf}`} ctx={ctx} />
+              <TabPane id="transits" tab={tab} t={p.contents}>
+                <TransitList key={`t-${ready.dashas.asOf}`} ctx={ctx} />
+              </TabPane>
               <Divider className="chart-divider" />
-              <PlanetsSection result={ready} t={t} />
+              <TabPane id="planets" tab={tab} t={p.contents}>
+                <PlanetsSection result={ready} t={t} />
+              </TabPane>
             </div>
           </div>
         </CardHost>
       )}
     </main>
+  );
+}
+
+/**
+ * One section as a phone tab (0.9.7b.2, spec §6.14): the section, then "Next: {section} ›" (all but the
+ * last; phones only). From 640 px the pane is no box at all (CSS display: contents) and the button is not
+ * drawn, so the long page is unchanged; below 640 px only the shown tab's pane is drawn.
+ */
+function TabPane({ id, tab, t, children }: { id: SectionId; tab: SectionId; t: Messages["chartPage"]["contents"]; children: ReactNode }) {
+  const next = nextTab(id);
+  return (
+    <div className="tab-pane" data-tab={id} data-tab-off={id === tab ? undefined : ""}>
+      {children}
+      {next && (
+        <button type="button" className="next-tab" data-next-tab={next} onClick={() => goToSection(next)}>
+          {fill(t.next, { section: t.chips[next] })}
+        </button>
+      )}
+    </div>
   );
 }
 

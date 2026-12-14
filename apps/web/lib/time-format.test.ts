@@ -121,7 +121,7 @@ describe("every time shown follows the setting", () => {
   });
   it("the pages pass the setting to each of them", () => {
     expect(source("app/chart-page.tsx")).toContain("chartDateTime(shown.birth, t, timeFormat)");
-    expect([...source("app/chart-page.tsx").matchAll(/detailsLine\(shown\.birth, t, timeFormat\)/g)]).toHaveLength(2);
+    expect([...source("app/chart-page.tsx").matchAll(/detailsLine\(shown\.birth, t, timeFormat\)/g)]).toHaveLength(3); // bar, sample title block, phone date line (0.9.7b.2)
     expect(source("app/panchanga-section.tsx")).toContain("panchangaView(ctx.result, ctx.t, birthDate, useTimeFormat())");
     expect(source("app/profiles/profile-list.tsx")).toContain("profileCardView(p, messages, timeFormat)");
     const dl = source("app/download-button.tsx");

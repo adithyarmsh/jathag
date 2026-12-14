@@ -201,7 +201,8 @@ describe("chart section top (spec §6.13)", () => {
   it("the sample's block (date and place once, the note, Make your own chart) is phones only, and its separate bar is hidden there", () => {
     const page = source("app/chart-page.tsx");
     expect(page).toContain('<div className="chart-title-block sm:hidden">');
-    expect(page).toContain('shown.source.kind === "sample" ? "details-sticky max-sm:hidden" : "details-sticky"');
+    // since 0.9.7b.2 (founder's option A) no chart has the bar on phones
+    expect(page).toContain('"details-sticky max-sm:hidden"');
     expect(page).toMatch(/chart-title-block sm:hidden">\s*<p[^>]*>\{detailsLine\(shown\.birth, t, timeFormat\)\}<\/p>\s*<p[^>]*>\{p\.details\.sampleNote\}<\/p>\s*<div className="mt-3 flex flex-wrap gap-2">\s*<NewChartButton/);
   });
 
@@ -427,9 +428,8 @@ describe("Panchanga 2 × 3 on phones and spacing", () => {
     expect(rule(".panchanga-value")).toMatch(/overflow-wrap: anywhere;/);
   });
 
-  it("32 px between sections on phones, a 1 px hairline without the star (0.9.7b.1, D-309); desktop keeps 64 and the star", () => {
-    expect(rule(".chart-divider", phoneCss)).toMatch(/gap: 0;\s*padding: 16px 0;/);
-    expect(rule(".chart-divider .divider-star", phoneCss)).toMatch(/display: none;/);
+  it("no divider between sections on phones since the tabs (0.9.7b.2, D-309; the 0.9.7b.1 hairline went with them); desktop keeps 64 and the star", () => {
+    expect(rule(".chart-divider", phoneCss)).toMatch(/^\s*display: none;\s*$/);
     expect(css).toMatch(/@media \(width >= 64rem\) \{\s*\.divider \{ padding: 64px 0; \}/);
     expect([...source("app/chart-page.tsx").matchAll(/<Divider className="chart-divider" \/>/g)]).toHaveLength(7);
   });
