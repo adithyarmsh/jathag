@@ -15,6 +15,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getMessages } from "@/lib/i18n";
 import { THEME_SCRIPT } from "@/lib/theme";
+import { TIME_FORMAT_SCRIPT } from "@/lib/time-format";
 import { ShootingStar } from "./shooting-star";
 import { StarField } from "./star-field";
 import "./globals.css";
@@ -89,8 +90,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {/* Runs before the page paints so a chosen theme never flashes the wrong colours, in the page or
             the address bar (lib/theme.ts).
-            The choice is kept only in this browser (localStorage), never sent anywhere. */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+            The choice is kept only in this browser (localStorage), never sent anywhere.
+            The Time format the same way (0.9.7a2.2, D-305 item 3): marks <html data-time-format="24">, so
+            no time shows in 12-hour first (lib/time-format.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + TIME_FORMAT_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col font-sans">
         {/* Random background stars, made in the browser after loading (D-117 item 4) */}

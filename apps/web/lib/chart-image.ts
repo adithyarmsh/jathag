@@ -23,6 +23,7 @@ import type { ChartResponse } from "@jathag/api";
 import { nonDefaultDashaYear } from "./calc-settings";
 import { fill } from "./chart-format";
 import { chartOwnerName, detailsLine, typedOffsetLine, type ChartOwner } from "./chart-page";
+import type { TimeFormat } from "./time-format";
 import { downloadFileName } from "./download-name";
 import { chartCentreName, textWidthEm, transitChart, vargaName, type Chart, type ChartKind, type ChartStyleName, type SecondKind } from "./drawn-chart";
 import type { Messages } from "./i18n";
@@ -89,6 +90,8 @@ export interface ChartImageInput {
   /** The chart format currently chosen. */
   style: ChartStyleName;
   t: Messages;
+  /** The Time format (0.9.7a2.2): how the birth time is printed; 12-hour when not given. */
+  timeFormat?: TimeFormat;
 }
 
 export interface ImageChart {
@@ -128,9 +131,9 @@ export function secondChartShortName(kind: SecondKind, t: Messages["chart"]): st
 
 /** The details line exactly as the details bar shows it: date · time · place (or "Near …" / the
  *  coordinates), and the offset used for typed coordinates. */
-export function imageDetailsLine(birth: BirthInputs, result: ChartResponse, t: Messages): string {
+export function imageDetailsLine(birth: BirthInputs, result: ChartResponse, t: Messages, format: TimeFormat = "12"): string {
   const offset = typedOffsetLine(result);
-  const line = detailsLine(birth, t);
+  const line = detailsLine(birth, t, format);
   return offset ? `${line} · ${offset}` : line;
 }
 
@@ -153,12 +156,12 @@ export function imageBottomLine(result: Pick<ChartResponse, "settings">, t: Mess
 }
 
 /** WHAT the image shows, from the chart result and the current choices. */
-export function chartImageModel({ result, birth, owner, second, style, t }: ChartImageInput): ChartImageModel {
+export function chartImageModel({ result, birth, owner, second, style, t, timeFormat = "12" }: ChartImageInput): ChartImageModel {
   const d = t.chartPage.download;
   return {
     brand: t.header.wordmark,
     name: chartOwnerName(owner, t),
-    details: imageDetailsLine(birth, result, t),
+    details: imageDetailsLine(birth, result, t, timeFormat),
     charts: [imageChart(result, "d1", style, t.chart), imageChart(result, second, style, t.chart)],
     index: d.index,
     bottom: imageBottomLine(result, t),

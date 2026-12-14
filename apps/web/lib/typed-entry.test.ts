@@ -11,8 +11,11 @@ import { birthFromForm, EMPTY_FORM, formFromBirth, requestFromForm, type FormVal
 import {
   boxesFromValues, boxText, canonical, dateRangeBad, dateRangeCheck, dayFull, digitsOnly, hourFull12, matchMonth, monthFromText,
   monthLabel, monthOnLeave, pastedDate, PREVIOUS, timeRangeBad, timeRangeCheck, twoDigitsFull, valuesFromBoxes, yearFull,
-  type BoxTexts,
+  hourFrom24, hourFull24, hourTo24, type BoxTexts,
 } from "./typed-entry";
+import type { TimeFormat } from "./time-format";
+import { detailsLine } from "./chart-page";
+import { encodeShareCode } from "./share-link";
 
 const full = en.form.date.months;
 const short = en.form.date.monthsShort;
@@ -143,7 +146,7 @@ describe("pasting a date into Day (D-305 4b)", () => {
 describe("range errors (D-305 4c): only once the box is left or on See my chart, never while typing", () => {
   const w = {
     dayRange: en.missing.dayRange, monthChoose: en.missing.monthChoose, hourRange12: en.missing.hourRange12,
-    minuteRange: en.missing.minuteRange, secondRange: en.missing.dmsSeconds,
+    hourRange24: en.missing.hourRange24, minuteRange: en.missing.minuteRange, secondRange: en.missing.dmsSeconds,
   };
   it("the approved words", () => {
     expect([w.dayRange, w.monthChoose, w.hourRange12, w.minuteRange]).toEqual([
@@ -228,7 +231,11 @@ function typedBoxes(old: FormValues, zeros: boolean, month: "number" | "name"): 
   };
 }
 
-const withBoxes = (old: FormValues, boxes: BoxTexts): FormValues => ({ ...old, ...valuesFromBoxes(boxes, short) });
+/** The form's values from the boxes: in 12-hour the AM | PM pick is the old one; in 24-hour it comes from the Hour box. */
+const withBoxes = (old: FormValues, boxes: BoxTexts, format: TimeFormat = "12"): FormValues => ({
+  ...old,
+  ...valuesFromBoxes(boxes, short, format, format === "12" ? old.period : null),
+});
 
 describe("D-305 4f: the 29 reference births typed into the boxes give byte-identical chart requests", () => {
   it("is all 29", () => expect(births).toHaveLength(29));
@@ -267,6 +274,102 @@ describe("D-305 4f: charts saved from the old dropdowns reopen in the boxes and 
       const again = withBoxes(reopened, boxes);
       expect(JSON.stringify(birthFromForm(again, null, null))).toBe(JSON.stringify(saved));
       expect(JSON.stringify(requestFromForm(again, null, null))).toBe(JSON.stringify(requestFromForm(reopened, null, null)));
+    });
+  }
+});
+
+// ---- 0.9.7a2.2: 24-hour typing (D-305 items 2, 4d) ----
+
+/** The Hour box as typed on a 24-hour clock for the old 12-hour values. */
+function typed24(old: FormValues, zeros: boolean): BoxTexts {
+  const b = typedBoxes(old, zeros, "number");
+  const h = Number(hourTo24(old.hour, old.period));
+  return { ...b, hour: zeros ? two(h) : String(h) };
+}
+
+describe("24-hour: moving on and the Hour box (D-305 4d)", () => {
+  it('Hour moves on after "3"–"9" or two digits; "0", "1" and "2" wait', () => {
+    for (const d of "3456789") expect(typeInto(d, 2, hourFull24).movedOn).toBe(true);
+    for (const d of "012") expect(typeInto(d, 2, hourFull24).movedOn).toBe(false);
+    for (const hh of ["00", "09", "12", "18", "23"]) expect(typeInto(hh, 2, hourFull24)).toEqual({ text: hh, movedOn: true });
+  });
+  it("0 → 12 AM, 12 → 12 PM, 13 → 1 PM, and back", () => {
+    expect(hourFrom24("0")).toEqual({ hour: "12", period: "am" });
+    expect(hourFrom24("00")).toEqual({ hour: "12", period: "am" });
+    expect(hourFrom24("06")).toEqual({ hour: "6", period: "am" });
+    expect(hourFrom24("12")).toEqual({ hour: "12", period: "pm" });
+    expect(hourFrom24("13")).toEqual({ hour: "1", period: "pm" });
+    expect(hourFrom24("23")).toEqual({ hour: "11", period: "pm" });
+    expect(hourFrom24("24")).toEqual({ hour: "24", period: null });
+    expect(hourFrom24("")).toEqual({ hour: "", period: null });
+    expect([hourTo24("12", "am"), hourTo24("6", "am"), hourTo24("12", "pm"), hourTo24("1", "pm"), hourTo24("11", "pm")]).toEqual(["00", "06", "12", "13", "23"]);
+    expect(hourTo24("6", null)).toBe("06"); // a 12-hour draft with no AM / PM yet: as typed
+  });
+  it('"Hour goes from 0 to 23." for 24 and more, never for 0', () => {
+    const w = {
+      dayRange: "", monthChoose: "", hourRange12: en.missing.hourRange12, hourRange24: en.missing.hourRange24, minuteRange: "", secondRange: "",
+    };
+    expect(en.missing.hourRange24).toBe("Hour goes from 0 to 23.");
+    expect(timeRangeCheck({ hour: "24", minute: "", second: null }, () => true, w, "24")?.message).toBe("Hour goes from 0 to 23.");
+    expect(timeRangeCheck({ hour: "0", minute: "", second: null }, () => true, w, "24")).toBeNull();
+    expect(timeRangeCheck({ hour: "0", minute: "", second: null }, () => true, w, "12")?.message).toBe("Hour goes from 1 to 12.");
+    expect(timeRangeBad({ hour: "23", minute: "59", second: null }, "24")).toBe(false);
+  });
+});
+
+describe("24-hour: the 29 reference births give byte-identical chart requests, saved charts and share links", () => {
+  for (const b of births) {
+    it(`${b.id} ${b.time}`, () => {
+      for (const where of [placeOf(b), null]) {
+        const old = oldValues(b, where);
+        for (const zeros of [true, false]) {
+          const typed = withBoxes(old, typed24(old, zeros), "24");
+          expect(JSON.stringify(requestFromForm(typed, null, null))).toBe(JSON.stringify(requestFromForm(old, null, null)));
+          const saved = birthFromForm(typed, null, null);
+          expect(JSON.stringify(saved)).toBe(JSON.stringify(birthFromForm(old, null, null)));
+          expect(encodeShareCode(saved!, "Test")).toBe(encodeShareCode(birthFromForm(old, null, null)!, "Test"));
+        }
+      }
+    });
+  }
+  it("charts saved in 12-hour reopen in 24-hour (and back) and save the same bytes", () => {
+    for (const b of births) {
+      const saved = birthFromForm(oldValues(b, placeOf(b)), null, null)!;
+      const reopened = formFromBirth(saved, "Test").values;
+      const boxes24 = boxesFromValues(reopened, short, "24");
+      expect(boxes24.hour).toBe(b.time.slice(0, 2));
+      expect(JSON.stringify(birthFromForm(withBoxes(reopened, boxes24, "24"), null, null))).toBe(JSON.stringify(saved));
+      const boxes12 = boxesFromValues(reopened, short, "12");
+      expect(JSON.stringify(birthFromForm(withBoxes(reopened, boxes12, "12"), null, null))).toBe(JSON.stringify(saved));
+    }
+  });
+});
+
+describe("midnight and noon round trips (00:00, 00:30, 12:00, 12:30, 23:59): form → request → Edit details → display", () => {
+  const base: Birth = { id: "X", date: "2000-01-01", time: "00:00", iana: "Asia/Kolkata", place: "Chennai, India", lat: 13.08, lng: 80.28 };
+  const shown12: Record<string, string> = { "00:00": "12:00 AM", "00:30": "12:30 AM", "12:00": "12:00 PM", "12:30": "12:30 PM", "23:59": "11:59 PM" };
+  for (const time of ["00:00", "00:30", "12:00", "12:30", "23:59"]) {
+    it(time, () => {
+      const b = { ...base, time };
+      const old = oldValues(b, placeOf(b));
+      for (const format of ["12", "24"] as const) {
+        // Typed in this format…
+        const boxes = format === "24" ? typed24(old, true) : typedBoxes(old, true, "number");
+        expect(boxes.hour).toBe(format === "24" ? time.slice(0, 2) : two(Number(old.hour)));
+        const typed = withBoxes(old, boxes, format);
+        const req = requestFromForm(typed, null, null)!;
+        expect(req.time).toBe(time);
+        // …saved, reopened in Edit details in either format…
+        const saved = birthFromForm(typed, null, null)!;
+        for (const reopenIn of ["12", "24"] as const) {
+          const again = formFromBirth(saved, "Test").values;
+          const shown = boxesFromValues(again, short, reopenIn);
+          expect(shown.hour).toBe(reopenIn === "24" ? time.slice(0, 2) : two(Number(old.hour)));
+          expect(JSON.stringify(birthFromForm(withBoxes(again, shown, reopenIn), null, null))).toBe(JSON.stringify(saved));
+        }
+        // …and shown in the details line.
+        expect(detailsLine(saved, en, format)).toBe(`1 Jan 2000 · ${format === "24" ? time : shown12[time]} · Chennai, India`);
+      }
     });
   }
 });

@@ -15,13 +15,14 @@ import type { ListContext } from "@/lib/list-context";
 import { InfoPopup } from "@/components/info-popup";
 import { Notice } from "@/components/notice";
 import { ChartSection } from "./list-bits";
+import { useTimeFormat } from "@/components/time-format-store";
 
 /** The "i" panel opens leftwards from the right-hand tiles: the third column of 3 × 2, the second of the 3 + 2 row. */
 export const infoAlign = (index: number, count: number): "start" | "end" => (index % 3 === 2 || (count === 5 && index === 4) ? "end" : "start");
 
 export function PanchangaSection({ ctx, birthDate }: { ctx: ListContext; /** "YYYY-MM-DD" as entered */ birthDate?: string }) {
   const w = ctx.t.chartPage.panchanga;
-  const view = panchangaView(ctx.result, ctx.t, birthDate);
+  const view = panchangaView(ctx.result, ctx.t, birthDate, useTimeFormat());
   return (
     <ChartSection id="panchanga" eyebrow={w.eyebrow} heading={w.heading} intro={<span className="panchanga-intro">{w.oneLiner}</span>}>
       {view.kind === "missing" ? (

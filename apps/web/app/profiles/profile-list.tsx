@@ -31,6 +31,7 @@ import { focusAfterDelete, profileCardView, type ProfileCardView } from "@/lib/p
 import { Button, buttonClass } from "@/components/button";
 import { STAR_D } from "@/components/icons";
 import { removeProfile, useProfileCount, useProfiles } from "@/components/profiles-store";
+import { useTimeFormat } from "@/components/time-format-store";
 import type { FormDraft } from "../birth-form";
 import { EditDetailsButton, NewChartButton } from "./new-chart";
 
@@ -201,7 +202,9 @@ export function ProfileEdit({ messages, profile, draft }: { messages: Messages; 
 
 export function ProfileList({ t, messages }: { t: ProfilesText; messages: Messages }) {
   const profiles = useProfiles();
-  const cards = useMemo(() => profiles?.map((p) => profileCardView(p, messages)) ?? null, [profiles, messages]);
+  // Times as the Time format says (0.9.7a2.2); the cards appear only in the browser, after the setting is read.
+  const timeFormat = useTimeFormat();
+  const cards = useMemo(() => profiles?.map((p) => profileCardView(p, messages, timeFormat)) ?? null, [profiles, messages, timeFormat]);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [announce, setAnnounce] = useState("");
   /** Where focus goes after the next render (an element id). */

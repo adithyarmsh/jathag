@@ -17,7 +17,8 @@ import { formDate, formFromBirth, requestFromForm } from "./form-values";
 import type { Messages } from "./i18n";
 import type { BirthInputs, Profile } from "./profiles";
 import { decodeShareHash, isShareHash, type SharedChart } from "./share-link";
-import { to12hText, to24h, withSeconds } from "./time-12h";
+import { to24h, withSeconds } from "./time-12h";
+import { formatTime, type TimeFormat } from "./time-format";
 
 /** A profile id is made by crypto.randomUUID (or the fallback): letters, digits and dashes only. */
 const ID = /^[A-Za-z0-9-]{1,64}$/;
@@ -228,14 +229,17 @@ function shortDate(birth: BirthInputs, t: Pick<Messages, "lists">): string {
   return `${d} ${t.lists.monthsShort[m! - 1]} ${y}`;
 }
 
-/** "14 Aug 1992 · 6:45 AM" for the chart centre (no repeated-time note: the details bar has it). */
-export function chartDateTime(birth: BirthInputs, t: Pick<Messages, "chart" | "form" | "lists">): string {
-  return fill(t.chart.drawing.dateTime, { date: shortDate(birth, t), time: to12hText(birthTime24(birth), t.form.time.am, t.form.time.pm) });
+/** "14 Aug 1992 · 6:45 AM" (24-hour: "… · 06:45", 0.9.7a2.2) for the chart centre (no repeated-time note: the details bar has it). */
+export function chartDateTime(birth: BirthInputs, t: Pick<Messages, "chart" | "form" | "lists">, format: TimeFormat = "12"): string {
+  return fill(t.chart.drawing.dateTime, { date: shortDate(birth, t), time: formatTime(birthTime24(birth), format, t.form.time) });
 }
 
-/** "14 Aug 1992 · 6:45 AM · Chennai, Tamil Nadu, India" (+ "(the first time)" after a repeated time). */
-export function detailsLine(birth: BirthInputs, t: Pick<Messages, "chart" | "form" | "lists" | "chartPage">): string {
-  let time = to12hText(birthTime24(birth), t.form.time.am, t.form.time.pm);
+/**
+ * "14 Aug 1992 · 6:45 AM · Chennai, Tamil Nadu, India" (+ "(the first time)" after a repeated time); in
+ * 24-hour (0.9.7a2.2) "14 Aug 1992 · 06:45 · …". Also the chart image's and the PDF cover's line.
+ */
+export function detailsLine(birth: BirthInputs, t: Pick<Messages, "chart" | "form" | "lists" | "chartPage">, format: TimeFormat = "12"): string {
+  let time = formatTime(birthTime24(birth), format, t.form.time);
   if (birth.repeatedTime) {
     time += ` (${birth.repeatedTime === "earlier" ? t.form.repeatedTime.summaryEarlier : t.form.repeatedTime.summaryLater})`;
   }

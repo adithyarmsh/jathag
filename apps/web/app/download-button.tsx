@@ -58,6 +58,7 @@ import { CardFrame } from "./card-frame";
 import { rectOf } from "./card-host";
 import { usePopup } from "./profiles/new-chart";
 import { ShareLinkPart } from "./share-link-part";
+import { useTimeFormat } from "@/components/time-format-store";
 import { browserFileShare, browserShareEnv, isActivationRefusal, isCancelledShare, shareMode, type FileShare, type ShareMode } from "@/lib/share-ability";
 
 /** Hands a made file to the device's share sheet. "cancelled" is not an error. */
@@ -124,6 +125,8 @@ export function DownloadPopup({
   const imageId = useId();
   const d = t.chartPage.download;
   const style = useChartStyle();
+  // How times are printed in the image and the PDF (0.9.7a2.2, FR-SET-05).
+  const timeFormat = useTimeFormat();
   // The second chart shown in the Birth chart section right now (Navamsa unless another was picked).
   const second = useShownSecond();
   const [making, setMaking] = useState(false);
@@ -143,7 +146,7 @@ export function DownloadPopup({
     setMaking(true);
     setFailed(false);
     try {
-      const model = chartImageModel({ result, birth, owner, second, style, t });
+      const model = chartImageModel({ result, birth, owner, second, style, t, timeFormat });
       const blob = await makeChartImage((measure) => chartImageOps(model, measure));
       saveBlob(blob, model.fileName);
     } catch {
@@ -162,7 +165,7 @@ export function DownloadPopup({
     try {
       let file = madeImage.current;
       if (!file) {
-        const model = chartImageModel({ result, birth, owner, second, style, t });
+        const model = chartImageModel({ result, birth, owner, second, style, t, timeFormat });
         const blob = await makeChartImage((measure) => chartImageOps(model, measure));
         file = new File([blob], model.fileName, { type: "image/png" });
       }
@@ -184,7 +187,10 @@ export function DownloadPopup({
   const [makingPdf, setMakingPdf] = useState(false);
   const [pdfFailed, setPdfFailed] = useState(false);
   const busyPdf = useRef(false);
-  const engineInput = useMemo(() => ({ result, birth, owner, second, style, t, choices }), [result, birth, owner, second, style, t, choices]);
+  const engineInput = useMemo(
+    () => ({ result, birth, owner, second, style, t, choices, timeFormat }),
+    [result, birth, owner, second, style, t, choices, timeFormat],
+  );
   // The exact count, from the same layout as the PDF; chip taps are debounced (150 ms). The first count
   // also loads the PDF code, pdfkit, the fonts and the readings (from this site only). A count belongs to
   // the choices it was made for: while the latest choices have none yet, the line reads "Counting pages…".

@@ -31,6 +31,7 @@
 // minutes in the same tab (e.g. from "Your charts") needs no new request. The frosted house and guide cards (app/card-host.tsx, step 0.5.5) are opened from the drawn
 // chart, the guide link and the planet table's names; the planet pages of 0.5.3 are gone (D-158).
 
+import { useTimeFormat } from "@/components/time-format-store";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ChartResponse } from "@jathag/api";
@@ -367,8 +368,10 @@ export function ChartPage({ t }: { t: Messages }) {
   }, [hasBar]);
 
   const p = t.chartPage;
+  // Times as the Time format says (0.9.7a2.2); the details line is drawn only in the browser.
+  const timeFormat = useTimeFormat();
   const names = owner ? chartHeading(owner, p) : null;
-  const shownBirth = shown ? { dateTime: chartDateTime(shown.birth, t), place: shownPlace(shown.birth, t) } : null;
+  const shownBirth = shown ? { dateTime: chartDateTime(shown.birth, t, timeFormat), place: shownPlace(shown.birth, t) } : null;
   const editStart = useMemo(() => (shown ? formFromBirth(shown.birth, shown.name === t.profiles.defaultName ? "" : shown.name) : null), [shown, t.profiles.defaultName]);
 
   return (
@@ -397,7 +400,7 @@ export function ChartPage({ t }: { t: Messages }) {
                 )}
               </div>
               <p className="mt-1 text-[14px] leading-[22px] text-muted break-words max-sm:mt-0">
-                {detailsLine(shown.birth, t)}
+                {detailsLine(shown.birth, t, timeFormat)}
                 {ready && <span className="hidden lg:inline"> · {coordinatesLine(ready, p)}</span>}
                 {ready && typedOffsetLine(ready) && <span> · {typedOffsetLine(ready)}</span>}
               </p>
@@ -498,7 +501,7 @@ export function ChartPage({ t }: { t: Messages }) {
                 titleBlock={
                   shown.source.kind === "sample" ? (
                     <div className="chart-title-block sm:hidden">
-                      <p className="text-[14px] leading-[22px] text-muted">{detailsLine(shown.birth, t)}</p>
+                      <p className="text-[14px] leading-[22px] text-muted">{detailsLine(shown.birth, t, timeFormat)}</p>
                       <p className="mt-1 text-[13px] leading-5 text-muted">{p.details.sampleNote}</p>
                       <div className="mt-3 flex flex-wrap gap-2">
                         <NewChartButton t={t} label={p.details.makeOwn} onDone={openOwnChart} />

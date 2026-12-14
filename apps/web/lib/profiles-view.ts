@@ -5,7 +5,7 @@ import { fill } from "./chart-format";
 import { formatCoordinateShort, parseCoordinate } from "./coordinates";
 import type { Messages } from "./i18n";
 import type { Profile } from "./profiles";
-import { to12hText } from "./time-12h";
+import { formatTime, type TimeFormat } from "./time-format";
 
 export interface ProfileCardView {
   id: string;
@@ -16,14 +16,14 @@ export interface ProfileCardView {
   place: string;
 }
 
-export function profileCardView(p: Profile, t: Messages): ProfileCardView {
+export function profileCardView(p: Profile, t: Messages, format: TimeFormat = "12"): ProfileCardView {
   const [y, m, d] = p.birth.date.split("-").map(Number);
   const date = `${d} ${t.form.date.monthsShort[m! - 1]} ${y}`;
   const tm = p.birth.time;
   const h24 = (Number(tm.hour) % 12) + (tm.period === "pm" ? 12 : 0);
   const two = (v: string | number) => String(v).padStart(2, "0");
   const time24 = `${two(h24)}:${two(tm.minute)}${tm.second === null ? "" : `:${two(tm.second)}`}`;
-  const time = to12hText(time24, t.form.time.am, t.form.time.pm);
+  const time = formatTime(time24, format, t.form.time);
   let place: string;
   if (p.birth.where.kind === "place") place = p.birth.where.place.label;
   else {

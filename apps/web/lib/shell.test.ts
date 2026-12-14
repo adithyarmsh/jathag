@@ -300,14 +300,20 @@ describe("shell rules", () => {
 
 // D-181 (spec §12): the Settings page keeps all three theme choices; "Match device" is stored as its own
 // choice (lib/theme.ts, tested in theme.test.ts).
-describe("Settings page: chart format and theme (0.8.2, spec §12)", () => {
-  it("Birth chart format, then Light / Dark / Match device, each a radio group in the page's first card", async () => {
+describe("Settings page: chart format, time format and theme (0.8.2, 0.9.7a2.2, spec §12)", () => {
+  it("Birth chart format, then Time format (12-hour | 24-hour, 0.9.7a2.2), then Light / Dark / Match device, each a radio group in the page's first card", async () => {
     const { default: SettingsPage } = await import("../app/settings/page");
     const html = renderToStaticMarkup(createElement(SettingsPage));
     expect(html).toMatch(/How Jathag looks and calculates[\s\S]*data-settings-card="main"/);
     expect(html).toMatch(/role="radiogroup" aria-label="Birth chart format"/);
+    expect(html).toMatch(/role="radiogroup" aria-label="Time format"/);
     expect(html).toMatch(/role="radiogroup" aria-label="Theme"/);
+    expect(html).toContain('aria-label="Chart format, time format and theme"');
     const radios = [...html.matchAll(/role="radio"[^>]*>([^<]*)</g)].map((m) => m[1]);
-    expect(radios).toEqual(["South Indian", "North Indian", "Light", "Dark", "Match device"]);
+    expect(radios).toEqual(["South Indian", "North Indian", "12-hour", "24-hour", "Light", "Dark", "Match device"]);
+    // No "(default)" mark on the Time format (spec §12).
+    const row = html.slice(html.indexOf("Time format"), html.indexOf('aria-label="Theme"'));
+    expect(row).toContain("How times are typed and shown.");
+    expect(row).not.toContain("(default)");
   });
 });

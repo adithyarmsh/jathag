@@ -52,7 +52,7 @@ import {
 import { sadeSatiRows } from "../sade-sati-view";
 import { moonFacts } from "../south-chart";
 import { positionRows, sadeSatiPeriodViews, signChangeLines, type SignChangeChoice } from "../transit-view";
-import { to12hText } from "../time-12h";
+import { formatTime, type TimeFormat } from "../time-format";
 import { printedCharts, wordsPrinted, type PdfChartKind, type PdfChoices } from "./choices";
 import { canPrint, fontsNeeded, type FontKey } from "./fonts";
 import {
@@ -86,6 +86,8 @@ export interface CalculatedOn {
   utcMs: number;
   /** The device's offset from UTC at that moment, in minutes, east positive (India: 330). */
   offsetMinutes: number;
+  /** How its time is printed (0.9.7a2.2): "10:30 PM" or "22:30"; 12-hour when not given. */
+  format?: TimeFormat;
 }
 
 export interface ReportInput {
@@ -102,6 +104,8 @@ export interface ReportInput {
   t: Messages;
   /** The device's offset from UTC, in minutes east, at the calculation moment (`clockOffsetAt`). */
   clockOffsetMinutes: number;
+  /** The Time format (0.9.7a2.2): the cover's birth line, "Calculated on" and the Panchanga times; 12-hour when not given. */
+  timeFormat?: TimeFormat;
 }
 
 export interface ReportLayout {
@@ -123,25 +127,26 @@ export interface ReportLayout {
 export const clockOffsetAt = (iso: string) => -new Date(iso).getTimezoneOffset();
 
 /** The report's one moment: when the chart was calculated (the result's `dashas.asOf`). */
-export const calculatedOn = (input: Pick<ReportInput, "result" | "clockOffsetMinutes">): CalculatedOn => ({
+export const calculatedOn = (input: Pick<ReportInput, "result" | "clockOffsetMinutes" | "timeFormat">): CalculatedOn => ({
   utcMs: Date.parse(input.result.dashas.asOf),
   offsetMinutes: input.clockOffsetMinutes,
+  format: input.timeFormat ?? "12",
 });
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
-/** "9 Dec 2026", "10:30 PM", "UTC+5:30" on the device's clock. */
+/** "9 Dec 2026", "10:30 PM" (24-hour: "22:30"), "UTC+5:30" on the device's clock. */
 export function calculatedOnParts(m: CalculatedOn, t: Messages): { date: string; time: string; offset: string } {
   const d = new Date(m.utcMs + m.offsetMinutes * 60_000);
   const date = `${d.getUTCDate()} ${t.lists.monthsShort[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
-  const time = to12hText(`${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`, t.form.time.am, t.form.time.pm);
+  const time = formatTime(`${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`, m.format ?? "12", t.form.time);
   return { date, time, offset: formatUtcOffset(m.offsetMinutes * 60) };
 }
 
 export const calculatedOnLine = (m: CalculatedOn, t: Messages) => fill(t.chartPage.download.report.calculatedOn, calculatedOnParts(m, t));
 export const calculatedOnValue = (m: CalculatedOn, t: Messages) => fill(t.chartPage.download.report.settings.calculatedOnValue, calculatedOnParts(m, t));
 
-/** The widest "Calculated on" texts there can be (a long month, 12:59 PM, UTC−12:45), for the fixed-line test. */
+/** The widest "Calculated on" texts there can be (a long month, 12:59 PM, UTC−12:45), for the fixed-line test (24-hour "23:59" is narrower). */
 export function widestCalculatedOn(t: Messages): { line: string; value: string } {
   const parts = { date: `30 ${[...t.lists.monthsShort].sort((a, b) => b.length - a.length)[0]} 2099`, time: "12:59 PM", offset: "UTC−12:45" };
   return { line: fill(t.chartPage.download.report.calculatedOn, parts), value: fill(t.chartPage.download.report.settings.calculatedOnValue, parts) };
@@ -210,7 +215,7 @@ export const COVER_MARK = { size: 22, gap: 7 } as const;
 function coverPage(input: ReportInput, m: PdfMeasure, layoutName: string): { ops: PdfOp[]; tocTop: number } {
   const { result, t } = input;
   const r = t.chartPage.download.report;
-  const model = chartImageModel({ result: input.result, birth: input.birth, owner: input.owner, second: input.second, style: input.style, t });
+  const model = chartImageModel({ result: input.result, birth: input.birth, owner: input.owner, second: input.second, style: input.style, t, timeFormat: input.timeFormat });
   const ops: PdfOp[] = [];
   let y = COVER_TOP;
   const put = (text: string, style: TextStyle, tag: string) => {
@@ -622,7 +627,7 @@ function panchangaBoxes(input: ReportInput, m: PdfMeasure): Box[] {
   const { result, t, birth } = input;
   const sec: SectionId = "panchanga";
   const p = t.chartPage.panchanga;
-  const v = panchangaView(result, t, birth.date);
+  const v = panchangaView(result, t, birth.date, input.timeFormat);
   const out: Box[] = [...headBoxes(p.eyebrow, p.heading, sec, m, { pageBreak: true })];
   if (input.choices.readings) out.push(...textBoxes(p.oneLiner, S.description, sec, m, { gap: 8 }));
   if (v.kind === "missing") return [...out, ...textBoxes(v.text, S.body, sec, m, { gap: 14 })];

@@ -12,7 +12,7 @@ import type { ChartResponse } from "@jathag/api";
 import { fill, formatUtcOffset } from "./chart-format";
 import { dateOnBirthClock, formatCalendarDate } from "./date-format";
 import type { Messages } from "./i18n";
-import { to12hText } from "./time-12h";
+import { formatTime, type TimeFormat } from "./time-format";
 
 export type Panchanga = NonNullable<ChartResponse["panchanga"]>;
 export type PanchangaPart = "tithi" | "vara" | "nakshatra" | "yoga" | "karana" | "masa";
@@ -102,13 +102,13 @@ export function masaParts(p: MasaFields, w: Words): { value: string; line: strin
   };
 }
 
-/** "5:56 AM" + "14 Aug 1992" of a UTC instant on the clock offset at birth (D-098); seconds dropped. */
-function onBirthClock(utc: string, offsetSeconds: number, t: Messages): { time: string; date: string } {
+/** "5:56 AM" (24-hour: "05:56") + "14 Aug 1992" of a UTC instant on the clock offset at birth (D-098); seconds dropped. */
+function onBirthClock(utc: string, offsetSeconds: number, t: Messages, format: TimeFormat): { time: string; date: string } {
   const shifted = new Date(Date.parse(utc) + offsetSeconds * 1000);
   const hh = String(shifted.getUTCHours()).padStart(2, "0");
   const mm = String(shifted.getUTCMinutes()).padStart(2, "0");
   return {
-    time: to12hText(`${hh}:${mm}`, t.form.time.am, t.form.time.pm),
+    time: formatTime(`${hh}:${mm}`, format, t.form.time),
     date: formatCalendarDate(dateOnBirthClock(utc, offsetSeconds), t.lists.monthsShort),
   };
 }
@@ -128,6 +128,7 @@ export function panchangaView(
   result: Pick<ChartResponse, "panchanga" | "chart" | "utc" | "clock">,
   t: Messages,
   birthDate: string = birthDateOnClock(result),
+  format: TimeFormat = "12",
 ): PanchangaView {
   const w = t.chartPage.panchanga;
   const p = result.panchanga;
@@ -163,7 +164,7 @@ export function panchangaView(
 
   let sunrise: string | null = null;
   if (p.weekdayFrom === "sunrise" && p.sunrise) {
-    const { time, date } = onBirthClock(p.sunrise, result.clock.utcOffsetSeconds, t);
+    const { time, date } = onBirthClock(p.sunrise, result.clock.utcOffsetSeconds, t, format);
     sunrise = fill(w.sunrise, { time, date, offset: formatUtcOffset(result.clock.utcOffsetSeconds) });
   }
   return { kind: "tiles", tiles, sunrise };

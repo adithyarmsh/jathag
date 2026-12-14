@@ -1779,6 +1779,13 @@ body {
   text-overflow: ellipsis;
 }
 
+/* Time format (0.9.7a2.2, D-305 item 3): text drawn on the server both ways; only the one matching
+   <html data-time-format> (set before the first paint, lib/time-format.ts) shows. */
+html[data-time-format="24"] .tf-12,
+html:not([data-time-format="24"]) .tf-24 {
+  display: none;
+}
+
 /* Typed date and time (0.9.7a2.1, D-299 item 8, D-305, spec §5.2): Day · Month · Year in a 1 : 1.6 : 1.2
    grid; Hour, Minute (and Seconds) boxes of one width; numbers centred. */
 .date-boxes {
