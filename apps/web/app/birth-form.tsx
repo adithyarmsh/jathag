@@ -707,6 +707,7 @@ export function BirthFormCard({
                     <NumberBox
                       id={ids.second}
                       label={f.time.second}
+                      placeholder={f.time.secondPlaceholder}
                       value={secondText}
                       max={2}
                       previousId={ids.minute}

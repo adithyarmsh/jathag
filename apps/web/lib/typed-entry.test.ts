@@ -150,7 +150,8 @@ describe("range errors (D-305 4c): only once the box is left or on See my chart,
       "Day goes from 1 to 31.", "Please choose a month from the list, or type 1 to 12.", "Hour goes from 1 to 12.", "Minutes go from 0 to 59.",
     ]);
     expect({ ...en.form.date, months: undefined, monthsShort: undefined }).toMatchObject({ dayPlaceholder: "DD", monthPlaceholder: "MM", yearPlaceholder: "YYYY" });
-    expect([en.form.time.hourPlaceholder, en.form.time.minutePlaceholder]).toEqual(["HH", "MM"]);
+    // "SS" approved by the founder at the PR #78 review (2026-12-14).
+    expect([en.form.time.hourPlaceholder, en.form.time.minutePlaceholder, en.form.time.secondPlaceholder]).toEqual(["HH", "MM", "SS"]);
   });
   it("Day 0 or 32: the message waits until the box may show it", () => {
     for (const day of ["0", "00", "32", "39"]) {

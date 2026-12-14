@@ -115,6 +115,7 @@
       "minute": "Minute",
       "minutePlaceholder": "MM",
       "second": "Second",
+      "secondPlaceholder": "SS",
       "period": "AM or PM",
       "am": "AM",
       "pm": "PM"
