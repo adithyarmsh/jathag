@@ -5,6 +5,8 @@
 // charts and share links are unchanged byte for byte (lib/typed-entry.test.ts).
 
 import type { Check, DatePart, TimePart } from "./form-checks";
+import type { Period } from "./time-12h";
+import type { TimeFormat } from "./time-format";
 
 export type DateBox = "day" | "month" | "year";
 export type TimeBox = "hour" | "minute" | "second";
@@ -31,6 +33,10 @@ export const dayFull = (text: string) => text.length >= 2 || /^[4-9]$/.test(text
 export const yearFull = (text: string) => text.length >= 4;
 /** Hour, 12-hour: on after "2"–"9" or two digits; "0" and "1" wait (01–09, 10–12). */
 export const hourFull12 = (text: string) => text.length >= 2 || /^[2-9]$/.test(text);
+/** Hour, 24-hour (0.9.7a2.2): on after "3"–"9" or two digits; "0", "1" and "2" wait (D-305 4d). */
+export const hourFull24 = (text: string) => text.length >= 2 || /^[3-9]$/.test(text);
+/** The Hour box's rule for a time format. */
+export const hourFull = (format: TimeFormat) => (format === "24" ? hourFull24 : hourFull12);
 /** Minute and seconds: on after two digits. */
 export const twoDigitsFull = (text: string) => text.length >= 2;
 
@@ -106,6 +112,7 @@ export interface RangeWords {
   dayRange: string;
   monthChoose: string;
   hourRange12: string;
+  hourRange24: string;
   minuteRange: string;
   secondRange: string;
 }
@@ -114,6 +121,10 @@ export interface RangeWords {
 export const dayOutOfRange = (text: string) => text !== "" && !(Number(text) >= 1 && Number(text) <= 31);
 /** The Hour box, 12-hour: something typed that is not 1–12. */
 export const hourOutOfRange12 = (text: string) => text !== "" && !(Number(text) >= 1 && Number(text) <= 12);
+/** The Hour box, 24-hour: something typed that is not 0–23. */
+export const hourOutOfRange24 = (text: string) => text !== "" && !(Number(text) >= 0 && Number(text) <= 23);
+/** The Hour box's range for a time format. */
+export const hourOutOfRange = (text: string, format: TimeFormat) => (format === "24" ? hourOutOfRange24(text) : hourOutOfRange12(text));
 /** Minute and seconds: something typed that is not 0–59. */
 export const sixtyOutOfRange = (text: string) => text !== "" && !(Number(text) >= 0 && Number(text) <= 59);
 
@@ -135,13 +146,16 @@ export function dateRangeCheck(
 /** True when a date box holds something out of range (shown or not): the date is not usable. */
 export const dateRangeBad = (boxes: { day: string; monthBad: boolean }) => dayOutOfRange(boxes.day) || boxes.monthBad;
 
-/** The time's range problem to show, if any (12-hour), as `dateRangeCheck`. */
+/** The time's range problem to show, if any, as `dateRangeCheck` (12-hour unless `format` says 24). */
 export function timeRangeCheck(
   boxes: { hour: string; minute: string; second: string | null },
   visible: (b: TimeBox) => boolean,
   w: RangeWords,
+  format: TimeFormat = "12",
 ): Check<TimePart> | null {
-  if (hourOutOfRange12(boxes.hour) && visible("hour")) return { message: w.hourRange12, parts: ["hour"], immediate: false };
+  if (hourOutOfRange(boxes.hour, format) && visible("hour")) {
+    return { message: format === "24" ? w.hourRange24 : w.hourRange12, parts: ["hour"], immediate: false };
+  }
   if (sixtyOutOfRange(boxes.minute) && visible("minute")) return { message: w.minuteRange, parts: ["minute"], immediate: false };
   if (boxes.second !== null && sixtyOutOfRange(boxes.second) && visible("second")) {
     return { message: w.secondRange, parts: ["second"], immediate: false };
@@ -150,8 +164,8 @@ export function timeRangeCheck(
 }
 
 /** True when a time box holds something out of range (shown or not). */
-export const timeRangeBad = (boxes: { hour: string; minute: string; second: string | null }) =>
-  hourOutOfRange12(boxes.hour) || sixtyOutOfRange(boxes.minute) || (boxes.second !== null && sixtyOutOfRange(boxes.second));
+export const timeRangeBad = (boxes: { hour: string; minute: string; second: string | null }, format: TimeFormat = "12") =>
+  hourOutOfRange(boxes.hour, format) || sixtyOutOfRange(boxes.minute) || (boxes.second !== null && sixtyOutOfRange(boxes.second));
 
 /** The box before this one, for Backspace in an empty box. */
 export const PREVIOUS: Partial<Record<Box, Box>> = { month: "day", year: "month", hour: "year", minute: "hour", second: "minute" };
@@ -173,26 +187,55 @@ export function monthFromText(text: string, short: readonly string[]): number | 
   return i >= 0 ? i + 1 : null;
 }
 
-/** What the boxes show → the form values the old dropdowns gave ("08" → "8"; seconds empty → "0", its old default). */
-export function valuesFromBoxes(b: BoxTexts, short: readonly string[]): Pick<BoxTexts, keyof BoxTexts> {
+/**
+ * A 24-hour Hour box → the 12-hour form value and AM / PM (0.9.7a2.2, D-305 item 2): 0 → 12 AM, 1–11 → AM,
+ * 12 → 12 PM, 13–23 → 1–11 PM. Empty or out of range: the number as typed and no AM / PM (the range check
+ * stops the chart).
+ */
+export function hourFrom24(text: string): { hour: string; period: Period | null } {
+  const h = canonical(text);
+  if (h === "" || hourOutOfRange24(text)) return { hour: h, period: null };
+  const n = Number(h);
+  return { hour: String(n % 12 === 0 ? 12 : n % 12), period: n < 12 ? "am" : "pm" };
+}
+
+/** The 12-hour form value + AM / PM → the 24-hour Hour box ("6" PM → "18", "12" AM → "00"); without AM / PM as typed. */
+export function hourTo24(hour: string, period: Period | null): string {
+  if (!hour || !period || hourOutOfRange12(hour)) return boxText(hour);
+  const n = Number(hour) % 12;
+  return String(n + (period === "pm" ? 12 : 0)).padStart(2, "0");
+}
+
+/**
+ * What the boxes show → the form values the old dropdowns gave ("08" → "8"; seconds empty → "0", its old
+ * default). In 24-hour the Hour box also gives AM / PM; in 12-hour `period` (the AM | PM buttons) is kept.
+ */
+export function valuesFromBoxes(
+  b: BoxTexts,
+  short: readonly string[],
+  format: TimeFormat = "12",
+  period: Period | null = null,
+): Pick<BoxTexts, keyof BoxTexts> & { period: Period | null } {
   const m = monthFromText(b.month, short);
+  const time = format === "24" ? hourFrom24(b.hour) : { hour: canonical(b.hour), period };
   return {
     day: canonical(b.day),
     month: m ? String(m) : "",
     year: b.year,
-    hour: canonical(b.hour),
+    hour: time.hour,
+    period: time.period,
     minute: canonical(b.minute),
     second: canonical(b.second) || "0",
   };
 }
 
-/** Form values (a saved chart, a kept draft) → what the boxes show. */
-export function boxesFromValues(v: BoxTexts, short: readonly string[]): BoxTexts {
+/** Form values (a saved chart, a kept draft) → what the boxes show, in the given time format. */
+export function boxesFromValues(v: BoxTexts & { period: Period | null }, short: readonly string[], format: TimeFormat = "12"): BoxTexts {
   return {
     day: boxText(v.day),
     month: v.month ? monthLabel(Number(v.month), short) : "",
     year: v.year,
-    hour: boxText(v.hour),
+    hour: format === "24" ? hourTo24(v.hour, v.period) : boxText(v.hour),
     minute: boxText(v.minute),
     second: boxText(v.second),
   };

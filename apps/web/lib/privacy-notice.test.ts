@@ -19,8 +19,8 @@ const read = (f: string) => readFileSync(path.join(web, f), "utf8");
 const ist = (iso: string) => Date.parse(`${iso}+05:30`);
 
 describe("Privacy date (0.8.7c, D-289 item 4)", () => {
-  it("Privacy = the 0.8.7c merge date; Terms, Disclaimer and Sources unchanged", () => {
-    expect(en.about.lastUpdatedDates.privacy).toBe("11 December 2026");
+  it("Privacy = the 0.9.7a2.2 merge date (§4, §5: what is stored on the device); Terms, Disclaimer and Sources unchanged", () => {
+    expect(en.about.lastUpdatedDates.privacy).toBe("14 December 2026");
     for (const id of ["terms", "disclaimer", "sources"] as const) expect(en.about.lastUpdatedDates[id]).toBe("10 December 2026");
   });
 });
@@ -31,7 +31,10 @@ describe("the 30-day notice (D-289 item 5)", () => {
     const { before, link, after } = privacyNoticeParts();
     expect(before + link + after).toBe("Privacy policy updated on 11 December 2026: we now count visits, without cookies.");
     expect(link).toBe("Privacy policy");
-    expect(PRIVACY_NOTICE_DATE).toBe(en.about.lastUpdatedDates.privacy);
+    // The notice keeps the 0.8.7c date (visits counted): the 0.9.7a2.2 Privacy edit sends nothing new to us,
+    // so it neither rewords nor restarts the notice (founder, PR #79: "No site notice").
+    expect(PRIVACY_NOTICE_DATE).toBe("11 December 2026");
+    expect(en.about.privacyNoticeDate).toBe("11 December 2026");
   });
 
   it("is derived from the date: shown through the 30th day after it (IST), gone from the next midnight", () => {

@@ -70,7 +70,8 @@ describe("chart style: South the first time, then the last choice", () => {
 
   // 0.4.7 (D-136): saved profiles added a third key, "profiles" (the form inputs only; lib/profiles.ts).
   // 0.8.2 (D-295): the calculation settings added a fourth key, "calcSettings" (lib/calc-settings.ts).
-  it('page code stores only "theme", "chartStyle", "profiles" and "calcSettings" in the browser (no sessionStorage, no cookies)', () => {
+  // 0.9.7a2.2 (D-305): the Time format added a fifth, "timeFormat" (lib/time-format.ts; "12" | "24").
+  it('page code stores only "theme", "chartStyle", "profiles", "calcSettings" and "timeFormat" in the browser (no sessionStorage, no cookies)', () => {
     const WEB = join(import.meta.dirname, "..");
     const files = ["app", "components", "lib"].flatMap((d) =>
       readdirSync(join(WEB, d)).filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".test.ts")).map((f) => join(WEB, d, f)),
@@ -85,6 +86,7 @@ describe("chart style: South the first time, then the last choice", () => {
       "lib/chart-style.ts",
       "lib/profiles.ts" /* a comment only: it is handed a store */,
       "lib/theme.ts",
+      "lib/time-format.ts" /* its pre-paint script reads it; writes go through saveTimeFormat (a handed store) */,
     ]);
     // birth-form.tsx and the chart page (0.5.1) reach storage only through the chart-style helpers
     // (browserStore(), safe when the browser blocks storage); profiles go through profiles-store.ts.
@@ -100,7 +102,7 @@ describe("chart style: South the first time, then the last choice", () => {
     expect(store).toContain("saveChartStyle(store, style)");
     // Every key written: the four constants, nothing else.
     const keys = files.flatMap((f) => [...readFileSync(f, "utf8").matchAll(/setItem\(([^,]+),/g)].map((m) => m[1]!.trim()));
-    expect([...new Set(keys)].sort()).toEqual(["CALC_SETTINGS_KEY", "CHART_STYLE_KEY", "PROFILES_KEY", "THEME_KEY"]);
+    expect([...new Set(keys)].sort()).toEqual(["CALC_SETTINGS_KEY", "CHART_STYLE_KEY", "PROFILES_KEY", "THEME_KEY", "TIME_FORMAT_KEY"]);
     for (const f of files) {
       const text = readFileSync(f, "utf8");
       expect(text, f).not.toMatch(/sessionStorage|document\.cookie|indexedDB/);

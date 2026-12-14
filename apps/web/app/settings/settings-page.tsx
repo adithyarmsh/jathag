@@ -4,7 +4,7 @@
 // SettingsDesktop, SettingsDesktopAdv, SettingsPhoneDark, SettingsNonDefault). One column, at most 720 px.
 //
 // Card 1: Birth chart format (the SAME remembered chartStyle as the birth form and the chart page's
-// switch, components/chart-style-store.ts), Theme (components/theme-store.ts, D-181) and the "Show
+// switch, components/chart-style-store.ts), Time format (0.9.7a2.2, components/time-format-store.ts), Theme (components/theme-store.ts, D-181) and the "Show
 // advanced options" row: one button for the whole row with a gold chevron. Card 2 "ADVANCED" (only while
 // open): Lahiri, Mean node, Whole sign as fixed values with "(default)", and the dasha year as three
 // radio cards. Whether it is open is never remembered: each visit starts closed, unless a calculation
@@ -13,7 +13,7 @@
 // Every choice is saved in this browser at once (no Save button). "Reset all settings" asks first in an
 // inline box ("Keep them" focused first; Esc or a click outside keeps them); Reset puts every calculation
 // setting back to its default (today: the dasha year) and closes Card 2. It never touches the theme, the
-// chart format or saved charts. No "checked / not checked" words on this page (D-295).
+// chart format, the time format or saved charts. No "checked / not checked" words on this page (D-295).
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { Messages } from "@/lib/i18n";
@@ -24,6 +24,8 @@ import { Button } from "@/components/button";
 import { currentDashaYear, resetAllCalcSettings, setDashaYear, useDashaYear } from "@/components/calc-settings-store";
 import { setChartStyle, useChartStyle } from "@/components/chart-style-store";
 import { setThemeChoice, useThemeChoice } from "@/components/theme-store";
+import { setTimeFormat, useTimeFormat } from "@/components/time-format-store";
+import type { TimeFormat } from "@/lib/time-format";
 import { Toggle } from "@/components/toggle";
 
 export interface SettingsPageTexts {
@@ -52,12 +54,13 @@ export function SettingsPage({ t }: { t: SettingsPageTexts }) {
   const s = t.s;
   const style = useChartStyle();
   const theme = useThemeChoice();
+  const timeFormat = useTimeFormat();
   const dashaYear = useDashaYear();
   const [open, setOpen] = useState(false);
   const [asking, setAsking] = useState(false);
   /** The chevron turns only after the visitor's own click: opened by itself on arrival, it is up at once. */
   const [turned, setTurned] = useState(false);
-  const ids = { format: useId(), formatHint: useId(), adv: useId(), year: useId(), yearHint: useId(), reset: useId(), resetText: useId() };
+  const ids = { format: useId(), formatHint: useId(), time: useId(), timeHint: useId(), adv: useId(), year: useId(), yearHint: useId(), reset: useId(), resetText: useId() };
   const resetButton = useRef<HTMLButtonElement>(null);
   const keepButton = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -121,6 +124,20 @@ export function SettingsPage({ t }: { t: SettingsPageTexts }) {
             options={[
               { value: "south", label: s.chartFormat.south },
               { value: "north", label: s.chartFormat.north },
+            ]}
+          />
+        </div>
+        {/* Time format (0.9.7a2.2, FR-SET-05): a display preference, no "(default)" mark, kept by Reset */}
+        <div className="settings-row">
+          <RowLabel label={s.timeFormat.label} hint={s.timeFormat.hint} labelId={ids.time} hintId={ids.timeHint} />
+          <Toggle<TimeFormat>
+            label={s.timeFormat.label}
+            describedBy={ids.timeHint}
+            value={timeFormat}
+            onChange={setTimeFormat}
+            options={[
+              { value: "12", label: s.timeFormat.h12 },
+              { value: "24", label: s.timeFormat.h24 },
             ]}
           />
         </div>

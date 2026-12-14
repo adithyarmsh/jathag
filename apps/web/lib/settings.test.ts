@@ -184,7 +184,7 @@ describe("the Settings page (spec §12)", () => {
     expect(en.settingsPage.reset).toEqual({
       button: "Reset all settings",
       title: "Reset all settings?",
-      text: "The dasha year goes back to 365.25 days. Your birth chart format, theme and saved charts stay as they are.",
+      text: "The dasha year goes back to 365.25 days. Your birth chart format, time format, theme and saved charts stay as they are.",
       keep: "Keep them",
       confirm: "Reset",
     });

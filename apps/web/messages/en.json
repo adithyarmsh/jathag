@@ -110,6 +110,7 @@
     "time": {
       "label": "Time of birth",
       "hint": "As written on the birth record. 12 AM = midnight · 12 PM = noon.",
+      "hint24": "As written on the birth record. 00:00 = midnight · 12:00 = noon.",
       "hour": "Hour",
       "hourPlaceholder": "HH",
       "minute": "Minute",
@@ -229,6 +230,7 @@
     "dayRange": "Day goes from 1 to 31.",
     "monthChoose": "Please choose a month from the list, or type 1 to 12.",
     "hourRange12": "Hour goes from 1 to 12.",
+    "hourRange24": "Hour goes from 0 to 23.",
     "minuteRange": "Minutes go from 0 to 59.",
     "dmsDegreesLat": "Please enter the latitude degrees, from 0 to 90.",
     "dmsDegreesLng": "Please enter the longitude degrees, from 0 to 180.",
@@ -548,8 +550,14 @@
   },
   "settingsPage": {
     "saved": "Saved in this browser.",
-    "cardLabel": "Chart format and theme",
+    "cardLabel": "Chart format, time format and theme",
     "chartFormat": { "label": "Birth chart format", "hint": "The one you grew up with.", "south": "South Indian", "north": "North Indian" },
+    "timeFormat": {
+      "label": "Time format",
+      "hint": "How times are typed and shown.",
+      "h12": "12-hour",
+      "h24": "24-hour"
+    },
     "advanced": {
       "button": "Show advanced options",
       "hint": "How the chart is calculated.",
@@ -573,7 +581,7 @@
     "reset": {
       "button": "Reset all settings",
       "title": "Reset all settings?",
-      "text": "The dasha year goes back to 365.25 days. Your birth chart format, theme and saved charts stay as they are.",
+      "text": "The dasha year goes back to 365.25 days. Your birth chart format, time format, theme and saved charts stay as they are.",
       "keep": "Keep them",
       "confirm": "Reset"
     },
@@ -1507,11 +1515,12 @@
   },
   "about": {
     "lastUpdatedDates": {
-      "privacy": "11 December 2026",
+      "privacy": "14 December 2026",
       "terms": "10 December 2026",
       "disclaimer": "10 December 2026",
       "sources": "10 December 2026"
     },
+    "privacyNoticeDate": "11 December 2026",
     "privacyNotice": "Privacy policy updated on {date}: we now count visits, without cookies.",
     "privacyNoticeLink": "Privacy policy",
     "faqEyebrow": "FAQ",

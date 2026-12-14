@@ -48,7 +48,7 @@ import { profileFromUrl } from "@/lib/profile-link";
 import type { BirthInputs } from "@/lib/profiles";
 import { to24h, type Period } from "@/lib/time-12h";
 import {
-  boxesFromValues, dateRangeBad, dateRangeCheck, dayFull, dayOutOfRange, hourFull12, hourOutOfRange12, monthLabel, pastedDate,
+  boxesFromValues, boxText, dateRangeBad, dateRangeCheck, dayFull, dayOutOfRange, hourFull, hourOutOfRange, hourTo24, monthLabel, pastedDate,
   sixtyOutOfRange, timeRangeBad, timeRangeCheck, twoDigitsFull, valuesFromBoxes, yearFull, type Box, type DateBox, type TimeBox,
 } from "@/lib/typed-entry";
 import type { Messages } from "@/lib/i18n";
@@ -63,6 +63,7 @@ import { ChartStyleChoice } from "./chart-style-choice";
 import { ClockNoteButton } from "./clock-note-button";
 import { PlaceSearch } from "./place-search";
 import { focusBox, MonthBox, NumberBox } from "./typed-boxes";
+import { useTimeFormat } from "@/components/time-format-store";
 
 type Errors = Partial<Record<FormField, string>>;
 type Group = "date" | "time" | "place" | "lat" | "lng";
@@ -229,7 +230,10 @@ export function BirthFormCard({
   // The typed boxes (0.9.7a2.1, D-305) hold text ("08", "08 · Aug"); the form values below are what the
   // old dropdowns gave ("8"), so requests, saved charts and links stay byte for byte the same.
   const short = f.date.monthsShort;
-  const [initBoxes] = useState(() => boxesFromValues(init, short));
+  // The Time format (0.9.7a2.2, FR-SET-05): 24-hour = Hour 0–23 and no AM | PM. 12-hour while the page is
+  // drawn on the server; the CSS hides the AM | PM buttons and the 12-hour hint before the first paint.
+  const timeFormat = useTimeFormat();
+  const [initBoxes] = useState(() => boxesFromValues(init, short, timeFormat));
   const [dayText, setDayText] = useState(initBoxes.day);
   const [monthText, setMonthText] = useState(initBoxes.month);
   const [year, setYear] = useState(initBoxes.year);
@@ -239,11 +243,25 @@ export function BirthFormCard({
   /** The typed box being typed in (its range message waits), and the boxes left at least once. */
   const [typing, setTyping] = useState<Box | null>(null);
   const [leftBoxes, setLeftBoxes] = useState<Box[]>([]);
-  const { day, month, hour, minute, second } = valuesFromBoxes(
+  /** AM | PM as picked (12-hour); in 24-hour AM / PM comes from the Hour box. */
+  const [periodPick, setPeriodPick] = useState<Period | null>(init.period);
+  const { day, month, hour, minute, second, period } = valuesFromBoxes(
     { day: dayText, month: monthText, year, hour: hourText, minute: minuteText, second: secondText },
     short,
+    timeFormat,
+    periodPick,
   );
-  const [period, setPeriod] = useState<Period | null>(init.period);
+  // The format changed while the form is open (the page arriving in 24-hour after its server render, or
+  // another tab): the Hour box is shown again in the new format, the same time.
+  const [hourFormat, setHourFormat] = useState(timeFormat);
+  if (hourFormat !== timeFormat) {
+    setHourFormat(timeFormat);
+    if (timeFormat === "24") setHourText(hourTo24(hour, period));
+    else {
+      setHourText(boxText(hour));
+      setPeriodPick(period);
+    }
+  }
   const [place, setPlace] = useState<PlaceSuggestion | null>(init.place);
   /** The user's own pick; null = the remembered one (South the first time). */
   const [styleChoice, setStyleChoice] = useState<ChartStyle | null>(draft?.styleChoice ?? null);
@@ -297,16 +315,16 @@ export function BirthFormCard({
   // timing, except that a check which waits for the field to be left also waits while a box of its group
   // is being typed in. "February 1993 has 28 days." and the like still show at once.
   const rangeWords = {
-    dayRange: t.missing.dayRange, monthChoose: t.missing.monthChoose, hourRange12: t.missing.hourRange12,
+    dayRange: t.missing.dayRange, monthChoose: t.missing.monthChoose, hourRange12: t.missing.hourRange12, hourRange24: t.missing.hourRange24,
     minuteRange: t.missing.minuteRange, secondRange: t.missing.dmsSeconds,
   };
   const dateBoxes = { day: dayText, monthBad: monthText !== "" && !month };
   const timeBoxes = { hour: hourText, minute: minuteText, second: secondsOn ? secondText : null };
   const visible = (b: Box, group: boolean) => (leftBoxes.includes(b) || group) && typing !== b;
   const dateRangeAll = dateRangeCheck(dateBoxes, () => true, rangeWords);
-  const timeRangeAll = timeRangeCheck(timeBoxes, () => true, rangeWords);
+  const timeRangeAll = timeRangeCheck(timeBoxes, () => true, rangeWords, timeFormat);
   const dateBase = checkDate(dayOutOfRange(dayText) ? "" : day, month, year, { missing: t.missing, errors: t.errors, months: f.date.months });
-  const timeBase = checkTime(hourOutOfRange12(hourText) ? "" : hour, sixtyOutOfRange(minuteText) ? "" : minute, period, t);
+  const timeBase = checkTime(hourOutOfRange(hourText, timeFormat) ? "" : hour, sixtyOutOfRange(minuteText) ? "" : minute, period, t);
   const dateCheck = dateRangeAll ?? dateBase;
   const timeCheck = timeRangeAll ?? timeBase;
   const typingDate = typing !== null && DATE_BOXES.includes(typing);
@@ -323,8 +341,8 @@ export function BirthFormCard({
         ? dateBase
         : null);
   const timeLive =
-    timeRangeCheck(timeBoxes, (b: TimeBox) => visible(b, shown.time), rangeWords) ??
-    (timeRangeBad(timeBoxes) || !timeBase || !shown.time || typingTime ? null : timeBase);
+    timeRangeCheck(timeBoxes, (b: TimeBox) => visible(b, shown.time), rangeWords, timeFormat) ??
+    (timeRangeBad(timeBoxes, timeFormat) || !timeBase || !shown.time || typingTime ? null : timeBase);
 
   const dateMessage = serverErrors.date ?? dateLive?.message;
   const timeMessage = serverErrors.time ?? timeLive?.message;
@@ -671,7 +689,7 @@ export function BirthFormCard({
                   placeholder={f.time.hourPlaceholder}
                   value={hourText}
                   max={2}
-                  full={hourFull12}
+                  full={hourFull(timeFormat)}
                   nextId={ids.minute}
                   previousId={ids.year}
                   onText={(v) => typedTime("hour", setHourText, v)}
@@ -720,25 +738,31 @@ export function BirthFormCard({
                   </>
                 )}
               </div>
-              <Toggle
-                label={f.time.period}
-                options={[
-                  { value: "am", label: f.time.am },
-                  { value: "pm", label: f.time.pm },
-                ]}
-                value={period}
-                onChange={(p) => {
-                  setPeriod(p);
-                  changed("time");
-                }}
-                firstId={ids.period}
-                describedBy={timeDescribedBy}
-                invalid={timeBad("period")}
-                className="w-[7.5rem] shrink-0"
-              />
+              {/* AM | PM only in 12-hour; .tf-12 also hides it before the first paint in 24-hour */}
+              {timeFormat === "12" && (
+                <Toggle
+                  label={f.time.period}
+                  options={[
+                    { value: "am", label: f.time.am },
+                    { value: "pm", label: f.time.pm },
+                  ]}
+                  value={periodPick}
+                  onChange={(p) => {
+                    setPeriodPick(p);
+                    changed("time");
+                  }}
+                  firstId={ids.period}
+                  describedBy={timeDescribedBy}
+                  invalid={timeBad("period")}
+                  className="tf-12 w-[7.5rem] shrink-0"
+                />
+              )}
             </div>
+            {/* Both hints are in the page (the home form is drawn on the server); CSS shows the one for
+                the Time format on <html> (D-305 item 3). */}
             <p id={ids.timeHint} className="field-hint mt-2">
-              {f.time.hint}
+              <span className="tf-12">{f.time.hint}</span>
+              <span className="tf-24">{f.time.hint24}</span>
             </p>
             <div aria-live="polite">
               <ErrorText id={ids.timeError} text={timeMessage} />
