@@ -79,7 +79,7 @@ export function SignStrip({
   };
   const onLeave = (b: StripBlock) => () => setHovered((h) => (h === b.id ? null : h));
 
-  const fontPx = phone ? 11 : 12;
+  const fontPx = 12; // nothing under 12 px on any screen (D-299 item 4, D-309)
   const years = width === null ? [] : visibleYears(view.years, width, phone);
   const pct = (x: number) => `${(x * 100).toFixed(4)}%`;
 

@@ -402,7 +402,7 @@ describe("the fact tiles' value on phones (D-255)", () => {
   const css = readFileSync(join(import.meta.dirname, "../app/globals.css"), "utf8");
   it("phones (< 640 px): 16 to 19 px, smaller only for a word that would not fit (0.9.7a); never broken inside a word", () => {
     const phone = /@media \(width < 40rem\) \{[\s\S]*?\n {2}\.fact-tile-value \{([^}]*)\}/.exec(css)![1]!;
-    expect(phone).toContain("font-size: min(clamp(16px, 4.4vw, 19px), calc((100cqi - 4px) / var(--word-em, 1)));");
+    expect(phone).toContain("font-size: max(12px, min(clamp(16px, 4.4vw, 19px), calc((100cqi - 4px) / var(--word-em, 1))));"); // never under 12 px (D-309)
     expect(phone).toContain("overflow-wrap: normal;");
     expect(phone).toContain("hyphens: manual;");
     // 4.4vw: 16 px at 360 px, 17.16 px at 390 px

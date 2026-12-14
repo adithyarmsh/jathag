@@ -66,7 +66,7 @@ import {
 import { birthClockFormatter } from "@/lib/date-format";
 import type { Messages } from "@/lib/i18n";
 import { richText } from "@/lib/i18n";
-import { longestWordEm, moonFacts } from "@/lib/south-chart";
+import { longestWordEm, moonFacts, tileRowStackAt } from "@/lib/south-chart";
 import { setChartStyle, useChartStyle } from "@/components/chart-style-store";
 import { setShownSecond } from "@/components/second-chart-store";
 import { InfoPopup } from "@/components/info-popup";
@@ -424,7 +424,9 @@ export function BirthChartSection({
           </svg>
         </button>
       </div>
-      <ul className="fact-tiles">
+      {/* Phones: one row of three, stacked only where a long name would need less than 12 px (D-309).
+          A tile = 18 px padding + 2 px border + the value's 4 px right padding around the value's room. */}
+      <ul className="fact-tiles" style={{ "--stack-at": `${tileRowStackAt(facts.map((f) => f.value), 24)}px` } as CSSProperties}>
         {facts.map((f) => (
           <li key={f.key} className="fact-tile">
             <p className="fact-tile-label text-[12px] leading-4 font-semibold tracking-[0.06em] text-muted uppercase">

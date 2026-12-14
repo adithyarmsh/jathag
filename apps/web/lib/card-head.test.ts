@@ -105,12 +105,12 @@ describe("the fixed top row (test 1): sticky inside the card's own scroll area, 
     expect(html).not.toMatch(/house-card-eyebrow|type-label|Today&#x27;s sky/);
   });
 
-  it("the CSS for the title (Fraunces 24) and the chip (11 px 600 capitals, accent-soft, 1 px accent, accent-text)", () => {
+  it("the CSS for the title (Fraunces 24) and the chip (12 px 600 capitals since 0.9.7b.1, accent-soft, 1 px accent, accent-text)", () => {
     const title = /\n\.card-head-title \{([^}]*)\}/.exec(css)![1]!;
     expect(title).toContain("font-family: var(--font-display);");
     expect(title).toContain("font-size: 24px;");
     const chip = /\n\.status-chip \{([^}]*)\}/.exec(css)![1]!;
-    for (const d of ["font-size: 11px;", "font-weight: 600;", "text-transform: uppercase;", "background-color: var(--accent-soft);", "border: 1px solid var(--accent);", "color: var(--accent-text);"]) {
+    for (const d of ["font-size: 12px;", "font-weight: 600;", "text-transform: uppercase;", "background-color: var(--accent-soft);", "border: 1px solid var(--accent);", "color: var(--accent-text);"]) {
       expect(chip).toContain(d);
     }
     expect(css).not.toContain("house-card-eyebrow-accent");
@@ -297,9 +297,12 @@ describe("wording (test 4, spec §5.3)", () => {
 
   it("no old visible wording left anywhere in en.json", () => {
     const all = JSON.stringify(en);
-    for (const old of ["Saved profiles", "See my chart", "See a sample chart", "Chart style", "What you'll get", "Type your town or city", "Nothing is stored on our servers", "Today's sky ·", "Long-term · Mahadasha", "Medium-term · Antardasha", "House · {area}"]) {
+    for (const old of ["Saved profiles", "See my chart", "See a sample chart", "Chart style", "What you'll get", "Type your town or city", "Today's sky ·", "Long-term · Mahadasha", "Medium-term · Antardasha", "House · {area}"]) {
       expect(all, old).not.toContain(old);
     }
+    // Back once, approved by D-309: only as the phone line of the home page's "Private by design" box.
+    expect(all.split("Nothing is stored on our servers")).toHaveLength(2);
+    expect(en.home.features.cards.private.phone).toBe("No account needed. Nothing is stored on our servers.");
   });
 
   it("'Generate my chart' one step larger (17 px), same height; not 'Update chart'", () => {

@@ -94,7 +94,7 @@ describe("the gold underline on small sub-headings (D-148 item 2)", () => {
   });
 
   it("never on the section eyebrows or field labels", () => {
-    expect(read("app/list-bits.tsx")).toContain('<p className="type-label">{eyebrow}</p>');
+    expect(read("app/list-bits.tsx")).toContain('<p className="type-label section-eyebrow max-sm:sr-only">{eyebrow}</p>');
     for (const f of ["app/list-bits.tsx", "app/home-view.tsx", "app/page.tsx", "app/profiles/page.tsx", "components/placeholder-page.tsx", "app/birth-form.tsx", "app/advanced-settings.tsx", "components/field.tsx"]) {
       expect(read(f), f).not.toContain("sub-heading");
     }

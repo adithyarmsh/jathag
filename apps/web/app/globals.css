@@ -1392,7 +1392,7 @@ body {
 }
 .timeline-now-label {
   color: var(--accent-text);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 13px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -1423,7 +1423,7 @@ body {
 .timeline-name {
   overflow: hidden;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 14px;
   text-align: center;
 }
@@ -1628,7 +1628,7 @@ body {
 }
 .float-eyebrow {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 14px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -1722,7 +1722,7 @@ body {
 .float-phase-names {
   display: flex;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 14px;
 }
 .float-phase-names > span { flex-basis: 0; }
@@ -2991,6 +2991,16 @@ html:not([data-time-format="24"]) .tf-24 {
 @media (width < 48rem) {
   .maha-when { font-size: 12px; line-height: 18px; }
 }
+/* Phones, slimmer since 0.9.7b.1 (D-309, spec §6.14): title Fraunces 18/24, dates and ages 14/20 on one
+   line (they wrap only where a 320 px screen cannot hold both), the bar 6 px. Same rows on the Sade Sati list. */
+@media (width < 40rem) {
+  .maha-row { padding: 8px 12px; row-gap: 0; }
+  .maha-title { font-size: 18px; line-height: 24px; }
+  .maha-when { font-size: 14px; line-height: 20px; column-gap: 10px; }
+  .maha-progress { margin-top: 6px; }
+  .maha-progress .bar { height: 6px; }
+  .maha-progress-text { margin-top: 2px; }
+}
 /* From 48rem one line, four columns (0.6.3.1, D-187): name 18.5rem (296 px; fits the longest name,
    "Mercury Mahadasha · 17 years", about 245 px) · dates 14.375rem (230 px; the longest range, "11 Oct 2011 –
    11 Oct 2027" at 14 px, is about 185 px, so there is clear space before the ages) · ages · status 7rem,
@@ -3287,7 +3297,7 @@ html:not([data-time-format="24"]) .tf-24 {
   font-weight: 500;
 }
 .life-area-active {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 14px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -3754,7 +3764,7 @@ html:not([data-time-format="24"]) .tf-24 {
   .strip-row { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
   .strip-name-spacer { display: none; }
   .strip-track { height: 44px; }
-  .strip-block { font-size: 11px; }
+  .strip-block { font-size: 12px; }
 }
 
 /* ---------------------------------------------------------------- saved profiles (0.4.7, spec §11) */
@@ -4044,7 +4054,7 @@ html:not([data-time-format="24"]) .tf-24 {
   border-radius: var(--radius-pill);
   background-color: var(--accent-soft);
   color: var(--accent-text);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 14px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -5042,7 +5052,7 @@ button.house-card-link {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  background-color: color-mix(in srgb, var(--bg) 96%, transparent);
+  background-color: var(--bg); /* fully solid since 0.9.7b.1 (D-309): nothing shows through */
   border-bottom: 1px solid var(--line);
 }
 @media (width < 40rem) {
@@ -5170,25 +5180,34 @@ button.house-card-link {
 }
 
 @media (width < 40rem) {
-  /* 32 px between sections: the star with 16 px above and below (was 44 + 44) */
+  /* 32 px between sections: since 0.9.7b.1 (D-309, spec §6.14) one 1 px line hairline, no star */
   .chart-divider {
-    padding: 16px 48px;
+    gap: 0;
+    padding: 16px 0;
   }
-  /* Section headings 24/30 */
+  .chart-divider .divider-star {
+    display: none;
+  }
+  /* Section headings Fraunces 20/27 (D-309; were 24/30) */
   .chart-section .section-heading.type-h2 {
-    font-size: 24px;
-    line-height: 30px;
+    font-size: 20px;
+    line-height: 27px;
   }
 
-  /* Lagna, Moon sign, Birth star: one row of three small tiles; long values wrap, never overflow. */
+  /* Lagna, Moon sign, Birth star: one row of three small tiles; long values wrap, never overflow. Since
+     0.9.7b.1 (D-309) the row stacks into one column where a long name would need less than 12 px (as
+     .house-tiles; e.g. Shatabhisha at 320 px). */
   .fact-tiles {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
   }
   .fact-tile {
+    flex: 1 1 calc((var(--stack-at, 0px) - 100%) * 999);
+    min-width: 0;
     padding: 10px 8px 10px 10px;
   }
   .fact-tile-label {
-    font-size: 11px;
+    font-size: 12px;
     line-height: 14px;
   }
   /* The "i" spacer exactly one label line tall (was 16 px), so it never reaches down beside the value's
@@ -5205,7 +5224,7 @@ button.house-card-link {
     container-type: inline-size;
   }
   .fact-tile-value {
-    font-size: min(clamp(16px, 4.4vw, 19px), calc((100cqi - 4px) / var(--word-em, 1)));
+    font-size: max(12px, min(clamp(16px, 4.4vw, 19px), calc((100cqi - 4px) / var(--word-em, 1))));
     line-height: 1.26;
     overflow-wrap: normal;
     hyphens: manual;
@@ -5229,7 +5248,7 @@ button.house-card-link {
     border-radius: var(--radius-md);
   }
   .panchanga-label {
-    font-size: 11px;
+    font-size: 12px;
     line-height: 14px;
   }
   .panchanga-label::before {
@@ -5245,8 +5264,8 @@ button.house-card-link {
   .panchanga-line,
   .panchanga-extra {
     margin-top: 2px;
-    font-size: 12px;
-    line-height: 17px;
+    font-size: 13px; /* the phone type scale's "where tight" size (D-299 item 4, D-309); was 12/17 */
+    line-height: 18px;
   }
   /* The 44 px "i" sits 6 px out of the tile's corner (into the 8 px gap), so its drawn circle ends above
      the value's first line and a long value ("Uttara Ashadha") never runs under it. */
@@ -5455,12 +5474,16 @@ button.house-card-link {
   margin-top: 10px;
 }
 /* SIGN · LORD · PLANETS (board DeclutterHouse) */
+/* One row of three; one column only where a long name would need less than 12 px (0.9.7b.1, D-309):
+   each tile's basis is hugely negative (→ 0, they share the row) above --stack-at and hugely positive
+   (→ one per line) below it (--stack-at from tileRowStackAt in lib/south-chart.ts). */
 .house-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .house-tile {
+  flex: 1 1 calc((var(--stack-at, 0px) - 100%) * 999);
   min-width: 0;
   /* A size container (0.9.7a, D-251): the value shrinks to fit its widest word instead of breaking it. */
   container-type: inline-size;
@@ -5470,7 +5493,7 @@ button.house-card-link {
   border-radius: var(--radius-md);
 }
 .house-tile-label {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 16px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -5481,7 +5504,7 @@ button.house-card-link {
   margin-top: 2px;
   font-family: var(--font-display);
   font-optical-sizing: auto;
-  font-size: min(18px, calc(100cqi / var(--word-em, 1)));
+  font-size: max(12px, min(18px, calc(100cqi / var(--word-em, 1))));
   line-height: 24px;
   overflow-wrap: normal;
 }
@@ -5805,7 +5828,7 @@ button.house-card-link {
 }
 .settings-default {
   margin-left: 6px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 16px;
   font-weight: 500;
   color: var(--muted);
@@ -5900,4 +5923,160 @@ button.house-card-link {
 .not-default-link:hover,
 .not-default-link:focus-visible {
   text-decoration-color: currentColor;
+}
+
+/* The phone type scale (D-299 item 4, spec §6.14, 0.9.7b.1): readings 16/26, group titles 20. Last in the
+   file, so it wins over the rules above at the same specificity. */
+@media (width < 40rem) {
+  .reading-body { font-size: 16px; line-height: 26px; }
+  .reading-group-title { font-size: 20px; line-height: 27px; }
+  /* The chart's page title 30, card titles 20 (the chart titles, the Sade Sati status card). */
+  .chart-section .section-heading.type-h1 { font-size: 30px; line-height: 36px; }
+  .chart-col-name { font-size: 20px; }
+  .ss-status-title > .font-display { font-size: 20px; }
+}
+
+/* ---------------------------------------------------------------- home on phones (0.9.7b.1, D-309, FR-HOME-09, spec §5.6)
+   Below 640 px only; from 640 px the row's wrapper, list and items take no box of their own (display:
+   contents), so the six cards sit in the bento grid exactly as before. Last in the file, so these rules win
+   over the feature-card rules above at the same specificity. */
+.slideshow-arrow,
+.feature-phone-line,
+.feature-dots,
+.nutshell-phone {
+  display: none;
+}
+@media (width >= 40rem) {
+  .slideshow-row,
+  .feature-row-wrap,
+  .feature-row,
+  .feature-row-item {
+    display: contents;
+  }
+}
+@media (width < 40rem) {
+  /* The slideshow: ‹ chart › in one row (44 px targets, muted, 8 px into the card's padding); the chart takes
+     what is left, at most 260 px. A sideways swipe is the slideshow's, an up-down one scrolls the page. */
+  .slideshow-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    margin-inline: -8px;
+  }
+  .slideshow-arrow {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-pill);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .slideshow-stage {
+    width: min(260px, 100% - 88px);
+    height: auto;
+    aspect-ratio: 1;
+    touch-action: pan-y;
+  }
+
+  /* Each card's short phone line instead of the long one; no mini timeline; the nutshell under the row. */
+  .feature-wide-line,
+  .feature-card .timeline,
+  .nutshell-card {
+    display: none;
+  }
+  .feature-phone-line {
+    display: block;
+  }
+  .nutshell-phone {
+    display: flex;
+    margin-top: 0;
+  }
+
+  /* The five slim boxes in one row that scrolls sideways and snaps, running to the screen's right edge
+     (about one and a half boxes show); 236 px wide, card, line edge, radius 14, padding 12. */
+  .feature-row-wrap {
+    min-width: 0;
+    margin-right: -16px;
+  }
+  .feature-row {
+    position: relative; /* a scroll box is a positioning container (D-119, lib/page-width.test.ts) */
+    display: flex;
+    gap: 10px;
+    padding: 0 16px 2px 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .feature-row::-webkit-scrollbar {
+    display: none;
+  }
+  .feature-row:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .feature-row-item {
+    display: flex;
+    flex: none;
+    width: 236px;
+    scroll-snap-align: start;
+  }
+  .feature-row .feature-card {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 36px minmax(0, 1fr);
+    grid-template-areas:
+      "tile title"
+      "tile text";
+    align-content: start;
+    column-gap: 12px;
+    row-gap: 2px;
+    padding: 12px;
+    border-radius: 14px;
+    box-shadow: none;
+  }
+  .feature-row .feature-card-top {
+    display: contents;
+  }
+  .feature-row .feature-tile {
+    grid-area: tile;
+  }
+  .feature-row .feature-card-title {
+    grid-area: title;
+    font-size: 17px;
+    line-height: 23px;
+  }
+  .feature-row .feature-card-text {
+    grid-area: text;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  /* Five dots under the row: where the row is (decoration only). */
+  .feature-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding-right: 16px;
+  }
+  .feature-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background-color: var(--line);
+    transition: width 200ms var(--ease), background-color 200ms var(--ease);
+  }
+  .feature-dot[data-on] {
+    width: 16px;
+    background-color: var(--accent);
+  }
+}
+@media (width < 40rem) and (prefers-reduced-motion: reduce) {
+  .feature-dot {
+    transition: none;
+  }
 }
