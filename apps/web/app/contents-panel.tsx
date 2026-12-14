@@ -27,7 +27,7 @@
 import { isShareHash } from "@/lib/share-link";
 import { useCallback, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import type { Messages } from "@/lib/i18n";
-import { activeIndex, headingId, readingLine, SECTIONS, type SectionId } from "@/lib/contents";
+import { activeIndex, coverIndex, headingId, readingLine, SECTIONS, type SectionId } from "@/lib/contents";
 import { trapFocusIndex } from "@/lib/shell";
 import { CloseIcon } from "@/components/icons";
 
@@ -40,7 +40,8 @@ const SCROLL_IDLE_MS = 150;
 type Text = Messages["chartPage"]["contents"];
 
 /**
- * The current section while scrolling (fix after D-139). Measured on scroll and resize (once per frame)
+ * The current section while scrolling (fix after D-139; on phones since 0.9.7b.1 the section covering
+ * most of the screen under the section bar, lib/contents.ts coverIndex, D-309). Measured on scroll and resize (once per frame)
  * and whenever the page changes height (e.g. the edit panel opens), against the line where jumps land
  * (lib/contents.ts readingLine: the page's scroll-padding-top, which includes the fixed details bar on
  * desktop). A chosen section is current at once and stays current until the reader scrolls by hand
@@ -64,9 +65,16 @@ export function useActiveSection(sections: unknown): SectionId {
         if (pinned) return setActive(pinned);
         const root = document.documentElement;
         const pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
-        const tops = els.map((e) => e.getBoundingClientRect().top);
+        const rects = els.map((e) => e.getBoundingClientRect());
         const atEnd = window.innerHeight + window.scrollY >= root.scrollHeight - 4;
-        setActive(SECTIONS[activeIndex(tops, readingLine(pad), atEnd)]!);
+        // Phones (the section bar is shown): the section covering most of the screen under the bar
+        // (D-309). Tablets and desktop keep the heading line (D-139).
+        const bar = document.querySelector<HTMLElement>(".section-bar");
+        if (bar && bar.offsetParent !== null) {
+          setActive(SECTIONS[coverIndex(rects, bar.getBoundingClientRect().bottom, window.innerHeight, atEnd)]!);
+        } else {
+          setActive(SECTIONS[activeIndex(rects.map((r) => r.top), readingLine(pad), atEnd)]!);
+        }
       });
     };
     const jumpEnded = () => {
@@ -91,6 +99,9 @@ export function useActiveSection(sections: unknown): SectionId {
     window.addEventListener("scrollend", jumpEnded);
     window.addEventListener("resize", measure);
     window.addEventListener(CHOSEN, onChosen);
+    // A section fading up (components/reveal.tsx) moves while no scroll happens: measure again when it lands.
+    document.addEventListener("transitionend", measure);
+    document.addEventListener("animationend", measure);
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     ro?.observe(document.body);
     measure();
@@ -99,6 +110,8 @@ export function useActiveSection(sections: unknown): SectionId {
       window.removeEventListener("scrollend", jumpEnded);
       window.removeEventListener("resize", measure);
       window.removeEventListener(CHOSEN, onChosen);
+      document.removeEventListener("transitionend", measure);
+      document.removeEventListener("animationend", measure);
       ro?.disconnect();
       cancelAnimationFrame(frame);
       window.clearTimeout(idle);

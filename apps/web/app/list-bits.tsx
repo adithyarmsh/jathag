@@ -11,7 +11,8 @@ import { Reveal } from "@/components/reveal";
  * One section of the chart page: an anchored <section> (works without JavaScript), the eyebrow, the
  * heading (focusable, so the contents panel can move focus to it) and the one-liner. Fades up once when it
  * scrolls into view (components/reveal.tsx).
- * Phones (< 640 px, step 0.7.5.1, spec §6.13): eyebrow + heading only; with `infoLabel` the one-liner
+ * Phones (< 640 px, step 0.7.5.1, spec §6.13; since 0.9.7b.1, D-309, §6.14: the eyebrow is for screen
+ * readers only, since it names the section, e.g. "Dasha periods", where the heading may not): heading only; with `infoLabel` the one-liner
  * moves into an "i" beside the heading (same words, the eyebrow as its title, the button named
  * `infoLabel`, "About this section"); without it the one-liner is simply hidden there (Life areas and
  * Panchanga, whose one-liners were already hidden on phones, D-194, D-205). From 640 px nothing changes.
@@ -42,8 +43,8 @@ export function ChartSection({
   const H = level === 1 ? "h1" : "h2";
   return (
     <Reveal as="section" id={id} labelledBy={headingId(id)} className={`chart-section ${className}`.trim()}>
-      <p className="type-label">{eyebrow}</p>
-      <div className="section-title-row mt-2">
+      <p className="type-label section-eyebrow max-sm:sr-only">{eyebrow}</p>
+      <div className="section-title-row mt-2 max-sm:mt-0">
         <H id={headingId(id)} tabIndex={-1} className={`${level === 1 ? "type-h1" : "type-h2"} section-heading min-w-0 [overflow-wrap:anywhere]`}>
           {heading}
         </H>

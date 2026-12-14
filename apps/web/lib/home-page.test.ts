@@ -83,7 +83,7 @@ describe("feature section (FR-HOME-07)", () => {
     expect(css).toMatch(/@media \(width >= 64rem\) \{\s*\.home-features-intro \{ font-size: 16px; white-space: nowrap; \}/);
   });
   it("six cards in order, words exactly as §5.5, tiles in the tier colours (gold, teal, violet, twice each)", () => {
-    const cards = [...section.matchAll(/<article class="feature-card" data-size="(\w+)"[^>]*>[\s\S]*?<span class="feature-tile tile-(\d)"[\s\S]*?<h3[^>]*>([^<]+)<\/h3><\/div><p class="feature-card-text">([^<]+)<\/p>/g)];
+    const cards = [...section.matchAll(/<article class="feature-card" data-size="(\w+)"[^>]*>[\s\S]*?<span class="feature-tile tile-(\d)"[\s\S]*?<h3[^>]*>([^<]+)<\/h3><\/div><p class="feature-card-text feature-wide-line">([^<]+)<\/p><p class="feature-card-text feature-phone-line">([^<]+)<\/p>/g)];
     expect(cards.map((c) => [c[3], c[1], c[2]])).toEqual([
       ["An accurate chart", "big", "1"],
       ["Your life timeline", "wide", "2"],
@@ -99,6 +99,15 @@ describe("feature section (FR-HOME-07)", () => {
       "Where the planets are now, the sign changes of the next 10 years, and your Sade Sati.",
       "The day you were born in the Hindu calendar: tithi, weekday, nakshatra, yoga, karana, and the lunar month and year.",
       "No account needed. Your birth details are used to calculate your chart and aren't saved on our servers.",
+    ]);
+    // Phones (0.9.7b.1, D-309, spec §5.6): the approved short lines
+    expect(cards.map((c) => text(c[5]!))).toEqual([
+      "Rasi, Navamsa and 18 more charts, checked against reference charts.",
+      "Your dasha periods, and where you are today.",
+      "Over 700 short readings. No jargon, no fear.",
+      "Where the planets are now, and your Sade Sati.",
+      "Your birth day in the Hindu calendar.",
+      "No account needed. Birth details aren't saved on our servers.",
     ]);
     expect(FEATURE_CARDS.map((c) => c.tier)).toEqual([1, 2, 3, 1, 2, 3]);
   });
@@ -139,7 +148,8 @@ describe("feature section (FR-HOME-07)", () => {
     expect(section).toContain(`<figcaption class="nutshell-label">Leo Lagna · in a nutshell</figcaption><blockquote class="nutshell-text">${sample.nutshell!.text}</blockquote>`);
   });
   it("'Why we built Jathag ›' under the grid, to /about, 44 px tall", () => {
-    expect(section).toMatch(/<\/div><a class="home-why" href="\/about">Why we built Jathag ›<\/a><\/section>$/);
+    // since 0.9.7b.1 the phones' nutshell box sits between the grid and the link (hidden from 640 px)
+    expect(section).toMatch(/<\/div><figure class="nutshell nutshell-phone">[\s\S]*?<\/figure><a class="home-why" href="\/about">Why we built Jathag ›<\/a><\/section>$/);
   });
 });
 

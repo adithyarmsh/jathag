@@ -108,7 +108,7 @@ describe("the birth chart section: Rasi and Navamsa side by side on wide screens
 
   it("in order: heading, ONE caption, Rasi (title, chart, note), Navamsa (title, chart, note), hint, switches, the narrow note, guide link, Compare charts, tiles", () => {
     const order = [
-      'class="type-label">Birth chart',
+      'class="type-label section-eyebrow max-sm:sr-only">Birth chart',
       "section-intro",
       'class="chart-caption max-sm:hidden"',
       'data-chart="d1"',

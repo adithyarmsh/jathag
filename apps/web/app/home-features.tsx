@@ -5,6 +5,11 @@
 // icon package). The sample pieces (slideshow, Mahadasha bar with the Now marker, the Leo Lagna nutshell)
 // come from the sample chart (lib/home-sample.ts); without them (calculation failed) the cards keep their
 // words. Under the grid: "Why we built Jathag ›" to /about.
+// Phones (< 640 px, step 0.9.7b.1, D-309, FR-HOME-09, spec §5.6): "An accurate chart" stays a full card with
+// its short phone line; the other five are slim boxes (symbol, title, the phone line) in one row that
+// scrolls sideways (app/feature-row.tsx), then the Lagna nutshell box, then "Why we built Jathag ›". No mini
+// timeline there. Each card carries both lines (`.feature-wide-line` / `.feature-phone-line`, CSS picks one),
+// and the nutshell is drawn twice (in its card from 640 px, under the row on phones), one shown at a time.
 
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -12,6 +17,7 @@ import type { HomeSample, TimelineView } from "@/lib/home-sample";
 import type { Messages } from "@/lib/i18n";
 import { fill } from "@/lib/chart-format";
 import { ChartSlideshow } from "./chart-slideshow";
+import { FeatureRow } from "./feature-row";
 
 type CardId = keyof Messages["home"]["features"]["cards"];
 
@@ -92,18 +98,38 @@ function Timeline({ v }: { v: TimelineView }) {
 
 export function HomeFeatures({ sample, t }: { sample: HomeSample | null; t: Messages }) {
   const w = t.home.features;
+  const nutshell = (where: "card" | "phone") =>
+    sample?.nutshell && (
+      <figure className={`nutshell nutshell-${where}`}>
+        <figcaption className="nutshell-label">{fill(w.nutshell, { sign: sample.nutshell.sign })}</figcaption>
+        <blockquote className="nutshell-text">{sample.nutshell.text}</blockquote>
+      </figure>
+    );
   const extra: Partial<Record<CardId, ReactNode>> = sample
     ? {
         chart: <ChartSlideshow chart={sample.chart} t={t} />,
         timeline: <Timeline v={sample.timeline} />,
-        readings: sample.nutshell && (
-          <figure className="nutshell">
-            <figcaption className="nutshell-label">{fill(w.nutshell, { sign: sample.nutshell.sign })}</figcaption>
-            <blockquote className="nutshell-text">{sample.nutshell.text}</blockquote>
-          </figure>
-        ),
+        readings: nutshell("card"),
       }
     : {};
+  const card = (c: (typeof FEATURE_CARDS)[number]) => (
+    <article key={c.id} className="feature-card" data-size={c.size} aria-labelledby={`feature-${c.id}`}>
+      <div className="feature-card-top">
+        <span className={`feature-tile tile-${c.tier}`} aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" focusable="false">
+            {SYMBOLS[c.id]}
+          </svg>
+        </span>
+        <h3 id={`feature-${c.id}`} className="feature-card-title">
+          {w.cards[c.id].title}
+        </h3>
+      </div>
+      <p className="feature-card-text feature-wide-line">{w.cards[c.id].text}</p>
+      <p className="feature-card-text feature-phone-line">{w.cards[c.id].phone}</p>
+      {extra[c.id]}
+    </article>
+  );
+  const [first, ...rest] = FEATURE_CARDS;
   return (
     <section aria-labelledby="features-heading" className="home-features">
       <div className="home-features-head">
@@ -113,23 +139,16 @@ export function HomeFeatures({ sample, t }: { sample: HomeSample | null; t: Mess
         <p className="home-features-intro">{w.intro}</p>
       </div>
       <div className="feature-grid">
-        {FEATURE_CARDS.map((c) => (
-          <article key={c.id} className="feature-card" data-size={c.size} aria-labelledby={`feature-${c.id}`}>
-            <div className="feature-card-top">
-              <span className={`feature-tile tile-${c.tier}`} aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" focusable="false">
-                  {SYMBOLS[c.id]}
-                </svg>
-              </span>
-              <h3 id={`feature-${c.id}`} className="feature-card-title">
-                {w.cards[c.id].title}
-              </h3>
-            </div>
-            <p className="feature-card-text">{w.cards[c.id].text}</p>
-            {extra[c.id]}
-          </article>
-        ))}
+        {card(first!)}
+        <FeatureRow count={rest.length} labelledBy="features-heading">
+          {rest.map((c) => (
+            <li key={c.id} className="feature-row-item">
+              {card(c)}
+            </li>
+          ))}
+        </FeatureRow>
       </div>
+      {nutshell("phone")}
       <Link href="/about" className="home-why">
         {w.why}
       </Link>

@@ -152,7 +152,7 @@ describe('section intros move into an "i" on phones', () => {
   it.each(Object.entries(rendered))("%s: the same words in the pop-up, titled by the eyebrow, button \"About this section\"", (_id, h) => {
     const pop = popup(h);
     expect(pop.label).toBe("About this section");
-    expect(pop.title).toBe(text(/<p class="type-label">([^<]+)<\/p>/.exec(h)![1]!));
+    expect(pop.title).toBe(text(/<p class="type-label section-eyebrow max-sm:sr-only">([^<]+)<\/p>/.exec(h)![1]!));
     expect(pop.body).toBe(intro(h));
   });
 
@@ -184,8 +184,8 @@ describe('section intros move into an "i" on phones', () => {
     expect(h).not.toContain("section-intro");
   });
 
-  it("section headings 24/30 on phones; a very long name wraps instead of widening the page", () => {
-    expect(rule(".chart-section .section-heading.type-h2", phoneCss)).toMatch(/font-size: 24px;\s*line-height: 30px;/);
+  it("section headings 20/27 on phones (0.9.7b.1, D-309); a very long name wraps instead of widening the page", () => {
+    expect(rule(".chart-section .section-heading.type-h2", phoneCss)).toMatch(/font-size: 20px;\s*line-height: 27px;/);
     expect(rendered.chart).toMatch(/<h1 id="chart-title" tabindex="-1" class="type-h1 section-heading min-w-0 \[overflow-wrap:anywhere\]">/);
   });
 });
@@ -194,8 +194,8 @@ describe("chart section top (spec §6.13)", () => {
   const block = createElement("p", { className: "title-block-test" }, "14 Aug 1992 · 6:45 AM · Chennai, Tamil Nadu, India");
   const chart = html(createElement(BirthChartSection, { result: res, birth: BIRTH, heading: "Sample chart", place: "Chennai", t: en, titleBlock: block }));
 
-  it("one title block: eyebrow, h1, then the title block right under the heading row", () => {
-    expect(chart).toMatch(/<p class="type-label">Birth chart<\/p><div class="section-title-row mt-2"><h1[^>]*>Sample chart<\/h1>[\s\S]*?<\/div><p class="title-block-test">/);
+  it("one title block: eyebrow (screen readers only on phones since 0.9.7b.1), h1, then the title block right under the heading row", () => {
+    expect(chart).toMatch(/<p class="type-label section-eyebrow max-sm:sr-only">Birth chart<\/p><div class="section-title-row mt-2 max-sm:mt-0"><h1[^>]*>Sample chart<\/h1>[\s\S]*?<\/div><p class="title-block-test">/);
   });
 
   it("the sample's block (date and place once, the note, Make your own chart) is phones only, and its separate bar is hidden there", () => {
@@ -216,12 +216,13 @@ describe("chart section top (spec §6.13)", () => {
     expect(chart).toContain("chart-arrow-select"); // the second-chart control stays
   });
 
-  it("Lagna, Moon sign, Birth star: one row of three small tiles on phones (11 px label, Fraunces 16–19 since 0.7.5.4, long values wrap)", () => {
+  it("Lagna, Moon sign, Birth star: one row of three small tiles on phones (12 px label since 0.9.7b.1, Fraunces 16–19 since 0.7.5.4, long values wrap)", () => {
     expect([...chart.matchAll(/<li class="fact-tile">/g)]).toHaveLength(3);
-    expect(rule(".fact-tiles", phoneCss)).toMatch(/grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
-    expect(rule(".fact-tile-label", phoneCss)).toMatch(/font-size: 11px;/);
+    expect(rule(".fact-tiles", phoneCss)).toMatch(/display: flex;\s*flex-wrap: wrap;/); // three in a row, one column only where a name would need < 12 px (D-309)
+    expect(rule(".fact-tile", phoneCss)).toMatch(/flex: 1 1 calc\(\(var\(--stack-at, 0px\) - 100%\) \* 999\);/);
+    expect(rule(".fact-tile-label", phoneCss)).toMatch(/font-size: 12px;/);
     const v = rule(".fact-tile-value", phoneCss);
-    expect(v).toMatch(/font-size: min\(clamp\(16px, 4\.4vw, 19px\), calc\(\(100cqi - 4px\) \/ var\(--word-em, 1\)\)\);/); // D-255, 0.9.7a
+    expect(v).toMatch(/font-size: max\(12px, min\(clamp\(16px, 4\.4vw, 19px\), calc\(\(100cqi - 4px\) \/ var\(--word-em, 1\)\)\)\);/); // D-255, 0.9.7a; never under 12 px (D-309)
     expect(v).toMatch(/overflow-wrap: normal;/); // never inside a word (D-251)
   });
 });
@@ -419,15 +420,16 @@ describe("folded lists (phones only; desktop shows everything)", () => {
 });
 
 describe("Panchanga 2 × 3 on phones and spacing", () => {
-  it("six tiles two per row, value Fraunces 18, plain line 12/17, long values wrap", () => {
+  it("six tiles two per row, value Fraunces 18, plain line 13/18 (0.9.7b.1), long values wrap", () => {
     expect(rule(".panchanga-tiles", phoneCss)).toMatch(/grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
     expect(rule(".panchanga-value", phoneCss)).toMatch(/font-size: 18px;\s*line-height: 23px;/);
-    expect(rule(".panchanga-line,\n  .panchanga-extra", phoneCss)).toMatch(/font-size: 12px;\s*line-height: 17px;/);
+    expect(rule(".panchanga-line,\n  .panchanga-extra", phoneCss)).toMatch(/font-size: 13px;[^\n]*\s*line-height: 18px;/);
     expect(rule(".panchanga-value")).toMatch(/overflow-wrap: anywhere;/);
   });
 
-  it("32 px between sections on phones (16 px each side of the star); desktop keeps 64", () => {
-    expect(rule(".chart-divider", phoneCss)).toMatch(/padding: 16px 48px;/);
+  it("32 px between sections on phones, a 1 px hairline without the star (0.9.7b.1, D-309); desktop keeps 64 and the star", () => {
+    expect(rule(".chart-divider", phoneCss)).toMatch(/gap: 0;\s*padding: 16px 0;/);
+    expect(rule(".chart-divider .divider-star", phoneCss)).toMatch(/display: none;/);
     expect(css).toMatch(/@media \(width >= 64rem\) \{\s*\.divider \{ padding: 64px 0; \}/);
     expect([...source("app/chart-page.tsx").matchAll(/<Divider className="chart-divider" \/>/g)]).toHaveLength(7);
   });

@@ -159,6 +159,19 @@ export function longestWordEm(text: string): number {
   const words = text.split(/\s+/).filter(Boolean);
   return Math.max(0, ...words.map((w) => centreNameWidth(w, 1))) * CENTRE_WIDTH_MARGIN;
 }
+/** The smallest text on any screen (D-299 item 4, D-309): a tile value never shrinks below this. */
+export const MIN_TEXT_PX = 12;
+
+/**
+ * The row width (px) below which a row of tiles stacks into one column (0.9.7b.1, D-309, spec §6.14):
+ * where the widest word of any value would need less than 12 px to fit its tile. `extraPx` = a tile's
+ * width that is not the value's room (padding, borders); `gapPx` = the gap between tiles. Used as the
+ * CSS `--stack-at` of `.fact-tiles` (phones) and `.house-tiles`.
+ */
+export function tileRowStackAt(values: readonly string[], extraPx: number, gapPx = 8): number {
+  const em = Math.max(0, ...values.map(longestWordEm));
+  return Math.ceil(values.length * (em * MIN_TEXT_PX + extraPx) + (values.length - 1) * gapPx);
+}
 /** Line height of a two-line centre name, × font size. */
 export const CENTRE_LINE_HEIGHT = 1.25;
 

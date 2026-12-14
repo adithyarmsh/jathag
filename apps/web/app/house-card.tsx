@@ -30,7 +30,7 @@
 // lib/readings.ts's views; the reading texts are @jathag/content's.
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { longestWordEm } from "@/lib/south-chart";
+import { longestWordEm, tileRowStackAt } from "@/lib/south-chart";
 import type { ChartResponse } from "@jathag/api";
 import type { Rect } from "@/lib/card-motion";
 import { AREA_PERIODS_FOLDED, areaPeriodsFoldLabel, type AreaPeriodsView, type HouseCardView } from "@/lib/house-card";
@@ -382,7 +382,8 @@ export function HouseCardD1({
           </p>
         )}
         {view.tiles && (
-          <dl className="house-tiles mt-4">
+          // Stacked only where a long name would need less than 12 px (D-309); a tile = 20 px padding + 2 px border.
+          <dl className="house-tiles mt-4" style={{ "--stack-at": `${tileRowStackAt([view.tiles.sign, view.tiles.lord, view.tiles.planets], 22)}px` } as CSSProperties}>
             {(
               [
                 ["sign", c.tiles.sign, view.tiles.sign],

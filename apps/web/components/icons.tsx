@@ -55,6 +55,15 @@ export function CloseIcon() {
   );
 }
 
+/** ‹ or › (the home slideshow's Previous / Next chart buttons, 0.9.7b.1; decoration: the button carries the name). */
+export function ArrowIcon({ back = false }: { back?: boolean }) {
+  return (
+    <svg {...base} width={20} height={20} viewBox="0 0 16 16" strokeWidth={1.75}>
+      <path d={back ? "M10 3.5 5.5 8 10 12.5" : "M6 3.5 10.5 8 6 12.5"} />
+    </svg>
+  );
+}
+
 /** The gold four-point star (spec §3.6). */
 export const STAR_D = "M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z";
 

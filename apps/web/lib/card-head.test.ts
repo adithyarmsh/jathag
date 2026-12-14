@@ -105,12 +105,12 @@ describe("the fixed top row (test 1): sticky inside the card's own scroll area, 
     expect(html).not.toMatch(/house-card-eyebrow|type-label|Today&#x27;s sky/);
   });
 
-  it("the CSS for the title (Fraunces 24) and the chip (11 px 600 capitals, accent-soft, 1 px accent, accent-text)", () => {
+  it("the CSS for the title (Fraunces 24) and the chip (12 px 600 capitals since 0.9.7b.1, accent-soft, 1 px accent, accent-text)", () => {
     const title = /\n\.card-head-title \{([^}]*)\}/.exec(css)![1]!;
     expect(title).toContain("font-family: var(--font-display);");
     expect(title).toContain("font-size: 24px;");
     const chip = /\n\.status-chip \{([^}]*)\}/.exec(css)![1]!;
-    for (const d of ["font-size: 11px;", "font-weight: 600;", "text-transform: uppercase;", "background-color: var(--accent-soft);", "border: 1px solid var(--accent);", "color: var(--accent-text);"]) {
+    for (const d of ["font-size: 12px;", "font-weight: 600;", "text-transform: uppercase;", "background-color: var(--accent-soft);", "border: 1px solid var(--accent);", "color: var(--accent-text);"]) {
       expect(chip).toContain(d);
     }
     expect(css).not.toContain("house-card-eyebrow-accent");
