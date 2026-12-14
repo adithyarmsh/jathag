@@ -9,7 +9,8 @@ import type { Messages } from "./i18n";
 import type { Period } from "./time-12h";
 
 export type DatePart = "day" | "month" | "year";
-export type TimePart = "hour" | "minute" | "period";
+/** "second" only for a range problem in the seconds box (0.9.7a2.1). */
+export type TimePart = "hour" | "minute" | "second" | "period";
 
 export interface Check<P extends string> {
   message: string;

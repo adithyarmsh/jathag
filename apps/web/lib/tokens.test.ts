@@ -34,8 +34,8 @@ function value(body: string, name: string): string | undefined {
 const norm = (v: string | undefined) => v?.replace(/\s+/g, "").toLowerCase();
 
 describe("design tokens: tokens.json ↔ globals.css", () => {
-  it("reads the token file (19 colours: danger added in 0.6.2.A, D-181)", () => {
-    expect(tokens.color.tokens).toHaveLength(19);
+  it("reads the token file (22 colours: danger added in 0.6.2.A, D-181; moon-lit, moon-crater, moon-unlit in 0.9.7a.1.B, D-303)", () => {
+    expect(tokens.color.tokens).toHaveLength(22);
   });
 
   it.each(tokens.color.tokens.map((t) => [t.name, t] as const))("colour %s in light and both dark blocks", (_n, t) => {
