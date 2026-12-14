@@ -107,7 +107,7 @@ describe("feature section (FR-HOME-07)", () => {
       "Over 700 short readings. No jargon, no fear.",
       "Where the planets are now, and your Sade Sati.",
       "Your birth day in the Hindu calendar.",
-      "No account needed. Nothing is stored on our servers.",
+      "No account needed. Birth details aren't saved on our servers.",
     ]);
     expect(FEATURE_CARDS.map((c) => c.tier)).toEqual([1, 2, 3, 1, 2, 3]);
   });

@@ -297,12 +297,9 @@ describe("wording (test 4, spec §5.3)", () => {
 
   it("no old visible wording left anywhere in en.json", () => {
     const all = JSON.stringify(en);
-    for (const old of ["Saved profiles", "See my chart", "See a sample chart", "Chart style", "What you'll get", "Type your town or city", "Today's sky ·", "Long-term · Mahadasha", "Medium-term · Antardasha", "House · {area}"]) {
+    for (const old of ["Saved profiles", "See my chart", "See a sample chart", "Chart style", "What you'll get", "Type your town or city", "Nothing is stored on our servers", "Today's sky ·", "Long-term · Mahadasha", "Medium-term · Antardasha", "House · {area}"]) {
       expect(all, old).not.toContain(old);
     }
-    // Back once, approved by D-309: only as the phone line of the home page's "Private by design" box.
-    expect(all.split("Nothing is stored on our servers")).toHaveLength(2);
-    expect(en.home.features.cards.private.phone).toBe("No account needed. Nothing is stored on our servers.");
   });
 
   it("'Generate my chart' one step larger (17 px), same height; not 'Update chart'", () => {

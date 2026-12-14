@@ -71,7 +71,7 @@
         "panchanga": { "title": "Your Panchanga", "text": "The day you were born in the Hindu calendar: tithi, weekday, nakshatra, yoga, karana, and the lunar month and year.",
           "phone": "Your birth day in the Hindu calendar." },
         "private": { "title": "Private by design", "text": "No account needed. Your birth details are used to calculate your chart and aren't saved on our servers.",
-          "phone": "No account needed. Nothing is stored on our servers." }
+          "phone": "No account needed. Birth details aren't saved on our servers." }
       },
       "charts": { "d1": "Rasi chart", "d9": "Navamsa chart" },
       "styles": { "south": "South Indian style", "north": "North Indian style" },
