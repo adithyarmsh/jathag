@@ -480,7 +480,7 @@ describe("the details bar stays fixed under the header on desktop only (D-139 it
     expect(desktop.join("")).toMatch(/html:has\(\.details-sticky\) \{\s*scroll-padding-top: calc\(70px \+ 24px \+ var\(--details-h, 90px\) \+ 32px\);/);
     expect(desktop.join("")).toMatch(/\.contents-rail \{[^}]*top: calc\(70px \+ 24px \+ var\(--details-h, 90px\) \+ 24px\);/);
     const page = readFileSync(join(WEB, "app/chart-page.tsx"), "utf8");
-    expect(page).toContain('<div ref={barRef} className={shown.source.kind === "sample" ? "details-sticky max-sm:hidden" : "details-sticky"}>');
+    expect(page).toContain('<div ref={barRef} className="details-sticky max-sm:hidden">');
     expect(page).toContain('root.style.setProperty("--details-h"');
   });
 });

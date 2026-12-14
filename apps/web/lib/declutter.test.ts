@@ -201,7 +201,8 @@ describe("chart section top (spec §6.13)", () => {
   it("the sample's block (date and place once, the note, Make your own chart) is phones only, and its separate bar is hidden there", () => {
     const page = source("app/chart-page.tsx");
     expect(page).toContain('<div className="chart-title-block sm:hidden">');
-    expect(page).toContain('shown.source.kind === "sample" ? "details-sticky max-sm:hidden" : "details-sticky"');
+    // since 0.9.7b.2 (founder's option A) no chart has the bar on phones
+    expect(page).toContain('"details-sticky max-sm:hidden"');
     expect(page).toMatch(/chart-title-block sm:hidden">\s*<p[^>]*>\{detailsLine\(shown\.birth, t, timeFormat\)\}<\/p>\s*<p[^>]*>\{p\.details\.sampleNote\}<\/p>\s*<div className="mt-3 flex flex-wrap gap-2">\s*<NewChartButton/);
   });
 

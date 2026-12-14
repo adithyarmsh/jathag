@@ -146,12 +146,24 @@ describe("the CSS: phones only (tablets and computers keep the long page)", () =
   });
 });
 
-describe("the slimmer details bar on phones (D-298) and the home nutshell (D-310)", () => {
+describe("the details on phones (D-298, founder's option A) and the home nutshell (D-310)", () => {
   const page = source("app/chart-page.tsx");
-  it("the bar's name and date line are hidden on phones; the date line sits under the chart's name instead", () => {
-    expect(page).toContain('<p className="mt-1 text-[14px] leading-[22px] text-muted break-words max-sm:hidden">');
-    expect(page).toContain('"min-w-0 max-sm:hidden"');
-    expect(page).toContain('<div className="chart-title-block sm:hidden" data-phone-details="">');
+  it("no details bar on phones for any chart; tablets and computers keep it", () => {
+    expect(page).toContain('<div ref={barRef} className="details-sticky max-sm:hidden">');
+    expect(page).toContain('<div className="flex shrink-0 flex-wrap gap-2">{detailButtons(false)}</div>');
+  });
+
+  it("the Chart tab: the date line under the name, then the buttons as a plain row (no card)", () => {
+    const block = page.slice(page.indexOf('<div className="chart-title-block sm:hidden" data-phone-details="">'));
+    expect(block.indexOf("detailsLine(shown.birth, t, timeFormat)")).toBeLessThan(block.indexOf("{detailButtons(true)}"));
+    const row = block.slice(block.indexOf("data-phone-buttons"), block.indexOf("{detailButtons(true)}"));
+    expect(row).not.toContain("card");
+    // a received chart's tag comes before its buttons
+    expect(block.indexOf("data-shared-tag")).toBeLessThan(block.indexOf("{detailButtons(true)}"));
+  });
+
+  it("only the copy on screen opens 'Edit details' on arrival (&edit), never both", () => {
+    expect(page).toContain("startOpen={editOnArrival === shown.id && phone === onPhone}");
   });
 
   it("no nutshell box under the phone feature row any more", () => {

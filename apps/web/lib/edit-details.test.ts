@@ -92,7 +92,7 @@ describe("Edit details as a pop-up", () => {
     expect(page).not.toContain("<BirthFormCard");
     expect(css).not.toContain(".edit-panel");
     expect(page).toContain('setEditOnArrival(source.kind === "profile" && source.edit ? picked.id : null);');
-    expect(page).toContain("startOpen={editOnArrival === shown.id}");
+    expect(page).toContain("startOpen={editOnArrival === shown.id && phone === onPhone}"); // only the copy on screen (0.9.7b.2)
   });
 });
 

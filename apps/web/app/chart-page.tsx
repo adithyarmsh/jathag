@@ -439,6 +439,39 @@ export function ChartPage({ t }: { t: Messages }) {
   const shownBirth = shown ? { dateTime: chartDateTime(shown.birth, t, timeFormat), place: shownPlace(shown.birth, t) } : null;
   const editStart = useMemo(() => (shown ? formFromBirth(shown.birth, shown.name === t.profiles.defaultName ? "" : shown.name) : null), [shown, t.profiles.defaultName]);
 
+  /**
+   * The chart's buttons: in the details bar (tablets and computers), and on phones as a plain row under
+   * the date line at the top of the Chart tab (0.9.7b.2, founder's option A: the bar is not shown on
+   * phones). `onPhone` says which copy this is; only the copy on screen opens "Edit details" on arrival.
+   */
+  const detailButtons = (onPhone: boolean) =>
+    shown && (
+      <>
+        {shown.source.kind === "sample" ? (
+          <NewChartButton t={t} label={p.details.makeOwn} onDone={openOwnChart} />
+        ) : shown.source.kind === "shared" ? (
+          <Button variant="primary" onClick={saveReceived} data-save-shared="">
+            {p.share.save}
+          </Button>
+        ) : (
+          shown.id &&
+          editStart && (
+            <EditDetailsButton
+              key={`${shown.id}${editOnArrival === shown.id ? ":edit" : ""}`}
+              t={t}
+              start={editStart}
+              editing={{ id: shown.id, name: shown.name }}
+              draft={editDraft(shown.id)}
+              startOpen={editOnArrival === shown.id && phone === onPhone}
+              onDone={edited}
+              className="details-btn"
+            />
+          )
+        )}
+        {ready && owner && <DownloadButton result={ready} birth={shown.birth} owner={owner} t={t} className="details-btn" />}
+      </>
+    );
+
   return (
     <main className="chart-main page-frame w-full max-w-[1168px] flex-1 px-4 py-6 sm:px-6 lg:pt-2">
       <noscript>
@@ -448,9 +481,10 @@ export function ChartPage({ t }: { t: Messages }) {
       {/* Phones (0.7.5.1, spec §6.13): the sticky section bar under the header, once the sections exist. */}
       {ready && ctx && <SectionBar t={p.contents} active={phone ? tab : active} />}
 
-      {/* Phones: the sample has no separate bar; its one title block is in the chart section (spec §6.13). */}
+      {/* Phones: no details bar (the sample since 0.7.5.1, every chart since 0.9.7b.2); the name, date line
+          and buttons are at the top of the Chart tab instead (spec §6.13, §6.14). */}
       {shown && names && (
-        <div ref={barRef} className={shown.source.kind === "sample" ? "details-sticky max-sm:hidden" : "details-sticky"}>
+        <div ref={barRef} className="details-sticky max-sm:hidden">
           <GapStars />
           <section aria-label={p.details.label} className="details-bar card-outer">
             {/* Phones (0.9.7b.2, D-298, spec §6.14): the bar is slimmer: no name and no date line (both are
@@ -473,30 +507,7 @@ export function ChartPage({ t }: { t: Messages }) {
               </p>
               {shown.source.kind === "sample" && <p className="mt-1 text-[13px] leading-5 text-muted">{p.details.sampleNote}</p>}
             </div>
-            <div className="flex shrink-0 flex-wrap gap-2">
-              {shown.source.kind === "sample" ? (
-                <NewChartButton t={t} label={p.details.makeOwn} onDone={openOwnChart} />
-              ) : shown.source.kind === "shared" ? (
-                <Button variant="primary" onClick={saveReceived} data-save-shared="">
-                  {p.share.save}
-                </Button>
-              ) : (
-                shown.id &&
-                editStart && (
-                  <EditDetailsButton
-                    key={`${shown.id}${editOnArrival === shown.id ? ":edit" : ""}`}
-                    t={t}
-                    start={editStart}
-                    editing={{ id: shown.id, name: shown.name }}
-                    draft={editDraft(shown.id)}
-                    startOpen={editOnArrival === shown.id}
-                    onDone={edited}
-                    className="details-btn"
-                  />
-                )
-              )}
-              {ready && owner && <DownloadButton result={ready} birth={shown.birth} owner={owner} t={t} className="details-btn" />}
-            </div>
+            <div className="flex shrink-0 flex-wrap gap-2">{detailButtons(false)}</div>
           </section>
         </div>
       )}
@@ -577,12 +588,21 @@ export function ChartPage({ t }: { t: Messages }) {
                         </div>
                       </div>
                     ) : (
-                      // Phones: the date line under the name, once, here (the slimmer bar above no longer has it)
+                      // Phones: the date line under the name, then the buttons as a plain row (no card), only
+                      // here on the Chart tab (0.9.7b.2, founder's option A); a received chart's tag above them
                       <div className="chart-title-block sm:hidden" data-phone-details="">
                         <p className="text-[14px] leading-[22px] text-muted break-words">
                           {detailsLine(shown.birth, t, timeFormat)}
                           {typedOffsetLine(ready) && <span> · {typedOffsetLine(ready)}</span>}
                         </p>
+                        {shown.source.kind === "shared" && owner?.kind === "named" && (
+                          <span className="shared-tag mt-3" data-shared-tag="">
+                            {p.share.tag}
+                          </span>
+                        )}
+                        <div className="mt-3 flex flex-wrap gap-2" data-phone-buttons="">
+                          {detailButtons(true)}
+                        </div>
                       </div>
                     )
                   }
