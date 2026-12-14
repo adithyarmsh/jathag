@@ -18,6 +18,8 @@
 //
 // Old links "/?profile=<id>" and "/?edit=<id>" (0.4.7) are sent on to /chart (replace, so Back does not loop).
 //
+// Date and time are typed boxes since 0.9.7a2.1 (D-305, app/typed-boxes.tsx, lib/typed-entry.ts); a box's
+// range error ("Day goes from 1 to 31.") shows once that box is left, never while typing.
 // Checks show as the user goes (once the date is complete or a field is left), and "Generate my chart"
 // never calculates while something is wrong: it moves focus to the first field to fix instead,
 // opening Advanced settings when that field is inside it.
@@ -25,13 +27,13 @@
 import { PrivacyNotice } from "@/components/privacy-notice";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type FocusEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type FocusEvent } from "react";
 import type { ChartResponse, PlaceSuggestion } from "@jathag/api";
 import { chartAnswerProblem, readChartAnswer, type FieldError, type FormField } from "@/lib/api-errors";
 import { earlyClockNote } from "@/lib/clock-note";
 import { chosenClockNote, clockChoiceView, effectiveClock } from "@/lib/clock-choice";
 import type { ClockId } from "@/lib/clock-rule";
-import { birthDate, daysInMonth, isUsableDate, usableYear } from "@/lib/birth-date";
+import { birthDate, isUsableDate, usableYear } from "@/lib/birth-date";
 import type { RepeatedTime } from "@/lib/chart-request";
 import { chartHref, SAMPLE_HREF } from "@/lib/chart-page";
 import { currentDashaYear } from "@/components/calc-settings-store";
@@ -44,7 +46,11 @@ import { ErrorIcon } from "@/components/icons";
 import { shownOffsetSeconds } from "@/lib/place-offset";
 import { profileFromUrl } from "@/lib/profile-link";
 import type { BirthInputs } from "@/lib/profiles";
-import { HOURS, MINUTES, SECONDS, to24h, type Period } from "@/lib/time-12h";
+import { to24h, type Period } from "@/lib/time-12h";
+import {
+  boxesFromValues, dateRangeBad, dateRangeCheck, dayFull, dayOutOfRange, hourFull12, hourOutOfRange12, monthLabel, pastedDate,
+  sixtyOutOfRange, timeRangeBad, timeRangeCheck, twoDigitsFull, valuesFromBoxes, yearFull, type Box, type DateBox, type TimeBox,
+} from "@/lib/typed-entry";
 import type { Messages } from "@/lib/i18n";
 import { Button, buttonClass } from "@/components/button";
 import { leaveHandoff } from "@/components/chart-handoff";
@@ -56,11 +62,10 @@ import { AdvancedSettings, dmsBoxId, type DmsError } from "./advanced-settings";
 import { ChartStyleChoice } from "./chart-style-choice";
 import { ClockNoteButton } from "./clock-note-button";
 import { PlaceSearch } from "./place-search";
+import { focusBox, MonthBox, NumberBox } from "./typed-boxes";
 
 type Errors = Partial<Record<FormField, string>>;
 type Group = "date" | "time" | "place" | "lat" | "lng";
-
-const two = (n: number) => String(n).padStart(2, "0");
 
 function ErrorText({ id, text }: { id: string; text?: string }) {
   if (!text) return null;
@@ -83,19 +88,8 @@ function ChevronIcon() {
 /** True when focus has left the element (and everything inside it). */
 const left = (e: FocusEvent<HTMLElement>) => !e.currentTarget.contains(e.relatedTarget as Node | null);
 
-/** Desktop (≥ 1024 px): the Month list uses short names there (spec §5.2). */
-const DESKTOP = "(min-width: 64rem)";
-function subscribeDesktop(onChange: () => void) {
-  const mq = window.matchMedia(DESKTOP);
-  mq.addEventListener("change", onChange);
-  return () => mq.removeEventListener("change", onChange);
-}
-const useDesktop = () =>
-  useSyncExternalStore(
-    subscribeDesktop,
-    () => window.matchMedia(DESKTOP).matches,
-    () => false,
-  );
+const DATE_BOXES: readonly Box[] = ["day", "month", "year"];
+const TIME_BOXES: readonly Box[] = ["hour", "minute", "second"];
 
 /** What a successful "Generate my chart" hands on (the profile is already saved). */
 export interface FormDone {
@@ -227,18 +221,28 @@ export function BirthFormCard({
   };
   const init = draft?.values ?? start.values;
 
-  const desktop = useDesktop();
   // The remembered style (lib/chart-style.ts via components/chart-style-store.ts): the same one the
   // chart page's South / North toggle shows and changes (D-143 item 1).
   const storedStyle = useChartStyle();
 
   const [name, setName] = useState(init.name);
-  const [day, setDay] = useState(init.day);
-  const [month, setMonth] = useState(init.month);
-  const [year, setYear] = useState(init.year);
-  const [hour, setHour] = useState(init.hour);
-  const [minute, setMinute] = useState(init.minute);
-  const [second, setSecond] = useState(init.second);
+  // The typed boxes (0.9.7a2.1, D-305) hold text ("08", "08 · Aug"); the form values below are what the
+  // old dropdowns gave ("8"), so requests, saved charts and links stay byte for byte the same.
+  const short = f.date.monthsShort;
+  const [initBoxes] = useState(() => boxesFromValues(init, short));
+  const [dayText, setDayText] = useState(initBoxes.day);
+  const [monthText, setMonthText] = useState(initBoxes.month);
+  const [year, setYear] = useState(initBoxes.year);
+  const [hourText, setHourText] = useState(initBoxes.hour);
+  const [minuteText, setMinuteText] = useState(initBoxes.minute);
+  const [secondText, setSecondText] = useState(initBoxes.second);
+  /** The typed box being typed in (its range message waits), and the boxes left at least once. */
+  const [typing, setTyping] = useState<Box | null>(null);
+  const [leftBoxes, setLeftBoxes] = useState<Box[]>([]);
+  const { day, month, hour, minute, second } = valuesFromBoxes(
+    { day: dayText, month: monthText, year, hour: hourText, minute: minuteText, second: secondText },
+    short,
+  );
   const [period, setPeriod] = useState<Period | null>(init.period);
   const [place, setPlace] = useState<PlaceSuggestion | null>(init.place);
   /** The user's own pick; null = the remembered one (South the first time). */
@@ -287,17 +291,40 @@ export function BirthFormCard({
   const date = fullDate && isUsableDate(fullDate) ? fullDate : null;
   const time = to24h(hour, minute, period);
   const yearNumber = usableYear(year);
-  const maxDay = daysInMonth(month ? Number(month) : null, /^\d{4}$/.test(year) ? Number(year) : null);
 
-  // Live checks (D-094 items 3–4).
-  const dateCheck = checkDate(day, month, year, { missing: t.missing, errors: t.errors, months: f.date.months });
-  const timeCheck = checkTime(hour, minute, period, t);
+  // Live checks (D-094 items 3–4). Range problems in a typed box (D-305 4c) show once that box is left,
+  // or after "Generate my chart", and never while it is being typed in; the other checks keep their old
+  // timing, except that a check which waits for the field to be left also waits while a box of its group
+  // is being typed in. "February 1993 has 28 days." and the like still show at once.
+  const rangeWords = {
+    dayRange: t.missing.dayRange, monthChoose: t.missing.monthChoose, hourRange12: t.missing.hourRange12,
+    minuteRange: t.missing.minuteRange, secondRange: t.missing.dmsSeconds,
+  };
+  const dateBoxes = { day: dayText, monthBad: monthText !== "" && !month };
+  const timeBoxes = { hour: hourText, minute: minuteText, second: secondsOn ? secondText : null };
+  const visible = (b: Box, group: boolean) => (leftBoxes.includes(b) || group) && typing !== b;
+  const dateRangeAll = dateRangeCheck(dateBoxes, () => true, rangeWords);
+  const timeRangeAll = timeRangeCheck(timeBoxes, () => true, rangeWords);
+  const dateBase = checkDate(dayOutOfRange(dayText) ? "" : day, month, year, { missing: t.missing, errors: t.errors, months: f.date.months });
+  const timeBase = checkTime(hourOutOfRange12(hourText) ? "" : hour, sixtyOutOfRange(minuteText) ? "" : minute, period, t);
+  const dateCheck = dateRangeAll ?? dateBase;
+  const timeCheck = timeRangeAll ?? timeBase;
+  const typingDate = typing !== null && DATE_BOXES.includes(typing);
+  const typingTime = typing !== null && TIME_BOXES.includes(typing);
   const typed = typedCoordinates({ coordFormat, dms, lat, lng });
   const latValue = manualOn ? typed.lat : null;
   const lngValue = manualOn ? typed.lng : null;
   const dateComplete = Boolean(day && month && year.length === 4);
-  const dateLive = dateCheck && (shown.date || dateCheck.immediate || dateComplete) ? dateCheck : null;
-  const timeLive = timeCheck && shown.time ? timeCheck : null;
+  const dateLive =
+    dateRangeCheck(dateBoxes, (b: DateBox) => visible(b, shown.date), rangeWords) ??
+    (dateRangeBad(dateBoxes) || !dateBase
+      ? null
+      : dateBase.immediate || ((shown.date || dateComplete) && !typingDate)
+        ? dateBase
+        : null);
+  const timeLive =
+    timeRangeCheck(timeBoxes, (b: TimeBox) => visible(b, shown.time), rangeWords) ??
+    (timeRangeBad(timeBoxes) || !timeBase || !shown.time || typingTime ? null : timeBase);
 
   const dateMessage = serverErrors.date ?? dateLive?.message;
   const timeMessage = serverErrors.time ?? timeLive?.message;
@@ -351,6 +378,36 @@ export function BirthFormCard({
   }
 
   const show = (g: Group) => setShown((s) => (s[g] ? s : { ...s, [g]: true }));
+
+  const leave = (b: Box) => {
+    setTyping((x) => (x === b ? null : x));
+    setLeftBoxes((l) => (l.includes(b) ? l : [...l, b]));
+  };
+  /** A date box changed. */
+  const typedDate = (b: DateBox, set: (v: string) => void, v: string) => {
+    set(v);
+    setTyping(b);
+    changed("date");
+  };
+  /** A time box changed. */
+  const typedTime = (b: TimeBox, set: (v: string) => void, v: string) => {
+    set(v);
+    setTyping(b);
+    changed("time");
+  };
+  /** "14/08/1992" pasted into Day fills all three boxes (D-305 4b); the Month as typed, checked as usual. */
+  const pasteDate = (text: string) => {
+    const d = pastedDate(text);
+    if (!d) return false;
+    const m = Number(d.month);
+    setDayText(d.day);
+    setMonthText(m >= 1 && m <= 12 ? monthLabel(m, short) : d.month);
+    setYear(d.year);
+    setLeftBoxes((l) => [...new Set<Box>([...l, "day", "month"])]);
+    changed("date");
+    focusBox(ids.hour);
+    return true;
+  };
 
   // Move keyboard focus after the messages are on screen (so screen readers read them with the field).
   const pendingFocus = useRef<string | null>(null);
@@ -432,6 +489,7 @@ export function BirthFormCard({
     );
     if (problem0 || !date || !time) {
       setShown({ date: true, time: true, place: true, lat: true, lng: true });
+      setTyping(null);
       if (problem0?.inAdvanced) openAdvancedAt(coordinateTarget(problem0.field === "lat" ? "lat" : "lng"));
       else if (problem0) pendingFocus.current = ids[problem0.field as Exclude<typeof problem0.field, "lat" | "lng">];
       return;
@@ -492,47 +550,6 @@ export function BirthFormCard({
   const dateDescribedBy = dateMessage ? ids.dateError : undefined;
   const timeDescribedBy = [ids.timeHint, timeMessage ? ids.timeError : null, ambiguous ? ids.repeated : null].filter(Boolean).join(" ");
 
-  // The Day list: only days that exist for the chosen month and year. A day chosen earlier that no
-  // longer exists (31 → April) stays visible, flagged, until it is changed.
-  const dayOptions = Array.from({ length: maxDay }, (_, i) => i + 1);
-  if (day && Number(day) > maxDay) dayOptions.push(Number(day));
-  const monthNames = desktop ? f.date.monthsShort : f.date.months;
-
-  const timeSelect = (
-    which: "hour" | "minute" | "second",
-    value: string,
-    set: (v: string) => void,
-    options: readonly number[],
-    placeholder: string | null,
-    label: string,
-  ) => (
-    <div className="w-[4.75rem] sm:w-[5.25rem]">
-      <label htmlFor={ids[which]} className="sr-only">
-        {label}
-      </label>
-      <span className="select-wrap">
-        <select
-          id={ids[which]}
-          value={value}
-          aria-invalid={which !== "second" && timeBad(which) ? true : undefined}
-          aria-describedby={timeDescribedBy}
-          onChange={(e) => {
-            set(e.target.value);
-            changed("time");
-          }}
-          className="form-input form-select tabular-nums"
-        >
-          {placeholder !== null && <option value="">{placeholder}</option>}
-          {options.map((n) => (
-            <option key={n} value={String(n)}>
-              {which === "hour" ? n : two(n)}
-            </option>
-          ))}
-        </select>
-      </span>
-    </div>
-  );
-
   return (
     <>
       <section className={editing || bare ? "birth-form" : "birth-form card-outer p-4 sm:p-6 lg:p-7"}>
@@ -568,7 +585,7 @@ export function BirthFormCard({
             />
           </div>
 
-          {/* Date of birth: Day and Month dropdowns, Year typed (D-094 item 3) + the old-clock "i" */}
+          {/* Date of birth: typed Day, Month (a combobox) and Year (0.9.7a2.1, D-305) + the old-clock "i" */}
           <fieldset
             aria-describedby={dateDescribedBy}
             onBlur={(e) => {
@@ -589,84 +606,56 @@ export function BirthFormCard({
                 />
               )}
             </div>
-            <div className="mt-2 grid grid-cols-[4.5rem_minmax(0,1fr)_4.75rem] gap-2 sm:grid-cols-[5.5rem_minmax(0,1fr)_5.5rem] sm:gap-3">
-              <div>
-                <label htmlFor={ids.day} className="sr-only">
-                  {f.date.day}
-                </label>
-                <span className="select-wrap">
-                  <select
-                    id={ids.day}
-                    value={day}
-                    aria-invalid={dateBad("day") || undefined}
-                    aria-describedby={dateDescribedBy}
-                    onChange={(e) => {
-                      setDay(e.target.value);
-                      changed("date");
-                    }}
-                    className="form-input form-select tabular-nums"
-                  >
-                    <option value="">{f.date.dayPlaceholder}</option>
-                    {dayOptions.map((n) => (
-                      <option key={n} value={String(n)}>
-                        {n}
-                      </option>
-                    ))}
-                  </select>
-                </span>
-              </div>
-              <div>
-                <label htmlFor={ids.month} className="sr-only">
-                  {f.date.month}
-                </label>
-                <span className="select-wrap">
-                  <select
-                    id={ids.month}
-                    value={month}
-                    aria-invalid={dateBad("month") || undefined}
-                    aria-describedby={dateDescribedBy}
-                    onChange={(e) => {
-                      setMonth(e.target.value);
-                      changed("date");
-                    }}
-                    className="form-input form-select"
-                  >
-                    <option value="">{f.date.monthPlaceholder}</option>
-                    {monthNames.map((label, i) => (
-                      <option key={f.date.months[i]} value={String(i + 1)}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </span>
-              </div>
-              <div>
-                <label htmlFor={ids.year} className="sr-only">
-                  {f.date.year}
-                </label>
-                <input
-                  id={ids.year}
-                  inputMode="numeric"
-                  autoComplete="off"
-                  maxLength={4}
-                  placeholder={f.date.yearPlaceholder}
-                  value={year}
-                  aria-invalid={dateBad("year") || undefined}
-                  aria-describedby={dateDescribedBy}
-                  onChange={(e) => {
-                    setYear(e.target.value.replace(/\D/g, ""));
-                    changed("date");
-                  }}
-                  className="form-input tabular-nums"
-                />
-              </div>
+            <div className="date-boxes mt-2">
+              <NumberBox
+                id={ids.day}
+                label={f.date.day}
+                placeholder={f.date.dayPlaceholder}
+                value={dayText}
+                max={2}
+                full={dayFull}
+                nextId={ids.month}
+                onText={(v) => typedDate("day", setDayText, v)}
+                onPaste={pasteDate}
+                invalid={dateBad("day")}
+                describedBy={dateDescribedBy}
+                onLeave={() => leave("day")}
+              />
+              <MonthBox
+                id={ids.month}
+                label={f.date.month}
+                placeholder={f.date.monthPlaceholder}
+                text={monthText}
+                onText={(v) => typedDate("month", setMonthText, v)}
+                full={f.date.months}
+                short={short}
+                nextId={ids.year}
+                previousId={ids.day}
+                invalid={dateBad("month")}
+                describedBy={dateDescribedBy}
+                onLeave={() => leave("month")}
+              />
+              <NumberBox
+                id={ids.year}
+                label={f.date.year}
+                placeholder={f.date.yearPlaceholder}
+                value={year}
+                max={4}
+                full={yearFull}
+                nextId={ids.hour}
+                previousId={ids.month}
+                onText={(v) => typedDate("year", setYear, v)}
+                invalid={dateBad("year")}
+                describedBy={dateDescribedBy}
+                onLeave={() => leave("year")}
+              />
             </div>
             <div aria-live="polite">
               <ErrorText id={ids.dateError} text={dateMessage} />
             </div>
           </fieldset>
 
-          {/* Time of birth: Hour : Minute (: Second) and AM | PM, neither pre-selected (D-094 item 2) */}
+          {/* Time of birth: typed Hour : Minute (: Second) and AM | PM, neither pre-selected (D-094 item 2, D-305) */}
           <fieldset
             aria-describedby={timeDescribedBy}
             onBlur={(e) => {
@@ -676,17 +665,58 @@ export function BirthFormCard({
             <legend className="form-label">{f.time.label}</legend>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-3">
               <div className="flex items-center gap-1.5">
-                {timeSelect("hour", hour, setHour, HOURS, f.time.hourPlaceholder, f.time.hour)}
+                <NumberBox
+                  id={ids.hour}
+                  label={f.time.hour}
+                  placeholder={f.time.hourPlaceholder}
+                  value={hourText}
+                  max={2}
+                  full={hourFull12}
+                  nextId={ids.minute}
+                  previousId={ids.year}
+                  onText={(v) => typedTime("hour", setHourText, v)}
+                  invalid={timeBad("hour")}
+                  describedBy={timeDescribedBy}
+                  onLeave={() => leave("hour")}
+                  className="time-box"
+                />
                 <span aria-hidden="true" className="text-lg font-semibold">
                   :
                 </span>
-                {timeSelect("minute", minute, setMinute, MINUTES, f.time.minutePlaceholder, f.time.minute)}
+                {/* Minute moves on only to Seconds, never into AM | PM (D-305 4d) */}
+                <NumberBox
+                  id={ids.minute}
+                  label={f.time.minute}
+                  placeholder={f.time.minutePlaceholder}
+                  value={minuteText}
+                  max={2}
+                  full={twoDigitsFull}
+                  nextId={secondsOn ? ids.second : undefined}
+                  previousId={ids.hour}
+                  onText={(v) => typedTime("minute", setMinuteText, v)}
+                  invalid={timeBad("minute")}
+                  describedBy={timeDescribedBy}
+                  onLeave={() => leave("minute")}
+                  className="time-box"
+                />
                 {secondsOn && (
                   <>
                     <span aria-hidden="true" className="text-lg font-semibold">
                       :
                     </span>
-                    {timeSelect("second", second, setSecond, SECONDS, null, f.time.second)}
+                    <NumberBox
+                      id={ids.second}
+                      label={f.time.second}
+                      placeholder={f.time.secondPlaceholder}
+                      value={secondText}
+                      max={2}
+                      previousId={ids.minute}
+                      onText={(v) => typedTime("second", setSecondText, v)}
+                      invalid={Boolean(timeLive?.parts.includes("second"))}
+                      describedBy={timeDescribedBy}
+                      onLeave={() => leave("second")}
+                      className="time-box"
+                    />
                   </>
                 )}
               </div>

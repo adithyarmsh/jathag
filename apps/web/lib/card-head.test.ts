@@ -258,7 +258,11 @@ describe("pop-ups with the birth form (test 3): outside click closes, typed deta
     const html = renderToStaticMarkup(createElement(BirthFormCard, { t: en, start: NEW_FORM_START, editing: null, bare: true, draft, onDone: () => {} }));
     expect(html).toMatch(/<input [^>]*value="Asha"/);
     expect(html).toMatch(/<input [^>]*value="Chenn"/);
-    expect(html).toMatch(/<option value="14" selected="">14<\/option>/);
+    // The typed boxes (0.9.7a2.1): Day "14", Month "08 · Aug", Hour "06", Minute "45".
+    expect(html).toMatch(/<input id="[^"]*-day"[^>]*value="14"/);
+    expect(html).toMatch(/<input id="[^"]*-month"[^>]*value="08 · Aug"/);
+    expect(html).toMatch(/<input id="[^"]*-hour"[^>]*value="06"/);
+    expect(html).toMatch(/<input id="[^"]*-minute"[^>]*value="45"/);
     expect(html).toMatch(/<input [^>]*value="1992"/);
     expect(html).toMatch(/aria-expanded="true"/);
     expect(html).toMatch(/<input type="radio" class="sr-only" name="[^"]+" checked="" value="north"\/>/);

@@ -1779,6 +1779,86 @@ body {
   text-overflow: ellipsis;
 }
 
+/* Typed date and time (0.9.7a2.1, D-299 item 8, D-305, spec §5.2): Day · Month · Year in a 1 : 1.6 : 1.2
+   grid; Hour, Minute (and Seconds) boxes of one width; numbers centred. */
+.date-boxes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1.2fr);
+  gap: 0.5rem;
+}
+@media (min-width: 40rem) {
+  .date-boxes {
+    gap: 0.75rem;
+  }
+}
+.typed-box {
+  padding-inline: 0.5rem;
+  text-align: center;
+}
+.typed-box::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.time-box {
+  width: 4.25rem;
+}
+/* The Month box: text from the left, room for the chevron at the right (select-wrap draws it). */
+.month-box {
+  padding-left: 0.75rem;
+  padding-right: 1.6rem;
+  text-align: left;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .month-box:hover:not(:focus, [aria-invalid="true"]) {
+    border-color: var(--accent);
+  }
+}
+/* Its list: card, radius 12, shadow-pop, rows 44 px, about six rows tall then it scrolls; under the box,
+   or above it when there is more room there (above the phone keypad, D-305 4a). */
+.month-list {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 0.25rem);
+  z-index: 40;
+  min-width: 100%;
+  width: max-content;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background-color: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+}
+.month-list[hidden] {
+  display: none;
+}
+.month-list-above {
+  top: auto;
+  bottom: calc(100% + 0.25rem);
+}
+.month-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0 1rem 0 0.85rem;
+  font-size: 15px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.month-option b {
+  font-weight: 700;
+}
+.month-option-active {
+  background-color: var(--accent-soft);
+}
+.month-number {
+  color: var(--muted);
+}
+
 /* AM | PM (D-094 item 2): the toggle look of spec §3.3, neither pre-selected; the pressed one is
    filled. The markup (two aria-pressed buttons) is unchanged until the full form (0.4.6). */
 .period-group {
