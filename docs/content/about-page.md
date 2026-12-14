@@ -230,7 +230,7 @@ Here is every kind of personal data Jathag touches, where it goes, why, and how 
 | Coordinates you type in yourself | Sent to our server a second time | To show the name of the nearest known place, for example "Near Chennai" | Only while the lookup runs. Not stored on the server. The place name is saved with your chart in your browser. |
 | The name you give a chart | Stays on your device, and in any chart link you share with "Include name" ticked | To label your saved charts | Until you delete the chart or clear your browser data |
 | Saved charts: the name and the birth details you entered, and when each chart was made and last opened | Your browser's storage on your device | So you can open your charts again without retyping | Until you delete the chart or clear your browser data |
-| Settings: light or dark mode, South or North Indian chart style | Your browser's storage on your device | To remember your choices | Until you change them or clear your browser data |
+| Settings: light or dark mode, South or North Indian chart style, 12- or 24-hour times, the dasha year | Your browser's storage on your device | To remember your choices | Until you change them or clear your browser data |
 | Visit counts: the page address (with everything after "?" or "#" removed, so never your birth details, a chart's name or a shared chart link), the site that sent you, and your country, browser, operating system and device type | Vercel Web Analytics, run by our hosting company Vercel | To see how many people visit, which pages they use and where they come from | One month on our plan. |
 | Technical data: your IP address, browser and device type, the address of the page requested, and the time | Handled by our hosting company, Vercel | To deliver the pages, keep the site secure and find errors | Kept briefly in Vercel's logs. On our plan these logs are kept for one hour. |
 | Emails you send us: your email address and what you write (including any birth details you choose to add) | Our mailbox, run by Google (Gmail) | To answer you | As long as needed to answer you, then deleted, at most 12 months |
@@ -249,11 +249,13 @@ Jathag's source code is public, so anyone can check how it handles data: https:/
 
 ## 5. What is stored on your device
 
-Jathag uses your browser's "local storage" (a small storage space each website gets on your own device) for three things only:
+Jathag uses your browser's "local storage" (a small storage space each website gets on your own device) for five things only:
 
 - **profiles**: your saved charts;
 - **theme**: light or dark mode;
-- **chartStyle**: South or North Indian.
+- **chartStyle**: South or North Indian;
+- **timeFormat**: 12-hour or 24-hour times;
+- **calcSettings**: your calculation settings, today the length of the dasha year.
 
 These are not cookies, and they are never sent to us. Anyone who uses the same browser on the same device can see your saved charts. To remove them, delete charts on the Saved charts page, or clear this site's data in your browser settings. In a private or incognito window, nothing is kept after you close it.
 
