@@ -12,7 +12,8 @@
 // Phones (< 640 px, since 0.7.5.1, design spec §6.13, D-244): the SECTION BAR, a sticky row of chips
 // under the header (SectionBar below), one per section with its short label (accessible name = the full
 // section name of the list); the current chip is filled and kept in view as the row scrolls sideways.
-// Choosing one jumps exactly as the panel's items do (goToSection).
+// Choosing one jumps exactly as the panel's items do (goToSection). Since 0.9.7b.2 (D-309, D-310) the chips
+// are TABS: only the chosen section is shown (app/chart-page.tsx), the current chip is the shown tab.
 //
 // Tablets (640–1023 px): a small round floating button in the bottom corner (48 px, icon only, named
 // "Contents"; three lines of different lengths, not the header's ≡ menu icon; hidden while the
@@ -30,10 +31,17 @@ import type { Messages } from "@/lib/i18n";
 import { activeIndex, coverIndex, headingId, readingLine, SECTIONS, type SectionId } from "@/lib/contents";
 import { trapFocusIndex } from "@/lib/shell";
 import { CloseIcon } from "@/components/icons";
+import { PHONE_QUERY } from "@/components/use-phone";
 
 const FOCUSABLE = 'a[href], button:not([disabled])';
 /** Sent when a section is chosen (panel, jump link, #address on load): it is current at once. */
 const CHOSEN = "jathag-section-chosen";
+/**
+ * Sent on phones instead of a jump (0.9.7b.2, D-309, D-310): the chart page (app/chart-page.tsx) shows that
+ * section's tab. `detail`: the section and whether the history entry is replaced rather than added.
+ */
+export const TAB_CHOSEN = "jathag-tab-chosen";
+export type TabChoice = { id: SectionId; replace: boolean };
 /** No scroll event for this long: a jump's scroll has ended (where the browser has no scrollend). */
 const SCROLL_IDLE_MS = 150;
 
@@ -124,8 +132,17 @@ export function useActiveSection(sections: unknown): SectionId {
  * Go to a section: it becomes current at once; the page scrolls (smoothly unless reduced motion, or
  * instantly for an address on load), focus moves to its heading and the section goes in the address
  * (without a history entry).
+ * Phones (< 640 px, since 0.9.7b.2): the sections are tabs, so this opens that section's tab instead
+ * (the chart page adds a history entry, or replaces it with `replace`, and never changes the address).
  */
-export function goToSection(id: SectionId, { instant = false, focus = true }: { instant?: boolean; focus?: boolean } = {}) {
+export function goToSection(
+  id: SectionId,
+  { instant = false, focus = true, replace = false }: { instant?: boolean; focus?: boolean; replace?: boolean } = {},
+) {
+  if (window.matchMedia(PHONE_QUERY).matches) {
+    window.dispatchEvent(new CustomEvent<TabChoice>(TAB_CHOSEN, { detail: { id, replace } }));
+    return;
+  }
   const section = document.getElementById(id);
   if (!section) return;
   window.dispatchEvent(new CustomEvent(CHOSEN, { detail: id }));

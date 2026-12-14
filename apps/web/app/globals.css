@@ -5179,15 +5179,44 @@ button.house-card-link {
   }
 }
 
+/* The chart page as tabs on phones (0.9.7b.2, D-309, D-310, spec §6.14; app/chart-page.tsx TabPane): each
+   section and its "Next" button sit in a .tab-pane, which is no box at all (display: contents), so tablets
+   and computers keep the one long page exactly as before. Below 640 px only the shown tab's pane is drawn
+   (the others display: none, so also gone for screen readers and the keyboard); no dividers between
+   sections there (the 0.9.7b.1 hairline is not needed with one section on screen). */
+.tab-pane {
+  display: contents;
+}
+.next-tab {
+  display: none;
+}
 @media (width < 40rem) {
-  /* 32 px between sections: since 0.9.7b.1 (D-309, spec §6.14) one 1 px line hairline, no star */
-  .chart-divider {
-    gap: 0;
-    padding: 16px 0;
-  }
-  .chart-divider .divider-star {
+  .tab-pane[data-tab-off] {
     display: none;
   }
+  .chart-divider {
+    display: none;
+  }
+  /* "Next: {section} ›" at the end of every tab but the last: a full-width quiet button, accent-soft fill,
+     radius 12, 48 px (spec §6.14). */
+  .next-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 32px;
+    padding: 0 16px;
+    border-radius: var(--radius-md);
+    background-color: var(--accent-soft);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 22px;
+  }
+}
+
+@media (width < 40rem) {
   /* Section headings Fraunces 20/27 (D-309; were 24/30) */
   .chart-section .section-heading.type-h2 {
     font-size: 20px;
@@ -5942,8 +5971,7 @@ button.house-card-link {
    over the feature-card rules above at the same specificity. */
 .slideshow-arrow,
 .feature-phone-line,
-.feature-dots,
-.nutshell-phone {
+.feature-dots {
   display: none;
 }
 @media (width >= 40rem) {
@@ -5982,7 +6010,7 @@ button.house-card-link {
     touch-action: pan-y;
   }
 
-  /* Each card's short phone line instead of the long one; no mini timeline; the nutshell under the row. */
+  /* Each card's short phone line instead of the long one; no mini timeline; no nutshell (D-310). */
   .feature-wide-line,
   .feature-card .timeline,
   .nutshell-card {
@@ -5990,10 +6018,6 @@ button.house-card-link {
   }
   .feature-phone-line {
     display: block;
-  }
-  .nutshell-phone {
-    display: flex;
-    margin-top: 0;
   }
 
   /* The five slim boxes in one row that scrolls sideways and snaps, running to the screen's right edge

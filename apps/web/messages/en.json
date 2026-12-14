@@ -838,7 +838,8 @@
         "sade-sati": "Sade Sati",
         "transits": "Transits",
         "planets": "Positions"
-      }
+      },
+      "next": "Next: {section} ›"
     },
     "aboutSection": "About this section",
     "chart": {

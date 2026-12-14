@@ -98,9 +98,11 @@ function Timeline({ v }: { v: TimelineView }) {
 
 export function HomeFeatures({ sample, t }: { sample: HomeSample | null; t: Messages }) {
   const w = t.home.features;
-  const nutshell = (where: "card" | "phone") =>
+  // The readings card's nutshell (wider screens; hidden on phones, where the 0.9.7b.1 box under the row
+  // was removed in 0.9.7b.2, D-310).
+  const nutshell = () =>
     sample?.nutshell && (
-      <figure className={`nutshell nutshell-${where}`}>
+      <figure className="nutshell nutshell-card">
         <figcaption className="nutshell-label">{fill(w.nutshell, { sign: sample.nutshell.sign })}</figcaption>
         <blockquote className="nutshell-text">{sample.nutshell.text}</blockquote>
       </figure>
@@ -109,7 +111,7 @@ export function HomeFeatures({ sample, t }: { sample: HomeSample | null; t: Mess
     ? {
         chart: <ChartSlideshow chart={sample.chart} t={t} />,
         timeline: <Timeline v={sample.timeline} />,
-        readings: nutshell("card"),
+        readings: nutshell(),
       }
     : {};
   const card = (c: (typeof FEATURE_CARDS)[number]) => (
@@ -148,7 +150,6 @@ export function HomeFeatures({ sample, t }: { sample: HomeSample | null; t: Mess
           ))}
         </FeatureRow>
       </div>
-      {nutshell("phone")}
       <Link href="/about" className="home-why">
         {w.why}
       </Link>

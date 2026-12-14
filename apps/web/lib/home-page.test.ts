@@ -148,8 +148,10 @@ describe("feature section (FR-HOME-07)", () => {
     expect(section).toContain(`<figcaption class="nutshell-label">Leo Lagna · in a nutshell</figcaption><blockquote class="nutshell-text">${sample.nutshell!.text}</blockquote>`);
   });
   it("'Why we built Jathag ›' under the grid, to /about, 44 px tall", () => {
-    // since 0.9.7b.1 the phones' nutshell box sits between the grid and the link (hidden from 640 px)
-    expect(section).toMatch(/<\/div><figure class="nutshell nutshell-phone">[\s\S]*?<\/figure><a class="home-why" href="\/about">Why we built Jathag ›<\/a><\/section>$/);
+    // the phones' nutshell box of 0.9.7b.1 is gone again (0.9.7b.2, D-310): the link follows the grid
+    expect(section).toMatch(/<\/div><\/div><a class="home-why" href="\/about">Why we built Jathag ›<\/a><\/section>$/);
+    expect(section).not.toContain("nutshell-phone");
+    expect(section.match(/<figure class="nutshell/g)).toHaveLength(1);
   });
 });
 

@@ -444,7 +444,7 @@ describe("which section is current", () => {
     expect(src).toContain("getComputedStyle(root).scrollPaddingTop");
     for (const ev of ['"scroll"', '"resize"', "ResizeObserver", '"scrollend"']) expect(src).toContain(ev);
     expect(src).toMatch(/window\.dispatchEvent\(new CustomEvent\(CHOSEN, \{ detail: id \}\)\);\n\s+const reduce/);
-    expect(readFileSync(join(WEB, "app/chart-page.tsx"), "utf8")).toContain("goToSection(id, { instant: true, focus: false })");
+    expect(readFileSync(join(WEB, "app/chart-page.tsx"), "utf8")).toContain("goToSection(startTab(window.location.hash), { instant: true, focus: false, replace: true })");
   });
 });
 

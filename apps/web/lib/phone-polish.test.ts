@@ -176,7 +176,7 @@ describe("the home slideshow: swipe and ‹ › (spec §5.6)", () => {
     expect(css).toMatch(/\.slideshow-arrow \{\s*display: flex;[^}]*width: 44px;\s*height: 44px;/);
     expect(css).toMatch(/\.slideshow-stage \{[^}]*touch-action: pan-y;/);
     // hidden from 640 px (the base rule), so wider screens are unchanged
-    expect(css).toMatch(/\.slideshow-arrow,\s*\.feature-phone-line,\s*\.feature-dots,\s*\.nutshell-phone \{\s*display: none;/);
+    expect(css).toMatch(/\.slideshow-arrow,\s*\.feature-phone-line,\s*\.feature-dots \{\s*display: none;/);
   });
 });
 

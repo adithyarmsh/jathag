@@ -427,9 +427,8 @@ describe("Panchanga 2 × 3 on phones and spacing", () => {
     expect(rule(".panchanga-value")).toMatch(/overflow-wrap: anywhere;/);
   });
 
-  it("32 px between sections on phones, a 1 px hairline without the star (0.9.7b.1, D-309); desktop keeps 64 and the star", () => {
-    expect(rule(".chart-divider", phoneCss)).toMatch(/gap: 0;\s*padding: 16px 0;/);
-    expect(rule(".chart-divider .divider-star", phoneCss)).toMatch(/display: none;/);
+  it("no divider between sections on phones since the tabs (0.9.7b.2, D-309; the 0.9.7b.1 hairline went with them); desktop keeps 64 and the star", () => {
+    expect(rule(".chart-divider", phoneCss)).toMatch(/^\s*display: none;\s*$/);
     expect(css).toMatch(/@media \(width >= 64rem\) \{\s*\.divider \{ padding: 64px 0; \}/);
     expect([...source("app/chart-page.tsx").matchAll(/<Divider className="chart-divider" \/>/g)]).toHaveLength(7);
   });
