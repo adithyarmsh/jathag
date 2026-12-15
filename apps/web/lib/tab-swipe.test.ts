@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { SECTIONS } from "./contents";
+import { SECTIONS, type SectionId } from "./contents";
 import {
   dragOffset,
   EDGE_PX,
@@ -78,8 +78,8 @@ describe("where a swipe leads", () => {
     expect(swipeTarget("planets", "left")).toBeNull();
   });
   it("walks all eight tabs and back", () => {
-    let tab: (typeof SECTIONS)[number] = "chart";
-    const seen = [tab];
+    let tab: SectionId = "chart";
+    const seen: SectionId[] = [tab];
     for (let n = 0; n < 7; n++) seen.push((tab = swipeResult(tab, -200, 400, 360)!));
     expect(seen).toEqual([...SECTIONS]);
     expect(swipeResult(tab, -200, 400, 360)).toBeNull();
