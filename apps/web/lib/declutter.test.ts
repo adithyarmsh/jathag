@@ -396,12 +396,11 @@ describe("folded lists (phones only; desktop shows everything)", () => {
 
   describe("Planet positions", () => {
     const h = html(createElement(PlanetsSection, { result: res, t: en }));
-    it('the heading stays; the table sits behind "Show the table" on phones', () => {
+    it("the heading stays; the table is always shown, no toggle on phones (0.9.7b.3, D-311)", () => {
       expect(h).toContain(">The exact numbers</h2>");
-      const m = /<button type="button" class="phone-opener mt-5 sm:hidden" aria-expanded="false" aria-controls="([^"]+)" data-fold-button="planets"><span>Show the table<\/span>/.exec(h);
-      expect(m).not.toBeNull();
-      expect(h).toContain(`<div id="${m![1]}" class="mt-6 max-sm:hidden" data-fold="folded"><div class="card-outer`);
-      expect(source("app/chart-page.tsx")).toContain("{open ? p.hideTable : p.showTable}");
+      expect(h).not.toContain('data-fold-button="planets"');
+      expect(h).not.toContain("Show the table");
+      expect(h).toContain('<div class="mt-6"><div class="card-outer');
     });
   });
 
@@ -474,7 +473,7 @@ describe("words (en.json, exactly as approved)", () => {
     expect(p.sadeSati.hideOthers).toBe("Hide the other periods");
     expect(p.transits.showAll).toBe("Show all 9 planets");
     expect(p.transits.showSlow).toBe("Show the slow planets only");
-    expect(p.planets.showTable).toBe("Show the table");
-    expect(p.planets.hideTable).toBe("Hide the table");
+    expect("showTable" in p.planets).toBe(false);
+    expect("hideTable" in p.planets).toBe(false);
   });
 });

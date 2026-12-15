@@ -41,7 +41,7 @@
 
 import { useTimeFormat } from "@/components/time-format-store";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { ChartResponse } from "@jathag/api";
 import { chartPageMessage, readChartAnswer } from "@/lib/api-errors";
 import {
@@ -66,6 +66,7 @@ import {
   type ChartSource,
 } from "@/lib/chart-page";
 import { headingId, sectionFromHash, type SectionId } from "@/lib/contents";
+import { useTabSwipe } from "@/components/use-tab-swipe";
 import { DEFAULT_TAB, nextTab, startTab, tabFromState, tabHistoryStep, withTab } from "@/lib/phone-tabs";
 import { fill } from "@/lib/chart-format";
 import { PHONE_QUERY, usePhone } from "@/components/use-phone";
@@ -91,7 +92,7 @@ import { CardHost, useCardHost } from "./card-host";
 import { ContentsPanel, goToSection, SectionBar, TAB_CHOSEN, useActiveSection, type TabChoice } from "./contents-panel";
 import { DashaList } from "./dasha-list";
 import { LifeAreaList } from "./life-area-list";
-import { ChartSection, Chevron } from "./list-bits";
+import { ChartSection } from "./list-bits";
 import { PanchangaSection } from "./panchanga-section";
 import { PlanetTable } from "./planet-table";
 import { GapStars } from "./gap-stars";
@@ -149,6 +150,7 @@ export function ChartPage({ t }: { t: Messages }) {
   // heading when chosen) after each one has been drawn.
   const [tab, setTab] = useState<SectionId>(DEFAULT_TAB);
   const tabRef = useRef<SectionId>(DEFAULT_TAB);
+  const swipeRef = useTabSwipe(tab);
   const [opened, setOpened] = useState<{ n: number; focus: boolean }>({ n: 0, focus: false });
   const showTab = useCallback((id: SectionId, focus: boolean) => {
     tabRef.current = id;
@@ -564,7 +566,8 @@ export function ChartPage({ t }: { t: Messages }) {
         <CardHost result={ready} t={t}>
           <div className="chart-layout">
             <ContentsPanel t={p.contents} active={active} />
-            <div className="min-w-0">
+            {/* Phones: swipe left / right between the tabs (0.9.7b.3, components/use-tab-swipe.ts) */}
+            <div className="min-w-0" ref={swipeRef} data-tab-swipe="">
               {/* A calculation setting that is not the default, named at the top (0.8.2, spec §12.1) */}
               <NotDefaultNotice dashaYear={ready.settings.dashaYear} shared={shown.source.kind === "shared"} t={p.notDefault} />
               {/* Keyed by the calculation moment: a new or edited chart starts on Rasi with Navamsa on the
@@ -682,16 +685,10 @@ export function PlanetsSection({ result, t }: { result: ChartResponse; t: Messag
       focusBack: () => button,
     });
   };
-  // Phones (0.7.5.1, spec §6.13): the table sits behind "Show the table" / "Hide the table"; not remembered.
-  const [open, setOpen] = useState(false);
-  const tableId = useId();
   return (
     <ChartSection id="planets" eyebrow={p.eyebrow} heading={p.heading} intro={p.oneLiner} infoLabel={t.chartPage.aboutSection}>
-      <button type="button" className="phone-opener mt-5 sm:hidden" aria-expanded={open} aria-controls={tableId} onClick={() => setOpen((o) => !o)} data-fold-button="planets">
-        <span>{open ? p.hideTable : p.showTable}</span>
-        <Chevron open={open} />
-      </button>
-      <div id={tableId} className={open ? "mt-6 max-sm:mt-3" : "mt-6 max-sm:hidden"} data-fold={open ? "open" : "folded"}>
+      {/* Always shown, phones included: no "Show the table" toggle since 0.9.7b.3 (D-311; it is its own tab) */}
+      <div className="mt-6">
         <PlanetTable result={result} t={t} labelledBy={headingId("planets")} onPlanet={onPlanet} />
       </div>
     </ChartSection>
