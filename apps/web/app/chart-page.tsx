@@ -30,10 +30,9 @@
 //    section is drawn (TabPane; CSS hides the others below 640 px, so wider windows keep the long page and a
 //    resize across 640 px needs nothing), the section bar's current pill is that tab, and every tab but the
 //    last ends in "Next: {section} ›". A tab change never touches the address (a received chart's link is
-//    in the fragment): it adds a history entry with the tab in its state (lib/phone-tabs.ts), so Back walks
-//    back through the tabs and then leaves; a reload opens the Chart tab; "#<section>" on arrival opens its
-//    tab (replacing the entry). Cards push their own entries on top (card-host.tsx keeps the tab in them),
-//    so Back closes a card before it changes the tab.
+//    in the fragment) and adds NO history entry (D-312): Back closes an open card or pop-up first (their
+//    own entries, card-host.tsx), otherwise leaves the chart page; a reload opens the Chart tab; "#<section>"
+//    on arrival opens its tab; another chart (a new address) opens on the Chart tab.
 // The title is set here ("Meera's chart · Jathag"); no birth detail is ever in the title or the address.
 // The result stays in this tab's memory (lib/chart-memory.ts), so coming back to this page within 30
 // minutes in the same tab (e.g. from "Your charts") needs no new request. The frosted house and guide cards (app/card-host.tsx, step 0.5.5) are opened from the drawn
@@ -67,7 +66,7 @@ import {
 } from "@/lib/chart-page";
 import { headingId, sectionFromHash, type SectionId } from "@/lib/contents";
 import { useTabSwipe } from "@/components/use-tab-swipe";
-import { DEFAULT_TAB, nextTab, startTab, tabFromState, tabHistoryStep, withTab } from "@/lib/phone-tabs";
+import { DEFAULT_TAB, nextTab, startTab } from "@/lib/phone-tabs";
 import { fill } from "@/lib/chart-format";
 import { PHONE_QUERY, usePhone } from "@/components/use-phone";
 import { keepChart, recallChart, sourceKey } from "@/lib/chart-memory";
@@ -158,20 +157,12 @@ export function ChartPage({ t }: { t: Messages }) {
     setOpened((o) => ({ n: o.n + 1, focus }));
   }, []);
   useEffect(() => {
-    // A reload opens the Chart tab: the entry's own tab (kept by the browser) is put back to it.
-    window.history.replaceState(withTab(window.history.state, DEFAULT_TAB), "");
-    // A pill, "Next", a jump link (goToSection on phones): that tab, with a history entry of its own.
+    // A pill, "Next", a swipe, a jump link (goToSection on phones): that tab. Tab changes add NO history
+    // entry (D-312): the tabs are views of one page, so Back closes an open card or pop-up first (their own
+    // entries) and otherwise leaves the chart page; a reload opens the Chart tab (nothing kept to restore).
     const onChoose = (e: Event) => {
       const { id, replace } = (e as CustomEvent<TabChoice>).detail;
-      const step = tabHistoryStep(tabRef.current, id, replace);
-      if (step === "push") window.history.pushState(withTab(window.history.state, id), "");
-      else if (step === "replace") window.history.replaceState(withTab(window.history.state, id), "");
       showTab(id, !replace);
-    };
-    // Back / Forward: the tab of that entry (a card's entry carries the same tab, so closing one changes nothing).
-    const onPop = () => {
-      const id = tabFromState(window.history.state);
-      if (id !== tabRef.current) showTab(id, false);
     };
     // A "#<section>" typed or followed while on the page: on phones its tab (wider windows scroll to it by
     // themselves, as before).
@@ -180,11 +171,9 @@ export function ChartPage({ t }: { t: Messages }) {
       if (id && window.matchMedia(PHONE_QUERY).matches) goToSection(id, { replace: true });
     };
     window.addEventListener(TAB_CHOSEN, onChoose);
-    window.addEventListener("popstate", onPop);
     window.addEventListener("hashchange", onHash);
     return () => {
       window.removeEventListener(TAB_CHOSEN, onChoose);
-      window.removeEventListener("popstate", onPop);
       window.removeEventListener("hashchange", onHash);
     };
   }, [showTab]);
@@ -231,6 +220,8 @@ export function ChartPage({ t }: { t: Messages }) {
     const key = addressKey();
     if (loadedFor.current === key) return;
     loadedFor.current = key;
+    // Another chart (the sample's new chart, Back / Forward between two addresses) opens on the Chart tab.
+    if (tabRef.current !== DEFAULT_TAB) showTab(DEFAULT_TAB, false);
     const source = chartSourceFromUrl(search, window.location.hash);
     if (source?.kind === "broken") {
       // Never calculated, never saved: only the broken-link page.
@@ -284,9 +275,8 @@ export function ChartPage({ t }: { t: Messages }) {
   /** The sample's pop-up: the new chart opens here, with the form's result (no second request). */
   const openOwnChart = (done: FormDone) => {
     leaveHandoff({ id: done.id, name: done.name, birth: done.birth, result: done.result });
-    window.history.pushState(withTab(null, DEFAULT_TAB), "", chartHref(done.id));
+    window.history.pushState(null, "", chartHref(done.id));
     loadFromAddress();
-    if (tabRef.current !== DEFAULT_TAB) showTab(DEFAULT_TAB, false);
     window.scrollTo(0, 0);
   };
 
