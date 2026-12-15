@@ -1,12 +1,12 @@
 // Step 0.9.7b.2 Phone tabs (D-309, D-310, FR-UI-19, design spec §6.14): the tab rules (default, "Next"
-// order, history state, the arriving anchor with and without a chart link), the page wiring, the CSS that
+// order, no history entries since D-312, the arriving anchor with and without a chart link), the page wiring, the CSS that
 // keeps tablets and computers on the long page, the slimmer details bar and the home page's nutshell.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { SECTIONS, type SectionId } from "./contents";
-import { DEFAULT_TAB, nextTab, startTab, TAB_STATE, tabFromState, tabHistoryStep, withTab } from "./phone-tabs";
+import { DEFAULT_TAB, nextTab, startTab } from "./phone-tabs";
 import { fill } from "./chart-format";
 import en from "../messages/en.json";
 
@@ -44,43 +44,6 @@ describe("the tab rules (lib/phone-tabs.ts)", () => {
     ]);
   });
 
-  it("the history state carries the tab and keeps everything else (Next.js's own keys, a card's depth)", () => {
-    const next = { __NA: true, __PRIVATE_NEXTJS_INTERNALS_TREE: [1], jathagHouseCard: 2 };
-    const s = withTab(next, "dashas");
-    expect(s).toEqual({ ...next, [TAB_STATE]: "dashas" });
-    expect(next).not.toHaveProperty(TAB_STATE); // not changed in place
-    expect(tabFromState(s)).toBe("dashas");
-    expect(withTab(null, "transits")).toEqual({ [TAB_STATE]: "transits" });
-  });
-
-  it("an entry without a tab, or with something unknown, stands for the Chart tab", () => {
-    for (const s of [null, undefined, 3, "x", {}, { [TAB_STATE]: "house" }, { [TAB_STATE]: 4 }]) expect(tabFromState(s)).toBe("chart");
-  });
-
-  it("another tab adds an entry, the same tab none, an arriving anchor replaces", () => {
-    expect(tabHistoryStep("chart", "dashas")).toBe("push");
-    expect(tabHistoryStep("dashas", "dashas")).toBe("none");
-    expect(tabHistoryStep("chart", "transits", true)).toBe("replace");
-  });
-
-  it("Back walks back through the tabs visited, then leaves the page (a model of the history stack)", () => {
-    const stack: unknown[] = [{ page: "before" }, withTab({ __NA: true }, "chart")];
-    let shown = tabFromState(stack[1]);
-    const choose = (id: SectionId) => {
-      if (tabHistoryStep(shown, id) === "push") stack.push(withTab(stack[stack.length - 1], id));
-      shown = id;
-    };
-    for (const id of ["right-now", "right-now", "sade-sati", "planets", "dashas"] as const) choose(id);
-    const seen: SectionId[] = [];
-    while (stack.length > 2) {
-      stack.pop();
-      seen.push(tabFromState(stack[stack.length - 1]));
-    }
-    expect(seen).toEqual(["planets", "sade-sati", "right-now", "chart"]);
-    stack.pop(); // one more Back: the page before
-    expect(stack).toEqual([{ page: "before" }]);
-  });
-
   it("an arriving '#<section>' opens its tab, but never on a page with a chart link (§13.6)", () => {
     expect(startTab("#transits")).toBe("transits");
     expect(startTab("#panchanga")).toBe("panchanga");
@@ -98,11 +61,43 @@ describe("the chart page's wiring (app/chart-page.tsx, app/contents-panel.tsx)",
     expect(ids).toEqual([...SECTIONS]);
   });
 
-  it("a tab change never touches the address: pushState / replaceState with no URL", () => {
-    expect(page).toContain('window.history.pushState(withTab(window.history.state, id), "");');
-    expect(page).toContain('window.history.replaceState(withTab(window.history.state, id), "");');
-    // a reload opens the Chart tab
-    expect(page).toContain('window.history.replaceState(withTab(window.history.state, DEFAULT_TAB), "");');
+  it("a tab change never touches the address or history (D-312): no pushState / replaceState / popstate for tabs", () => {
+    const fx = page.slice(page.indexOf("const onChoose = (e: Event) => {"), page.indexOf("}, [showTab]);"));
+    expect(fx).toContain("showTab(id, !replace);");
+    for (const call of ["pushState", "replaceState", "popstate"]) expect(fx).not.toContain(call);
+    expect(source("lib/phone-tabs.ts")).not.toMatch(/pushState|replaceState|TAB_STATE|jathagTab/);
+    expect(source("components/use-tab-swipe.ts")).not.toMatch(/pushState|replaceState/);
+    // goToSection on phones only sends the choice; its replaceState is the wide-screen "#section" write
+    const go = panel.slice(panel.indexOf("export function goToSection("));
+    expect(go.slice(0, go.indexOf("return;"))).not.toMatch(/pushState|replaceState/);
+    // the only pushState left on the page is a new address (the sample's new chart)
+    expect([...page.matchAll(/history\.pushState\(/g)]).toHaveLength(1);
+    expect(page).toContain('window.history.pushState(null, "", chartHref(done.id));');
+  });
+
+  it("after visiting several tabs (pill, Next, swipe), ONE Back leaves the page when no card is open", () => {
+    // A model of the browser's history stack, driven by the page's own rule: a tab choice only changes the tab.
+    const stack: string[] = ["home", "/chart?sample"];
+    let tab: SectionId = DEFAULT_TAB;
+    const choose = (id: SectionId) => {
+      tab = id; // no entry pushed or replaced (D-312)
+    };
+    for (const id of ["right-now", "dashas", "sade-sati", "planets", "transits"] as const) choose(id);
+    expect(tab).toBe("transits");
+    expect(stack).toEqual(["home", "/chart?sample"]);
+    stack.pop(); // one Back
+    expect(stack).toEqual(["home"]);
+  });
+
+  it("a reload, or another chart's address, opens the Chart tab", () => {
+    expect(page).toMatch(/loadedFor\.current = key;\s*\/\/[^\n]*\n\s*if \(tabRef\.current !== DEFAULT_TAB\) showTab\(DEFAULT_TAB, false\);/);
+    expect(page).toContain("useState<SectionId>(DEFAULT_TAB)");
+  });
+
+  it("Back still closes an open card first: the cards keep their own same-address entries (card-host.tsx)", () => {
+    const host = source("app/card-host.tsx");
+    expect(host).toMatch(/history\.pushState\(/);
+    expect(host).toContain('window.addEventListener("popstate", onPop);');
   });
 
   it("on phones goToSection opens a tab before any scroll or '#section' address write", () => {
@@ -118,7 +113,7 @@ describe("the chart page's wiring (app/chart-page.tsx, app/contents-panel.tsx)",
     expect(page).toContain("<SectionBar t={p.contents} active={phone ? tab : active} />");
   });
 
-  it("an arriving anchor replaces the entry (Back still leaves the page)", () => {
+  it("an arriving anchor opens its tab without a focus move (Back still leaves the page)", () => {
     expect(page).toMatch(/goToSection\(startTab\(window\.location\.hash\), \{ instant: true, focus: false, replace: true \}\)/);
   });
 

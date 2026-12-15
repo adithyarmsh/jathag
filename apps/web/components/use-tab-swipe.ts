@@ -8,7 +8,7 @@
 //
 // The column has `touch-action: pan-y pinch-zoom` on phones, so vertical scrolling and zoom stay the
 // browser's own and a vertical start ends in pointercancel; only a clearly sideways move is taken over.
-// A finished swipe calls goToSection, exactly like a pill tap (same history entry, same landing, the pill
+// A finished swipe calls goToSection, exactly like a pill tap (no history entry, D-312; same landing, the pill
 // bar follows).
 
 import { useCallback, useEffect, useRef } from "react";

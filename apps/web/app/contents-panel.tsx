@@ -38,7 +38,8 @@ const FOCUSABLE = 'a[href], button:not([disabled])';
 const CHOSEN = "jathag-section-chosen";
 /**
  * Sent on phones instead of a jump (0.9.7b.2, D-309, D-310): the chart page (app/chart-page.tsx) shows that
- * section's tab. `detail`: the section and whether the history entry is replaced rather than added.
+ * section's tab. `detail`: the section and `replace` (an arriving anchor: no focus move). No history entry
+ * either way (D-312).
  */
 export const TAB_CHOSEN = "jathag-tab-chosen";
 export type TabChoice = { id: SectionId; replace: boolean };
@@ -133,7 +134,7 @@ export function useActiveSection(sections: unknown): SectionId {
  * instantly for an address on load), focus moves to its heading and the section goes in the address
  * (without a history entry).
  * Phones (< 640 px, since 0.9.7b.2): the sections are tabs, so this opens that section's tab instead
- * (the chart page adds a history entry, or replaces it with `replace`, and never changes the address).
+ * (no history entry and never a change of address, D-312).
  */
 export function goToSection(
   id: SectionId,
