@@ -2,6 +2,8 @@
 // and North Indian, each with a small chart icon. A real radio group (arrow keys move between the two).
 // Selected = 2 px accent edge on accent-soft. The choice is remembered by the form (lib/chart-style.ts).
 
+import { useRef } from "react";
+import { useEarlyChecked } from "@/components/use-early-input";
 import type { ChartStyle } from "@/lib/chart-style";
 import type { Messages } from "@/lib/i18n";
 
@@ -41,8 +43,11 @@ export function ChartStyleChoice({
     { value: "south", label: t.south, icon: <SouthIcon /> },
     { value: "north", label: t.north, icon: <NorthIcon /> },
   ];
+  // Chosen before the page's code started (D-316).
+  const ref = useRef<HTMLFieldSetElement>(null);
+  useEarlyChecked(ref, (el) => el.value === value, (el) => onChange(el.value as ChartStyle));
   return (
-    <fieldset>
+    <fieldset ref={ref}>
       <legend className="form-label">{t.label}</legend>
       <div className="mt-2 grid grid-cols-2 gap-2">
         {options.map((o) => (

@@ -12,6 +12,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { PlaceSuggestion as PlaceSearchResult } from "@jathag/api";
+import { useEarlyText } from "@/components/use-early-input";
 import { readSearchAnswer } from "@/lib/api-errors";
 import { fill } from "@/lib/chart-format";
 import { formatCoordinateShort } from "@/lib/coordinates";
@@ -140,6 +141,14 @@ export function PlaceSearch({
     timerRef.current = setTimeout(() => search(value.trim()), DEBOUNCE_MS);
   }
 
+  // Typed before the page's code started (D-316): searched now, as if just typed.
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEarlyText(inputRef, text, (typed, focused) => {
+    onType(typed);
+    if (!focused) onLeave(typed.trim().length > 0);
+    return typed;
+  });
+
   function choose(p: PlaceSearchResult) {
     setText(p.label);
     setOpen(false);
@@ -216,6 +225,7 @@ export function PlaceSearch({
         {t.hintAbove}
       </p>
       <input
+        ref={inputRef}
         id={inputId}
         type="text"
         role="combobox"

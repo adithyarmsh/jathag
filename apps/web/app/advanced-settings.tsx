@@ -12,6 +12,8 @@
 // All state lives in the form, so closing the panel keeps every choice, except that closing it switches
 // coordinate entry off (the typed boxes keep their values for next time, D-148 item 1). Presentational only.
 
+import { useRef } from "react";
+import { useEarlyChecked } from "@/components/use-early-input";
 import type { ClockId } from "@/lib/clock-rule";
 import type { CoordFormat, DmsPart, DmsParts, DmsValues, Hemisphere } from "@/lib/coordinates";
 import { EMPTY_DMS } from "@/lib/coordinates";
@@ -106,8 +108,14 @@ export function AdvancedSettings({
   const selectedClock = clock ? (clock.options.some((o) => o.id === clockChoice) ? clockChoice : clock.defaultClock) : null;
   const c = t.certainty;
 
+  // The panel is closed until the page's code runs, so its ticks cannot be set before; a tick the browser
+  // itself brings back on a reload (hidden, so nobody sees it) is taken away again (D-316).
+  const ref = useRef<HTMLDivElement>(null);
+  const stateOf = (el: HTMLInputElement) => (el.id === ids.manual ? manualOn : el.id === ids.seconds ? secondsOn : el.checked);
+  useEarlyChecked(ref, stateOf, (el) => (el.id === ids.manual ? onManual(el.checked) : el.id === ids.seconds ? onSeconds(el.checked) : undefined));
+
   return (
-    <div id={ids.panel} className="advanced-panel" data-open={open || undefined}>
+    <div ref={ref} id={ids.panel} className="advanced-panel" data-open={open || undefined}>
       <div className="advanced-panel-inner">
         <div className="mt-2 space-y-6 rounded-md border border-line bg-raised p-4">
           {/* 1. Enter coordinates yourself */}

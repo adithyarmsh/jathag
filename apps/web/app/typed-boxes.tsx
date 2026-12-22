@@ -8,6 +8,7 @@
 // contents so typing replaces them; Backspace in an empty box goes to the previous box (caret at its end).
 
 import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
+import { useEarlyText } from "@/components/use-early-input";
 import { matchMonth, monthLabel, monthOnLeave, monthOptions, type MonthOption } from "@/lib/typed-entry";
 
 /** Focus a box; `caretEnd` puts the caret after its text instead of selecting it (Backspace from the next box). */
@@ -75,12 +76,21 @@ export function NumberBox({
   /** A paste handler that may take the whole paste (the Day box: "14/08/1992"); true = handled. */
   onPaste?: (text: string) => boolean;
 }) {
+  const clean = (text: string) => text.replace(/\D/g, "").slice(0, max);
+  // Typed before the page's code started (D-316): the same digits; focus stays where the visitor put it.
+  const ref = useRef<HTMLInputElement>(null);
+  useEarlyText(ref, value, (text, focused) => {
+    onText(clean(text));
+    if (!focused) onLeave();
+    return clean(text);
+  });
   return (
     <div className={className}>
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
       <input
+        ref={ref}
         id={id}
         type="text"
         inputMode="numeric"
@@ -102,7 +112,7 @@ export function NumberBox({
           }
         }}
         onChange={(e) => {
-          const text = e.target.value.replace(/\D/g, "").slice(0, max);
+          const text = clean(e.target.value);
           onText(text);
           // Moves on only when a digit was added (not on deleting) and the box is complete.
           if (nextId && full && text.length > value.length && full(text)) focusBox(nextId);
@@ -112,6 +122,9 @@ export function NumberBox({
     </div>
   );
 }
+
+/** What the Month box keeps of the text typed into it. */
+const monthTyped = (text: string) => text.replace(/[^a-zA-Z0-9]/g, "").slice(0, 9);
 
 /** The list's room: about six rows (44 px each) plus its padding. */
 const ROW = 44;
@@ -186,12 +199,27 @@ export function MonthBox({
     openWith(monthOptions(short), chosen);
   }
 
+  // Typed before the page's code started (D-316): "8", "08" or "Aug" becomes "08 · Aug" as usual, but focus
+  // stays where the visitor put it.
+  useEarlyText(inputRef, text, (raw, focused) => {
+    const typed = monthTyped(raw);
+    const m = matchMonth(typed, full, short);
+    const month = m.kind === "chosen" ? m.month : focused ? null : monthOnLeave(typed, full, short);
+    if (month) choose(month, false);
+    else {
+      setText(typed);
+      if (focused && (m.kind === "all" || m.kind === "options")) openWith(m.options, null);
+    }
+    if (!focused) onLeave();
+    return month ? monthLabel(month, short) : typed;
+  });
+
   function type(raw: string, deleting: boolean) {
     // Deleting from a chosen "08 · Aug" empties the box; typing after it keeps only what was typed (typing
     // over the selected label, as after a focus, is simply the new text).
     let typed = raw;
     if (chosen) typed = deleting ? "" : raw.startsWith(text) ? raw.slice(text.length) : raw;
-    typed = typed.replace(/[^a-zA-Z0-9]/g, "").slice(0, 9);
+    typed = monthTyped(typed);
     const m = matchMonth(typed, full, short);
     if (m.kind === "chosen") return choose(m.month);
     setText(typed);

@@ -27,7 +27,7 @@
 import { PrivacyNotice } from "@/components/privacy-notice";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState, type FocusEvent } from "react";
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState, type FocusEvent } from "react";
 import type { ChartResponse, PlaceSuggestion } from "@jathag/api";
 import { chartAnswerProblem, readChartAnswer, type FieldError, type FormField } from "@/lib/api-errors";
 import { earlyClockNote } from "@/lib/clock-note";
@@ -63,7 +63,8 @@ import { ChartStyleChoice } from "./chart-style-choice";
 import { ClockNoteButton } from "./clock-note-button";
 import { PlaceSearch } from "./place-search";
 import { focusBox, MonthBox, NumberBox } from "./typed-boxes";
-import { useTimeFormat } from "@/components/time-format-store";
+import { currentTimeFormat, useTimeFormat } from "@/components/time-format-store";
+import { useEarlyText, useFormStarted } from "@/components/use-early-input";
 
 type Errors = Partial<Record<FormField, string>>;
 type Group = "date" | "time" | "place" | "lat" | "lng";
@@ -430,6 +431,29 @@ export function BirthFormCard({
   // Move keyboard focus after the messages are on screen (so screen readers read them with the field).
   const pendingFocus = useRef<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
+
+  // What was typed before this code started (1.0.1.d, D-316) is taken over by each box itself
+  // (components/use-early-input.ts). Here: Enter and the button now answer to this form, and a date or time
+  // already left behind gets its checks, as when it is left later.
+  useFormStarted(formRef);
+  const nameRef = useRef<HTMLInputElement>(null);
+  useEarlyText(nameRef, name, (text) => {
+    setName(text);
+    return text;
+  });
+  const dateRef = useRef<HTMLFieldSetElement>(null);
+  const timeRef = useRef<HTMLFieldSetElement>(null);
+  const checkLeftEarly = useEffectEvent(() => {
+    const parts = [
+      ["date", dateRef, [initBoxes.day, initBoxes.month, initBoxes.year]],
+      ["time", timeRef, [initBoxes.hour, initBoxes.minute, ...(secondsOn ? [initBoxes.second] : [])]],
+    ] as const;
+    for (const [group, ref, before] of parts) {
+      const now = [...(ref.current?.querySelectorAll("input") ?? [])].map((el) => el.value);
+      if (now.join("|") !== before.join("|") && !ref.current?.contains(document.activeElement)) show(group);
+    }
+  });
+  useLayoutEffect(() => checkLeftEarly(), []);
   useEffect(() => {
     const target = pendingFocus.current;
     if (!target) return;
@@ -592,6 +616,7 @@ export function BirthFormCard({
               {f.name.label}
             </label>
             <input
+              ref={nameRef}
               id={ids.name}
               type="text"
               autoComplete="off"
@@ -605,6 +630,7 @@ export function BirthFormCard({
 
           {/* Date of birth: typed Day, Month (a combobox) and Year (0.9.7a2.1, D-305) + the old-clock "i" */}
           <fieldset
+            ref={dateRef}
             aria-describedby={dateDescribedBy}
             onBlur={(e) => {
               if (left(e) && (day || month || year)) show("date");
@@ -675,6 +701,7 @@ export function BirthFormCard({
 
           {/* Time of birth: typed Hour : Minute (: Second) and AM | PM, neither pre-selected (D-094 item 2, D-305) */}
           <fieldset
+            ref={timeRef}
             aria-describedby={timeDescribedBy}
             onBlur={(e) => {
               if (left(e) && (hour || minute || period)) show("time");
@@ -692,7 +719,11 @@ export function BirthFormCard({
                   full={hourFull(timeFormat)}
                   nextId={ids.minute}
                   previousId={ids.year}
-                  onText={(v) => typedTime("hour", setHourText, v)}
+                  onText={(v) => {
+                    typedTime("hour", setHourText, v);
+                    // Typed before the code started (D-316): already in the format on screen, nothing to convert.
+                    setHourFormat(currentTimeFormat());
+                  }}
                   invalid={timeBad("hour")}
                   describedBy={timeDescribedBy}
                   onLeave={() => leave("hour")}

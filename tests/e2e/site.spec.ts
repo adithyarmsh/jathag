@@ -6,7 +6,6 @@ const set = t.settingsPage;
 
 test("7. settings: dark stays, 24-hour times, the dasha year's notice, Reset", async ({ page }) => {
   await page.goto("/settings");
-  await ready(page, "[data-advanced-row]");
   await page.getByRole("radio", { name: "Dark", exact: true }).click();
   await page.getByRole("radio", { name: set.timeFormat.h24 }).click();
   await page.reload();
