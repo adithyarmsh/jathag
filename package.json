@@ -8,6 +8,8 @@
     "build": "pnpm --filter @jathag/web build",
     "lint": "pnpm --filter @jathag/web lint",
     "test": "vitest run",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "typecheck:e2e": "pnpm --filter @jathag/web exec tsc -p ../../tests/e2e/tsconfig.json",
     "reference:convert": "node tests/reference/scripts/convert.mjs",
     "typecheck": "pnpm --filter @jathag/engine --filter @jathag/places --filter @jathag/api --filter @jathag/content typecheck",
     "places:build": "node data/places/build-index.mjs",
@@ -18,10 +20,12 @@
   },
   "packageManager": "pnpm@12.21.0",
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@jathag/api": "workspace:*",
     "@jathag/engine": "workspace:*",
-    "pdfjs-dist": "6.5.438",
-    "vitest": "5.1.1",
     "@jathag/places": "workspace:*",
-    "@jathag/api": "workspace:*"
+    "@playwright/test": "1.66.1",
+    "pdfjs-dist": "6.5.438",
+    "vitest": "5.1.1"
   }
 }

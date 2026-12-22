@@ -12,3 +12,7 @@ next-env.d.ts
 *.tsbuildinfo
 .claude/
 docs/brand/
+
+# Playwright (tests/e2e)
+tests/e2e/results
+tests/e2e/report
