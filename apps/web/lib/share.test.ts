@@ -240,6 +240,7 @@ describe("a received chart", () => {
     const page = source("app/chart-page.tsx");
     expect(page).toMatch(/if \(source\?\.kind === "broken"\) \{[^}]*setBroken\(true\);\s*return;/);
     expect(page).toContain('<ButtonLink href="/" className="mt-6">');
-    expect(page).toContain('{status.kind === "loading" && !broken && (');
+    expect(page).toContain('const waiting = status.kind === "loading" && !broken;'); // no "Calculating" card (1.0.1.c)
+    expect(page).toContain("{waiting && (");
   });
 });

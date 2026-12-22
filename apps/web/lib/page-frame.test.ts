@@ -46,7 +46,7 @@ describe("one right edge (D-140 item 1)", () => {
 
   it("the details bar and the sections sit in the same container", () => {
     const page = source("app/chart-page.tsx");
-    const main = page.indexOf('<main className="chart-main page-frame');
+    const main = page.search(/<main className=\{`[^`]*\}chart-main page-frame /);
     const bar = page.indexOf('className="details-sticky max-sm:hidden"');
     const layout = page.indexOf('className="chart-layout"');
     const end = page.indexOf("</main>");

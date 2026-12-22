@@ -464,8 +464,13 @@ export function ChartPage({ t }: { t: Messages }) {
       </>
     );
 
+  // While the chart is on its way its space is held (1.0.1.c, D-315), so nothing on screen jumps when it
+  // arrives: the footer starts below the screen, and the details bar's place is kept until the page has read
+  // which chart to show. Only empty space, and only while loading; from the server's first picture on.
+  const waiting = status.kind === "loading" && !broken;
+
   return (
-    <main className="chart-main page-frame w-full max-w-[1168px] flex-1 px-4 py-6 sm:px-6 lg:pt-2">
+    <main className={`${waiting ? "chart-main-waiting " : ""}chart-main page-frame w-full max-w-[1168px] flex-1 px-4 py-6 sm:px-6 lg:pt-2`}>
       <noscript>
         <p className="card-outer p-4 text-[15px]">{p.noScript}</p>
       </noscript>
@@ -478,6 +483,7 @@ export function ChartPage({ t }: { t: Messages }) {
 
       {/* Phones: no details bar (the sample since 0.7.5.1, every chart since 0.9.7b.2); the name, date line
           and buttons are at the top of the Chart tab instead (spec §6.13, §6.14). */}
+      {waiting && !shown && <div className="details-space max-sm:hidden" aria-hidden="true" />}
       {shown && names && (
         <div ref={barRef} className="details-sticky max-sm:hidden">
           <GapStars />
@@ -534,7 +540,7 @@ export function ChartPage({ t }: { t: Messages }) {
 
       {/* State B: calculating (spec §6.12) */}
       <div aria-live="polite">
-        {status.kind === "loading" && !broken && (
+        {waiting && (
           <div className="card-outer mt-6 p-4 lg:p-6">
             <p className="text-[15px] leading-6 font-semibold">{t.form.calculating.title}</p>
             <div className="busy-bar mt-2" />

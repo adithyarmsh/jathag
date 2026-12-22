@@ -1,4 +1,4 @@
-// The home page itself (moved out of app/(home)/page.tsx in 0.8.7c, so the page can decide the Privacy notice on
+// The home page itself (moved out of app/page.tsx in 0.8.7c, so the page can decide the Privacy notice on
 // the server and tests can render the view).
 import { getMessages, richText } from "@/lib/i18n";
 import { goodToKnowQuestions } from "@/lib/good-to-know";
