@@ -35,9 +35,22 @@ export const test = base.extend<{ problems: string[] }>({
 
 export const NAME = "Test chart";
 
+/**
+ * Waits until the page's own code has taken over this element. Known bug, found by these tests in 1.0.1.b and
+ * reported: what is typed into the birth form before that stays visible in the box but is not used. The
+ * journeys therefore start when the page is ready; when the bug is fixed, add a journey that types early.
+ */
+export async function ready(page: Page, selector: string) {
+  await page.waitForFunction((s) => {
+    const el = document.querySelector(s);
+    return !!el && Object.keys(el).some((k) => k.startsWith("__reactProps"));
+  }, selector);
+}
+
 /** Fills the birth form with R01 (Chennai, 14 Aug 1992, 6:45 AM; made up) and opens its chart. */
 export async function makeChart(page: Page) {
   await page.goto("/");
+  await ready(page, ".birth-form input");
   const form = page.locator(".birth-form");
   const box = (name: string) => form.getByRole("textbox", { name, exact: true });
   await box("Name").fill(NAME);

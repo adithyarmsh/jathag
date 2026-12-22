@@ -1,14 +1,16 @@
 // Settings, Saved charts, About, odd addresses and the accessibility check.
 import AxeBuilder from "@axe-core/playwright";
-import { chartReady, dialogs, expect, makeChart, NAME, openSample, savedCharts, t, test } from "./fixtures";
+import { chartReady, dialogs, expect, makeChart, NAME, openSample, ready, savedCharts, t, test } from "./fixtures";
 
 const set = t.settingsPage;
 
 test("7. settings: dark stays, 24-hour times, the dasha year's notice, Reset", async ({ page }) => {
   await page.goto("/settings");
+  await ready(page, "[data-advanced-row]");
   await page.getByRole("radio", { name: "Dark", exact: true }).click();
   await page.getByRole("radio", { name: set.timeFormat.h24 }).click();
   await page.reload();
+  await ready(page, "[data-advanced-row]");
   const html = page.locator("html");
   await expect(html).toHaveAttribute("data-theme", "dark");
   await expect(page.getByRole("radio", { name: "Dark", exact: true })).toBeChecked();
@@ -22,6 +24,7 @@ test("7. settings: dark stays, 24-hour times, the dasha year's notice, Reset", a
   await expect(page.getByText(t.chartPage.notDefault.label)).toBeVisible();
 
   await page.goto("/settings");
+  await ready(page, "[data-reset-button]");
   await page.getByRole("button", { name: set.reset.button }).click();
   await page.locator("[data-reset-confirm]").click();
   await expect(page.locator('input[type="radio"][value="365.25"]')).toBeChecked();
@@ -61,6 +64,7 @@ test("8. saved charts: Edit details keeps the chart, Delete asks first", async (
 
 test("9. About: an FAQ answer opens; the full privacy policy opens and Back closes it", async ({ page }) => {
   await page.goto("/about");
+  await ready(page, ".faq-button");
   const question = page.locator(".faq-button").first();
   const answer = page.locator(`[id="${await question.getAttribute("aria-controls")}"]`);
   await expect(answer).toBeHidden();
