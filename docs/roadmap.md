@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 3.16 · 2026-12-22 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 3.17 · 2026-12-22 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -230,10 +230,11 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 
 | Step | Who | What | Done when | Status |
 |---|---|---|---|---|
-| 1.0.1 | CODE | Accessibility + performance audit and fixes, in two PRs (D-314); includes (D-258): a web manifest (the share preview image moved to 0.8.5.C and the sitemap to 0.8.5.B, D-275, D-278); measuring a move of the server functions to Mumbai; real-browser tests (Playwright) | 1.0.1.a and 1.0.1.b done | 🔄 |
-| 1.0.1.a | CODE | Audit and fixes (D-314): Lighthouse (phone) on five pages, axe in both themes, keyboard, 44 px tap targets, reduced motion; O-020; web manifest (`display: "browser"`); Settings description; India timing measured only; `docs/brand/` in `.gitignore`; look/words changes listed, not made | Report reviewed; merged; live | ⏳ |
-| 1.0.1.b | CODE | Real-browser tests (D-314): Playwright journeys in Chromium, WebKit and Firefox at phone and desktop sizes, in CI on every push | Green in CI; merged | ⏳ |
-| 1.0.1.c | CODE | Server functions in Mumbai (`vercel.json` regions `bom1`) and no layout jump while the chart page loads (D-315); review before merge; done before 1.0.1.b | Layout shift < 0.1 live; India chart time measured; merged | ⏳ |
+| 1.0.1 | CODE | Accessibility + performance audit and fixes, in two PRs (D-314); includes (D-258): a web manifest (the share preview image moved to 0.8.5.C and the sitemap to 0.8.5.B, D-275, D-278); measuring a move of the server functions to Mumbai; real-browser tests (Playwright) | 1.0.1.a to 1.0.1.d done | 🔄 |
+| 1.0.1.a | CODE | Audit and fixes (D-314): Lighthouse (phone) on five pages, axe in both themes, keyboard, 44 px tap targets, reduced motion; O-020; web manifest (`display: "browser"`); Settings description; India timing measured only; `docs/brand/` in `.gitignore`; look/words changes listed, not made | Report reviewed; merged; live | ✅ (D-315, D-316) |
+| 1.0.1.b | CODE | Real-browser tests (D-314): Playwright journeys in Chromium, WebKit and Firefox at phone and desktop sizes, in CI on every push | Green in CI; merged | ✅ (D-316) |
+| 1.0.1.c | CODE | Server functions in Mumbai (`vercel.json` regions `bom1`) and no layout jump while the chart page loads (D-315); review before merge; done before 1.0.1.b | Layout shift < 0.1 live; India chart time measured; merged | ✅ (D-316) |
+| 1.0.1.d | CODE | Keep what visitors type, pick or tick before the page's code has started (D-316): every control in the server's HTML; no visible change; review before merge | Early-typing tests pass in three engines; merged; live | ⏳ |
 | 1.0.2 | YOU | Real-device testing with a checklist from the Project | Done | ⏳ |
 | 1.0.3 | PROJECT | Pre-launch review against Requirements §13 | All met | ⏳ |
 | 1.0.4 | YOU | Buy the domain (done early: jathag.com, D-273); 5–10 beta testers lined up | Done | ✅ (D-283) |
