@@ -75,7 +75,7 @@ describe("scroll boxes are positioning containers (D-119)", () => {
   }
 
   it("the planet table's hidden texts sit inside a relative scroll box", () => {
-    const html = renderToStaticMarkup(createElement(PlanetTable, { result: res, t: en, labelledBy: "planets-title" }));
+    const html = renderToStaticMarkup(createElement(PlanetTable, { result: res, t: en }));
     const r = regions(html);
     expect(r).toHaveLength(1);
     expect(r[0]!.inner).toContain('class="sr-only"'); // Rahu/Ketu retrograde, the Sun's combust …

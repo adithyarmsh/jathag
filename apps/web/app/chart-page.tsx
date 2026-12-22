@@ -472,6 +472,9 @@ export function ChartPage({ t }: { t: Messages }) {
 
       {/* Phones (0.7.5.1, spec §6.13): the sticky section bar under the header, once the sections exist. */}
       {ready && ctx && <SectionBar t={p.contents} active={phone ? tab : active} />}
+      {/* The page's h1 is in the Chart tab; on the other tabs that one is not shown, so screen readers get
+          the same heading here (1.0.1.a). */}
+      {ready && ctx && names && phone && tab !== DEFAULT_TAB && <h1 className="sr-only">{names.heading}</h1>}
 
       {/* Phones: no details bar (the sample since 0.7.5.1, every chart since 0.9.7b.2); the name, date line
           and buttons are at the top of the Chart tab instead (spec §6.13, §6.14). */}
@@ -679,7 +682,7 @@ export function PlanetsSection({ result, t }: { result: ChartResponse; t: Messag
     <ChartSection id="planets" eyebrow={p.eyebrow} heading={p.heading} intro={p.oneLiner} infoLabel={t.chartPage.aboutSection}>
       {/* Always shown, phones included: no "Show the table" toggle since 0.9.7b.3 (D-311; it is its own tab) */}
       <div className="mt-6">
-        <PlanetTable result={result} t={t} labelledBy={headingId("planets")} onPlanet={onPlanet} />
+        <PlanetTable result={result} t={t} onPlanet={onPlanet} />
       </div>
     </ChartSection>
   );

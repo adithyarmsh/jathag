@@ -1,6 +1,6 @@
 # JATHAG – ROADMAP (v0.1 → v2.0)
 
-Version 3.13 · 2026-12-15 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
+Version 3.15 · 2026-12-22 · Companion to `requirements.md` and `decisions-log.md`. Live status of every step is tracked in `PROGRESS.md` at the repo root.
 
 ---
 
@@ -54,7 +54,7 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started. Every step table be
 | **v0.6 Divisional charts + timing screens** | All divisional charts beside the Rasi (D-167); dasha rows and period cards; transits and Sade Sati |✅ (live D-196) |
 | **v0.7 Interpretations** | 764 approved readings, "i" pop-ups, life-area pages (after v0.9, D-201; D-220, D-232) | ✅ |
 | **v0.8 Approx. time, settings, downloads** | Certain/uncertain markers, settings, PNG/PDF downloads, About and Privacy text fixes | 🔄 (0.8.3 ✅, D-262; 0.8.4.1 ✅, D-263, D-264; 0.8.4.2 ✅ and 0.8.4.2.A ✅, D-270; 0.8.5 ✅, D-271, D-272; 0.8.2 ✅ settings, D-296; 0.8.1 moved to 1.1.12, D-297) |
-| **v0.9 Panchanga + legal** | Panchanga section; privacy, disclaimer, about, credits pages (done next, before v0.7, D-201) | 🔄 (0.9.1 ✅, pulled forward; 0.9.2 + 0.9.3 ✅, D-204; 0.9.3.1 ✅, D-207; 0.9.4 ✅, D-227; 0.9.5 ✅, D-229; 0.9.6 ✅, D-258; 0.9.9 ⏭ skipped, D-272; 0.9.8 ✅ home page redesign, D-293; 0.9.7a ✅, D-300; 0.9.7a.1 ✅, D-301; 0.9.7a.1.A ✅, D-302; 0.9.7a.1.B ✅, D-304; 0.9.7a2.1 ✅, D-306; 0.9.7a2.2 ✅, D-308; 0.9.7b.1 ✅, D-310; 0.9.7b.2 ✅, D-311; 0.9.7b.3 ✅, D-312; 0.9.7b.3.A left) |
+| **v0.9 Panchanga + legal** | Panchanga section; privacy, disclaimer, about, credits pages (done next, before v0.7, D-201) | 🔄 (0.9.1 ✅, pulled forward; 0.9.2 + 0.9.3 ✅, D-204; 0.9.3.1 ✅, D-207; 0.9.4 ✅, D-227; 0.9.5 ✅, D-229; 0.9.6 ✅, D-258; 0.9.9 ⏭ skipped, D-272; 0.9.8 ✅ home page redesign, D-293; 0.9.7a ✅, D-300; 0.9.7a.1 ✅, D-301; 0.9.7a.1.A ✅, D-302; 0.9.7a.1.B ✅, D-304; 0.9.7a2.1 ✅, D-306; 0.9.7a2.2 ✅, D-308; 0.9.7b.1 ✅, D-310; 0.9.7b.2 ✅, D-311; 0.9.7b.3 ✅, D-312; 0.9.7b.3.A ✅, D-313; **0.9.7b done**) |
 | **v1.0 Beta launch** | Quality pass; domain; Jathag (English web app) goes public; then the phone app is planned, designed, built and tested (1.0.7, D-297) | ⏳ |
 | v1.1 | Beta feedback fixes; Compare charts; accounts (sign in, save profiles and charts); approximate birth time (1.1.12) | ⏳ |
 | v1.2 | Extra calculation options (the app test builds moved into 1.0.7, D-297) | ⏳ |
@@ -222,7 +222,7 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 | 0.9.7b.1 | PROJECT → CODE | Phone polish (D-309): section pill follows the section on screen, solid bar; no star dividers or gold labels over section headings on phones; 20 px section titles; slimmer Dasha cards; the approved phone type scale and 12 px floor (D-299); home C (slim feature boxes in one sideways row) and the swipeable home slideshow | Live; founder checks | ✅ |
 | 0.9.7b.2 | PROJECT → CODE | Phone chart page as tabs (D-309): one section per screen, "Next: {section} ›", Back through the tabs; slimmer sticky chart bar on phones (D-298); tablets and computers unchanged | Live; founder checks | ✅ |
 | 0.9.7b.3 | PROJECT → CODE | Swipe left and right between the phone tabs (D-309); removable on its own; Planet positions table always open on phones, no toggle (D-311) | Live; founder checks | ✅ |
-| 0.9.7b.3.A | PROJECT → CODE | Back leaves the chart page: tab changes add no history entry; Back still closes an open card first (D-312) | Live; founder checks | ⏳ |
+| 0.9.7b.3.A | PROJECT → CODE | Back leaves the chart page: tab changes add no history entry; Back still closes an open card first (D-312) | Live; founder checks | ✅ |
 | 0.9.8 | PROJECT → CODE | **Home page redesign (D-292; replaces the short "why Jathag" section of D-138 Q8, D-258 g):** hero with a "Sky right now" card on wide screens; a feature section of six cards in mixed sizes with a sample chart slideshow and a "Why we built Jathag ›" link to About; the questions section "Let's clear things up" with floating sample cards. Review before merge (D-291) | Live; founder checks | ✅ (#71, D-293) |
 | 0.9.9 | PROJECT | Research: historical clocks for births in places now in Pakistan or Bangladesh and in princely states (O-007, D-258 f); a code step only if needed | You decide | ⏭ skipped by the founder (D-272); O-007 parked until a user reports it |
 
@@ -230,11 +230,13 @@ Design (Track D) and content writing (Track C) can start early, in parallel with
 
 | Step | Who | What | Done when | Status |
 |---|---|---|---|---|
-| 1.0.1 | CODE | Accessibility + performance audit and fixes, likely several PRs; includes (D-258): a web manifest (the share preview image moved to 0.8.5.C and the sitemap to 0.8.5.B, D-275, D-278); measuring a move of the server functions to Mumbai; real-browser tests (Playwright) | Report clean | ⏳ |
+| 1.0.1 | CODE | Accessibility + performance audit and fixes, in two PRs (D-314); includes (D-258): a web manifest (the share preview image moved to 0.8.5.C and the sitemap to 0.8.5.B, D-275, D-278); measuring a move of the server functions to Mumbai; real-browser tests (Playwright) | 1.0.1.a and 1.0.1.b done | 🔄 |
+| 1.0.1.a | CODE | Audit and fixes (D-314): Lighthouse (phone) on five pages, axe in both themes, keyboard, 44 px tap targets, reduced motion; O-020; web manifest (`display: "browser"`); Settings description; India timing measured only; `docs/brand/` in `.gitignore`; look/words changes listed, not made | Report reviewed; merged; live | ⏳ |
+| 1.0.1.b | CODE | Real-browser tests (D-314): Playwright journeys in Chromium, WebKit and Firefox at phone and desktop sizes, in CI on every push | Green in CI; merged | ⏳ |
 | 1.0.2 | YOU | Real-device testing with a checklist from the Project | Done | ⏳ |
 | 1.0.3 | PROJECT | Pre-launch review against Requirements §13 | All met | ⏳ |
 | 1.0.4 | YOU | Buy the domain (done early: jathag.com, D-273); 5–10 beta testers lined up | Done | ✅ (D-283) |
-| 1.0.5 | CODE | Public launch: announce it (analytics and its Privacy update moved to 0.8.7c, D-283); `noindex`, the Beta notice and the vercel.app forwarding were done early in 0.8.5.B (D-275) | Live and announced | ⏳ |
+| 1.0.5 | CODE | Public launch: announce it (analytics and its Privacy update moved to 0.8.7c, D-283); `noindex`, the Beta notice and the vercel.app forwarding were done early in 0.8.5.B (D-275); waits for 1.0.3's go and the testers' first replies; the lawyer question O-014 moved to v2.0 (D-314) | Live and announced | ⏳ |
 | 1.0.6 | YOU + PROJECT | Collect beta feedback; plan v1.1 | Done | ⏳ |
 | 1.0.7 | PROJECT | **App building: plan and user flow** (D-297): log the App brief's proposals (A-01 to A-14); framework decision (D-045, Capacitor vs React Native/Expo, WebAssembly support a must); where the engine runs (on the phone, App brief §4); iPhone test route and cost; the user-flow diagram for the Android and iPhone app (every screen and path; was 1.1.4) | You approve | ⏳ |
 | 1.0.7.a | PROJECT | App screen designs on the canvas, phone-first, in batches (O-015) | You approve | ⏳ |

@@ -52,7 +52,8 @@ export function GuideCard({
           <CloseIcon />
         </button>
       </div>
-      <div className="house-card-scroll relative">
+      {/* Nothing in here takes focus, so the scrolling part itself does: the arrow keys scroll it (1.0.1.a) */}
+      <div className="house-card-scroll relative" tabIndex={0} role="region" aria-labelledby={titleId}>
         <GuideBody t={t} titleId={titleId} />
       </div>
     </CardFrame>

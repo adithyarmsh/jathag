@@ -1,4 +1,4 @@
-// The home page itself (moved out of app/page.tsx in 0.8.7c, so the page can decide the Privacy notice on
+// The home page itself (moved out of app/(home)/page.tsx in 0.8.7c, so the page can decide the Privacy notice on
 // the server and tests can render the view).
 import { getMessages, richText } from "@/lib/i18n";
 import { goodToKnowQuestions } from "@/lib/good-to-know";
@@ -25,7 +25,7 @@ const nativeWords = [
  *  `privacyNotice`: the 30-day Privacy-update line under the form (D-289 item 5); `sample`: the sample
  *  chart's values for the current moment (app/home-sample-cached.ts; null when they could not be worked
  *  out: then no sky card, no floating panel and no sample pictures, and nothing else moves). Both decided
- *  on the server by app/page.tsx. */
+ *  on the server by app/(home)/page.tsx. */
 export function HomeView({ privacyNotice = false, sample = null }: { privacyNotice?: boolean; sample?: HomeSample | null }) {
   const t = getMessages();
 

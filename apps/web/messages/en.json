@@ -1558,7 +1558,7 @@
     },
     "settings": {
       "title": "Settings · Jathag",
-      "description": "Chart format, theme and calculation settings for Jathag, saved in this browser.",
+      "description": "Chart format, time format, theme and calculation settings for Jathag, saved in this browser.",
       "eyebrow": "Settings",
       "heading": "How Jathag looks and calculates"
     },
