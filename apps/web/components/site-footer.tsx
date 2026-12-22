@@ -4,10 +4,10 @@
 // link, since 0.8.5.C, D-278) above "v<step> · <commit> · Made by Adithya": on the right on desktop
 // (right-aligned), the last lines on phones.
 
-import Link from "next/link";
 import { richText, type Messages } from "@/lib/i18n";
 import { AUTHOR_URL, FOOTER_HREF, FOOTER_LINKS } from "@/lib/shell";
 import { STEP, versionLabel } from "@/lib/version";
+import { LaterLink } from "./later-link";
 import { LogoShape } from "./logo";
 import { ReportIssue } from "./report-issue";
 
@@ -27,9 +27,9 @@ export function SiteFooter({ t, commit }: { t: Messages["footer"]; commit: strin
                       {t.links[l]}
                     </a>
                   ) : (
-                    <Link href={FOOTER_HREF[l]} className="footer-link inline-block py-1 lg:py-0">
+                    <LaterLink href={FOOTER_HREF[l]} className="footer-link inline-block py-1 lg:py-0">
                       {t.links[l]}
-                    </Link>
+                    </LaterLink>
                   )}
                 </li>
               ))}

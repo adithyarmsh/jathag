@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { metadata as aboutPage } from "../app/about/page";
 import { metadata as disclaimerPage } from "../app/disclaimer/page";
 import { metadata as faqPage } from "../app/faq/page";
-import { metadata as homePage } from "../app/page";
+import { metadata as homePage } from "../app/(home)/page";
 import { generateMetadata as chartMetadata } from "../app/chart/page";
 import { metadata as privacyPage } from "../app/privacy/page";
 import { generateMetadata as profilesMetadata } from "../app/profiles/page";

@@ -68,8 +68,8 @@ describe("the 30-day notice (D-289 item 5)", () => {
     expect(shown).not.toMatch(/"use client"|localStorage|sessionStorage|fetch\(/);
     expect(read("components/privacy-notice.tsx")).not.toMatch(/"use client"|localStorage|sessionStorage|fetch\(|Date\.now/);
     // since 0.9.8 (D-292) the home page asks for the notice and the sample values together, both cached
-    expect(read("app/page.tsx")).toContain("await Promise.all([privacyNoticeShown(), homeSample()])");
-    expect(read("app/page.tsx")).toContain("<HomeView privacyNotice={privacyNotice} sample={sample} />");
+    expect(read("app/(home)/page.tsx")).toContain("await Promise.all([privacyNoticeShown(), homeSample()])");
+    expect(read("app/(home)/page.tsx")).toContain("<HomeView privacyNotice={privacyNotice} sample={sample} />");
     expect(read("app/home-view.tsx")).toContain("<BirthForm t={t} privacyNotice={privacyNotice} />");
     for (const name of ["about", "faq", "privacy", "terms", "disclaimer", "sources"]) {
       expect(read(`app/${name}/page.tsx`)).toContain("privacyNotice={await privacyNoticeShown()}");

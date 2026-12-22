@@ -7,6 +7,10 @@
 //   app/apple-icon.png         180 × 180 home-screen icon: full ink square, the Star at 72 % (iOS rounds it)
 //   app/opengraph-image.png    1200 × 630 share preview (Open Graph), with opengraph-image.alt.txt
 //   app/twitter-image.png      the same picture for the Twitter / X card, with twitter-image.alt.txt
+//   public/icons/icon-192.png, icon-512.png, icon-maskable-512.png
+//                              the web manifest's icons (app/manifest.ts, step 1.0.1.a, D-314): the Mark at
+//                              72 % on a full ink square; the maskable one at 56 %, so the whole Mark stays
+//                              inside the safe zone (the middle circle, 80 % across) whatever shape a phone cuts
 // They are static files committed to the repository: nothing is drawn when a page is asked for.
 //
 // Run from the repository root after the logo or the share text changes:  node apps/web/scripts/logo-images.mjs
@@ -17,14 +21,17 @@
 // Fraunces 72pt Regular and Italic (scripts/fonts/, SIL OFL 1.1, from github.com/undercasetype/Fraunces,
 // fonts/ttf at 7ccdec3) and Figtree Regular (public/pdf-fonts/, the PDF's copy). Checksums in scripts/fonts/README.md.
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createElement as h } from "react";
 import { ImageResponse } from "next/og.js";
 import { LOGO_GRID, MARK_PATH, MARK_DOTS, DOT_R, STAR_PATH } from "../lib/logo.ts";
 
 const web = fileURLToPath(new URL("../", import.meta.url));
-const app = `${web}app/`;
+// Where the files go: the web app itself, or a folder given on the command line (the test compares the two).
+const out = process.argv[2] ? `${process.argv[2].replace(/\/$/, "")}/` : web;
+const app = `${out}app/`;
+mkdirSync(app, { recursive: true });
 
 const INK = "#0F1322";
 const GOLD = "#D4AE5A";
@@ -82,6 +89,19 @@ writeFileSync(
   await png(h("img", { src: `data:image/svg+xml;base64,${Buffer.from(appleSvg).toString("base64")}`, width: 180, height: 180 }), 180, 180),
 );
 
+// The web manifest's icons: the Mark (20 px and up, spec §3.13) on a full ink square.
+const icons = `${out}public/icons/`;
+mkdirSync(icons, { recursive: true });
+const markTile = (size, share) =>
+  png(
+    h("div", { style: { width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: INK } }, mark(Math.round(size * share))),
+    size,
+    size,
+  );
+writeFileSync(`${icons}icon-192.png`, await markTile(192, 0.72));
+writeFileSync(`${icons}icon-512.png`, await markTile(512, 0.72));
+writeFileSync(`${icons}icon-maskable-512.png`, await markTile(512, 0.56));
+
 // Share image: everything centred top to bottom, so a square crop still shows the Mark and the name.
 const line = (size, extra = {}) => ({ display: "flex", fontSize: size, lineHeight: 1, ...extra });
 const share = await png(
@@ -106,4 +126,4 @@ for (const name of ["opengraph-image", "twitter-image"]) {
   writeFileSync(`${app}${name}.alt.txt`, ALT);
 }
 
-console.log("Wrote app/icon.svg, app/apple-icon.png, app/opengraph-image.png, app/twitter-image.png (+ .alt.txt).");
+console.log("Wrote app/icon.svg, app/apple-icon.png, app/opengraph-image.png, app/twitter-image.png (+ .alt.txt), public/icons/ (3).");

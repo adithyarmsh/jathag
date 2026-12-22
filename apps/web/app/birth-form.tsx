@@ -921,7 +921,7 @@ export function BirthFormCard({
               </p>
             )}
             {/* The privacy line links to the Privacy policy (step 0.9.5, D-222 S2; words unchanged) */}
-            <p className="mt-3 text-center text-xs leading-[18px] text-muted">
+            <p className="tap-line mt-3 text-center text-xs leading-[18px] text-muted">
               <Link href="/privacy" className="privacy-link">
                 {f.privacy}
               </Link>

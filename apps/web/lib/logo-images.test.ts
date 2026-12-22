@@ -1,11 +1,14 @@
 // The logo's image files (step 0.8.5.C, D-278, design spec §3.13): made by scripts/logo-images.mjs from
 // lib/logo.ts and committed. Here: they exist with the right sizes, icon.svg is the Star from lib/logo.ts on
 // the ink tile, the share image has its alt text, and the script's fonts are the pinned files.
-import { execSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import manifest from "../app/manifest";
+import en from "../messages/en.json";
 import { STAR_PATH } from "./logo";
 import { SHARE_IMAGE } from "./site";
 
@@ -47,9 +50,33 @@ describe("the logo image files", () => {
     expect(all).toEqual(["app/layout.tsx", ...pages].sort());
   });
 
-  it("no web manifest yet (1.0.1, D-278)", () => {
-    for (const f of ["manifest.ts", "manifest.json", "manifest.webmanifest"]) expect(existsSync(join(web, "app", f))).toBe(false);
+  it("the web manifest (1.0.1.a, D-314): opens in the browser, the light theme's background, the home page's description", () => {
+    const m = manifest();
+    expect(m).toMatchObject({ name: "Jathag", short_name: "Jathag", description: en.meta.description, start_url: "/", scope: "/", display: "browser" });
+    const tokens = JSON.parse(read("../../docs/design/tokens.json").toString("utf8")) as { color: { tokens: { name: string; value: { light: string } }[] } };
+    const bg = tokens.color.tokens.find((x) => x.name === "bg")!.value.light;
+    for (const c of [m.background_color, m.theme_color]) expect(c).toBe(bg);
+    // each icon file exists with the size it states
+    expect(m.icons!.map((i) => [i.src, i.sizes, i.purpose])).toEqual([
+      ["/icons/icon-192.png", "192x192", "any"],
+      ["/icons/icon-512.png", "512x512", "any"],
+      ["/icons/icon-maskable-512.png", "512x512", "maskable"],
+    ]);
+    for (const i of m.icons!) expect(pngSize(read(`public${i.src}`)).join("x")).toBe(i.sizes);
+    // nothing installs or caches the site
+    expect(execSync("grep -rlE 'serviceWorker|beforeinstallprompt' app components lib --include=*.ts --include=*.tsx | grep -v '\\.test\\.' || true", { cwd: web, encoding: "utf8" })).toBe("");
   });
+
+  it("running the script again gives the same bytes for every file", () => {
+    const files = ["app/icon.svg", "app/apple-icon.png", "app/opengraph-image.png", "app/twitter-image.png", "public/icons/icon-192.png", "public/icons/icon-512.png", "public/icons/icon-maskable-512.png"];
+    const out = mkdtempSync(join(tmpdir(), "jathag-logo-"));
+    try {
+      execFileSync(process.execPath, ["scripts/logo-images.mjs", out], { cwd: web, stdio: "pipe" });
+      for (const f of files) expect(readFileSync(join(out, f)).equals(read(f)), f).toBe(true);
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  }, 30_000);
 
   it("the script's fonts are the pinned OFL files (scripts/fonts/README.md)", () => {
     const readme = read("scripts/fonts/README.md").toString("utf8");

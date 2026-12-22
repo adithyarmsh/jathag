@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { HomeView } from "./home-view";
-import { homeSample } from "./home-sample-cached";
-import { privacyNoticeShown } from "./privacy-notice-shown";
+import { HomeView } from "../home-view";
+import { homeSample } from "../home-sample-cached";
+import { privacyNoticeShown } from "../privacy-notice-shown";
 
 // The home page states its own canonical address (D-275); title and description come from the layout.
 export const metadata: Metadata = { alternates: { canonical: "/" } };

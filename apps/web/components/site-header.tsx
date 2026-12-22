@@ -10,13 +10,13 @@
 // While the menu is open: focus moves into it and stays inside the header + menu (Tab wraps), Esc and
 // Close shut it and give focus back to the menu button, and the page behind does not scroll.
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type Ref } from "react";
 import type { Messages } from "@/lib/i18n";
 import { currentPage, DESKTOP_LINKS, FOOTER_HREF, MENU_FOOT_LINKS, MENU_ROWS, SHELL_HREF, trapFocusIndex, type ShellPage } from "@/lib/shell";
 import { profilesMenuSub } from "@/lib/profiles-view";
 import { CloseIcon, MenuIcon } from "./icons";
+import { LaterLink } from "./later-link";
 import { LogoShape } from "./logo";
 import { useProfileCount } from "./profiles-store";
 import { ReportIssue } from "./report-issue";
@@ -123,19 +123,19 @@ export function HeaderBar({
   const h = t.header;
   return (
     <div className="page-frame flex h-[60px] max-w-[1168px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[68px]">
-      <Link href="/" className="brand-link flex min-h-11 items-center gap-[7px] text-ink no-underline lg:gap-2">
+      <LaterLink href="/" className="brand-link flex min-h-11 items-center gap-[7px] text-ink no-underline lg:gap-2">
         {/* The logo lockup (spec §3.13, §4, D-278): the gold Mark (22 px phones, 24 desktop; decorative) left of the word */}
         <LogoShape kind="mark" size={24} className="size-[22px] shrink-0 text-accent lg:size-6" />
         <span className="font-display text-[24px] leading-7 lg:text-[26px] lg:leading-[30px]">{h.wordmark}</span>
         <span className="sr-only"> {h.homeLabel}</span>
-      </Link>
+      </LaterLink>
 
       <div className="hidden items-center lg:flex">
       <nav aria-label={h.navLabel} className="flex items-center gap-1">
         {DESKTOP_LINKS.map((p) => (
-          <Link key={p} href={SHELL_HREF[p]} aria-current={current === p ? "page" : undefined} className="nav-link">
+          <LaterLink key={p} href={SHELL_HREF[p]} aria-current={current === p ? "page" : undefined} className="nav-link">
             {h.links[p]}
-          </Link>
+          </LaterLink>
         ))}
       </nav>
       <div className="ml-3">
@@ -182,10 +182,10 @@ export function PhoneMenu({
     <div id={MENU_ID} className="site-menu lg:hidden">
       <nav aria-label={t.menu.label} className="flex flex-col gap-1 p-4">
         {MENU_ROWS.map((p) => (
-          <Link key={p} href={SHELL_HREF[p]} aria-current={current === p ? "page" : undefined} onClick={onNavigate} className="menu-row">
+          <LaterLink key={p} href={SHELL_HREF[p]} aria-current={current === p ? "page" : undefined} onClick={onNavigate} className="menu-row">
             <span>{t.header.links[p]}</span>
             <span className="menu-row-sub">{p === "profiles" ? profilesMenuSub(count, t.menu) : t.menu.subs[p]}</span>
-          </Link>
+          </LaterLink>
         ))}
       </nav>
 

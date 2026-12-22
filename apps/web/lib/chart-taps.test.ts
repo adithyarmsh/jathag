@@ -153,14 +153,14 @@ describe("the planet list beside the chart and the planet pages are gone (D-158)
 
 describe("the planet table's names open the house card (spec §6.9, D-158)", () => {
   it("all ten, the Lagna included, are buttons (no links)", () => {
-    const html = renderToStaticMarkup(createElement(PlanetTable, { result: res, t: en, labelledBy: "planets-title", onPlanet: () => {} }));
+    const html = renderToStaticMarkup(createElement(PlanetTable, { result: res, t: en, onPlanet: () => {} }));
     const names = [...html.matchAll(/<th scope="row"><button type="button" class="table-planet-link" data-planet="(\w+)" aria-haspopup="dialog">([^<]+)<\/button>/g)].map((m) => [m[1], m[2]]);
     expect(names).toEqual(TABLE_BODIES.map((c) => [c, en.chart.bodies[c]]));
     expect(html).not.toContain("<a ");
   });
 
   it("without onPlanet (anywhere but the chart page) the names are plain text", () => {
-    const html = renderToStaticMarkup(createElement(PlanetTable, { result: res, t: en, labelledBy: "planets-title" }));
+    const html = renderToStaticMarkup(createElement(PlanetTable, { result: res, t: en }));
     expect(html).not.toContain("table-planet-link");
   });
 

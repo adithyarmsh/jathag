@@ -267,7 +267,7 @@ describe("not the default on the chart page and the image (spec §12.1)", () => 
   it("the settings line under the planet table", () => {
     expect(pageSettingsLine(def.settings, t.chart)).toBe(settingsLine(def.settings, t.chart));
     expect(pageSettingsLine(y360.settings, t.chart)).toBe("Settings: Lahiri ayanamsa · mean node · whole-sign houses · Dasha year 360 days (not the default; not checked against reference charts)");
-    const table = (r: ChartResponse) => renderToStaticMarkup(createElement(PlanetTable, { result: r, t, labelledBy: "x" }));
+    const table = (r: ChartResponse) => renderToStaticMarkup(createElement(PlanetTable, { result: r, t }));
     expect(table(def)).not.toContain("Dasha year");
     expect(table(def)).toContain("<p data-settings-line=\"\">Settings: Lahiri ayanamsa · mean node · whole-sign houses</p>");
     expect(table(sample("365.2422"))).toContain("· Dasha year 365.2422 days (not the default; not checked against reference charts)</p>");

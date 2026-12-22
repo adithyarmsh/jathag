@@ -243,7 +243,7 @@ const sections = {
   panchanga: renderToStaticMarkup(createElement(PanchangaSection, { ctx, birthDate: "1992-08-14" })),
   sadeSati: renderToStaticMarkup(createElement(SadeSatiSection, { ctx })),
   transits: renderToStaticMarkup(createElement(TransitList, { ctx })),
-  planets: renderToStaticMarkup(createElement(PlanetTable, { result: res, t: en, labelledBy: "planets-title" })),
+  planets: renderToStaticMarkup(createElement(PlanetTable, { result: res, t: en })),
 };
 
 describe("R01 on the chart page: the same values as before", () => {

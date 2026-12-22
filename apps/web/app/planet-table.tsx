@@ -29,12 +29,10 @@ export function Cell({ value, t }: { value: string; t: Messages["chart"] }) {
 export function PlanetTable({
   result,
   t,
-  labelledBy,
   onPlanet,
 }: {
   result: ChartResponse;
   t: Messages;
-  labelledBy: string;
   /** The chart page: a name was pressed (the button, for the card to grow from and focus to return to). */
   onPlanet?: (code: BodyCode, button: HTMLButtonElement) => void;
 }) {
@@ -44,7 +42,7 @@ export function PlanetTable({
   return (
     <div className="card-outer p-4 lg:p-6">
       <p className="mb-3 text-[13px] leading-5 text-muted lg:hidden">{c.scrollHint}</p>
-      <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-labelledby={labelledBy}>
+      <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label={c.title}>
         <table className="data-table w-full min-w-[520px] border-collapse text-left lg:min-w-0">
           <caption className="sr-only">{c.title}</caption>
           <thead>
