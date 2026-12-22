@@ -58,7 +58,7 @@ describe("no 12-hour flash (D-305 item 3)", () => {
     expect(run("blocked")).toBeUndefined();
   });
   it("runs in <head> with the theme script", () => {
-    expect(source("app/layout.tsx")).toContain("__html: THEME_SCRIPT + TIME_FORMAT_SCRIPT");
+    expect(source("app/layout.tsx")).toContain("__html: THEME_SCRIPT + TIME_FORMAT_SCRIPT + EARLY_SCRIPT");
   });
   it("the server-drawn time text (the home form's hint, AM | PM) is written both ways; CSS shows the matching one", () => {
     const css = source("app/globals.css");

@@ -27,6 +27,7 @@ import { setThemeChoice, useThemeChoice } from "@/components/theme-store";
 import { setTimeFormat, useTimeFormat } from "@/components/time-format-store";
 import type { TimeFormat } from "@/lib/time-format";
 import { Toggle } from "@/components/toggle";
+import { useEarlyChecked } from "@/components/use-early-input";
 
 export interface SettingsPageTexts {
   page: Messages["pages"]["settings"];
@@ -95,6 +96,11 @@ export function SettingsPage({ t }: { t: SettingsPageTexts }) {
       document.removeEventListener("pointerdown", onDown);
     };
   }, [asking]);
+
+  // The card is closed until this code runs, so nothing in it can be chosen before; an old choice the
+  // browser itself brings back on a reload gives way to the stored setting (D-316).
+  const years = useRef<HTMLFieldSetElement>(null);
+  useEarlyChecked(years, (el) => el.value === dashaYear, (el) => setDashaYear(el.value as DashaYear));
 
   function reset() {
     resetAllCalcSettings();
@@ -194,7 +200,7 @@ export function SettingsPage({ t }: { t: SettingsPageTexts }) {
             </div>
           ))}
         </dl>
-        <fieldset className="settings-row settings-year" aria-describedby={ids.yearHint}>
+        <fieldset ref={years} className="settings-row settings-year" aria-describedby={ids.yearHint}>
           <legend className="sr-only">{s.dashaYear.label}</legend>
           <div aria-hidden="true">
             <RowLabel label={s.dashaYear.label} hint={s.dashaYear.hint} />

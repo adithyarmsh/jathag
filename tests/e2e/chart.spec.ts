@@ -137,6 +137,7 @@ test("4. cards: tap a box, open a period on top, Esc closes one at a time", asyn
   await expect(dialogs(page)).toHaveAccessibleName(/10th house, Taurus/);
   await page.keyboard.press("Escape");
   await expect(dialogs(page)).toHaveCount(0);
+  await expect(page.locator('.chart-box-key[data-house="10"]').first()).toBeFocused(); // back to its box
 
   // by keyboard: the hidden button of the 1st house, which gets the focus back at the end
   const house = page.locator(".chart-box-key").first();

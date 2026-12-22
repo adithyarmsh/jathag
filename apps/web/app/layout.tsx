@@ -14,6 +14,7 @@ import { SiteAnalytics } from "@/components/site-analytics";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getMessages } from "@/lib/i18n";
+import { EARLY_SCRIPT } from "@/lib/early-input";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { TIME_FORMAT_SCRIPT } from "@/lib/time-format";
 import { ShootingStar } from "./shooting-star";
@@ -92,8 +93,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             the address bar (lib/theme.ts).
             The choice is kept only in this browser (localStorage), never sent anywhere.
             The Time format the same way (0.9.7a2.2, D-305 item 3): marks <html data-time-format="24">, so
-            no time shows in 12-hour first (lib/time-format.ts). */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + TIME_FORMAT_SCRIPT }} />
+            no time shows in 12-hour first (lib/time-format.ts).
+            Then what is picked before the page's code starts is kept (1.0.1.d, D-316; lib/early-input.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + TIME_FORMAT_SCRIPT + EARLY_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col font-sans">
         {/* Random background stars, made in the browser after loading (D-117 item 4) */}

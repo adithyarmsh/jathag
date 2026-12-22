@@ -10,6 +10,7 @@
 // chart-type switch) and a click handler that runs after the usual onChange (its double-tap); since 0.6.1.2
 // also a label node to show instead of the plain label (the chart name, maybe on two lines).
 
+import { useEarlyPick } from "./use-early-input";
 import { useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 
 export interface ToggleOption<V extends string> {
@@ -51,6 +52,11 @@ export function Toggle<V extends string>({
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const index = options.findIndex((o) => o.value === value);
   const n = options.length;
+  // Picked before the page's code started (D-316).
+  const groupRef = useRef<HTMLDivElement>(null);
+  useEarlyPick(groupRef, (i) => {
+    if (options[i]) onChange(options[i].value);
+  });
 
   function onKeyDown(e: KeyboardEvent<HTMLButtonElement>, i: number) {
     const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
@@ -63,6 +69,7 @@ export function Toggle<V extends string>({
 
   return (
     <div
+      ref={groupRef}
       role="radiogroup"
       aria-label={label}
       aria-describedby={describedBy || undefined}
